@@ -1,0 +1,1628 @@
+{
+ "id": "is-it-worth-it",
+ "title": "Is it worth it?",
+ "goal": "Find the right problem, and explain the answer in plain words.",
+ "proof": [
+  "when-is-it-paid-back",
+  "how-wrong-could-it-be",
+  "a-number-people-remember"
+ ],
+ "steps": [
+  {
+   "id": "read-worth",
+   "type": "resources",
+   "title": "Read: choosing projects",
+   "minutes": 20,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Evaluating and prioritising artificial intelligence projects",
+     "by": "Stefan Hajkowicz, CSIRO",
+     "url": "https://www.csiro.au/-/media/D61/Investing-in-AI-projects-guide/Evaluating-and-prioritising-AI-projects.pdf",
+     "section": "Financial appraisal and multiple criteria analysis",
+     "minutes": 20,
+     "optional": false,
+     "why": "From Australia's national science agency. Read the parts about payback and the weighted scorecard."
+    }
+   ]
+  },
+  {
+   "id": "the-right-problem",
+   "type": "lesson",
+   "title": "The right problem",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "\"We need something with AI!\" That's how many projects begin, and that's why many of them end up in a drawer. Good ones begin with a question: **what's annoying you every day?**\n\nAt the start of a job, listen first. Sit down next to somebody who does the work, and count: how often does this happen, how long does it take, and what does a mistake cost?\n\n### When does AI fit?\n\n| It fits | It doesn't fit |\n|---|---|\n| it happens often | twice a year |\n| text, pictures, free wording | a clear rule: write normal code |\n| a mistake is noticed, and isn't bad | a mistake is expensive, and nobody notices |\n| there are examples of good results | nobody can say what \"good\" is |\n\nThe most honest answer is sometimes: \"You don't need AI for that. A small script is enough.\" People will remember you for this.\n\n### Does it pay off?\n\nWork out the time that's saved, but only for the cases in which it works. Take away what it costs: the model, the computer, the checking by a person, and the mistakes.\n\nAnd be careful with \"20 hours saved\". Three minutes for each of 400 people are only worth something if they do something useful with them."
+    }
+   ]
+  },
+  {
+   "id": "say-it-simply",
+   "type": "lesson",
+   "title": "Say it simply",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "In nearly every job ad for AI, there's a line like this: \"explains technical things to people without a technical background\". You'll be tested on it in the interview.\n\n### Begin with the end\n\nMany people tell a story from the beginning: what they tried, what went wrong, and at last the result. By then, nobody is listening any more. Turn it around."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Four sentences for your boss",
+      "values": [
+       "Result",
+       "What it means",
+       "How sure?",
+       "What next?"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "\"The assistant now answers 6 of 10 questions by itself.\"",
+        "vars": {
+         "time": "5 s"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "\"The team gets about 40 hours a month back.\"",
+        "vars": {
+         "time": "10 s"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "\"We tested it with 200 real questions. It's still weak with invoices.\"",
+        "vars": {
+         "time": "20 s"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "\"I suggest trying it with one team for two weeks. Is that all right?\"",
+        "vars": {
+         "time": "30 s"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### No foreign words\n\n| Instead of | Say |\n|---|---|\n| hallucination | it makes things up |\n| latency | waiting time |\n| fine-tuning | further training |\n| retrieval | it looks things up first |\n\n### Numbers that stick\n\nNobody remembers 1,234,567.89 dollars. \"About 1.2 million\" stays. And always say how sure you are: a range is more honest than a single number.\n\n### Say what it can't do\n\nIf you name the weak points yourself, people trust you. If they find them by themselves, they don't."
+    }
+   ]
+  },
+  {
+   "id": "quiz-worth",
+   "type": "quiz",
+   "title": "Quick check: is it worth it?",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Orders above $10,000 need a second signature. Somebody wants an agent for that. What do you say?",
+     "code": null,
+     "options": [
+      "Good idea",
+      "A simple rule in normal code is enough"
+     ],
+     "answer": 1,
+     "explain": "It's cheaper, quicker, and never wrong."
+    },
+    {
+     "id": "q2",
+     "prompt": "What comes first in a report to your boss?",
+     "code": null,
+     "options": [
+      "What you've tried",
+      "The result"
+     ],
+     "answer": 1,
+     "explain": "Everything else can follow, if somebody asks."
+    },
+    {
+     "id": "q3",
+     "prompt": "What sounds more honest?",
+     "code": null,
+     "options": [
+      "It saves 41.7 hours",
+      "It probably saves 30 to 50 hours"
+     ],
+     "answer": 1,
+     "explain": "The first one pretends to be more exact than it is."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "print(100 * 0.8 * 30 / 60)",
+     "options": [
+      "50.0",
+      "40.0",
+      "500.0"
+     ],
+     "answer": 1,
+     "explain": "100 cases, 80% of them work, and each one saves half an hour."
+    }
+   ]
+  },
+  {
+   "id": "what-does-it-save",
+   "type": "code",
+   "title": "What does it save?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Is an assistant worth its money? For one month, you know\n\n- `cases`: how many cases there are\n- `minutes`: how much time it saves in each case where it works\n- `works`: the share of cases where it works, from 0 to 1\n- `wage`: what an hour of work costs, in dollars\n- `per_case`: what the model costs for **each** case, whether it works or not\n- `fixed`: what has to be paid every month anyway\n\nReturn `[dollars saved, dollars it costs, difference]`.",
+   "examples": [
+    {
+     "input": "cases = 1000, minutes = 6, works = 0.8, wage = 50.0, per_case = 0.05, fixed = 200.0",
+     "output": "[4000.0, 250.0, 3750.0]",
+     "note": null
+    },
+    {
+     "input": "cases = 20, minutes = 3, works = 0.5, wage = 40.0, per_case = 0.1, fixed = 100.0",
+     "output": "[20.0, 102.0, -82.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def monthly(cases: int, minutes: float, works: float, wage: float, per_case: float, fixed: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "monthly"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it's worth it",
+     "args": [
+      1000,
+      6,
+      0.8,
+      50.0,
+      0.05,
+      200.0
+     ],
+     "expected": [
+      4000.0,
+      250.0,
+      3750.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "it isn't",
+     "args": [
+      20,
+      3,
+      0.5,
+      40.0,
+      0.1,
+      100.0
+     ],
+     "expected": [
+      20.0,
+      102.0,
+      -82.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no cases",
+     "args": [
+      0,
+      5,
+      1.0,
+      40.0,
+      0.1,
+      10.0
+     ],
+     "expected": [
+      0.0,
+      10.0,
+      -10.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many hours are saved in the example?",
+    "For which cases do you pay the model?",
+    "In which unit is each number?"
+   ],
+   "followups": [
+    "Somebody has to check every answer for one minute. How does that change the result?"
+   ],
+   "related": []
+  },
+  {
+   "id": "score-the-ideas",
+   "type": "code",
+   "title": "Score the ideas",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Ten ideas, and time for one. Give each idea points for several criteria, and say how much each of them matters.\n\nThe score of an idea is each of its points times the weight of the criterion, added up, and divided by the sum of all weights.\n\nReturn `[idea, score rounded to 2 places]` for all ideas, with the highest score first. Compare the scores before you round them for the result, but ignore differences below `1e-9`. With a tie, go by the alphabet.",
+   "examples": [
+    {
+     "input": "ideas = {'mail sorter': {'benefit': 4, 'easy': 5, 'safe': 4}, 'loan bot': {'benefit': 5, 'easy': 2, 'safe': 1}, 'search': {'benefit': 4, 'easy': 3, 'safe': 5}}, weights = {'benefit': 3, 'easy': 2, 'safe': 1}",
+     "output": "[['mail sorter', 4.33], ['search', 3.83], ['loan bot', 3.33]]",
+     "note": null
+    },
+    {
+     "input": "ideas = {'b': {'x': 1}, 'a': {'x': 1}}, weights = {'x': 2}",
+     "output": "[['a', 1.0], ['b', 1.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The weights add up to more than 0"
+   ],
+   "starter": "def rank(ideas: dict[str, dict[str, float]], weights: dict[str, float]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rank"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three ideas",
+     "args": [
+      {
+       "mail sorter": {
+        "benefit": 4,
+        "easy": 5,
+        "safe": 4
+       },
+       "loan bot": {
+        "benefit": 5,
+        "easy": 2,
+        "safe": 1
+       },
+       "search": {
+        "benefit": 4,
+        "easy": 3,
+        "safe": 5
+       }
+      },
+      {
+       "benefit": 3,
+       "easy": 2,
+       "safe": 1
+      }
+     ],
+     "expected": [
+      [
+       "mail sorter",
+       4.33
+      ],
+      [
+       "search",
+       3.83
+      ],
+      [
+       "loan bot",
+       3.33
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      {
+       "b": {
+        "x": 1
+       },
+       "a": {
+        "x": 1
+       }
+      },
+      {
+       "x": 2
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       1.0
+      ],
+      [
+       "b",
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no ideas",
+     "args": [
+      {},
+      {
+       "x": 1
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one doesn't matter",
+     "args": [
+      {
+       "a": {
+        "x": 1,
+        "y": 9
+       },
+       "b": {
+        "x": 2,
+        "y": 0
+       }
+      },
+      {
+       "x": 1,
+       "y": 0
+      }
+     ],
+     "expected": [
+      [
+       "b",
+       2.0
+      ],
+      [
+       "a",
+       1.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the score of the first idea in the example?",
+    "Why do you divide by the sum of the weights?",
+    "How do you sort from high to low, but the names from a to z?"
+   ],
+   "followups": [
+    "Everybody should give their points alone first, and then talk about them. Why?"
+   ],
+   "related": []
+  },
+  {
+   "id": "with-all-the-mistakes",
+   "type": "code",
+   "title": "With all the mistakes",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An agent is much cheaper than a person. But what about its mistakes?\n\nEach way of working is `[name, cost of one case, share of wrong results, cost of checking one case, share of mistakes that the check finds]`. A mistake that nobody finds costs `mistake` dollars. If a mistake is found, it costs nothing more.\n\nReturn `[name, cost of one case with everything]` for the cheapest way. With a tie, take the first name in the alphabet. (Ignore differences below `1e-9`.)",
+   "examples": [
+    {
+     "input": "ways = [['by hand', 4.0, 0.02, 0.0, 0.0], ['agent alone', 0.1, 0.1, 0.0, 0.0], ['agent and check', 0.1, 0.1, 1.0, 0.9]], mistake = 50.0",
+     "output": "['agent and check', 1.6]",
+     "note": null
+    },
+    {
+     "input": "ways = [['by hand', 4.0, 0.02, 0.0, 0.0], ['agent alone', 0.1, 0.1, 0.0, 0.0], ['agent and check', 0.1, 0.1, 1.0, 0.9]], mistake = 1.0",
+     "output": "['agent alone', 0.2]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cheapest(ways: list[list], mistake: float) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "mistakes are expensive",
+     "args": [
+      [
+       [
+        "by hand",
+        4.0,
+        0.02,
+        0.0,
+        0.0
+       ],
+       [
+        "agent alone",
+        0.1,
+        0.1,
+        0.0,
+        0.0
+       ],
+       [
+        "agent and check",
+        0.1,
+        0.1,
+        1.0,
+        0.9
+       ]
+      ],
+      50.0
+     ],
+     "expected": [
+      "agent and check",
+      1.6
+     ],
+     "sample": true
+    },
+    {
+     "name": "mistakes hardly matter",
+     "args": [
+      [
+       [
+        "by hand",
+        4.0,
+        0.02,
+        0.0,
+        0.0
+       ],
+       [
+        "agent alone",
+        0.1,
+        0.1,
+        0.0,
+        0.0
+       ],
+       [
+        "agent and check",
+        0.1,
+        0.1,
+        1.0,
+        0.9
+       ]
+      ],
+      1.0
+     ],
+     "expected": [
+      "agent alone",
+      0.2
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        "b",
+        1.0,
+        0,
+        0,
+        0
+       ],
+       [
+        "a",
+        1.0,
+        0,
+        0,
+        0
+       ]
+      ],
+      5.0
+     ],
+     "expected": [
+      "a",
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "very expensive ones",
+     "args": [
+      [
+       [
+        "by hand",
+        4.0,
+        0.02,
+        0.0,
+        0.0
+       ],
+       [
+        "agent alone",
+        0.1,
+        0.1,
+        0.0,
+        0.0
+       ],
+       [
+        "agent and check",
+        0.1,
+        0.1,
+        1.0,
+        0.9
+       ]
+      ],
+      1000.0
+     ],
+     "expected": [
+      "agent and check",
+      11.099999999999998
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does one case cost with each of the three ways in the example?",
+    "How large is the share of mistakes that still gets through after the check?",
+    "Which costs come up for every case, and which only sometimes?"
+   ],
+   "followups": [
+    "Nobody knows what a mistake really costs. How do you find a useful number?"
+   ],
+   "related": []
+  },
+  {
+   "id": "say-it-plainly",
+   "type": "code",
+   "title": "Say it plainly",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Check a text for people without a technical background.\n\nA sentence ends with `.`, `!` or `?`. The words in it are separated by spaces. Take any of the signs `.,;:!?()\"'` off the beginning and the end of each word. What's empty then isn't a word.\n\nFor each sentence, counted from 1, report\n\n- first `[number, \"12 words\"]` if it has more than `most` words\n- then `[number, 'latency: say \"waiting time\"']` for each word that's in `difficult`, in order. Capital letters don't matter there, but show the word as it was written.",
+   "examples": [
+    {
+     "input": "text = 'The latency is high. We looked at it for a long time, and RAG helps!', difficult = {'latency': 'waiting time', 'hallucination': 'made-up answer', 'rag': 'search'}, most = 8",
+     "output": "[[1, 'latency: say \"waiting time\"'], [2, '11 words'], [2, 'RAG: say \"search\"']]",
+     "note": null
+    },
+    {
+     "input": "text = 'It works.', difficult = {'latency': 'waiting time', 'hallucination': 'made-up answer', 'rag': 'search'}, most = 8",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def check(text: str, difficult: dict[str, str], most: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "check"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two sentences",
+     "args": [
+      "The latency is high. We looked at it for a long time, and RAG helps!",
+      {
+       "latency": "waiting time",
+       "hallucination": "made-up answer",
+       "rag": "search"
+      },
+      8
+     ],
+     "expected": [
+      [
+       1,
+       "latency: say \"waiting time\""
+      ],
+      [
+       2,
+       "11 words"
+      ],
+      [
+       2,
+       "RAG: say \"search\""
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      "It works.",
+      {
+       "latency": "waiting time",
+       "hallucination": "made-up answer",
+       "rag": "search"
+      },
+      8
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "without an end",
+     "args": [
+      "Latency (latency)",
+      {
+       "latency": "waiting time",
+       "hallucination": "made-up answer",
+       "rag": "search"
+      },
+      5
+     ],
+     "expected": [
+      [
+       1,
+       "Latency: say \"waiting time\""
+      ],
+      [
+       1,
+       "latency: say \"waiting time\""
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "",
+      {
+       "latency": "waiting time",
+       "hallucination": "made-up answer",
+       "rag": "search"
+      },
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "exactly long enough",
+     "args": [
+      "One two three.",
+      {
+       "latency": "waiting time",
+       "hallucination": "made-up answer",
+       "rag": "search"
+      },
+      3
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's reported for the first sentence of the example, and what for the second?",
+    "Where does a sentence end, and does the sign at the end belong to the last word?",
+    "What do you do with `(latency)` before you look it up?"
+   ],
+   "followups": [
+    "Read your last mail out loud. Which sentence would you say differently?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-best-use-of-the-budget",
+   "type": "code",
+   "title": "The best use of the budget",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You have a budget, and many ideas. `projects` holds `[cost, benefit, needs]` for each one. `needs` is the name of another project that must be done as well, or `None`. That one may need another one again, but never in a circle.\n\nChoose the projects with the largest benefit altogether, without spending more than the budget. If there are several ways, take the one that costs the least. If there are still several, take the one whose sorted list of names comes first.\n\nReturn `[sorted names, benefit, cost]`. All numbers are whole.",
+   "examples": [
+    {
+     "input": "projects = {'data': [3, 1, None], 'search': [4, 6, 'data'], 'bot': [5, 7, None], 'report': [2, 3, None]}, budget = 9",
+     "output": "[['bot', 'report'], 10, 7]",
+     "note": null
+    },
+    {
+     "input": "projects = {'data': [3, 1, None], 'search': [4, 6, 'data'], 'bot': [5, 7, None], 'report': [2, 3, None]}, budget = 99",
+     "output": "[['bot', 'data', 'report', 'search'], 17, 14]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def choose(projects: dict[str, list], budget: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "choose"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one needs another",
+     "args": [
+      {
+       "data": [
+        3,
+        1,
+        null
+       ],
+       "search": [
+        4,
+        6,
+        "data"
+       ],
+       "bot": [
+        5,
+        7,
+        null
+       ],
+       "report": [
+        2,
+        3,
+        null
+       ]
+      },
+      9
+     ],
+     "expected": [
+      [
+       "bot",
+       "report"
+      ],
+      10,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "enough for all",
+     "args": [
+      {
+       "data": [
+        3,
+        1,
+        null
+       ],
+       "search": [
+        4,
+        6,
+        "data"
+       ],
+       "bot": [
+        5,
+        7,
+        null
+       ],
+       "report": [
+        2,
+        3,
+        null
+       ]
+      },
+      99
+     ],
+     "expected": [
+      [
+       "bot",
+       "data",
+       "report",
+       "search"
+      ],
+      17,
+      14
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      {
+       "data": [
+        3,
+        1,
+        null
+       ],
+       "search": [
+        4,
+        6,
+        "data"
+       ],
+       "bot": [
+        5,
+        7,
+        null
+       ],
+       "report": [
+        2,
+        3,
+        null
+       ]
+      },
+      1
+     ],
+     "expected": [
+      [],
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a chain",
+     "args": [
+      {
+       "a": [
+        1,
+        1,
+        "b"
+       ],
+       "b": [
+        1,
+        1,
+        "c"
+       ],
+       "c": [
+        1,
+        5,
+        null
+       ],
+       "d": [
+        2,
+        6,
+        null
+       ]
+      },
+      3
+     ],
+     "expected": [
+      [
+       "c",
+       "d"
+      ],
+      11,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "the cheaper one",
+     "args": [
+      {
+       "a": [
+        3,
+        5,
+        null
+       ],
+       "b": [
+        2,
+        5,
+        null
+       ]
+      },
+      3
+     ],
+     "expected": [
+      [
+       "b"
+      ],
+      5,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "no projects",
+     "args": [
+      {},
+      5
+     ],
+     "expected": [
+      [],
+      0,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does `search` really cost in the example, together with what it needs?",
+    "For one group of projects, what do you have to check?",
+    "If two groups cost the same and one brings more, will you ever need the other one again?"
+   ],
+   "followups": [
+    "The most beneficial project takes the whole budget. What speaks against putting everything on one card?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "40 projects",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{f\"p{i:02}\": [3 + i * 7 % 11, 5 + i * 13 % 17, \"p00\" if i % 5 == 4 else None] for i in range(40)}, 60]",
+      "expected": [
+       [
+        "p00",
+        "p02",
+        "p05",
+        "p08",
+        "p11",
+        "p13",
+        "p18",
+        "p19",
+        "p22",
+        "p27",
+        "p30",
+        "p33",
+        "p35"
+       ],
+       193,
+       60
+      ],
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "when-is-it-paid-back",
+   "type": "code",
+   "title": "When is it paid back?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Building it costs `build` dollars. If everybody used it, it would bring `full` dollars a month. Running it costs `cost` dollars a month.\n\nBut people have to get used to something new. In the first month, the share of people who use it is `growth`, and it grows by the same amount every month, up to 1.\n\nAfter which month has the project brought in at least as much as it has cost so far? Return its number, or `None` if it hasn't after `most` months. (Because of rounding, ignore differences below `1e-9`.)",
+   "examples": [
+    {
+     "input": "build = 1000, full = 1000, cost = 100, growth = 0.25, most = 12",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "build = 1000, full = 100, cost = 200, growth = 0.5, most = 24",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def paid_back(build: float, full: float, cost: float, growth: float, most: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "paid_back"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "slowly getting better",
+     "args": [
+      1000,
+      1000,
+      100,
+      0.25,
+      12
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      1000,
+      100,
+      200,
+      0.5,
+      24
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      100,
+      300,
+      100,
+      1.0,
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "not in time",
+     "args": [
+      1000,
+      1000,
+      100,
+      0.25,
+      2
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "exactly",
+     "args": [
+      300,
+      100,
+      0,
+      0.5,
+      12
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "nothing to pay back",
+     "args": [
+      0,
+      10,
+      10,
+      1.0,
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each of the first months bring in the example?",
+    "Which two numbers change from month to month?",
+    "When do you check whether you're done?"
+   ],
+   "followups": [
+    "What could make the share of people who use it grow faster?"
+   ],
+   "related": [],
+   "of": "what-does-it-save",
+   "stage": "interview"
+  },
+  {
+   "id": "does-the-winner-change",
+   "type": "code",
+   "title": "Does the winner change?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The weights are only a guess. Would another idea win if they were a bit different?\n\nThe score of an idea is each of its points times the weight of the criterion, added up. The highest score wins, and with a tie, the first idea in the alphabet. (Ignore differences below `1e-9`.)\n\nFor each criterion, find the winner two more times: once with **twice** its weight, and once with a weight of **0**. All other weights stay the same. If the winner is a different one in at least one of the two cases, the result is shaky.\n\nReturn the names of all criteria for which that's true, in alphabetical order.",
+   "examples": [
+    {
+     "input": "ideas = {'bot': {'benefit': 5, 'safe': 1}, 'search': {'benefit': 3, 'safe': 4}}, weights = {'benefit': 2, 'safe': 1}",
+     "output": "['benefit', 'safe']",
+     "note": null
+    },
+    {
+     "input": "ideas = {'a': {'x': 5, 'y': 5}, 'b': {'x': 1, 'y': 1}}, weights = {'x': 1, 'y': 1}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def shaky(ideas: dict[str, dict[str, float]], weights: dict[str, float]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shaky"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one criterion decides",
+     "args": [
+      {
+       "bot": {
+        "benefit": 5,
+        "safe": 1
+       },
+       "search": {
+        "benefit": 3,
+        "safe": 4
+       }
+      },
+      {
+       "benefit": 2,
+       "safe": 1
+      }
+     ],
+     "expected": [
+      "benefit",
+      "safe"
+     ],
+     "sample": true
+    },
+    {
+     "name": "a clear winner",
+     "args": [
+      {
+       "a": {
+        "x": 5,
+        "y": 5
+       },
+       "b": {
+        "x": 1,
+        "y": 1
+       }
+      },
+      {
+       "x": 1,
+       "y": 1
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one idea",
+     "args": [
+      {
+       "a": {
+        "x": 1
+       }
+      },
+      {
+       "x": 1
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three ideas",
+     "args": [
+      {
+       "mail sorter": {
+        "benefit": 4,
+        "easy": 5,
+        "safe": 4
+       },
+       "loan bot": {
+        "benefit": 5,
+        "easy": 2,
+        "safe": 1
+       },
+       "search": {
+        "benefit": 4,
+        "easy": 3,
+        "safe": 5
+       }
+      },
+      {
+       "benefit": 3,
+       "easy": 2,
+       "safe": 1
+      }
+     ],
+     "expected": [
+      "easy"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who wins the example, and who wins without `safe`?",
+    "How many times do you have to find a winner altogether?",
+    "What stays the same each time?"
+   ],
+   "followups": [
+    "The result is shaky. What do you do now?"
+   ],
+   "related": [],
+   "of": "score-the-ideas",
+   "stage": "interview"
+  },
+  {
+   "id": "how-wrong-could-it-be",
+   "type": "code",
+   "title": "How wrong could it be?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your benefit is a product of several numbers, for example cases, hours for each case, and the wage. But they're all guesses. So for each one, you have `[low, likely, high]`.\n\nReturn four things:\n\n- the product of all low values\n- the product of all likely values\n- the product of all high values\n- the names, sorted by how much they matter. To find out, use the likely values for all others, and work out the product with the high and with the low value of this number. The larger the difference, the more it matters. With a tie, go by the alphabet. (Ignore differences below `1e-9`.)",
+   "examples": [
+    {
+     "input": "numbers = {'cases': [800, 1000, 1200], 'hours': [0.05, 0.1, 0.25], 'wage': [45, 50, 55]}",
+     "output": "[1800.0, 5000.0, 16500.0, ['hours', 'cases', 'wage']]",
+     "note": null
+    },
+    {
+     "input": "numbers = {'a': [1, 2, 3]}",
+     "output": "[1, 2, 3, ['a']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def spread(numbers: dict[str, list[float]]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spread"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three guesses",
+     "args": [
+      {
+       "cases": [
+        800,
+        1000,
+        1200
+       ],
+       "hours": [
+        0.05,
+        0.1,
+        0.25
+       ],
+       "wage": [
+        45,
+        50,
+        55
+       ]
+      }
+     ],
+     "expected": [
+      1800.0,
+      5000.0,
+      16500.0,
+      [
+       "hours",
+       "cases",
+       "wage"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one number",
+     "args": [
+      {
+       "a": [
+        1,
+        2,
+        3
+       ]
+      }
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      [
+       "a"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      {
+       "b": [
+        1,
+        2,
+        3
+       ],
+       "a": [
+        1,
+        2,
+        3
+       ]
+      }
+     ],
+     "expected": [
+      1,
+      4,
+      9,
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is certain",
+     "args": [
+      {
+       "x": [
+        5,
+        5,
+        5
+       ],
+       "y": [
+        0,
+        1,
+        2
+       ]
+      }
+     ],
+     "expected": [
+      0,
+      5,
+      10,
+      [
+       "y",
+       "x"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the product of the likely values in the example?",
+    "For `hours`, which two products do you compare?",
+    "Which values do all other numbers have in the meantime?"
+   ],
+   "followups": [
+    "`hours` matters most. What do you do with this knowledge before you build anything?"
+   ],
+   "related": [],
+   "of": "with-all-the-mistakes",
+   "stage": "interview"
+  },
+  {
+   "id": "a-number-people-remember",
+   "type": "code",
+   "title": "A number people remember",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Turn a number into one that people remember. Round it to its **two** first digits. Then write it like this:\n\n- from one billion: `\"1.2 billion\"`\n- from one million: `\"3.5 million\"`, or `\"12 million\"`\n- from one thousand: `\"45,000\"`, with a comma\n- smaller numbers as they are: `\"870\"`, `\"4.6\"`, `\"0.052\"`\n\nLeave out zeros behind the point that aren't needed: `\"2 million\"`, and not `\"2.0 million\"`. Negative numbers get a minus sign in front. `0` stays `\"0\"`.",
+   "examples": [
+    {
+     "input": "number = 1234567.89",
+     "output": "'1.2 million'",
+     "note": null
+    },
+    {
+     "input": "number = 999600",
+     "output": "'1 million'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Numbers other than 0 are at least 0.001 in size"
+   ],
+   "starter": "def about(number: float) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "about"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "more than a million",
+     "args": [
+      1234567.89
+     ],
+     "expected": "1.2 million",
+     "sample": true
+    },
+    {
+     "name": "it moves up",
+     "args": [
+      999600
+     ],
+     "expected": "1 million",
+     "sample": true
+    },
+    {
+     "name": "thousands",
+     "args": [
+      45210
+     ],
+     "expected": "45,000",
+     "sample": false
+    },
+    {
+     "name": "small",
+     "args": [
+      4.5678
+     ],
+     "expected": "4.6",
+     "sample": false
+    },
+    {
+     "name": "very small",
+     "args": [
+      0.05218
+     ],
+     "expected": "0.052",
+     "sample": false
+    },
+    {
+     "name": "negative",
+     "args": [
+      -86.7
+     ],
+     "expected": "-87",
+     "sample": false
+    },
+    {
+     "name": "billions",
+     "args": [
+      25300000000
+     ],
+     "expected": "25 billion",
+     "sample": false
+    },
+    {
+     "name": "zero",
+     "args": [
+      0
+     ],
+     "expected": "0",
+     "sample": false
+    },
+    {
+     "name": "exactly two million",
+     "args": [
+      2000000
+     ],
+     "expected": "2 million",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the two first digits in the example, and what comes after them?",
+    "What happens to 999,600 when you round it?",
+    "Do you have to round first, or choose the unit first?"
+   ],
+   "followups": [
+    "When would two digits be too few?"
+   ],
+   "related": [],
+   "of": "say-it-plainly",
+   "stage": "interview"
+  },
+  {
+   "id": "what-comes-first",
+   "type": "code",
+   "title": "What comes first?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You'll do all projects, but one after the other. Each one is `[name, weeks, benefit per week once it's finished]`. As long as a project isn't finished, you lose its benefit every week.\n\nIn which order do you lose the least? If two have the same benefit for each week of work, go by the alphabet.\n\nReturn `[names in order, everything that's lost]`. For each project, the loss is its benefit times the number of weeks until it's finished.",
+   "examples": [
+    {
+     "input": "projects = [['big', 10, 20], ['small', 1, 5], ['middle', 4, 10]]",
+     "output": "[['small', 'middle', 'big'], 355]",
+     "note": null
+    },
+    {
+     "input": "projects = [['b', 2, 4], ['a', 1, 2]]",
+     "output": "[['a', 'b'], 14]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each project takes at least one week"
+   ],
+   "starter": "def order(projects: list[list]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the small one first",
+     "args": [
+      [
+       [
+        "big",
+        10,
+        20
+       ],
+       [
+        "small",
+        1,
+        5
+       ],
+       [
+        "middle",
+        4,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "small",
+       "middle",
+       "big"
+      ],
+      355
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        "b",
+        2,
+        4
+       ],
+       [
+        "a",
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a",
+       "b"
+      ],
+      14
+     ],
+     "sample": true
+    },
+    {
+     "name": "one project",
+     "args": [
+      [
+       [
+        "a",
+        3,
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      21
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [
+      [],
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a large one can come first",
+     "args": [
+      [
+       [
+        "x",
+        5,
+        100
+       ],
+       [
+        "y",
+        1,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "x",
+       "y"
+      ],
+      560
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you lose in the example if you begin with `big`?",
+    "Take only two projects. When is it better to swap them?",
+    "What does one week of work on each project bring?"
+   ],
+   "followups": [
+    "Why do people often begin with the largest project all the same?"
+   ],
+   "related": [],
+   "of": "the-best-use-of-the-budget",
+   "stage": "interview"
+  }
+ ]
+}

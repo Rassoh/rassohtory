@@ -11,7 +11,7 @@ import sys
 import traceback
 import types
 
-from aegis.clock import set_clock, watch
+from aegis.clock import set_clock, watch, with_room
 
 PRINT_LIMIT = 20_000  # characters of print() output to keep
 
@@ -189,4 +189,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with_room(main)

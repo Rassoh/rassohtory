@@ -23,7 +23,7 @@ from pathlib import Path
 
 from aegis import clients, crosses, deals, desk, league, maker, options
 from aegis._player_worker import CappedOutput, PlayerProblem, line_in, load_function
-from aegis.clock import set_clock, watch
+from aegis.clock import set_clock, watch, with_room
 from aegis.scripted import Scripted
 
 SHOW_LIMIT = 400
@@ -651,4 +651,4 @@ def trade_markets(request, reply):
 
 
 if __name__ == "__main__":
-    main()
+    with_room(main)

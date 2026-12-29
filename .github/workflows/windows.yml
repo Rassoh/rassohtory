@@ -14,20 +14,30 @@ jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.15"]
+    env:
+      PY_PYTHON3: ${{ matrix.python }}      # the one that "py -3" starts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
       - name: Set the game up and open it, as a player would
         run: python tests/open_on_windows.py
+      - name: Find what the window is waiting for
+        if: failure()
+        run: .venv\Scripts\python.exe -X utf8 .github\windows_probe.py
       - name: Run the tests
         if: always()
         run: .venv\Scripts\python.exe -X utf8 -m pytest -q -m "not exercise"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows
+          name: windows-${{ matrix.python }}
           path: |
             logs/app.log
+            logs/threads.txt
             logs/*.png

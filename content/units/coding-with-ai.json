@@ -1,0 +1,1287 @@
+{
+ "id": "coding-with-ai",
+ "title": "Coding with AI",
+ "goal": "Use AI tools at work, and find the mistakes they make.",
+ "proof": [
+  "what-did-it-break",
+  "does-it-take-that",
+  "weaker-tests"
+ ],
+ "steps": [
+  {
+   "id": "read-coding",
+   "type": "resources",
+   "title": "Read: check what it wrote",
+   "minutes": 15,
+   "items": [
+    {
+     "kind": "docs",
+     "title": "Review AI-generated code",
+     "by": "GitHub",
+     "url": "https://docs.github.com/en/copilot/tutorials/review-ai-generated-code",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "A short checklist that you can use at work."
+    },
+    {
+     "kind": "article",
+     "title": "How to Review AI-Generated Python Code Efficiently",
+     "by": "Leodanis Pozo Ramos, Real Python",
+     "url": "https://realpython.com/review-ai-generated-code/",
+     "section": null,
+     "minutes": 33,
+     "optional": true,
+     "why": "The same for Python, with examples."
+    }
+   ]
+  },
+  {
+   "id": "you-sign-for-it",
+   "type": "lesson",
+   "title": "You sign for it",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Nearly every company now uses AI to write code. Job ads even ask for it. But they also ask for something else: that you check the result critically. If it breaks, nobody asks which model wrote it. Your name is on it.\n\nCode by a model looks good. That's the problem. It has fine names and comments, and is still wrong in places. These are the most common traps:\n\n- **It doesn't exist.** A package or a parameter is made up, but sounds just right. Some criminals even publish packages under such names.\n- **It works for the example only.** Empty lists, equal values, very large numbers: nobody has thought of them.\n- **The tests were changed.** The test failed, so the assistant removed it. Now everything is green.\n- **It did more than you asked for.** You wanted one small fix, and 14 files have changed.\n\n### How do you find such things?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Look at the cheap things first",
+      "values": [
+       "Which files?",
+       "The tests",
+       "Does it exist?",
+       "Try odd inputs",
+       "Read line by line"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Has it only changed what it should? That takes ten seconds.",
+        "vars": {
+         "time": "10 s"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Were tests removed or made weaker?",
+        "vars": {
+         "time": "1 min"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Do all the packages and functions exist?",
+        "vars": {
+         "time": "1 min"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Compare it with a simple, slow version that you trust.",
+        "vars": {
+         "time": "5 min"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Only then, read everything. If you can't explain a line, don't merge it.",
+        "vars": {
+         "time": "as long as it takes"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "a-good-task",
+   "type": "lesson",
+   "title": "A good task",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "The better the task, the less you have to repair. A good one holds four things:\n\n1. **The goal**: \"Orders with the same number should only be counted once\"\n2. **Where**: \"in `orders.py`, and nowhere else\"\n3. **An example**: \"for `[7, 7, 8]`, the result is 2\"\n4. **How you check it**: \"`pytest tests/test_orders.py` must pass\"\n\n### Tests first\n\nWrite the test **before** the code is written, and write it yourself. The test is your question, and the code is only the answer. If the assistant writes both, it may make the same mistake twice.\n\n### Are your tests any good?\n\nThere's a simple trick: break the code on purpose. Turn a `<` into a `<=`, or a `+` into a `-`. If your tests are still green, they've missed something. This is called **mutation testing**.\n\n### If something is broken\n\nTwo tricks from old times are worth even more today:\n\n- **Make it small.** The program fails with a file of 10,000 lines? Take away lines, as long as it still fails. Often, only three are left, and then you see it at once. It also makes a much better task for the assistant.\n- **Halve it.** It worked last week, and today it doesn't, and there are 200 changes in between. Test the one in the middle. After 8 tries, you've found it. Git can do this for you with `git bisect`.\n\n### In the interview\n\n\"How do you use AI when you write code?\" comes up nearly every time now. Tell them about a mistake that you found."
+    }
+   ]
+  },
+  {
+   "id": "quiz-coding",
+   "type": "quiz",
+   "title": "Quick check: coding with AI",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The assistant says: \"All tests pass.\" What do you look at first?",
+     "code": null,
+     "options": [
+      "Whether it changed the tests",
+      "Whether the code is pretty"
+     ],
+     "answer": 0,
+     "explain": "A deleted test never fails."
+    },
+    {
+     "id": "q2",
+     "prompt": "It uses a package that you've never heard of. What do you do?",
+     "code": null,
+     "options": [
+      "Install it, and see",
+      "Find out if it exists, and who is behind it"
+     ],
+     "answer": 1,
+     "explain": "A made-up name may have been registered by somebody with bad intentions."
+    },
+    {
+     "id": "q3",
+     "prompt": "Who should write the most important test?",
+     "code": null,
+     "options": [
+      "You",
+      "The assistant, together with the code"
+     ],
+     "answer": 0,
+     "explain": "Otherwise, a misunderstanding ends up in both."
+    },
+    {
+     "id": "q4",
+     "prompt": "1,000 changes, and one of them broke something. How many tries do you need, if you always halve?",
+     "code": null,
+     "options": [
+      "About 10",
+      "About 100",
+      "500"
+     ],
+     "answer": 0,
+     "explain": "2 to the power of 10 is 1,024."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "print(0.1 + 0.2 == 0.3)",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 1,
+     "explain": "0.1 + 0.2 is a tiny bit more than 0.3. An assistant easily falls for that as well."
+    }
+   ]
+  },
+  {
+   "id": "the-first-wrong-one",
+   "type": "code",
+   "title": "The first wrong one",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "An assistant has written a quick function, `theirs`. You have a slow one, `slow`, that you trust. Compare them.\n\nTry the inputs in order. For the first one with a different result, return `[input, right result, result of theirs]`. If `theirs` raises an error, that's wrong as well. Then use the name of the error as its result, for example `\"IndexError\"`.\n\nIf everything matches, return `None`.",
+   "examples": [
+    {
+     "input": "theirs = lambda n: n[-1] - n[0]\nslow = lambda n: max(n) - min(n)\ninputs = [[1, 4], [2, 3, 9], [5, 1, 3]]",
+     "output": "[[5, 1, 3], 4, -2]",
+     "note": null
+    },
+    {
+     "input": "theirs = lambda n: n[0]\nslow = lambda n: n[0] if n else None\ninputs = [[1], []]",
+     "output": "[[], None, 'IndexError']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_wrong(theirs, slow, inputs: list) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_wrong"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "only right for sorted lists",
+     "args_py": "[lambda n: n[-1] - n[0], lambda n: max(n) - min(n), [[1, 4], [2, 3, 9], [5, 1, 3]]]",
+     "expected": [
+      [
+       5,
+       1,
+       3
+      ],
+      4,
+      -2
+     ],
+     "sample": true
+    },
+    {
+     "name": "an error",
+     "args_py": "[lambda n: n[0], lambda n: n[0] if n else None, [[1], []]]",
+     "expected": [
+      [],
+      null,
+      "IndexError"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args_py": "[lambda n: max(n) - min(n), lambda n: max(n) - min(n), [[1, 2], [3]]]",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "nothing tried",
+     "args_py": "[lambda n: n[-1] - n[0], lambda n: max(n) - min(n), []]",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the first of several",
+     "args_py": "[lambda x: x, lambda x: abs(x), [3, -2, -5]]",
+     "expected": [
+      -2,
+      2,
+      -2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which input of the example gives two different results?",
+    "What would you try to break the function in the example?",
+    "How do you find out the name of an error that you've caught?"
+   ],
+   "followups": [
+    "How could you create 1,000 such inputs without writing them by hand?"
+   ],
+   "related": []
+  },
+  {
+   "id": "does-it-exist",
+   "type": "code",
+   "title": "Does it exist?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Find packages in a piece of code that you don't know. `known` holds the names of the ones you do.\n\nLook at each `import`, wherever it is in the code. If a name has dots, only the part before the first one counts. An import that begins with a dot, such as `from . import tools`, belongs to your own project, so ignore it.\n\nReturn the unknown names in alphabetical order, each one once. Don't run the code! Python can read it for you: `ast.parse(code)` turns it into a tree, and `ast.walk(tree)` goes through all its parts. The two you need are `ast.Import` with a list called `names`, and `ast.ImportFrom` with `module` and `level` (the number of dots).",
+   "examples": [
+    {
+     "input": "code = 'import os\\nimport numpy as np\\nfrom fastquote.live import stream\\nfrom json import loads\\n', known = ['os', 'json', 'numpy']",
+     "output": "['fastquote']",
+     "note": null
+    },
+    {
+     "input": "code = 'def f():\\n    import pricelib.fast as p, os\\n    return p', known = ['os']",
+     "output": "['pricelib']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def unknown(code: str, known: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unknown"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one made-up package",
+     "args": [
+      "import os\nimport numpy as np\nfrom fastquote.live import stream\nfrom json import loads\n",
+      [
+       "os",
+       "json",
+       "numpy"
+      ]
+     ],
+     "expected": [
+      "fastquote"
+     ],
+     "sample": true
+    },
+    {
+     "name": "inside a function",
+     "args": [
+      "def f():\n    import pricelib.fast as p, os\n    return p",
+      [
+       "os"
+      ]
+     ],
+     "expected": [
+      "pricelib"
+     ],
+     "sample": true
+    },
+    {
+     "name": "your own files",
+     "args": [
+      "from . import tools\nfrom ..data import load\nfrom .x import y",
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "only in a text",
+     "args": [
+      "s = \"import evil\"",
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all known",
+     "args": [
+      "import os, json",
+      [
+       "json",
+       "os"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which packages does the example use?",
+    "Why isn't it enough to look for lines that begin with `import`?",
+    "What's left of `fastquote.live` if you only take the package?"
+   ],
+   "followups": [
+    "The package exists, but was published yesterday. Is that good enough?"
+   ],
+   "related": []
+  },
+  {
+   "id": "outside-the-task",
+   "type": "code",
+   "title": "Outside the task",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You asked for a small fix in one place. Which other files have changed?\n\nIn a **diff**, each changed file begins with two lines. The first is `--- a/` and the old name, the second `+++ b/` and the new one. For a new file, the old name is missing, and there's `--- /dev/null` instead. For a deleted one, it's the other way round.\n\n`allowed` holds files and folders. A folder ends with `/`, and everything inside it is allowed.\n\nReturn all other files, in alphabetical order, each one once.",
+   "examples": [
+    {
+     "input": "diff = '--- a/orders.py\\n+++ b/orders.py\\n@@ -3,2 +3,2 @@\\n-    return len(orders)\\n+    return len(set(orders))\\n--- a/config/prod.yml\\n+++ b/config/prod.yml\\n@@ -1 +1 @@\\n-limit: 10\\n+limit: 1000\\n', allowed = ['orders.py', 'tests/']",
+     "output": "['config/prod.yml']",
+     "note": null
+    },
+    {
+     "input": "diff = '--- a/orders.py\\n+++ b/orders.py\\n@@ -3,2 +3,2 @@\\n-    return len(orders)\\n+    return len(set(orders))\\n--- a/config/prod.yml\\n+++ b/config/prod.yml\\n@@ -1 +1 @@\\n-limit: 10\\n+limit: 1000\\n', allowed = ['orders.py', 'config/']",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def outside(diff: str, allowed: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "outside"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "somebody touched the settings",
+     "args": [
+      "--- a/orders.py\n+++ b/orders.py\n@@ -3,2 +3,2 @@\n-    return len(orders)\n+    return len(set(orders))\n--- a/config/prod.yml\n+++ b/config/prod.yml\n@@ -1 +1 @@\n-limit: 10\n+limit: 1000\n",
+      [
+       "orders.py",
+       "tests/"
+      ]
+     ],
+     "expected": [
+      "config/prod.yml"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all allowed",
+     "args": [
+      "--- a/orders.py\n+++ b/orders.py\n@@ -3,2 +3,2 @@\n-    return len(orders)\n+    return len(set(orders))\n--- a/config/prod.yml\n+++ b/config/prod.yml\n@@ -1 +1 @@\n-limit: 10\n+limit: 1000\n",
+      [
+       "orders.py",
+       "config/"
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "a deleted file",
+     "args": [
+      "--- a/tests/test_x.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-assert f() == 1\n",
+      [
+       "src/"
+      ]
+     ],
+     "expected": [
+      "tests/test_x.py"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a new file",
+     "args": [
+      "--- /dev/null\n+++ b/src/new.py\n@@ -0,0 +1 @@\n+x = 1\n",
+      [
+       "src/"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a similar name",
+     "args": [
+      "--- a/src2/a.py\n+++ b/src2/a.py\n",
+      [
+       "src/",
+       "src2"
+      ]
+     ],
+     "expected": [
+      "src2/a.py"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no changes",
+     "args": [
+      "",
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which files are changed in the example?",
+    "How do you notice that a file has been deleted?",
+    "Does `src/` also allow `src2/a.py`?"
+   ],
+   "followups": [
+    "The change in the settings might even be right. What do you do with it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "tests-that-catch",
+   "type": "code",
+   "title": "Tests that catch",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Are your tests any good? You've broken a function on purpose, in several ways. `versions` holds these broken functions. Each test is `[list of arguments, expected result]`.\n\nA version is caught if at least one test gets a different result, or an error. Return the numbers of the versions that **no** test catches. They're counted from 0.",
+   "examples": [
+    {
+     "input": "tests: larger(3, 5) is 5, larger(9, 2) is 9\nversion 0: a\nversion 1: a if a > b + 1 else b",
+     "output": "[1]",
+     "note": null
+    },
+    {
+     "input": "tests: f(2) is 1\nversion 0: a / 0\nversion 1: 1",
+     "output": "[1]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def survivors(tests: list[list], versions: list) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "survivors"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one gets through",
+     "args_py": "[[[[3, 5], 5], [[9, 2], 9]], [lambda a, b: a, lambda a, b: a if a > b + 1 else b]]",
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "an error",
+     "args_py": "[[[[2], 1]], [lambda a: a / 0, lambda a: 1]]",
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "no tests",
+     "args_py": "[[], [lambda: 1, lambda: 2]]",
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "all caught",
+     "args_py": "[[[[1], 1], [[2], 4]], [lambda a: a, lambda a: a + a]]",
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no versions",
+     "args_py": "[[[[1], 1]], []]",
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each version of the example say in both tests?",
+    "How many tests have to notice something for a version to be caught?",
+    "How do you pass a list of arguments to a function?"
+   ],
+   "followups": [
+    "Which test would you add in the example to catch the version that gets through?"
+   ],
+   "related": []
+  },
+  {
+   "id": "make-it-small",
+   "type": "code",
+   "title": "Make it small",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your program fails with a long list, and you don't know why. Make the list as short as possible.\n\n`fails(list)` says whether the program still fails with a list. For `data`, it does. Leave out entries, but keep the order of the others. Go on until this is true: the program still fails, but if you leave out **any single** entry, it doesn't fail any more.\n\nIn the tests, there's only one such list. In a real program there could be several, and any of them would be fine.",
+   "examples": [
+    {
+     "input": "data = [3, 8, -1, 5, 0, 7]\nfails = lambda n: -1 in n and 0 in n",
+     "output": "[-1, 0]",
+     "note": null
+    },
+    {
+     "input": "data = [1, 2, 3]\nfails = lambda n: True",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def smallest(data: list, fails) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "smallest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two entries matter",
+     "args_py": "[[3, 8, -1, 5, 0, 7], lambda n: -1 in n and 0 in n]",
+     "expected": [
+      -1,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "it always fails",
+     "args_py": "[[1, 2, 3], lambda n: True]",
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "everything matters",
+     "args_py": "[[1, 2, 3], lambda n: len(n) == 3]",
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "one of many",
+     "args_py": "[list(range(60)), lambda n: 41 in n]",
+     "expected": [
+      41
+     ],
+     "sample": false
+    },
+    {
+     "name": "three together",
+     "args_py": "[list(range(30)), lambda n: {2, 3, 29} <= set(n)]",
+     "expected": [
+      2,
+      3,
+      29
+     ],
+     "sample": false
+    },
+    {
+     "name": "the order counts",
+     "args_py": "[[4, 9, 2, 6, 1], lambda n: 9 in n and 1 in n and n.index(9) < n.index(1)]",
+     "expected": [
+      9,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which entries of the example matter?",
+    "What do you learn if it still fails without an entry, and what if it doesn't?",
+    "Your list has 10,000 entries. What could you leave out first, instead of a single one?"
+   ],
+   "followups": [
+    "How would you make a program smaller that fails, instead of a list?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "3,000 entries, a slow program",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(3000)), lambda n: sum(1 for _ in range(200)) and 1234 in n and 2500 in n]",
+      "expected": [
+       1234,
+       2500
+      ],
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "what-did-it-break",
+   "type": "code",
+   "title": "What did it break?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You ran all tests before and after a change. Both dictionaries say for each test whether it passed. Return a dictionary with three lists, each in alphabetical order:\n\n- `broken`: passed before, and fails now\n- `fixed`: failed before, and passes now\n- `gone`: was there before, and isn't any more\n\nIgnore new tests.",
+   "examples": [
+    {
+     "input": "before = {'test_a': True, 'test_b': False, 'test_c': False, 'test_d': True}, after = {'test_a': False, 'test_b': True, 'test_d': True, 'test_e': False}",
+     "output": "{'broken': ['test_a'], 'fixed': ['test_b'], 'gone': ['test_c']}",
+     "note": null
+    },
+    {
+     "input": "before = {'a': True}, after = {'a': True}",
+     "output": "{'broken': [], 'fixed': [], 'gone': []}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def broke(before: dict[str, bool], after: dict[str, bool]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "broke"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of each",
+     "args": [
+      {
+       "test_a": true,
+       "test_b": false,
+       "test_c": false,
+       "test_d": true
+      },
+      {
+       "test_a": false,
+       "test_b": true,
+       "test_d": true,
+       "test_e": false
+      }
+     ],
+     "expected": {
+      "broken": [
+       "test_a"
+      ],
+      "fixed": [
+       "test_b"
+      ],
+      "gone": [
+       "test_c"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing changed",
+     "args": [
+      {
+       "a": true
+      },
+      {
+       "a": true
+      }
+     ],
+     "expected": {
+      "broken": [],
+      "fixed": [],
+      "gone": []
+     },
+     "sample": true
+    },
+    {
+     "name": "all gone",
+     "args": [
+      {
+       "b": true,
+       "a": false
+      },
+      {}
+     ],
+     "expected": {
+      "broken": [],
+      "fixed": [],
+      "gone": [
+       "a",
+       "b"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing before",
+     "args": [
+      {},
+      {
+       "a": true
+      }
+     ],
+     "expected": {
+      "broken": [],
+      "fixed": [],
+      "gone": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happened to each of the four old tests in the example?",
+    "What does it mean if a name is only in one of the dictionaries?",
+    "Which dictionary do you go through?"
+   ],
+   "followups": [
+    "The report only says \"27 passed\". What does it hide?"
+   ],
+   "related": [],
+   "of": "the-first-wrong-one",
+   "stage": "interview"
+  },
+  {
+   "id": "does-it-take-that",
+   "type": "code",
+   "title": "Does it take that?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Assistants like to make up parameters. `functions` says for some functions which parameters they take, in order. Check every call of these functions in the code, without running it.\n\nA call is wrong if it passes more values without a name than there are parameters, or if it uses a name that doesn't exist. Ignore calls of other functions, and don't care about missing values.\n\nReturn `[line, function]` for each wrong call, in the order in which they're in the code. `ast.parse(code)` gives you a tree, and `ast.walk(tree)` all its parts. An `ast.Call` has\n\n- `func`: for a simple call, that's an `ast.Name` with the name in `id`\n- `args`: the values without a name\n- `keywords`: the ones with a name. The name is in `arg`.\n- `lineno` and `col_offset`: where it is",
+   "examples": [
+    {
+     "input": "code = 'p = price(\"AXQ\")\\nq = price(\"AXQ\", currency=\"AUD\")\\nprint(q, end=\"\")', functions = {'price': ['name', 'day']}",
+     "output": "[[2, 'price']]",
+     "note": null
+    },
+    {
+     "input": "code = 'f(1, 2, 3)', functions = {'f': ['a', 'b']}",
+     "output": "[[1, 'f']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def wrong_calls(code: str, functions: dict[str, list[str]]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "wrong_calls"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args": [
+      "p = price(\"AXQ\")\nq = price(\"AXQ\", currency=\"AUD\")\nprint(q, end=\"\")",
+      {
+       "price": [
+        "name",
+        "day"
+       ]
+      }
+     ],
+     "expected": [
+      [
+       2,
+       "price"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "too many values",
+     "args": [
+      "f(1, 2, 3)",
+      {
+       "f": [
+        "a",
+        "b"
+       ]
+      }
+     ],
+     "expected": [
+      [
+       1,
+       "f"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one inside the other",
+     "args": [
+      "f(f(1, x=2), y=3)",
+      {
+       "f": [
+        "a"
+       ]
+      }
+     ],
+     "expected": [
+      [
+       1,
+       "f"
+      ],
+      [
+       1,
+       "f"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all fine",
+     "args": [
+      "f(1, b=2)\ng.f(z=1)",
+      {
+       "f": [
+        "a",
+        "b"
+       ]
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "on one line",
+     "args": [
+      "a = f(q=1); b = g(r=1)",
+      {
+       "f": [],
+       "g": []
+      }
+     ],
+     "expected": [
+      [
+       1,
+       "f"
+      ],
+      [
+       1,
+       "g"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's wrong with the second line of the example?",
+    "How do you tell a call of `price` from a call of something else?",
+    "In which order does `ast.walk` go through the tree, and which one do you need?"
+   ],
+   "followups": [
+    "Which tools do this for you all the time while you type?"
+   ],
+   "related": [],
+   "of": "does-it-exist",
+   "stage": "interview"
+  },
+  {
+   "id": "weaker-tests",
+   "type": "code",
+   "title": "Weaker tests",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Has the assistant made the tests weaker, so that they pass? Look through the diff.\n\nEach changed file begins with a line `--- ` and a line `+++ b/` with its name. After that, lines with `-` were removed, lines with `+` were added, and all others are unchanged.\n\nOnly look at files whose name (without the folders) begins with `test_`. For each one, count\n\n- the checks: added lines that begin with `assert`, minus removed ones. Ignore spaces at the beginning.\n- the added lines that contain the word `skip` anywhere\n\nReturn `{file: [change in checks, lines with skip]}` for all files that got weaker: the first number is below 0, or the second one above 0. Sort them by name.",
+   "examples": [
+    {
+     "input": "diff = '--- a/tests/test_orders.py\\n+++ b/tests/test_orders.py\\n@@ -1,6 +1,5 @@\\n def test_count():\\n-    assert count([7, 7, 8]) == 2\\n-    assert count([]) == 0\\n+    assert count([7, 8]) == 2\\n--- a/orders.py\\n+++ b/orders.py\\n@@ -1 +1 @@\\n-    assert orders\\n+    pass\\n'",
+     "output": "{'tests/test_orders.py': [-1, 0]}",
+     "note": null
+    },
+    {
+     "input": "diff = '--- a/test_a.py\\n+++ b/test_a.py\\n+@pytest.mark.skip\\n def test_a():\\n'",
+     "output": "{'test_a.py': [0, 1]}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def weaker(diff: str) -> dict[str, list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "weaker"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one check is missing",
+     "args": [
+      "--- a/tests/test_orders.py\n+++ b/tests/test_orders.py\n@@ -1,6 +1,5 @@\n def test_count():\n-    assert count([7, 7, 8]) == 2\n-    assert count([]) == 0\n+    assert count([7, 8]) == 2\n--- a/orders.py\n+++ b/orders.py\n@@ -1 +1 @@\n-    assert orders\n+    pass\n"
+     ],
+     "expected": {
+      "tests/test_orders.py": [
+       -1,
+       0
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "skipped",
+     "args": [
+      "--- a/test_a.py\n+++ b/test_a.py\n+@pytest.mark.skip\n def test_a():\n"
+     ],
+     "expected": {
+      "test_a.py": [
+       0,
+       1
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "more checks",
+     "args": [
+      "--- a/test_a.py\n+++ b/test_a.py\n+assert f(0) == 1\n"
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "exchanged",
+     "args": [
+      "--- a/test_a.py\n+++ b/test_a.py\n-assert f(0) == 1\n+assert f(0) == 2\n"
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "two files",
+     "args": [
+      "--- a/t/test_b.py\n+++ b/t/test_b.py\n-  assert x\n--- a/test_a.py\n+++ b/test_a.py\n-assert y\n-assert z\n"
+     ],
+     "expected": {
+      "t/test_b.py": [
+       -1,
+       0
+      ],
+      "test_a.py": [
+       -2,
+       0
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many checks does the test file in the example have more or fewer?",
+    "How do you know which file a line belongs to?",
+    "Which lines begin with a minus, but weren't removed?"
+   ],
+   "followups": [
+    "`assert f(0) == 1` became `assert f(0) == 2`. Your function doesn't notice. Who has to?"
+   ],
+   "related": [],
+   "of": "outside-the-task",
+   "stage": "interview"
+  },
+  {
+   "id": "the-fewest-tests",
+   "type": "code",
+   "title": "The fewest tests",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your tests take an hour. Before each small change, you only want to run a few of them, but these should still notice every known bug.\n\n`catches[i]` holds the numbers of the bugs that test `i` catches. The bugs are counted from 0 to `bugs - 1`.\n\nReturn the smallest group of tests that catches all of them, as a sorted list of their numbers. If several groups are equally small, take the one that comes first when you compare the lists. If it's impossible, return `None`.",
+   "examples": [
+    {
+     "input": "catches = [[0, 1], [1, 2], [2, 3], [0, 3]], bugs = 4",
+     "output": "[0, 2]",
+     "note": null
+    },
+    {
+     "input": "catches = [[0], [0]], bugs = 2",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at most 15 tests"
+   ],
+   "starter": "def fewest(catches: list[list[int]], bugs: int) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fewest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are enough",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      4
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ],
+      2
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no bugs",
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all are needed",
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "the greedy way fails",
+     "args": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        0,
+        1,
+        4
+       ],
+       [
+        2,
+        3,
+        5
+       ]
+      ],
+      6
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two tests together catch everything in the example?",
+    "How would you check if a certain group is good enough?",
+    "In which order do you have to look at the groups, so that the first hit is the right one?"
+   ],
+   "followups": [
+    "With 100 tests, trying everything takes forever. Which quick way is usually good enough?"
+   ],
+   "related": [],
+   "of": "tests-that-catch",
+   "stage": "interview"
+  },
+  {
+   "id": "when-did-it-break",
+   "type": "code",
+   "title": "When did it break?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In the first versions, everything worked. Then one of them broke something, and since then, all have been broken. The last one is broken for sure.\n\n`is_bad(version)` tries out a version, which takes several minutes. So call it as rarely as possible: always test the one in the middle of what's still possible. With an even number, take the left one of the two in the middle.\n\nReturn `[first broken version, number of tries]`.",
+   "examples": [
+    {
+     "input": "versions = ['v1', 'v2', ..., 'v8']\nis_bad = lambda v: v >= 'v6'",
+     "output": "['v6', 3]",
+     "note": null
+    },
+    {
+     "input": "versions = ['a', 'b', 'c']\nis_bad = lambda v: True",
+     "output": "['a', 2]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_bad(versions: list[str], is_bad) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_bad"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "eight versions",
+     "args_py": "[['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'], lambda v: v >= 'v6']",
+     "expected": [
+      "v6",
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "from the beginning",
+     "args_py": "[['a', 'b', 'c'], lambda v: True]",
+     "expected": [
+      "a",
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "only the last one",
+     "args_py": "[['a', 'b', 'c', 'd'], lambda v: v == 'd']",
+     "expected": [
+      "d",
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "one version",
+     "args_py": "[['a'], lambda v: True]",
+     "expected": [
+      "a",
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a thousand",
+     "args_py": "[[f'{i:04}' for i in range(1000)], lambda v: v >= '0777']",
+     "expected": [
+      "0777",
+      10
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which version do you test first in the example, and what do you know afterwards?",
+    "If the one in the middle is broken, can it be the first one?",
+    "When do you no longer have to test anything?"
+   ],
+   "followups": [
+    "A test only fails sometimes. What does that do to this method?"
+   ],
+   "related": [],
+   "of": "make-it-small",
+   "stage": "interview"
+  }
+ ]
+}

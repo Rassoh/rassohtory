@@ -1006,6 +1006,21 @@ def test_the_best_price_in_the_street_gets_the_customer(monkeypatch):
     assert result["profit"] == 2 and result["rivals"] == {"near": 102 - 105, "full": 0}
 
 
+def test_the_best_bid_is_always_below_the_best_ask():
+    slow, fast = maker.Stand(None, 6), maker.Stand(None, 1)
+    slow.bid, slow.ask, fast.bid, fast.ask = 99, 105, 90, 96      # the price fell, and slow hasn't noticed
+    assert maker.best_on_show(0, stall([94]), [slow, fast]) == (90, 96)
+    slow.bid, slow.ask, fast.bid, fast.ask = 90, 96, 99, 105      # and here it rose
+    assert maker.best_on_show(0, stall([101]), [slow, fast]) == (99, 105)
+    slow.bid, slow.ask, fast.bid, fast.ask = 100, None, None, 100
+    assert maker.best_on_show(0, stall([100]), [slow, fast]) in [(95, 100), (100, 105)]
+    for day in ("quiet", "news", "storm"):
+        for seed in range(10):
+            market = maker.make_market(seed, "AXQ", day, busy=True)
+            result = maker.run(market, lambda tick, position, bid, ask: (bid - 1, ask + 1), delay=5, rivals=list(maker.RIVALS))
+            assert all(bid < ask for bid, ask in zip(*result["others"]))
+
+
 def test_reaching_across_trades_with_the_firm_that_shows_the_price(monkeypatch):
     monkeypatch.setattr(maker, "RIVALS", {"near": {"delay": 0, "most": 10}})
     monkeypatch.setattr(maker, "rival_quotes", lambda market, name: lambda tick, position, bid, ask: (98, 102) if tick == 0 else (None, None))

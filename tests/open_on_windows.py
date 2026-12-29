@@ -3,9 +3,11 @@
     python tests/open_on_windows.py
 
 Not part of the normal tests, because it needs Windows, a screen and the internet. It
-leaves pictures of the screen in logs/.
+leaves pictures of the screen in logs/, and prints them too, as base64, for whoever can
+only read what it printed.
 """
 
+import base64
 import ctypes
 import os
 import subprocess
@@ -16,8 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
+os.environ["AEGIS_TRACE"] = "10"      # the window's process writes down what it's doing every 10 s
 
-from aegis import launch  # noqa: E402
+from aegis import launch, window  # noqa: E402
 
 user32 = ctypes.windll.user32
 user32.FindWindowW.restype = ctypes.c_void_p
@@ -27,7 +30,9 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $all = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $picture = New-Object System.Drawing.Bitmap $all.Width, $all.Height
 [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($all.Location, [System.Drawing.Point]::Empty, $all.Size)
-$picture.Save("{}")
+$picture.Save("{}.png")
+$small = New-Object System.Drawing.Bitmap $picture, 960, ([int](960 * $all.Height / $all.Width))
+$small.Save("{}.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
 """
 
 
@@ -40,16 +45,24 @@ def step(name, done, seconds=60):
             return found
         time.sleep(0.5)
     picture("failed")
-    print(f"FAILED {name}\n\n{log()}", flush=True)
+    print(f"FAILED {name}\n\n{log()}\n\nWhat the threads were doing:\n{read(window.TRACE)[-6000:]}", flush=True)
     sys.exit(1)
 
 
+def read(path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.exists() else f"there is no {path.name}"
+
+
 def log() -> str:
-    return launch.LOG.read_text(encoding="utf-8", errors="replace") if launch.LOG.exists() else "no log"
+    return read(launch.LOG)
 
 
 def picture(name):
-    subprocess.run(["powershell", "-NoProfile", "-Command", PICTURE.replace("{}", str(ROOT / "logs" / f"{name}.png"))])
+    path = ROOT / "logs" / name
+    subprocess.run(["powershell", "-NoProfile", "-Command", PICTURE.replace("{}", str(path))])
+    small = path.with_suffix(".jpg")
+    if small.exists():
+        print(f"BEGIN PICTURE {name}\n{base64.encodebytes(small.read_bytes()).decode()}END PICTURE", flush=True)
 
 
 def open_game():
@@ -58,25 +71,34 @@ def open_game():
     print(f"the starter was done after {time.monotonic() - start:.1f} s", flush=True)
 
 
+def close_window():
+    handle = step("there is a window called Aegis Quant", lambda: user32.FindWindowW(None, "Aegis Quant"))
+    user32.PostMessageW(ctypes.c_void_p(handle), WM_CLOSE, 0, 0)
+
+
 def copies():
     return [hello for _port, hello in launch.running_copies()]
 
 
+def left_behind() -> bool:
+    return "pythonw" in subprocess.run(["tasklist", "/fi", "imagename eq pythonw.exe"], capture_output=True, text=True).stdout
+
+
 open_game()
 step("the page shows in the game's own window", lambda: "window: showing" in log())
+step("the page answers", lambda: "window: the page is in" in log(), 20)
 step("one copy is running, with a window", lambda: [hello["window"] for hello in copies()] == [True])
 time.sleep(4)
 picture("open")
 open_game()
 time.sleep(3)
 step("opening it twice still gives one copy", lambda: len(copies()) == 1)
-window = step("the window is called Aegis Quant", lambda: user32.FindWindowW(None, "Aegis Quant"))
-user32.PostMessageW(ctypes.c_void_p(window), WM_CLOSE, 0, 0)
-step("closing the window stops everything", lambda: not copies(), 20)
+close_window()
+step("closing the window stops everything", lambda: not copies() and not left_behind(), 20)
 open_game()
-step("it opens again", lambda: log().count("window: showing") == 2)
-user32.PostMessageW(ctypes.c_void_p(step("with a window", lambda: user32.FindWindowW(None, "Aegis Quant"))), WM_CLOSE, 0, 0)
-step("and closes again", lambda: not copies(), 20)
+step("it opens again", lambda: log().count("window: the page is in") == 2)
+close_window()
+step("and closes again", lambda: not copies() and not left_behind(), 20)
 print(log()[-3000:])
 if "Traceback" in log() or "no taskbar details" in log():
     sys.exit("The log has an error.")

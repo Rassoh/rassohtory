@@ -1,0 +1,1975 @@
+{
+ "id": "ship-it",
+ "title": "Ship it",
+ "goal": "From your computer to the cloud, without surprises.",
+ "proof": [
+  "a-file-full-of-settings",
+  "a-better-order",
+  "does-the-version-fit"
+ ],
+ "steps": [
+  {
+   "id": "read-ship",
+   "type": "resources",
+   "title": "Watch and read: Docker and checks",
+   "minutes": 22,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Docker in 100 Seconds",
+     "by": "Fireship",
+     "url": "https://www.youtube.com/watch?v=Gjnup-PuquQ",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "The idea in two minutes."
+    },
+    {
+     "kind": "docs",
+     "title": "Python language-specific guide",
+     "by": "Docker",
+     "url": "https://docs.docker.com/guides/python/",
+     "section": null,
+     "minutes": 20,
+     "optional": false,
+     "why": "Pack a real Python service, step by step. Do it with your own project later."
+    }
+   ]
+  },
+  {
+   "id": "it-works-on-mine",
+   "type": "lesson",
+   "title": "\"It works on my computer\"",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Your service runs on your computer. On another one, Python is older, a package is missing, and the key for the model isn't there. **Shipping** means that it runs elsewhere just as it does here.\n\n### Settings from outside\n\nSome things are different in each place: the address of the database, the key for the model, which model to use. They don't belong in the code, but in **environment variables**. Each computer sets its own.\n\nOn your own computer, they're usually in a file called `.env`. This file must never get into Git! A key that has been in a public repository once is no longer secret, even if you delete it again. Only a new key helps.\n\n### Everything in one box\n\n**Docker** packs your program together with Python and all packages into an **image**. If you start it, it's called a **container**. It runs the same way everywhere. The recipe is a short file:\n\n```\nFROM python:3.13-slim\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app:app\"]\n```"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "You changed app.py. What has to be done again?",
+      "values": [
+       "FROM",
+       "COPY requirements",
+       "RUN pip install",
+       "COPY . .",
+       "CMD"
+      ],
+      "frames": [
+       {
+        "active": [],
+        "caption": "Docker keeps the result of each step.",
+        "vars": {}
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "These three don't depend on your change. They're taken from the cache.",
+        "vars": {
+         "seconds": 0
+        }
+       },
+       {
+        "active": [
+         3,
+         4
+        ],
+        "caption": "Your code has changed, so this step and all after it are done again.",
+        "vars": {
+         "seconds": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "That's why the packages come before the code. The other way round, each small change would install everything again, which takes minutes."
+    }
+   ]
+  },
+  {
+   "id": "nobody-has-to-remember",
+   "type": "lesson",
+   "title": "Nobody has to remember it",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "### Checks that run by themselves\n\nYou push your code to GitHub, and a computer there runs your tests, looks at the style, and builds the image. That's **continuous integration**, or CI. If something fails, everybody sees a red cross, and the change isn't merged.\n\nIf everything is green, the new version can go live by itself. That's **continuous deployment**, or CD. With agents, one more step is useful: run the evals as well. A change of the prompt is a change of the program.\n\nA small CI for your portfolio takes ten minutes to set up. And anybody who looks at your repository sees the green tick right away.\n\n### Where does it run?\n\nYou rent a computer from a cloud provider. The three large ones are **AWS**, **Azure** and **Google Cloud**. In Australian job ads, you'll mostly see the first two. The names differ, but the building blocks are the same:\n\n| Block | AWS | Azure |\n|---|---|---|\n| a computer that's always on | EC2 | Virtual Machines |\n| only runs when called | Lambda | Functions |\n| runs your container | ECS, App Runner | Container Apps |\n| files | S3 | Blob Storage |\n| secrets | Secrets Manager | Key Vault |\n| models | Bedrock | Foundry |\n\nYou don't have to know them all. Put **one** project online with one of them, and you can talk about it in an interview. Set a spending limit first!\n\n### Which versions?\n\nWrite down exactly which version of each package you use. Otherwise, your service may break next week, although you haven't changed anything."
+    }
+   ]
+  },
+  {
+   "id": "quiz-ship",
+   "type": "quiz",
+   "title": "Quick check: shipping",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A key was pushed to a public repository. What do you do first?",
+     "code": null,
+     "options": [
+      "Delete the file",
+      "Make the key invalid, and create a new one"
+     ],
+     "answer": 1,
+     "explain": "Somebody may already have copied it. Programs search for this all the time."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why do the packages come before the code in a Dockerfile?",
+     "code": null,
+     "options": [
+      "So that they stay in the cache when only the code changes",
+      "Because Python wants it this way"
+     ],
+     "answer": 0,
+     "explain": "Installing them is the slow part."
+    },
+    {
+     "id": "q3",
+     "prompt": "A service is used twice a day. What fits better?",
+     "code": null,
+     "options": [
+      "A computer that's always on",
+      "Something that only runs when it's called"
+     ],
+     "answer": 1,
+     "explain": "Otherwise, you pay for 24 hours of waiting."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "debug = 'false'\nprint('yes' if debug else 'no')",
+     "options": [
+      "yes",
+      "no"
+     ],
+     "answer": 0,
+     "explain": "Every text that isn't empty counts as true, even this one. All settings from outside are text!"
+    }
+   ]
+  },
+  {
+   "id": "read-the-settings",
+   "type": "code",
+   "title": "Read the settings",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`defaults` holds all settings that your program knows, with their usual values. `outside` holds what was set from outside, and there, everything is text.\n\nFor each setting in `defaults`:\n\n- If it isn't in `outside`, use the default. But if the default is `None`, the setting is required, and is missing.\n- Otherwise, use the value from outside, and turn it into the type of the default. For a `bool`, the values `1`, `true` and `yes` mean `True`, in small or capital letters. Everything else is `False`. For an `int`, use `int`. All others stay text.\n\nIgnore what's in `outside`, but not in `defaults`. If something is missing, raise a `ValueError` with the text `missing: ` and all the names in alphabetical order, separated by `\", \"`.",
+   "examples": [
+    {
+     "input": "defaults = {'KEY': None, 'TRIES': 3, 'DEBUG': True}, outside = {'KEY': 'abc', 'TRIES': '5', 'DEBUG': 'false', 'HOME': '/x'}",
+     "output": "{'KEY': 'abc', 'TRIES': 5, 'DEBUG': False}",
+     "note": null
+    },
+    {
+     "input": "defaults = {'MODEL': 'small', 'TRIES': 3}, outside = {}",
+     "output": "{'MODEL': 'small', 'TRIES': 3}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def settings(defaults: dict, outside: dict[str, str]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "settings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three kinds",
+     "args": [
+      {
+       "KEY": null,
+       "TRIES": 3,
+       "DEBUG": true
+      },
+      {
+       "KEY": "abc",
+       "TRIES": "5",
+       "DEBUG": "false",
+       "HOME": "/x"
+      }
+     ],
+     "expected": {
+      "KEY": "abc",
+      "TRIES": 5,
+      "DEBUG": false
+     },
+     "sample": true
+    },
+    {
+     "name": "only defaults",
+     "args": [
+      {
+       "MODEL": "small",
+       "TRIES": 3
+      },
+      {}
+     ],
+     "expected": {
+      "MODEL": "small",
+      "TRIES": 3
+     },
+     "sample": true
+    },
+    {
+     "name": "yes and one",
+     "args": [
+      {
+       "A": false,
+       "B": false,
+       "C": false
+      },
+      {
+       "A": "YES",
+       "B": "1",
+       "C": "on"
+      }
+     ],
+     "expected": {
+      "A": true,
+      "B": true,
+      "C": false
+     },
+     "sample": false
+    },
+    {
+     "name": "required, and a number as text",
+     "args": [
+      {
+       "PORT": null
+      },
+      {
+       "PORT": "80"
+      }
+     ],
+     "expected": {
+      "PORT": "80"
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      {},
+      {
+       "A": "1"
+      }
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "two are missing",
+     "args_py": "[{'B': None, 'A': None, 'C': 1}, {}]",
+     "raises": "ValueError",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which type does each value of the example have in the end?",
+    "What does `bool('false')` give you?",
+    "`True` is also an `int` for Python. In which order do you check?"
+   ],
+   "followups": [
+    "Why should a program stop at the start if a key is missing, and not only when it needs it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-what-has-changed",
+   "type": "code",
+   "title": "Only what has changed",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Docker builds an image step by step. Each step is `[command, files it uses]`. If a step uses a changed file, it has to be done again, and so does **every step after it**. All steps before it come from the cache.\n\nReturn the commands that have to be done again, in order.",
+   "examples": [
+    {
+     "input": "steps = [['FROM python', []], ['COPY requirements.txt', ['requirements.txt']], ['RUN pip install', []], ['COPY code', ['app.py', 'agent.py']], ['RUN tests', []]], changed = ['app.py']",
+     "output": "['COPY code', 'RUN tests']",
+     "note": null
+    },
+    {
+     "input": "steps = [['FROM python', []], ['COPY requirements.txt', ['requirements.txt']], ['RUN pip install', []], ['COPY code', ['app.py', 'agent.py']], ['RUN tests', []]], changed = ['requirements.txt', 'app.py']",
+     "output": "['COPY requirements.txt', 'RUN pip install', 'COPY code', 'RUN tests']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def rebuilt(steps: list[list], changed: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rebuilt"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "only the code",
+     "args": [
+      [
+       [
+        "FROM python",
+        []
+       ],
+       [
+        "COPY requirements.txt",
+        [
+         "requirements.txt"
+        ]
+       ],
+       [
+        "RUN pip install",
+        []
+       ],
+       [
+        "COPY code",
+        [
+         "app.py",
+         "agent.py"
+        ]
+       ],
+       [
+        "RUN tests",
+        []
+       ]
+      ],
+      [
+       "app.py"
+      ]
+     ],
+     "expected": [
+      "COPY code",
+      "RUN tests"
+     ],
+     "sample": true
+    },
+    {
+     "name": "a new package",
+     "args": [
+      [
+       [
+        "FROM python",
+        []
+       ],
+       [
+        "COPY requirements.txt",
+        [
+         "requirements.txt"
+        ]
+       ],
+       [
+        "RUN pip install",
+        []
+       ],
+       [
+        "COPY code",
+        [
+         "app.py",
+         "agent.py"
+        ]
+       ],
+       [
+        "RUN tests",
+        []
+       ]
+      ],
+      [
+       "requirements.txt",
+       "app.py"
+      ]
+     ],
+     "expected": [
+      "COPY requirements.txt",
+      "RUN pip install",
+      "COPY code",
+      "RUN tests"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing that matters",
+     "args": [
+      [
+       [
+        "FROM python",
+        []
+       ],
+       [
+        "COPY requirements.txt",
+        [
+         "requirements.txt"
+        ]
+       ],
+       [
+        "RUN pip install",
+        []
+       ],
+       [
+        "COPY code",
+        [
+         "app.py",
+         "agent.py"
+        ]
+       ],
+       [
+        "RUN tests",
+        []
+       ]
+      ],
+      [
+       "README.md"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nothing changed",
+     "args": [
+      [
+       [
+        "FROM python",
+        []
+       ],
+       [
+        "COPY requirements.txt",
+        [
+         "requirements.txt"
+        ]
+       ],
+       [
+        "RUN pip install",
+        []
+       ],
+       [
+        "COPY code",
+        [
+         "app.py",
+         "agent.py"
+        ]
+       ],
+       [
+        "RUN tests",
+        []
+       ]
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which step of the example is the first one that uses `app.py`?",
+    "Why does the last step have to be done again, although it doesn't use any file?",
+    "What do you do if no step is affected?"
+   ],
+   "followups": [
+    "What would happen if all files were copied in the second step?"
+   ],
+   "related": []
+  },
+  {
+   "id": "run-the-pipeline",
+   "type": "code",
+   "title": "Run the pipeline",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "After each push, several jobs run. Each one is `[name, names of the jobs it needs, whether it works]`. A job always comes after the ones it needs.\n\nIf all the jobs it needs are `ok`, a job runs, and is then `ok` or `failed`. Otherwise, it's `skipped`.\n\nReturn the result of each job.",
+   "examples": [
+    {
+     "input": "jobs = [['style', [], True], ['tests', [], False], ['image', ['style', 'tests'], True], ['deploy', ['image'], True], ['docs', ['style'], True]]",
+     "output": "{'style': 'ok', 'tests': 'failed', 'image': 'skipped', 'deploy': 'skipped', 'docs': 'ok'}",
+     "note": null
+    },
+    {
+     "input": "jobs = [['a', [], True], ['b', ['a'], True]]",
+     "output": "{'a': 'ok', 'b': 'ok'}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def pipeline(jobs: list[list]) -> dict[str, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pipeline"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the tests fail",
+     "args": [
+      [
+       [
+        "style",
+        [],
+        true
+       ],
+       [
+        "tests",
+        [],
+        false
+       ],
+       [
+        "image",
+        [
+         "style",
+         "tests"
+        ],
+        true
+       ],
+       [
+        "deploy",
+        [
+         "image"
+        ],
+        true
+       ],
+       [
+        "docs",
+        [
+         "style"
+        ],
+        true
+       ]
+      ]
+     ],
+     "expected": {
+      "style": "ok",
+      "tests": "failed",
+      "image": "skipped",
+      "deploy": "skipped",
+      "docs": "ok"
+     },
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      [
+       [
+        "a",
+        [],
+        true
+       ],
+       [
+        "b",
+        [
+         "a"
+        ],
+        true
+       ]
+      ]
+     ],
+     "expected": {
+      "a": "ok",
+      "b": "ok"
+     },
+     "sample": true
+    },
+    {
+     "name": "two are skipped in a row",
+     "args": [
+      [
+       [
+        "a",
+        [],
+        false
+       ],
+       [
+        "b",
+        [
+         "a"
+        ],
+        true
+       ],
+       [
+        "c",
+        [
+         "b"
+        ],
+        true
+       ]
+      ]
+     ],
+     "expected": {
+      "a": "failed",
+      "b": "skipped",
+      "c": "skipped"
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why isn't an image built in the example?",
+    "`deploy` needs `image`. What do you look at?",
+    "Does a skipped job count as `ok`?"
+   ],
+   "followups": [
+    "The evals of an agent fail once in 20 times, just by chance. What does that mean for your pipeline?"
+   ],
+   "related": []
+  },
+  {
+   "id": "which-machine",
+   "type": "code",
+   "title": "Which machine?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You're renting a computer for your service. Each offer is `[name, gigabytes of memory, cores, dollars per month]`.\n\nReturn the name of the cheapest one with at least `memory` gigabytes and at least `cores` cores. If two cost the same, take the first name in the alphabet. If none is large enough, return `None`.",
+   "examples": [
+    {
+     "input": "machines = [['small', 2, 1, 15.0], ['medium', 4, 2, 30.0], ['memory', 16, 2, 90.0], ['fast', 8, 8, 120.0]], memory = 6, cores = 2",
+     "output": "'memory'",
+     "note": null
+    },
+    {
+     "input": "machines = [['small', 2, 1, 15.0], ['medium', 4, 2, 30.0], ['memory', 16, 2, 90.0], ['fast', 8, 8, 120.0]], memory = 4, cores = 2",
+     "output": "'medium'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def machine(machines: list[list], memory: float, cores: int) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "machine"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small model needs memory",
+     "args": [
+      [
+       [
+        "small",
+        2,
+        1,
+        15.0
+       ],
+       [
+        "medium",
+        4,
+        2,
+        30.0
+       ],
+       [
+        "memory",
+        16,
+        2,
+        90.0
+       ],
+       [
+        "fast",
+        8,
+        8,
+        120.0
+       ]
+      ],
+      6,
+      2
+     ],
+     "expected": "memory",
+     "sample": true
+    },
+    {
+     "name": "exactly right",
+     "args": [
+      [
+       [
+        "small",
+        2,
+        1,
+        15.0
+       ],
+       [
+        "medium",
+        4,
+        2,
+        30.0
+       ],
+       [
+        "memory",
+        16,
+        2,
+        90.0
+       ],
+       [
+        "fast",
+        8,
+        8,
+        120.0
+       ]
+      ],
+      4,
+      2
+     ],
+     "expected": "medium",
+     "sample": true
+    },
+    {
+     "name": "too much",
+     "args": [
+      [
+       [
+        "small",
+        2,
+        1,
+        15.0
+       ],
+       [
+        "medium",
+        4,
+        2,
+        30.0
+       ],
+       [
+        "memory",
+        16,
+        2,
+        90.0
+       ],
+       [
+        "fast",
+        8,
+        8,
+        120.0
+       ]
+      ],
+      64,
+      2
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the same price",
+     "args": [
+      [
+       [
+        "b",
+        1,
+        1,
+        5
+       ],
+       [
+        "a",
+        1,
+        1,
+        5
+       ]
+      ],
+      1,
+      1
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "no offers",
+     "args": [
+      [],
+      1,
+      1
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which offers are large enough in the example?",
+    "Which of these is the cheapest?",
+    "What do you do if nothing is left?"
+   ],
+   "followups": [
+    "The service needs 6 GB for one hour a day, and 1 GB the rest of the time. What could you do?"
+   ],
+   "related": []
+  },
+  {
+   "id": "which-versions",
+   "type": "code",
+   "title": "Which versions?",
+   "minutes": 36,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to install some packages, and these need others. Every package can only be installed in **one** version. Which versions fit together?\n\n- `wanted` says which packages you want, and which versions of each are fine for you\n- `packages[name]` holds `[version, needs]` for each version there is. `needs` is a dictionary with other packages, and the versions of each that work with this one.\n\nAlways decide about the package that comes first in the alphabet, among all that are needed and not chosen yet. Try its newest version first. If that leads nowhere, try the next older one.\n\nReturn the chosen version of each package that's needed, and no others. If nothing fits together, return `None`.",
+   "examples": [
+    {
+     "input": "wanted = {'agent': [1, 2, 3], 'charts': [1]}, packages = {'agent': [[1, {'web': [1]}], [2, {'web': [2]}], [3, {'web': [3]}]], 'charts': [[1, {'web': [1, 2]}]], 'web': [[1, {}], [2, {}], [3, {}]]}",
+     "output": "{'agent': 2, 'charts': 1, 'web': 2}",
+     "note": null
+    },
+    {
+     "input": "wanted = {'agent': [3], 'charts': [1]}, packages = {'agent': [[1, {'web': [1]}], [2, {'web': [2]}], [3, {'web': [3]}]], 'charts': [[1, {'web': [1, 2]}]], 'web': [[1, {}], [2, {}], [3, {}]]}",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def install(wanted: dict[str, list[int]], packages: dict[str, list[list]]) -> dict[str, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "install"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the newest doesn't work",
+     "args": [
+      {
+       "agent": [
+        1,
+        2,
+        3
+       ],
+       "charts": [
+        1
+       ]
+      },
+      {
+       "agent": [
+        [
+         1,
+         {
+          "web": [
+           1
+          ]
+         }
+        ],
+        [
+         2,
+         {
+          "web": [
+           2
+          ]
+         }
+        ],
+        [
+         3,
+         {
+          "web": [
+           3
+          ]
+         }
+        ]
+       ],
+       "charts": [
+        [
+         1,
+         {
+          "web": [
+           1,
+           2
+          ]
+         }
+        ]
+       ],
+       "web": [
+        [
+         1,
+         {}
+        ],
+        [
+         2,
+         {}
+        ],
+        [
+         3,
+         {}
+        ]
+       ]
+      }
+     ],
+     "expected": {
+      "agent": 2,
+      "charts": 1,
+      "web": 2
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      {
+       "agent": [
+        3
+       ],
+       "charts": [
+        1
+       ]
+      },
+      {
+       "agent": [
+        [
+         1,
+         {
+          "web": [
+           1
+          ]
+         }
+        ],
+        [
+         2,
+         {
+          "web": [
+           2
+          ]
+         }
+        ],
+        [
+         3,
+         {
+          "web": [
+           3
+          ]
+         }
+        ]
+       ],
+       "charts": [
+        [
+         1,
+         {
+          "web": [
+           1,
+           2
+          ]
+         }
+        ]
+       ],
+       "web": [
+        [
+         1,
+         {}
+        ],
+        [
+         2,
+         {}
+        ],
+        [
+         3,
+         {}
+        ]
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no conflict",
+     "args": [
+      {
+       "agent": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "agent": [
+        [
+         1,
+         {
+          "web": [
+           1
+          ]
+         }
+        ],
+        [
+         2,
+         {
+          "web": [
+           2
+          ]
+         }
+        ],
+        [
+         3,
+         {
+          "web": [
+           3
+          ]
+         }
+        ]
+       ],
+       "charts": [
+        [
+         1,
+         {
+          "web": [
+           1,
+           2
+          ]
+         }
+        ]
+       ],
+       "web": [
+        [
+         1,
+         {}
+        ],
+        [
+         2,
+         {}
+        ],
+        [
+         3,
+         {}
+        ]
+       ]
+      }
+     ],
+     "expected": {
+      "agent": 3,
+      "web": 3
+     },
+     "sample": false
+    },
+    {
+     "name": "unknown package",
+     "args": [
+      {
+       "x": [
+        1
+       ]
+      },
+      {}
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "in a circle",
+     "args": [
+      {
+       "a": [
+        1
+       ]
+      },
+      {
+       "a": [
+        [
+         1,
+         {
+          "b": [
+           1
+          ]
+         }
+        ]
+       ],
+       "b": [
+        [
+         1,
+         {
+          "a": [
+           1
+          ]
+         }
+        ]
+       ]
+      }
+     ],
+     "expected": {
+      "a": 1,
+      "b": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "back twice",
+     "args": [
+      {
+       "a": [
+        1,
+        2
+       ],
+       "b": [
+        1,
+        2
+       ]
+      },
+      {
+       "a": [
+        [
+         1,
+         {}
+        ],
+        [
+         2,
+         {
+          "c": [
+           2
+          ]
+         }
+        ]
+       ],
+       "b": [
+        [
+         1,
+         {
+          "c": [
+           1
+          ]
+         }
+        ],
+        [
+         2,
+         {
+          "c": [
+           1
+          ]
+         }
+        ]
+       ],
+       "c": [
+        [
+         1,
+         {}
+        ],
+        [
+         2,
+         {}
+        ]
+       ]
+      }
+     ],
+     "expected": {
+      "a": 1,
+      "b": 2,
+      "c": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing wanted",
+     "args": [
+      {},
+      {
+       "agent": [
+        [
+         1,
+         {
+          "web": [
+           1
+          ]
+         }
+        ],
+        [
+         2,
+         {
+          "web": [
+           2
+          ]
+         }
+        ],
+        [
+         3,
+         {
+          "web": [
+           3
+          ]
+         }
+        ]
+       ],
+       "charts": [
+        [
+         1,
+         {
+          "web": [
+           1,
+           2
+          ]
+         }
+        ]
+       ],
+       "web": [
+        [
+         1,
+         {}
+        ],
+        [
+         2,
+         {}
+        ],
+        [
+         3,
+         {}
+        ]
+       ]
+      }
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why can't `agent` be installed in version 3 in the example?",
+    "If you've chosen a version and get stuck later, what do you do?",
+    "What do you have to remember about a package that isn't chosen yet?"
+   ],
+   "followups": [
+    "Tools such as pip and uv solve this puzzle every day. What does a lock file spare them?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "24 packages in a chain",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{\"p00\": [1, 2]}, {f\"p{i:02}\": [[v, {f\"p{i + 1:02}\": [1, 2]} if i < 23 else {}] for v in (1, 2)] for i in range(24)}]",
+      "expected": {
+       "p00": 2,
+       "p01": 2,
+       "p02": 2,
+       "p03": 2,
+       "p04": 2,
+       "p05": 2,
+       "p06": 2,
+       "p07": 2,
+       "p08": 2,
+       "p09": 2,
+       "p10": 2,
+       "p11": 2,
+       "p12": 2,
+       "p13": 2,
+       "p14": 2,
+       "p15": 2,
+       "p16": 2,
+       "p17": 2,
+       "p18": 2,
+       "p19": 2,
+       "p20": 2,
+       "p21": 2,
+       "p22": 2,
+       "p23": 2
+      },
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "a-file-full-of-settings",
+   "type": "code",
+   "title": "A file full of settings",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Read a file with settings. Each line holds a name, an equals sign and a value. Remove spaces around both.\n\n- Skip empty lines, lines that begin with `#`, and lines without an equals sign\n- The line may begin with `export `, which doesn't belong to the name\n- Only the first equals sign separates. All others belong to the value.\n- If the value begins and ends with the same quote, `\"` or `'`, take both off. Inside, everything stays as it is.\n- Without quotes, everything from a space followed by `#` is a comment, and doesn't belong to the value\n\nIf a name comes up twice, the last one counts.",
+   "examples": [
+    {
+     "input": "text = '# my keys\\nMODEL=small   # cheap\\nexport KEY=\"ab#c=\"\\n\\nTRIES = 3'",
+     "output": "{'MODEL': 'small', 'KEY': 'ab#c=', 'TRIES': '3'}",
+     "note": null
+    },
+    {
+     "input": "text = 'A=b=c=='",
+     "output": "{'A': 'b=c=='}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_env(text: str) -> dict[str, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_env"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small file",
+     "args": [
+      "# my keys\nMODEL=small   # cheap\nexport KEY=\"ab#c=\"\n\nTRIES = 3"
+     ],
+     "expected": {
+      "MODEL": "small",
+      "KEY": "ab#c=",
+      "TRIES": "3"
+     },
+     "sample": true
+    },
+    {
+     "name": "several equals signs",
+     "args": [
+      "A=b=c=="
+     ],
+     "expected": {
+      "A": "b=c=="
+     },
+     "sample": true
+    },
+    {
+     "name": "empty values",
+     "args": [
+      "A=\nB=\"\"\nC"
+     ],
+     "expected": {
+      "A": "",
+      "B": ""
+     },
+     "sample": false
+    },
+    {
+     "name": "twice",
+     "args": [
+      "A=1\nA=2"
+     ],
+     "expected": {
+      "A": "2"
+     },
+     "sample": false
+    },
+    {
+     "name": "one quote only",
+     "args": [
+      "A=\"b\nB=it's"
+     ],
+     "expected": {
+      "A": "\"b",
+      "B": "it's"
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three settings in the example?",
+    "Why does it matter at how many equals signs you cut?",
+    "What's special about a `#` inside quotes?"
+   ],
+   "followups": [
+    "Which file makes sure that `.env` never gets into Git?"
+   ],
+   "related": [],
+   "of": "read-the-settings",
+   "stage": "interview"
+  },
+  {
+   "id": "a-better-order",
+   "type": "code",
+   "title": "A better order",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've changed the order of the steps in your Dockerfile. Was it worth it?\n\nEach step is `[files it uses, seconds]`. If a step uses a changed file, it and all steps after it have to be done again. The others cost nothing. `builds` holds for each build the files that were changed before it.\n\nReturn `[seconds of all builds with the old order, seconds with the new one]`.",
+   "examples": [
+    {
+     "input": "old = [[['app.py', 'req.txt'], 1], [[], 60]], new = [[['req.txt'], 1], [[], 60], [['app.py'], 1]], builds = [['app.py'], ['app.py'], ['req.txt']]",
+     "output": "[183, 64]",
+     "note": null
+    },
+    {
+     "input": "old = [[['a'], 1]], new = [[['a'], 2]], builds = []",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def compare(old: list[list], new: list[list], builds: list[list[str]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "packages first",
+     "args": [
+      [
+       [
+        [
+         "app.py",
+         "req.txt"
+        ],
+        1
+       ],
+       [
+        [],
+        60
+       ]
+      ],
+      [
+       [
+        [
+         "req.txt"
+        ],
+        1
+       ],
+       [
+        [],
+        60
+       ],
+       [
+        [
+         "app.py"
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        "app.py"
+       ],
+       [
+        "app.py"
+       ],
+       [
+        "req.txt"
+       ]
+      ]
+     ],
+     "expected": [
+      183,
+      64
+     ],
+     "sample": true
+    },
+    {
+     "name": "no builds",
+     "args": [
+      [
+       [
+        [
+         "a"
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "a"
+        ],
+        2
+       ]
+      ],
+      []
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing affected",
+     "args": [
+      [
+       [
+        [
+         "a"
+        ],
+        5
+       ]
+      ],
+      [
+       [
+        [
+         "a"
+        ],
+        5
+       ]
+      ],
+      [
+       [
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is slower",
+     "args": [
+      [
+       [
+        [
+         "a"
+        ],
+        5
+       ],
+       [
+        [
+         "b"
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "b"
+        ],
+        9
+       ],
+       [
+        [
+         "a"
+        ],
+        5
+       ]
+      ],
+      [
+       [
+        "a"
+       ],
+       [
+        "a"
+       ],
+       [
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      37,
+      24
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long do the three builds of the example take with each order?",
+    "What do both calculations have in common?",
+    "From which step on do you add up?"
+   ],
+   "followups": [
+    "Your tests take 5 minutes. Where in the recipe would you put them?"
+   ],
+   "related": [],
+   "of": "only-what-has-changed",
+   "stage": "interview"
+  },
+  {
+   "id": "when-is-it-done",
+   "type": "code",
+   "title": "When is it done?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your checks take too long. Which jobs are to blame?\n\nEach job is `[name, names of the jobs it needs, minutes]`, and always comes after the ones it needs. A job begins as soon as all of these are finished. Any number of jobs can run at the same time.\n\nReturn `[minutes until all are finished, the chain that decides]`. The chain ends with the job that finishes last. Before each job in it comes the one it had to wait for the longest. It begins with a job that needs nothing. If several are equal, take the one that comes first in the list.",
+   "examples": [
+    {
+     "input": "jobs = [['style', [], 1], ['tests', [], 6], ['image', ['style', 'tests'], 3], ['docs', ['style'], 2]]",
+     "output": "[9, ['tests', 'image']]",
+     "note": null
+    },
+    {
+     "input": "jobs = [['a', [], 5]]",
+     "output": "[5, ['a']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def finish(jobs: list[list]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "finish"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the tests decide",
+     "args": [
+      [
+       [
+        "style",
+        [],
+        1
+       ],
+       [
+        "tests",
+        [],
+        6
+       ],
+       [
+        "image",
+        [
+         "style",
+         "tests"
+        ],
+        3
+       ],
+       [
+        "docs",
+        [
+         "style"
+        ],
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      9,
+      [
+       "tests",
+       "image"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one job",
+     "args": [
+      [
+       [
+        "a",
+        [],
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      [
+       "a"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "side by side",
+     "args": [
+      [
+       [
+        "a",
+        [],
+        2
+       ],
+       [
+        "b",
+        [],
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      [
+       "a"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a longer chain wins",
+     "args": [
+      [
+       [
+        "a",
+        [],
+        1
+       ],
+       [
+        "b",
+        [
+         "a"
+        ],
+        1
+       ],
+       [
+        "c",
+        [
+         "b"
+        ],
+        4
+       ],
+       [
+        "d",
+        [],
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      6,
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When can `image` begin in the example?",
+    "What do you have to know about the jobs that a job needs?",
+    "How do you find the way back from the last job?"
+   ],
+   "followups": [
+    "`style` becomes twice as fast. How much sooner is everything finished?"
+   ],
+   "related": [],
+   "of": "run-the-pipeline",
+   "stage": "interview"
+  },
+  {
+   "id": "always-on-or-per-call",
+   "type": "code",
+   "title": "Always on, or per call?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You can rent a computer that's always on, for `rent` dollars a month. Or you only pay when your service is called: the first `free` calls in a month cost nothing, and each further one costs `per_call` dollars.\n\nYou expect `calls` calls in a month. Return\n\n- `\"per call\"` or `\"always on\"`, whichever is cheaper. If they're equal, take `\"per call\"`.\n- what the cheaper one costs\n- the smallest number of calls for which paying per call costs at least as much as the rent. Round the division to 9 places before you round up.",
+   "examples": [
+    {
+     "input": "rent = 20.0, per_call = 0.001, free = 1000, calls = 5000",
+     "output": "['per call', 4.0, 21000]",
+     "note": null
+    },
+    {
+     "input": "rent = 20.0, per_call = 0.001, free = 1000, calls = 50000",
+     "output": "['always on', 20.0, 21000]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`per_call` is above 0"
+   ],
+   "starter": "def cheaper(rent: float, per_call: float, free: int, calls: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheaper"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small service",
+     "args": [
+      20.0,
+      0.001,
+      1000,
+      5000
+     ],
+     "expected": [
+      "per call",
+      4.0,
+      21000
+     ],
+     "sample": true
+    },
+    {
+     "name": "a busy one",
+     "args": [
+      20.0,
+      0.001,
+      1000,
+      50000
+     ],
+     "expected": [
+      "always on",
+      20.0,
+      21000
+     ],
+     "sample": true
+    },
+    {
+     "name": "within the free calls",
+     "args": [
+      10.0,
+      0.01,
+      100,
+      50
+     ],
+     "expected": [
+      "per call",
+      0.0,
+      1100
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly equal",
+     "args": [
+      10.0,
+      0.5,
+      0,
+      20
+     ],
+     "expected": [
+      "per call",
+      10.0,
+      20
+     ],
+     "sample": false
+    },
+    {
+     "name": "it doesn't come out even",
+     "args": [
+      10.0,
+      0.3,
+      0,
+      40
+     ],
+     "expected": [
+      "always on",
+      10.0,
+      34
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many calls do you pay for in the example?",
+    "At how many calls do both cost the same?",
+    "Which way do you round for that number?"
+   ],
+   "followups": [
+    "What does the model itself cost for 5,000 questions, compared with the computer?"
+   ],
+   "related": [],
+   "of": "which-machine",
+   "stage": "interview"
+  },
+  {
+   "id": "does-the-version-fit",
+   "type": "code",
+   "title": "Does the version fit?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In a file with requirements, you'll find lines such as `fastapi>=0.115,<1.0`. Check whether a version fits such rules.\n\n- A version is made of up to four numbers, separated by dots. Missing numbers at the end count as 0, so `1.2` is the same as `1.2.0`.\n- Compare the first numbers. Only if they're equal, look at the next ones.\n- The rules are separated by commas, and **all** of them must be true. Possible signs are `>=`, `<=`, `==`, `!=`, `>` and `<`.\n\nIf there are no rules, everything fits. There may be spaces around a rule.",
+   "examples": [
+    {
+     "input": "version = '0.120.1', rules = '>=0.115,<1.0'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "version = '1.10', rules = '>1.9'",
+     "output": "True",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fits(version: str, rules: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fits"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it fits",
+     "args": [
+      "0.120.1",
+      ">=0.115,<1.0"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "ten is more than nine",
+     "args": [
+      "1.10",
+      ">1.9"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "the same",
+     "args": [
+      "1.2",
+      "==1.2.0"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "one is broken",
+     "args": [
+      "2.0",
+      ">=1.0, !=2.0.0"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "no rules",
+     "args": [
+      "3.1",
+      ""
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "exactly at the limit",
+     "args": [
+      "1.0",
+      "<1.0"
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Is `0.120.1` larger or smaller than `0.115`? Why?",
+    "What would happen if you compared the versions as text?",
+    "Which signs begin with the same letter?"
+   ],
+   "followups": [
+    "By common agreement, what does it mean if the first number of a version goes up?"
+   ],
+   "related": [],
+   "of": "which-versions",
+   "stage": "interview"
+  }
+ ]
+}

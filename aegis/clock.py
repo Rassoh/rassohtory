@@ -1,5 +1,6 @@
-"""Stops the player's code when its time is up. Used by the two worker files.
+"""Runs the player's code and stops it when its time is up. Used by the two worker files.
 
+    with_room(main)        run main() with enough room for deep recursion
     watch(on_timeout)      on_timeout(frame) gets the line of code that was running
     set_clock(seconds)     start counting, or stop with 0
 
@@ -32,8 +33,17 @@ if WINDOWS:     # which has no signals for this, so a thread and one of its own 
     ends = None
     timer = wintypes.HANDLE()
 
+    def with_room(main) -> None:
+        # Python's first thread gets 2 MB there, against 8 MB on a Mac, and a function that
+        # calls itself needs more of it. So recursion that works on a Mac would fail.
+        threading.stack_size(64 * 1024 * 1024)
+        player = threading.Thread(target=main)
+        player.start()
+        player.join()
+
     def watch(on_timeout) -> None:
-        player = threading.main_thread().ident
+        player = threading.get_ident()
+        threading.stack_size(0)
 
         def wait():
             with changed:
@@ -58,6 +68,9 @@ if WINDOWS:     # which has no signals for this, so a thread and one of its own 
                 kernel32.CreateTimerQueueTimer(ctypes.byref(timer), None, EXIT_PROCESS, KILLED,
                                                int((seconds + 1) * 1000), 0, IN_TIMER_THREAD | ONCE)
 else:
+    def with_room(main) -> None:
+        main()
+
     def watch(on_timeout) -> None:
         signal.signal(signal.SIGALRM, lambda _number, frame: on_timeout(frame))
 

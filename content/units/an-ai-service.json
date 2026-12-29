@@ -1,0 +1,1217 @@
+{
+ "id": "an-ai-service",
+ "title": "Turn it into a service",
+ "goal": "Put your agent behind a web address that others can use.",
+ "proof": [
+  "who-is-calling",
+  "put-the-pieces-back",
+  "are-you-well"
+ ],
+ "steps": [
+  {
+   "id": "read-service",
+   "type": "resources",
+   "title": "Read: your first service",
+   "minutes": 25,
+   "items": [
+    {
+     "kind": "docs",
+     "title": "First Steps",
+     "by": "FastAPI",
+     "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "The Python tool that's most often used for this. Have a quick look at how little code it takes."
+    },
+    {
+     "kind": "docs",
+     "title": "Server-Sent Events (SSE)",
+     "by": "FastAPI",
+     "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "How to send an answer while it's still being written."
+    }
+   ]
+  },
+  {
+   "id": "behind-a-door",
+   "type": "lesson",
+   "title": "Behind a door",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Your agent runs in your own Python. Nobody else can use it. A **service** changes that: it waits at a web address, takes requests, and sends answers back. Any website or app can use it then.\n\nWith FastAPI, that's only a few lines:\n\n```\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.post(\"/ask\")\ndef ask(body: Question):\n    return {\"answer\": agent(body.question)}\n```\n\nThe hard part isn't this, but everything around it. Your door is open to the whole internet, and every question costs you money."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What happens to one request",
+      "values": [
+       "who?",
+       "valid?",
+       "enough left?",
+       "model",
+       "answer"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Who is it? Without a valid key, that's the end: 401.",
+        "vars": {
+         "wrong": "401"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Is the request complete? If not: 400, and say what's missing.",
+        "vars": {
+         "wrong": "400"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Does this customer have anything left? If not: 429.",
+        "vars": {
+         "wrong": "429"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Only now, the expensive part begins.",
+        "vars": {
+         "wrong": "502"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "And the answer goes back: 200.",
+        "vars": {
+         "fine": "200"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The cheap checks come first, and the model last.\n\n### What may be in an error?\n\nHelp with mistakes that the caller has made: \"question is missing\". But if something breaks inside, only say that something went wrong. The details, such as file names or parts of your prompt, belong in your log, where strangers can't read them.\n\n### Keys\n\nA customer sends a key with each request, usually in the header `Authorization: Bearer <key>`. Don't store the key itself. Store a fingerprint of it, a **hash**. You can work it out from the key, but not the other way round."
+    }
+   ]
+  },
+  {
+   "id": "nobody-likes-to-wait",
+   "type": "lesson",
+   "title": "Nobody likes to wait",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A web page usually answers in a fraction of a second. A model may take 20 seconds, and an agent several minutes. There are two ways to deal with that.\n\n### 1. Send it in pieces\n\nThe model writes one piece after the other, so pass each one on right away. This is called **streaming**. The simplest form is **server-sent events**: plain text, where each line begins with `data: `, and an empty line ends a message:\n\n```\ndata: Shares\n\ndata:  rose today.\n\n```\n\nThe user begins to read after half a second, even though the whole answer takes just as long as before.\n\nThe network cuts the text wherever it likes. A chunk may end in the middle of a message, so the receiver has to collect until the empty line.\n\n### 2. Ask and come back\n\nIf something takes minutes, answer at once with a number: \"Your job is 17.\" The work happens in the background, and the caller asks now and then: \"How is 17?\" The answer is usually 202, \"accepted\". This way, a connection that breaks doesn't lose anything.\n\n### Are you well?\n\nThe computer that runs your service regularly asks it whether it's all right, at an address such as `/health`. If it isn't, it's restarted, or gets no more requests. Only say \"down\" if you really can't work. If just the search is broken, you can perhaps still answer without it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-service",
+   "type": "quiz",
+   "title": "Quick check: services",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The database password is wrong, and your code fails. What does the caller see?",
+     "code": null,
+     "options": [
+      "The full error message",
+      "Something went wrong"
+     ],
+     "answer": 1,
+     "explain": "The details only belong in your log."
+    },
+    {
+     "id": "q2",
+     "prompt": "A customer has used up their questions for today. Which number fits?",
+     "code": null,
+     "options": [
+      "401",
+      "429",
+      "500"
+     ],
+     "answer": 1,
+     "explain": "429 means too many requests."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does streaming change?",
+     "code": null,
+     "options": [
+      "The whole answer is ready sooner",
+      "The first words arrive sooner"
+     ],
+     "answer": 1,
+     "explain": "And that's what people notice."
+    },
+    {
+     "id": "q4",
+     "prompt": "A report takes four minutes. What do you do?",
+     "code": null,
+     "options": [
+      "Keep the connection open and hope",
+      "Return a number, and let the caller ask later"
+     ],
+     "answer": 1,
+     "explain": "Connections often break before that."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "print(isinstance(True, int))",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0,
+     "explain": "For Python, `True` is also a whole number. That's a trap when you check requests."
+    }
+   ]
+  },
+  {
+   "id": "check-the-request",
+   "type": "code",
+   "title": "Check the request",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Strangers send you anything. Check a request before you use it. `body` has already been read from JSON, and should be a dictionary with\n\n- `question`: a text that isn't empty, with at most 2,000 letters. Only spaces count as empty.\n- `sources`: a whole number from 1 to 10. It may be left out.\n\nReturn all problems as a list, in this order:\n\n- `\"send an object\"` if it's no dictionary. Then don't check anything else.\n- `\"question is missing\"` if it isn't there, isn't a text, or is empty\n- `\"question is too long\"`\n- `\"sources must be 1 to 10\"`. `True` isn't a number here, and neither is `3.0`.\n- `\"unknown field: ...\"` for each other field, in alphabetical order",
+   "examples": [
+    {
+     "input": "body = {'question': '  ', 'sources': 50, 'model': 'big'}",
+     "output": "['question is missing', 'sources must be 1 to 10', 'unknown field: model']",
+     "note": null
+    },
+    {
+     "input": "body = {'question': 'What moved today?', 'sources': 3}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def check(body) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "check"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three problems",
+     "args": [
+      {
+       "question": "  ",
+       "sources": 50,
+       "model": "big"
+      }
+     ],
+     "expected": [
+      "question is missing",
+      "sources must be 1 to 10",
+      "unknown field: model"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      {
+       "question": "What moved today?",
+       "sources": 3
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no dictionary",
+     "args": [
+      [
+       "question"
+      ]
+     ],
+     "expected": [
+      "send an object"
+     ],
+     "sample": false
+    },
+    {
+     "name": "true is no number",
+     "args": [
+      {
+       "question": "Hi",
+       "sources": true
+      }
+     ],
+     "expected": [
+      "sources must be 1 to 10"
+     ],
+     "sample": false
+    },
+    {
+     "name": "too long",
+     "args": [
+      {
+       "question": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     ],
+     "expected": [
+      "question is too long"
+     ],
+     "sample": false
+    },
+    {
+     "name": "just short enough",
+     "args": [
+      {
+       "question": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a number as a question",
+     "args": [
+      {
+       "question": 7,
+       "sources": 3.0
+      }
+     ],
+     "expected": [
+      "question is missing",
+      "sources must be 1 to 10"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three problems does the example have?",
+    "How do you find out if something is a text or a number?",
+    "In which order do the unknown fields have to come?"
+   ],
+   "followups": [
+    "Why is it kinder to report all problems at once?"
+   ],
+   "related": []
+  },
+  {
+   "id": "set-something-aside",
+   "type": "code",
+   "title": "Set something aside",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each customer may use a certain number of tokens. But you only know how many a request really needed when it's finished. If ten requests begin at the same time, all of them could look fine, and together, they're far over the limit.\n\nSo set aside the **most** that a request could need when it starts, and settle up at the end.\n\n- `Budget(limits)` gets the limit for each customer\n- `start(request, customer, most)` returns whether the request may begin. That's the case if what's used and everything that's set aside, together with `most`, stays within the limit. If so, set it aside. Unknown customers may not begin.\n- `finish(request, used)` says how many tokens it really was. Release what was set aside, and count `used` instead. Return how many tokens the customer still has free.",
+   "examples": [
+    {
+     "input": "limits = {'ann': 100}\nstart('r1', 'ann', 60)\nstart('r2', 'ann', 60)\nfinish('r1', 25)\nstart('r2', 'ann', 60)",
+     "output": "True, False, 75, True",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Budget:\n    def __init__(self, limits: dict[str, int]):\n        raise NotImplementedError\n\n    def start(self, request: str, customer: str, most: int) -> bool:\n        raise NotImplementedError\n\n    def finish(self, request: str, used: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Budget"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two at the same time",
+     "init_py": "[{'ann': 100}]",
+     "calls_py": "[(*c, *r) for c, r in zip([('start', ['r1', 'ann', 60]), ('start', ['r2', 'ann', 60]), ('finish', ['r1', 25]), ('start', ['r2', 'ann', 60])], [(True,), (False,), (75,), (True,)])]",
+     "sample": true
+    },
+    {
+     "name": "unknown",
+     "init_py": "[{'ann': 100}]",
+     "calls_py": "[(*c, *r) for c, r in zip([('start', ['r1', 'bob', 1])], [(False,)])]",
+     "sample": true
+    },
+    {
+     "name": "two customers",
+     "init_py": "[{'ann': 50, 'bob': 10}]",
+     "calls_py": "[(*c, *r) for c, r in zip([('start', ['a', 'ann', 50]), ('start', ['b', 'bob', 10]), ('start', ['c', 'bob', 1]), ('finish', ['b', 4]), ('start', ['c', 'bob', 6]), ('finish', ['a', 50]), ('finish', ['c', 0])], [(True,), (True,), (False,), (6,), (True,), (0,), (6,)])]",
+     "sample": false
+    },
+    {
+     "name": "more than expected",
+     "init_py": "[{'ann': 10}]",
+     "calls_py": "[(*c, *r) for c, r in zip([('start', ['a', 'ann', 5]), ('finish', ['a', 12]), ('start', ['b', 'ann', 0])], [(True,), (-2,), (False,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why may the second request of the example not begin at first, but later?",
+    "What do you have to remember about each running request?",
+    "What are the two parts of what's no longer free?"
+   ],
+   "followups": [
+    "The program crashes in the middle of a request. What happens to the tokens that were set aside?"
+   ],
+   "related": []
+  },
+  {
+   "id": "piece-by-piece",
+   "type": "code",
+   "title": "Piece by piece",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Send the pieces of an answer as server-sent events. For each piece that isn't empty:\n\n- Put `data: ` in front of it. If the piece holds line breaks, each of its lines gets its own `data: `.\n- End the message with an empty line\n\nAt the very end comes one more message, so that the receiver knows that nothing is missing:\n\n```\nevent: done\ndata: \n\n```\n\n(There's a space after `data:` here as well.) Return the whole text. Every line, also the empty ones, ends with `\"\\n\"`.",
+   "examples": [
+    {
+     "input": "pieces = ['Shares', ' rose.']",
+     "output": "'data: Shares\\n\\ndata:  rose.\\n\\nevent: done\\ndata: \\n\\n'",
+     "note": null
+    },
+    {
+     "input": "pieces = ['a\\nb']",
+     "output": "'data: a\\ndata: b\\n\\nevent: done\\ndata: \\n\\n'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def to_events(pieces: list[str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "to_events"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two pieces",
+     "args": [
+      [
+       "Shares",
+       " rose."
+      ]
+     ],
+     "expected": "data: Shares\n\ndata:  rose.\n\nevent: done\ndata: \n\n",
+     "sample": true
+    },
+    {
+     "name": "a line break",
+     "args": [
+      [
+       "a\nb"
+      ]
+     ],
+     "expected": "data: a\ndata: b\n\nevent: done\ndata: \n\n",
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": "event: done\ndata: \n\n",
+     "sample": false
+    },
+    {
+     "name": "an empty piece",
+     "args": [
+      [
+       "x",
+       "",
+       "y"
+      ]
+     ],
+     "expected": "data: x\n\ndata: y\n\nevent: done\ndata: \n\n",
+     "sample": false
+    },
+    {
+     "name": "ends with a line break",
+     "args": [
+      [
+       "a\n"
+      ]
+     ],
+     "expected": "data: a\ndata: \n\nevent: done\ndata: \n\n",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines does the first piece become?",
+    "How does the receiver know that a message is over?",
+    "What does `split` do with a line break at the very end?"
+   ],
+   "followups": [
+    "The connection breaks in the middle. How does the receiver notice that?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ask-and-come-back",
+   "type": "code",
+   "title": "Ask and come back",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Long work runs in the background. Build the list of jobs for it.\n\n- `submit(text)` adds a job, and returns its number. The first one is 1.\n- `take()` is called by a worker that has nothing to do. Return `[number, text]` of the job that has been waiting the longest, or `None`.\n- `done(number, result)` stores the result\n- `failed(number)` reports that it didn't work. The job goes back to the **end** of the line. But after the third try, it's given up.\n- `status(number)` returns `[state, result]`. The state is `waiting`, `running`, `done` or `failed`, and the result is `None` until it's done. For an unknown number, return `None`.",
+   "examples": [
+    {
+     "input": "submit('report')\nsubmit('mail')\ntake()\nfailed(1)\ntake()\ndone(2, 'sent')\nstatus(1)\nstatus(2)",
+     "output": "1, 2, [1, 'report'], None, [2, 'mail'], None, ['waiting', None], ['done', 'sent']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Jobs:\n    def __init__(self):\n        raise NotImplementedError\n\n    def submit(self, text: str) -> int:\n        raise NotImplementedError\n\n    def take(self) -> list | None:\n        raise NotImplementedError\n\n    def done(self, number: int, result: str) -> None:\n        raise NotImplementedError\n\n    def failed(self, number: int) -> None:\n        raise NotImplementedError\n\n    def status(self, number: int) -> list | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Jobs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one works, one doesn't",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('submit', ['report']), ('submit', ['mail']), ('take', []), ('failed', [1]), ('take', []), ('done', [2, 'sent']), ('status', [1]), ('status', [2])], [(1,), (2,), ([1, 'report'],), (None,), ([2, 'mail'],), (None,), (['waiting', None],), (['done', 'sent'],)])]",
+     "sample": true
+    },
+    {
+     "name": "given up",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('submit', ['x']), ('take', []), ('failed', [1]), ('take', []), ('failed', [1]), ('take', []), ('status', [1]), ('failed', [1]), ('status', [1]), ('take', [])], [(1,), ([1, 'x'],), (None,), ([1, 'x'],), (None,), ([1, 'x'],), (['running', None],), (None,), (['failed', None],), (None,)])]",
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', []), ('status', [1]), ('status', [0])], [(None,), (None,), (None,)])]",
+     "sample": false
+    },
+    {
+     "name": "the order",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('submit', ['a']), ('submit', ['b']), ('submit', ['c']), ('take', []), ('failed', [1]), ('take', []), ('take', []), ('take', [])], [(1,), (2,), (3,), ([1, 'a'],), (None,), ([2, 'b'],), ([3, 'c'],), ([1, 'a'],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which order are the two jobs of the example taken?",
+    "What do you have to know about a job, apart from its text?",
+    "Who has to wait longer after a mistake, the job itself or the others?"
+   ],
+   "followups": [
+    "A worker takes a job, and then its computer is switched off. What happens to the job?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-whole-service",
+   "type": "code",
+   "title": "The whole service",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Put it all together. `Service(model, keys, most)` gets a model, the customer for each key, and the number of questions each customer may ask.\n\n`handle(request)` gets a dictionary such as `{\"key\": \"k1\", \"question\": \"...\"}`, and returns `[number, body]`. Check in this order:\n\n1. If the key is missing or unknown: `401` with `{\"error\": \"unknown key\"}`\n2. If the question is missing, isn't a text, or only holds spaces: `400` with `{\"error\": \"question is missing\"}`\n3. If the customer has already used all their questions: `429` with `{\"error\": \"limit reached\"}`\n4. Call `model(messages)` with one message: `{\"role\": \"user\", \"text\": question}`, without spaces at the ends. The answer is a dictionary with `text`. If the model raises an error: `502` with `{\"error\": \"the model did not answer\"}`\n5. Otherwise: `200` with `{\"answer\": text, \"left\": questions left}`\n\nOnly a request that reaches the model counts as a question, also if the model fails.\n\n`log()` returns one line for each request so far: the customer and the number, for example `\"ann 200\"`. If the customer is unknown, write `?` instead. The question itself mustn't be in there.",
+   "examples": [
+    {
+     "input": "model answers 'AXQ rose.'\nkeys = {'k1': 'ann'}, most = 2\nhandle({'key': 'k1', 'question': 'What moved?'})\nhandle({'key': 'k9', 'question': 'Hi'})\nhandle({'key': 'k1'})",
+     "output": "[200, {'answer': 'AXQ rose.', 'left': 1}]\n[401, {'error': 'unknown key'}]\n[400, {'error': 'question is missing'}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Service:\n    def __init__(self, model, keys: dict[str, str], most: int):\n        raise NotImplementedError\n\n    def handle(self, request: dict) -> list:\n        raise NotImplementedError\n\n    def log(self) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Service"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three requests",
+     "init_py": "[scripted({'text': 'AXQ rose.'}, {'text': 'Nothing.'}), {'k1': 'ann'}, 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('handle', [{'key': 'k9', 'question': 'Hi'}]), ('handle', [{'key': 'k1'}])], [([200, {'answer': 'AXQ rose.', 'left': 1}],), ([401, {'error': 'unknown key'}],), ([400, {'error': 'question is missing'}],)])]",
+     "sample": true
+    },
+    {
+     "name": "the limit",
+     "init_py": "[scripted(lambda messages: {'text': messages[-1]['text']}, lambda messages: {'text': messages[-1]['text']}), {'k1': 'ann', 'k2': 'bob'}, 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('handle', [{'key': 'k2', 'question': '  Hello '}])], [([200, {'answer': 'What moved?', 'left': 0}],), ([429, {'error': 'limit reached'}],), ([200, {'answer': 'Hello', 'left': 0}],)])]",
+     "sample": true
+    },
+    {
+     "name": "the model fails",
+     "init_py": "[scripted(RuntimeError('10.0.0.7 is down'), lambda messages: {'text': messages[-1]['text']}), {'k1': 'ann'}, 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('handle', [{'key': 'k1', 'question': 'What moved?'}])], [([502, {'error': 'the model did not answer'}],), ([200, {'answer': 'What moved?', 'left': 0}],), ([429, {'error': 'limit reached'}],)])]",
+     "sample": false
+    },
+    {
+     "name": "the key comes first",
+     "init_py": "[scripted(), {'k1': 'ann'}, 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('handle', [{}]), ('handle', [{'key': 'k1', 'question': 5}]), ('handle', [{'key': 'k1', 'question': '   '}])], [([401, {'error': 'unknown key'}],), ([400, {'error': 'question is missing'}],), ([400, {'error': 'question is missing'}],)])]",
+     "sample": false
+    },
+    {
+     "name": "the log",
+     "init_py": "[scripted(lambda messages: {'text': messages[-1]['text']}), {'k1': 'ann'}, 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('handle', [{'question': 'secret'}]), ('handle', [{'key': 'k1', 'question': ''}]), ('handle', [{'key': 'k1', 'question': 'What moved?'}]), ('log', [])], [([200, {'answer': 'What moved?', 'left': 0}],), ([401, {'error': 'unknown key'}],), ([400, {'error': 'question is missing'}],), ([429, {'error': 'limit reached'}],), (['ann 200', '? 401', 'ann 400', 'ann 429'],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the checks costs nothing, and which step is expensive?",
+    "At which moment do you count the question?",
+    "How can you make sure that every way out writes a line to the log?"
+   ],
+   "followups": [
+    "Which parts of this would you have to change if your service ran on three computers?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "what-goes-back",
+   "type": "code",
+   "title": "What goes back?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Call `work(body)`, and turn the result into an answer for the caller: `[number, dictionary]`.\n\n| What happens | Answer |\n|---|---|\n| it works | `[200, {\"answer\": result}]` |\n| `ValueError` | `[400, {\"error\": its text}]` |\n| `PermissionError` | `[403, {\"error\": \"not allowed\"}]` |\n| `TimeoutError` | `[504, {\"error\": \"took too long, try again\"}]` |\n| any other error | `[500, {\"error\": \"something went wrong\"}]` |\n\nThe text of the last three must never reach the caller, because it could hold secrets.",
+   "examples": [
+    {
+     "input": "work = lambda body: body['question'].upper()\nbody = {'question': 'hi'}",
+     "output": "[200, {'answer': 'HI'}]",
+     "note": null
+    },
+    {
+     "input": "work raises ValueError(\"question is missing\")\nbody = {}",
+     "output": "[400, {'error': 'question is missing'}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def handle(work, body) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "handle"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it works",
+     "args_py": "[lambda body: body['question'].upper(), {'question': 'hi'}]",
+     "expected": [
+      200,
+      {
+       "answer": "HI"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "a mistake by the caller",
+     "args_py": "[(lambda ns: (exec('def work(body):\\n    raise ValueError(\"question is missing\")', ns), ns['work'])[1])({}), {}]",
+     "expected": [
+      400,
+      {
+       "error": "question is missing"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "something inside breaks",
+     "args_py": "[(lambda ns: (exec('def work(body):\\n    raise KeyError(\"db_password\")', ns), ns['work'])[1])({}), {}]",
+     "expected": [
+      500,
+      {
+       "error": "something went wrong"
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "not allowed",
+     "args_py": "[(lambda ns: (exec('def work(body):\\n    raise PermissionError(\"user 7 is not admin\")', ns), ns['work'])[1])({}), {}]",
+     "expected": [
+      403,
+      {
+       "error": "not allowed"
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "too slow",
+     "args_py": "[(lambda ns: (exec('def work(body):\\n    raise TimeoutError(\"model-3 at 10.0.0.7\")', ns), ns['work'])[1])({}), {}]",
+     "expected": [
+      504,
+      {
+       "error": "took too long, try again"
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the errors is the caller's own mistake?",
+    "How do you treat several kinds of errors differently?",
+    "Why does it matter which `except` comes last?"
+   ],
+   "followups": [
+    "Where should the text of the hidden errors go instead?"
+   ],
+   "related": [],
+   "of": "check-the-request",
+   "stage": "interview"
+  },
+  {
+   "id": "who-is-calling",
+   "type": "code",
+   "title": "Who is calling?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A request comes with a header such as `\"Bearer k-ann-1\"`. The word `Bearer` may also be written in small or capital letters. After it comes the key.\n\nYou don't store the keys themselves, only their fingerprints. The dictionary `stored` holds `[customer, last day]` for each one. The last day is a text such as `\"2027-01-31\"`, or `None` if the key never ends. On the last day, it still works.\n\nThis is how you get the fingerprint of a key:\n\n`hashlib.sha256(key.encode()).hexdigest()`\n\nReturn the customer, or `None` if anything is wrong.",
+   "examples": [
+    {
+     "input": "header = 'Bearer k-ann-1', stored = {'822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2': ['ann', None], '77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c': ['bob', '2027-01-31']}, today = '2026-12-29'",
+     "output": "'ann'",
+     "note": null
+    },
+    {
+     "input": "header = 'Bearer k-bob-7', stored = {'822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2': ['ann', None], '77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c': ['bob', '2027-01-31']}, today = '2027-02-01'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def customer(header: str, stored: dict[str, list], today: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "customer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ann",
+     "args": [
+      "Bearer k-ann-1",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2026-12-29"
+     ],
+     "expected": "ann",
+     "sample": true
+    },
+    {
+     "name": "too late",
+     "args": [
+      "Bearer k-bob-7",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2027-02-01"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the last day",
+     "args": [
+      "bearer k-bob-7",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2027-01-31"
+     ],
+     "expected": "bob",
+     "sample": false
+    },
+    {
+     "name": "a wrong key",
+     "args": [
+      "Bearer k-ann-2",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2026-12-29"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "another kind",
+     "args": [
+      "Basic k-ann-1",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2026-12-29"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2026-12-29"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no key",
+     "args": [
+      "Bearer ",
+      {
+       "822f310790eda37d8ec28afe6bad8ea087510127b45f7f95ed0a2c25fc3574e2": [
+        "ann",
+        null
+       ],
+       "77c06b013fedd8a088d8c4b7cec047f91329282cfb596be815735487ee1c0d1c": [
+        "bob",
+        "2027-01-31"
+       ]
+      },
+      "2026-12-29"
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the two parts of the header?",
+    "What do you look up in `stored`, and what do you have to do first?",
+    "How do two days compare, if they're written as in the example?"
+   ],
+   "followups": [
+    "Somebody has put their key into a public repository. What do you have to be able to do quickly?"
+   ],
+   "related": [],
+   "of": "set-something-aside",
+   "stage": "interview"
+  },
+  {
+   "id": "put-the-pieces-back",
+   "type": "code",
+   "title": "Put the pieces back",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now you're on the other side. The network has cut the text at random places. Put the chunks together, and read the messages.\n\n- A message ends with an empty line, so with two line breaks in a row\n- Each of its lines that begins with `data: ` holds a line of the text. If there are several, they're joined with a line break.\n- A message with the line `event: done` means that the answer is complete. It doesn't belong to the text, and everything after it is ignored.\n- A message that hasn't ended yet doesn't count\n\nReturn `[text so far, whether it's complete]`.",
+   "examples": [
+    {
+     "input": "chunks = ['data: Sha', 'res\\n', '\\ndata:  rose.\\n\\nevent: do', 'ne\\ndata: \\n\\n']",
+     "output": "['Shares rose.', True]",
+     "note": null
+    },
+    {
+     "input": "chunks = ['data: Shares\\n\\ndata: ro']",
+     "output": "['Shares', False]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_events(chunks: list[str]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_events"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "cut in the middle",
+     "args": [
+      [
+       "data: Sha",
+       "res\n",
+       "\ndata:  rose.\n\nevent: do",
+       "ne\ndata: \n\n"
+      ]
+     ],
+     "expected": [
+      "Shares rose.",
+      true
+     ],
+     "sample": true
+    },
+    {
+     "name": "it breaks off",
+     "args": [
+      [
+       "data: Shares\n\ndata: ro"
+      ]
+     ],
+     "expected": [
+      "Shares",
+      false
+     ],
+     "sample": true
+    },
+    {
+     "name": "several lines",
+     "args": [
+      [
+       "data: a\ndata: b\n\n"
+      ]
+     ],
+     "expected": [
+      "a\nb",
+      false
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [
+      "",
+      false
+     ],
+     "sample": false
+    },
+    {
+     "name": "something after the end",
+     "args": [
+      [
+       "data: a\n\nevent: done\ndata: \n\ndata: b\n\n"
+      ]
+     ],
+     "expected": [
+      "a",
+      true
+     ],
+     "sample": false
+    },
+    {
+     "name": "letter by letter",
+     "args": [
+      [
+       "d",
+       "a",
+       "t",
+       "a",
+       ":",
+       " ",
+       "a",
+       "b",
+       "\n",
+       "\n",
+       "d",
+       "a",
+       "t",
+       "a",
+       ":",
+       " ",
+       "c",
+       "\n",
+       "\n",
+       "e",
+       "v",
+       "e",
+       "n",
+       "t",
+       ":",
+       " ",
+       "d",
+       "o",
+       "n",
+       "e",
+       "\n",
+       "d",
+       "a",
+       "t",
+       "a",
+       ":",
+       " ",
+       "\n",
+       "\n"
+      ]
+     ],
+     "expected": [
+      "abc",
+      true
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you know after the first two chunks of the example?",
+    "What do you do with the rest that isn't complete yet?",
+    "Can one chunk complete several messages?"
+   ],
+   "followups": [
+    "What do you show the user if the answer breaks off?"
+   ],
+   "related": [],
+   "of": "piece-by-piece",
+   "stage": "interview"
+  },
+  {
+   "id": "are-you-well",
+   "type": "code",
+   "title": "Are you well?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every few seconds, somebody asks your service if it's all right. `checks` holds `[name, important, check]` for each part. `check()` returns whether this part works. It can also raise an error, which means that it doesn't.\n\nReturn `[number, state, names of the broken parts in order]`:\n\n- If an important part is broken, that's `503` and `\"down\"`\n- If only other parts are broken, it's `200` and `\"limited\"`\n- If everything works, it's `200` and `\"ok\"`",
+   "examples": [
+    {
+     "input": "database (important): works\nsearch (not important): doesn't work",
+     "output": "[200, 'limited', ['search']]",
+     "note": null
+    },
+    {
+     "input": "database (important): raises an error\nsearch (not important): doesn't work",
+     "output": "[503, 'down', ['database', 'search']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def health(checks: list[list]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "health"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "only the search is broken",
+     "args_py": "[[['database', True, lambda: True], ['search', False, lambda: False]]]",
+     "expected": [
+      200,
+      "limited",
+      [
+       "search"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an error",
+     "args_py": "[[['database', True, lambda: 1 / 0], ['search', False, lambda: False]]]",
+     "expected": [
+      503,
+      "down",
+      [
+       "database",
+       "search"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args_py": "[[['a', True, lambda: True]]]",
+     "expected": [
+      200,
+      "ok",
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "no checks",
+     "args_py": "[[]]",
+     "expected": [
+      200,
+      "ok",
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "the important one comes last",
+     "args_py": "[[['a', False, lambda: False], ['b', True, lambda: False]]]",
+     "expected": [
+      503,
+      "down",
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the example return, and why isn't it down?",
+    "What has to happen if one of the checks raises an error?",
+    "When do you know the final state?"
+   ],
+   "followups": [
+    "Each check asks the model something. What's wrong with that?"
+   ],
+   "related": [],
+   "of": "ask-and-come-back",
+   "stage": "interview"
+  },
+  {
+   "id": "only-ask-once",
+   "type": "code",
+   "title": "Only ask once",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Many questions arrive at the same time, and several people ask the same thing. `await ask(question)` calls the model, which is slow and costs money.\n\n- Ask each **different** question only once\n- Never have more than `most` calls running at the same time, but don't let them wait for no reason either\n- If a call raises an error, the answer to this question is `None`. The others aren't affected.\n\nReturn one answer for each question, in the order of `questions`.",
+   "examples": [
+    {
+     "input": "questions = ['a?', 'b?', 'a?']\nask returns the question in capital letters\nmost = 2",
+     "output": "['A?', 'B?', 'A?']",
+     "note": null
+    },
+    {
+     "input": "questions = ['x', 'bad', 'y']\nask adds a '!', but raises an error for 'bad'\nmost = 3",
+     "output": "['x!', None, 'y!']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "async def answer_all(questions: list[str], ask, most: int) -> list[str | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "answer_all"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one comes up twice",
+     "args_py": "[['a?', 'b?', 'a?'], (lambda ns: (exec(\"import asyncio\\ndef make():\\n    seen, now = [], [0]\\n    async def ask(q):\\n        assert q not in seen, 'asked twice'\\n        seen.append(q)\\n        await asyncio.sleep(0)\\n        return q.upper()\\n    return ask\", ns), ns['make'])[1])({})(), 2]",
+     "expected": [
+      "A?",
+      "B?",
+      "A?"
+     ],
+     "sample": true
+    },
+    {
+     "name": "one fails",
+     "args_py": "[['x', 'bad', 'y'], (lambda ns: (exec(\"import asyncio\\ndef make():\\n    seen, now = [], [0]\\n    async def ask(q):\\n        await asyncio.sleep(0)\\n        if q == 'bad':\\n            raise RuntimeError('no answer')\\n        return q + '!'\\n    return ask\", ns), ns['make'])[1])({})(), 3]",
+     "expected": [
+      "x!",
+      null,
+      "y!"
+     ],
+     "sample": true
+    },
+    {
+     "name": "at most two",
+     "args_py": "[['a', 'bb', 'ccc', 'dddd', 'eeeee', 'a'], (lambda ns: (exec(\"import asyncio\\ndef make():\\n    seen, now = [], [0]\\n    async def ask(q):\\n        now[0] += 1\\n        assert now[0] <= 2, 'too many at once'\\n        await asyncio.sleep(0.001 * len(q))\\n        now[0] -= 1\\n        return len(q)\\n    return ask\", ns), ns['make'])[1])({})(), 2]",
+     "expected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "no questions",
+     "args_py": "[[], (lambda ns: (exec(\"import asyncio\\ndef make():\\n    seen, now = [], [0]\\n    async def ask(q):\\n        assert q not in seen, 'asked twice'\\n        seen.append(q)\\n        await asyncio.sleep(0)\\n        return q.upper()\\n    return ask\", ns), ns['make'])[1])({})(), 1]",
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same five times",
+     "args_py": "[['q'] * 5, (lambda ns: (exec(\"import asyncio\\ndef make():\\n    seen, now = [], [0]\\n    async def ask(q):\\n        assert q not in seen, 'asked twice'\\n        seen.append(q)\\n        await asyncio.sleep(0)\\n        return q.upper()\\n    return ask\", ns), ns['make'])[1])({})(), 1]",
+     "expected": [
+      "Q",
+      "Q",
+      "Q",
+      "Q",
+      "Q"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often is `ask` called in the example?",
+    "What do you need to give each person the right answer at the end?",
+    "How do you hold back a call until another one has finished?"
+   ],
+   "followups": [
+    "A question comes in while the same one is still running. How would you handle that in a service that never stops?"
+   ],
+   "related": [],
+   "of": "the-whole-service",
+   "stage": "interview"
+  }
+ ]
+}

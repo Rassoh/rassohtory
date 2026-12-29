@@ -150,6 +150,24 @@ class Stand:
         return shares
 
 
+def best_on_show(tick: int, market: dict, others: list[Stand]) -> tuple[int, int]:
+    """The best bid and ask of everybody but the desk, with the bid always below the ask.
+
+    Slow firms leave prices up that the market has moved through, so one firm's bid can meet
+    another's ask. The price furthest past the middle is the one that's out of date. It can
+    still be traded with, but it isn't shown.
+    """
+    middle = market["mids"][tick]
+    bids = sorted([market["bids"][tick], *(stand.bid for stand in others if stand.bid is not None)])
+    asks = sorted([market["asks"][tick], *(stand.ask for stand in others if stand.ask is not None)], reverse=True)
+    while bids[-1] >= asks[-1]:
+        if bids[-1] - middle >= middle - asks[-1]:
+            bids.pop()
+        else:
+            asks.pop()
+    return bids[-1], asks[-1]
+
+
 def run(market: dict, quotes_at, *, delay: int, rivals=()) -> dict:
     """One day of quoting. `quotes_at(tick, position, bid, ask)` returns the desk's (bid, ask).
 
@@ -172,9 +190,7 @@ def run(market: dict, quotes_at, *, delay: int, rivals=()) -> dict:
                 stand.split["moves"] += stand.position * (middle - mids[tick - 1])
         for stand in others.values():
             stand.show(tick, best_bid, best_ask)
-        near_bid = max((stand.bid for stand in others.values() if stand.bid is not None), default=best_bid)
-        near_ask = min((stand.ask for stand in others.values() if stand.ask is not None), default=best_ask)
-        you.show(tick, max(best_bid, near_bid), min(best_ask, near_ask))
+        you.show(tick, *best_on_show(tick, market, list(others.values())))
         if tick < last:
             # A price sent to reach right across the gap trades at once, at the other firm's price.
             # One that only reaches across because the market has moved is simply out of date.

@@ -6,7 +6,7 @@ time.
 ## Set up, once
 
 1. **Install Python** from [python.org/downloads](https://www.python.org/downloads/).
-   Open the file you downloaded and choose Install. Any version from 3.11 to 3.15 works.
+   Open the file you downloaded and choose Install. The newest one is best, up to 3.15.
 2. **Install GitHub Desktop** from [desktop.github.com](https://desktop.github.com/). It
    asks you to sign in to GitHub, but you can skip that.
 3. **Download the game.** In GitHub Desktop choose File > Clone repository, open the URL

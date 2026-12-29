@@ -9,6 +9,7 @@ Windows shows that page with WebView2, a part of Edge. There the window itself s
 it is, for its icon in the taskbar.
 """
 
+import faulthandler
 import os
 import platform
 import site
@@ -32,6 +33,7 @@ SMALLEST = (900, 600)
 BACKGROUND = "#0a0a0b"
 LOAD_SECONDS = 20
 SAVE_SECONDS = 2
+TRACE = ROOT / "logs" / "threads.txt"
 ICON = ROOT / "static" / "shield.ico"     # for Windows. A Mac takes it from the app
 
 
@@ -200,7 +202,8 @@ def run(port: int) -> bool:
             return False     # not yet
 
     def save_then_close():
-        window.evaluate_js("window.dispatchEvent(new Event('pagehide')); true")
+        # In a thread, because this waits for ever if the page has stopped answering.
+        threading.Thread(target=window.evaluate_js, args=("window.dispatchEvent(new Event('pagehide')); true",), daemon=True).start()
         give_up = time.monotonic() + SAVE_SECONDS
         while page._unsaved and time.monotonic() < give_up:
             time.sleep(0.02)
@@ -215,20 +218,22 @@ def run(port: int) -> bool:
                 window.destroy()
             return
         launch.OPENING.unlink(missing_ok=True)
-        launch.note(f"window: showing {window.evaluate_js('navigator.userAgent')}")
+        launch.note(f"window: showing, with Python {platform.python_version()}")
         if mac:
             launch.note(describe_mac())
         elif launch.WINDOWS:
-            page._form = window.native
-            launch.note(f"window: {platform.platform()}, Python {platform.python_version()}")
+            launch.note(f"window: Windows build {sys.getwindowsversion().build}")
             try:
                 dress_windows(window)
             except (OSError, AttributeError) as error:      # it only looks a little worse
                 launch.note(f"window: no taskbar details, {error!r}")
+        launch.note(f"window: the page is in {window.evaluate_js('navigator.userAgent')}")
 
     window.events.closing += closing
     if mac:
         window.events.before_show += lambda: dress_mac(window, page)
+    elif launch.WINDOWS:
+        window.events.before_show += lambda: setattr(page, "_form", window.native)
     server = Server(port, bring_forward)
     try:
         webview.start(watch, private_mode=False, storage_path=str(ROOT / "logs" / "window"),
@@ -246,6 +251,8 @@ def main() -> None:
         else:
             os.dup2(log.fileno(), sys.stdout.fileno())
             os.dup2(log.fileno(), sys.stderr.fileno())
+    if "AEGIS_TRACE" in os.environ:       # what every thread is doing, every few seconds
+        faulthandler.dump_traceback_later(float(os.environ["AEGIS_TRACE"]), repeat=True, file=open(TRACE, "w"))
     try:
         shown = run(launch.take_port())
     except Exception:
