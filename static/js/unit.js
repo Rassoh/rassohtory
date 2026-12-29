@@ -21,7 +21,9 @@ export async function showUnit(page, unitId, stepId) {
     // Redraw the step list after something was finished, without losing the page.
     refresh: async () => {
       const latest = await api(`/api/unit/${unit.id}`);
+      const seen = page.querySelector(".steps ol")?.scrollTop;
       page.querySelector(".steps")?.replaceWith(stepList(latest, step));
+      if (seen) page.querySelector(".steps ol").scrollTop = seen;
       await refreshStanding();
       return latest;
     },
@@ -30,6 +32,7 @@ export async function showUnit(page, unitId, stepId) {
   page.className = step.type === "code" ? "unit-page coding" : "unit-page";
   const body = el("section", { class: "step" });
   page.replaceChildren(stepList(unit, step), body);
+  showCurrent(page.querySelector(".steps ol"));
   if (step.type === "code") return codeStep(body, context);
   body.append(el("header", { class: "step-head" },
     el("h1", {}, step.title),
@@ -49,6 +52,12 @@ function stepRow(unit, step, current) {
     el("a", { href: `#/unit/${unit.id}/${step.id}`, "aria-current": step.id === current.id ? "step" : null },
       state.blocked_by && !state.done ? icon("lock") : ring(state.done ? 1 : 0),
       el("span", {}, step.title, el("small", {}, note))));
+}
+
+// On a coding page the list has its own scrollbar, so start at the step that's open.
+function showCurrent(list) {
+  const row = list.querySelector("[aria-current]")?.getBoundingClientRect();
+  if (row) list.scrollTop += row.top - list.getBoundingClientRect().top - (list.clientHeight - row.height) / 2;
 }
 
 function stepList(unit, current) {
