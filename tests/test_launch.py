@@ -112,3 +112,19 @@ def test_every_required_package_is_looked_for():
     wanted = (launch.ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
     for name in launch.PACKAGES:
         assert {"webview": "pywebview"}.get(name, name) in wanted
+
+
+def test_processes_that_share_the_log_add_to_its_end(tmp_path, monkeypatch):
+    monkeypatch.setattr(launch, "LOG", tmp_path / "app.log")
+    launch.note("before")
+    with launch.open_log() as log:
+        child = subprocess.Popen([sys.executable, "-c", "import sys\nfor line in sys.stdin: print('child', line.strip(), file=sys.stderr, flush=True); print('ok', flush=True)"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True)
+    for number in range(3):
+        child.stdin.write(f"{number}\n")
+        child.stdin.flush()
+        assert child.stdout.readline().strip() == "ok"
+        launch.note(f"parent {number}, which writes rather more than the child does")
+    child.communicate()
+    lines = launch.LOG.read_text(encoding="utf-8").splitlines()
+    assert [" ".join(line.split()[:2]).strip(",") for line in lines] == ["before", "child 0", "parent 0", "child 1", "parent 1", "child 2", "parent 2"]

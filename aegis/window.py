@@ -10,6 +10,7 @@ it is, for its icon in the taskbar.
 """
 
 import faulthandler
+import io
 import os
 import platform
 import site
@@ -49,7 +50,7 @@ class Server:
 
     def start(self) -> None:
         self.started = time.monotonic()
-        with open(launch.LOG, "ab") as log:
+        with launch.open_log() as log:
             self.process = launch.start_server(self.port, "--in-window", stdin=subprocess.PIPE,
                                                stdout=subprocess.PIPE, stderr=log, text=True, encoding="utf-8")
 
@@ -138,6 +139,15 @@ def prepare_windows() -> None:
     from webview.platforms import winforms
     if not winforms.is_chromium:     # it would use Internet Explorer, which can't show the game
         raise launch.LaunchError("WebView2 isn't installed")
+
+
+def place_on_windows(window) -> None:
+    """In the middle of the main screen and above the taskbar. Windows puts it anywhere, even half off a small screen."""
+    from System.Drawing import Rectangle
+    from System.Windows.Forms import Screen
+    form, room = window.native, Screen.PrimaryScreen.WorkingArea
+    width, height = min(form.Width, int(room.Width * 0.95)), min(form.Height, int(room.Height * 0.95))
+    form.Bounds = Rectangle(room.X + (room.Width - width) // 2, room.Y + (room.Height - height) // 2, width, height)
 
 
 def dress_windows(window) -> None:
@@ -234,6 +244,7 @@ def run(port: int) -> bool:
         window.events.before_show += lambda: dress_mac(window, page)
     elif launch.WINDOWS:
         window.events.before_show += lambda: setattr(page, "_form", window.native)
+        window.events.before_show += lambda: place_on_windows(window)
     server = Server(port, bring_forward)
     try:
         webview.start(watch, private_mode=False, storage_path=str(ROOT / "logs" / "window"),
@@ -245,12 +256,12 @@ def run(port: int) -> bool:
 
 def main() -> None:
     os.chdir(ROOT)
-    with open(launch.LOG, "ab") as log:        # an app has no Terminal to complain to
-        if launch.WINDOWS:       # and no output of its own at all
-            sys.stdout = sys.stderr = open(launch.LOG, "a", encoding="utf-8", buffering=1)
-        else:
-            os.dup2(log.fileno(), sys.stdout.fileno())
-            os.dup2(log.fileno(), sys.stderr.fileno())
+    log = launch.open_log()        # an app has no Terminal to complain to
+    if launch.WINDOWS:             # and no output of its own at all
+        sys.stdout = sys.stderr = io.TextIOWrapper(log, encoding="utf-8", errors="backslashreplace", write_through=True)
+    else:
+        os.dup2(log.fileno(), sys.stdout.fileno())
+        os.dup2(log.fileno(), sys.stderr.fileno())
     if "AEGIS_TRACE" in os.environ:       # what every thread is doing, every few seconds
         faulthandler.dump_traceback_later(float(os.environ["AEGIS_TRACE"]), repeat=True, file=open(TRACE, "w"))
     try:

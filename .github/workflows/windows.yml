@@ -27,9 +27,6 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Set the game up and open it, as a player would
         run: python tests/open_on_windows.py
-      - name: Find what the window is waiting for
-        if: failure()
-        run: .venv\Scripts\python.exe -X utf8 .github\windows_probe.py
       - name: Run the tests
         if: always()
         run: .venv\Scripts\python.exe -X utf8 -m pytest -q -m "not exercise"

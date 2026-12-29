@@ -93,7 +93,7 @@ def prepare() -> None:
     if not has():      # there's no .venv, or the Python that it was made with is gone
         steps.append([sys.executable, "-m", "venv", "--clear", str(ROOT / ".venv")])
     steps.append([str(PYTHON), "-m", "pip", "install", "-r", str(ROOT / "requirements.txt")])
-    with open(LOG, "ab") as log:
+    with open_log() as log:
         for step in steps:
             if subprocess.run(step, stdout=log, stderr=log, **QUIET).returncode != 0:
                 if playable:
@@ -199,7 +199,7 @@ def link_python() -> None:
 
 def open_in_browser() -> None:
     port = take_port()
-    with open(LOG, "ab") as log:
+    with open_log() as log:
         start_server(port, "--from-app", stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                      start_new_session=True)   # keeps running after this launcher exits
     url = f"http://127.0.0.1:{port}/"
@@ -216,9 +216,25 @@ def open_in_browser() -> None:
         subprocess.run(["open", url])
 
 
+def open_log():
+    """The log, to add to. Several of the game's processes write in it at the same time.
+
+    Windows forgets that a file was opened with "a" when it's handed to another process,
+    which then writes over what the others have added. A file that may only be added to
+    keeps that rule wherever it goes.
+    """
+    if not WINDOWS:
+        return open(LOG, "ab", buffering=0)
+    import _winapi
+    import msvcrt
+    add, shared, open_or_create, normal = 0x4, 0x7, 4, 0x80
+    handle = _winapi.CreateFile(str(LOG), add, shared, 0, open_or_create, normal, 0)
+    return open(msvcrt.open_osfhandle(handle, os.O_APPEND), "ab", buffering=0)
+
+
 def note(line: str) -> None:
-    with open(LOG, "a", encoding="utf-8") as log:
-        log.write(f"{line}\n")
+    with open_log() as log:
+        log.write(f"{line}\n".encode())
 
 
 def tell(message: str) -> None:

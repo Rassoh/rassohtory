@@ -13,6 +13,7 @@ import os
 import subprocess
 import sys
 import time
+from ctypes import wintypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,9 +72,21 @@ def open_game():
     print(f"the starter was done after {time.monotonic() - start:.1f} s", flush=True)
 
 
+def find_window():
+    return ctypes.c_void_p(step("there is a window called Aegis Quant", lambda: user32.FindWindowW(None, "Aegis Quant")))
+
+
 def close_window():
-    handle = step("there is a window called Aegis Quant", lambda: user32.FindWindowW(None, "Aegis Quant"))
-    user32.PostMessageW(ctypes.c_void_p(handle), WM_CLOSE, 0, 0)
+    user32.PostMessageW(find_window(), WM_CLOSE, 0, 0)
+
+
+def fits() -> bool:
+    """Whether all of the window is on the screen, above the taskbar."""
+    place, room = wintypes.RECT(), wintypes.RECT()
+    user32.GetWindowRect(find_window(), ctypes.byref(place))
+    user32.SystemParametersInfoW(0x30, 0, ctypes.byref(room), 0)
+    print(f"the window is at {place.left, place.top, place.right, place.bottom}, in a room of {room.left, room.top, room.right, room.bottom}")
+    return room.left <= place.left and room.top <= place.top and place.right <= room.right and place.bottom <= room.bottom
 
 
 def copies():
@@ -88,6 +101,7 @@ open_game()
 step("the page shows in the game's own window", lambda: "window: showing" in log())
 step("the page answers", lambda: "window: the page is in" in log(), 20)
 step("one copy is running, with a window", lambda: [hello["window"] for hello in copies()] == [True])
+step("the whole window is on the screen", fits, 3)
 time.sleep(4)
 picture("open")
 open_game()
