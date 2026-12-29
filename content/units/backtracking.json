@@ -1,0 +1,2793 @@
+{
+ "id": "backtracking",
+ "title": "Backtracking",
+ "goal": "Work through every possibility in order, undo a choice cleanly, and skip the ones that can't work.",
+ "steps": [
+  {
+   "id": "watch-backtracking",
+   "type": "resources",
+   "title": "Watch: try, undo, try again",
+   "minutes": 18,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Backtracking was HARD until I learned it this way",
+     "by": "AlgoMonster",
+     "url": "https://www.youtube.com/watch?v=Ak-fxEwAR14",
+     "section": "0:00 - 4:00",
+     "minutes": 4,
+     "optional": false,
+     "why": "A short picture of choices branching out, and of stepping back to try another."
+    },
+    {
+     "kind": "video",
+     "title": "The Backtracking Blueprint",
+     "by": "Back To Back SWE",
+     "url": "https://www.youtube.com/watch?v=Zq4upTEaQyM",
+     "section": null,
+     "minutes": 14,
+     "optional": true,
+     "why": "Three questions to ask every time: what can I choose, what is not allowed, and when am I done?"
+    }
+   ]
+  },
+  {
+   "id": "choices",
+   "type": "lesson",
+   "title": "Choices, limits and goals",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "You've forgotten the code to a bike lock. It has three digits, each one is 1, 2 or 3, and you remember that no two digits in a row were the same. What are the possible codes?\n\nYou could guess at random and lose track. A better way is to go through the choices in a fixed order. Three questions describe the job:\n\n- **Choices:** which digits can go next? 1, 2 or 3.\n- **Limits:** which of those aren't allowed? The same digit as the one before.\n- **Goal:** when is it finished? When there are three digits.\n\nNow fill in one digit at a time. When you've finished with a choice, take it back and try the next one. That is **backtracking**."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The three places on the lock",
+      "values": [
+       "first",
+       "second",
+       "third"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Choose 1 for the first place.",
+        "vars": {
+         "path": [
+          1
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "1 is not allowed twice in a row, so choose 2.",
+        "vars": {
+         "path": [
+          1,
+          2
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Choose 1 for the last place. Three digits: write down 1-2-1.",
+        "vars": {
+         "path": [
+          1,
+          2,
+          1
+         ],
+         "found": [
+          "121"
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Take back the last digit. We are at 1-2 again, and 2 is not allowed.",
+        "vars": {
+         "path": [
+          1,
+          2
+         ],
+         "found": [
+          "121"
+         ]
+        },
+        "leave": [
+         2
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Choose 3 instead. Write down 1-2-3.",
+        "vars": {
+         "path": [
+          1,
+          2,
+          3
+         ],
+         "found": [
+          "121",
+          "123"
+         ]
+        }
+       },
+       {
+        "active": [
+         0
+        ],
+        "caption": "Nothing is left to try in the last place. Take back the 3, and then the 2.",
+        "vars": {
+         "path": [
+          1
+         ],
+         "found": [
+          "121",
+          "123"
+         ]
+        },
+        "leave": [
+         1,
+         2
+        ]
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Choose 3 for the second place, and carry on from there.",
+        "vars": {
+         "path": [
+          1,
+          3
+         ],
+         "found": [
+          "121",
+          "123"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The list of choices so far is called the **path**. It grows when you choose and shrinks when you step back.\n\n### Why recursion fits\n\nAfter you choose the first digit, what's left is the same job with one place fewer. So one call looks after one place: it tries each choice, asks a smaller call to handle the rest, and undoes the choice before trying the next.\n\n```python\ndef try_codes(path):\n    if len(path) == 3:                       # goal\n        print(path)\n        return\n    for digit in [1, 2, 3]:                  # choices\n        if path and path[-1] == digit:       # limit\n            continue\n        path.append(digit)                   # choose\n        try_codes(path)                      # deal with the rest\n        path.pop()                           # undo\n```\n\n`continue` skips to the next time round the loop. Look at the last three lines together: `append` and `pop` are a pair. Whatever a call does to the path, it must put back before it returns."
+    }
+   ]
+  },
+  {
+   "id": "quiz-choices",
+   "type": "quiz",
+   "title": "Quick check: choose and undo",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The first digit has 3 choices, and each one after that has 2. How many codes are there?",
+     "code": null,
+     "options": [
+      "7",
+      "12",
+      "27"
+     ],
+     "answer": 1,
+     "explain": "3 × 2 × 2. Each choice multiplies what comes after it."
+    },
+    {
+     "id": "q2",
+     "prompt": "What happens in `try_codes` if you leave out `path.pop()`?",
+     "code": null,
+     "options": [
+      "Nothing changes",
+      "The path keeps growing, so later codes are wrong or missing",
+      "It raises an error straight away"
+     ],
+     "answer": 1,
+     "explain": "Old choices stay in the path. After the first code, it already has three digits and never gets shorter."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "path = ['a']\npath.append('b')\npath.pop()\npath.append('c')\nprint(path)",
+     "options": [
+      "`['a', 'b']`",
+      "`['a']`",
+      "`['a', 'c']`"
+     ],
+     "answer": 2,
+     "explain": "The `'b'` is added and taken back, so the `'c'` goes where the `'b'` was."
+    }
+   ]
+  },
+  {
+   "id": "every-pair",
+   "type": "code",
+   "title": "Every pair of stocks",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A desk wants to compare stocks two at a time, to spot ones that move together.\n\nWrite `every_pair(stocks)`. Return a list of every pair, as tuples. Each pair appears once, with the stock that comes first in `stocks` first. List all the pairs that start with the first stock, then those that start with the second, and so on.\n\nYou don't need recursion for this one.",
+   "examples": [
+    {
+     "input": "stocks = [\"AXQ\", \"BRZ\", \"CLM\"]",
+     "output": "[(\"AXQ\", \"BRZ\"), (\"AXQ\", \"CLM\"), (\"BRZ\", \"CLM\")]",
+     "note": "(\"BRZ\", \"AXQ\") is the same pair as (\"AXQ\", \"BRZ\")."
+    }
+   ],
+   "constraints": [
+    "No stock appears twice",
+    "With fewer than two stocks, return an empty list"
+   ],
+   "starter": "def every_pair(stocks: list[str]) -> list[tuple[str, str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "every_pair"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three stocks",
+     "args_py": "[['AXQ', 'BRZ', 'CLM']]",
+     "sample": true,
+     "expected_py": "[('AXQ', 'BRZ'), ('AXQ', 'CLM'), ('BRZ', 'CLM')]"
+    },
+    {
+     "name": "one stock",
+     "args_py": "[['AXQ']]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "none",
+     "args_py": "[[]]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "two stocks",
+     "args_py": "[['B', 'A']]",
+     "sample": false,
+     "expected_py": "[('B', 'A')]"
+    },
+    {
+     "name": "four stocks",
+     "args_py": "[['A', 'B', 'C', 'D']]",
+     "sample": false,
+     "expected_py": "[('A', 'B'), ('A', 'C'), ('A', 'D'), ('B', 'C'), ('B', 'D'), ('C', 'D')]"
+    }
+   ],
+   "hints": [
+    "Which pairs start with BRZ? Why isn't AXQ in any of them?",
+    "Trace A, B, C, D. How many partners does each one get?",
+    "Once you've chosen the first stock of a pair, where in the list can the second one come from?"
+   ],
+   "followups": [
+    "How many pairs do 100 stocks make?",
+    "How would you do groups of three? What about groups of any size?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-from-each",
+   "type": "code",
+   "title": "One route through each step",
+   "minutes": 15,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "An order passes through several steps on its way to the market. At each step there are a few firms that could handle it.\n\nWrite `routes(steps)`. `steps` is a list of lists of names. Return every route that takes one name from each step, in order. Change the last step fastest, like the digits on a clock.",
+   "examples": [
+    {
+     "input": "steps = [[\"Ann\", \"Bo\"], [\"NYX\", \"LSX\"]]",
+     "output": "[[\"Ann\", \"NYX\"], [\"Ann\", \"LSX\"], [\"Bo\", \"NYX\"], [\"Bo\", \"LSX\"]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one step",
+    "A step can be empty, and then there are no routes"
+   ],
+   "starter": "def routes(steps: list[list[str]]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "routes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      [
+       [
+        "Ann",
+        "Bo"
+       ],
+       [
+        "NYX",
+        "LSX"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "Ann",
+       "NYX"
+      ],
+      [
+       "Ann",
+       "LSX"
+      ],
+      [
+       "Bo",
+       "NYX"
+      ],
+      [
+       "Bo",
+       "LSX"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one step",
+     "args": [
+      [
+       [
+        "A",
+        "B"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no choice anywhere",
+     "args": [
+      [
+       [
+        "A"
+       ],
+       [
+        "B"
+       ],
+       [
+        "C"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a step with nobody",
+     "args": [
+      [
+       [
+        "A",
+        "B"
+       ],
+       []
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three steps",
+     "args": [
+      [
+       [
+        "A",
+        "B"
+       ],
+       [
+        "C"
+       ],
+       [
+        "D",
+        "E"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       "C",
+       "D"
+      ],
+      [
+       "A",
+       "C",
+       "E"
+      ],
+      [
+       "B",
+       "C",
+       "D"
+      ],
+      [
+       "B",
+       "C",
+       "E"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After you choose Ann, what is left to decide?",
+    "Trace [[A, B], [C]]. Write down the path after every choice and every undo.",
+    "What does one call need to know: which step it is on, or which names came before? When is a route finished?"
+   ],
+   "followups": [
+    "How many routes are there with 6 steps and 10 firms at each?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 17: Letter Combinations of a Phone Number",
+     "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+    }
+   ]
+  },
+  {
+   "id": "copy-the-path",
+   "type": "lesson",
+   "title": "Saving an answer safely",
+   "minutes": 5,
+   "blocks": [
+    {
+     "md": "There's a bug almost everyone meets here once. When you reach the goal, you want to store the path:\n\n```python\nfound = []\npath = [1, 2]\nfound.append(path)       # looks fine\npath.pop()\npath.append(9)\nprint(found)             # [[1, 9]]\n```\n\nThe stored answer changed. `found` doesn't hold a copy of the path. It holds **the same list**, and every later change shows up in it. At the end of a backtracking run the path is empty, so you get a list full of empty lists."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Two names for one list",
+      "values": [
+       "path",
+       "found[0]"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Both names point at the same list, [1, 2].",
+        "vars": {
+         "the list": [
+          1,
+          2
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "pop and append change the list itself, so both names see it.",
+        "vars": {
+         "the list": [
+          1,
+          9
+         ]
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "With a copy, found[0] has a list of its own and stays as it was.",
+        "vars": {
+         "path": [
+          1,
+          9
+         ],
+         "found[0]": [
+          1,
+          2
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Take a copy at the moment you store it:\n\n```python\nfound.append(path[:])        # or list(path), or path.copy()\n```\n\n### The other way to do it\n\nYou can avoid the problem by never changing the path. Build a new, longer list for each call:\n\n```python\ntry_codes(path + [digit])\n```\n\nThen there's nothing to undo, because the caller's own path was never touched. It costs a copy at every step rather than once for each answer. Both are fine. Pick one and stick to it, because mixing them is where bugs come from."
+    }
+   ]
+  },
+  {
+   "id": "quiz-copying",
+   "type": "quiz",
+   "title": "Quick check: same list or a copy?",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "path = [1, 2]\nsaved = [path]\npath.append(3)\nprint(saved)",
+     "options": [
+      "`[[1, 2]]`",
+      "`[[1, 2, 3]]`",
+      "`[1, 2, 3]`"
+     ],
+     "answer": 1,
+     "explain": "`saved` holds the same list, so the 3 shows up there too."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "path = [1, 2]\nsaved = [path[:]]\npath.append(3)\nprint(saved)",
+     "options": [
+      "`[[1, 2]]`",
+      "`[[1, 2, 3]]`",
+      "`[[]]`"
+     ],
+     "answer": 0,
+     "explain": "`path[:]` is a new list with the same items. Later changes to `path` do not reach it."
+    },
+    {
+     "id": "q3",
+     "prompt": "Does `path + [5]` change `path`?",
+     "code": null,
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "answer": 1,
+     "explain": "`+` makes a new list. `append` changes the one you have."
+    }
+   ]
+  },
+  {
+   "id": "every-watchlist",
+   "type": "code",
+   "title": "Every possible watchlist",
+   "minutes": 18,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **watchlist** is a set of stocks you keep an eye on. You can put any of them on it, or all of them, or none.\n\nWrite `watchlists(stocks)`. Return every possible watchlist. Inside each one, keep the stocks in the order they have in `stocks`.\n\nFind them in whatever order suits you, then put shorter watchlists first, and those of the same length in alphabetical order. If `found` is your list, this last line does it:\n\n```python\nreturn sorted(found, key=lambda w: (len(w), w))\n```",
+   "examples": [
+    {
+     "input": "stocks = [\"AXQ\", \"BRZ\"]",
+     "output": "[[], [\"AXQ\"], [\"BRZ\"], [\"AXQ\", \"BRZ\"]]",
+     "note": "The empty watchlist counts."
+    }
+   ],
+   "constraints": [
+    "No stock appears twice, and `stocks` is in alphabetical order"
+   ],
+   "starter": "def watchlists(stocks: list[str]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "watchlists"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       "AXQ",
+       "BRZ"
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       "AXQ"
+      ],
+      [
+       "BRZ"
+      ],
+      [
+       "AXQ",
+       "BRZ"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      []
+     ],
+     "expected": [
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       "A"
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       "A"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       "A"
+      ],
+      [
+       "B"
+      ],
+      [
+       "C"
+      ],
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "C"
+      ],
+      [
+       "B",
+       "C"
+      ],
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "twelve stocks",
+     "args_py": "[list('ABCDEFGHIJKL')]",
+     "expected_py": "[list(c) for n in range(13) for c in __import__('itertools').combinations('ABCDEFGHIJKL', n)]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For one stock, say BRZ, how many things can you do with it?",
+    "Trace [A, B]. Start with A: what are your options, and what is left after each one?",
+    "Every watchlist is a run of small decisions. How many decisions are there, and when is a watchlist finished?"
+   ],
+   "followups": [
+    "How many watchlists do 20 stocks make? And 40?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 78: Subsets",
+     "url": "https://leetcode.com/problems/subsets/"
+    },
+    {
+     "title": "Video: Subsets, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=REOH22Xwdkk"
+    }
+   ]
+  },
+  {
+   "id": "order-of-orders",
+   "type": "code",
+   "title": "Send the orders in every order",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Sending the same orders in a different sequence can give a different result, because each one moves the price a little. The desk wants to test every sequence.\n\nWrite `sequences(orders)`. Return every way to arrange all the orders. List the ones that start with the first order first, then those that start with the second, and keep to that rule at every place.",
+   "examples": [
+    {
+     "input": "orders = [\"A\", \"B\", \"C\"]",
+     "output": "[[\"A\",\"B\",\"C\"], [\"A\",\"C\",\"B\"], [\"B\",\"A\",\"C\"], [\"B\",\"C\",\"A\"], [\"C\",\"A\",\"B\"], [\"C\",\"B\",\"A\"]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are 1 to 7 orders, all different",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def sequences(orders: list[str]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sequences"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three orders",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       "B",
+       "C"
+      ],
+      [
+       "A",
+       "C",
+       "B"
+      ],
+      [
+       "B",
+       "A",
+       "C"
+      ],
+      [
+       "B",
+       "C",
+       "A"
+      ],
+      [
+       "C",
+       "A",
+       "B"
+      ],
+      [
+       "C",
+       "B",
+       "A"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args": [
+      [
+       "A"
+      ]
+     ],
+     "expected": [
+      [
+       "A"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two orders",
+     "args": [
+      [
+       "B",
+       "A"
+      ]
+     ],
+     "expected": [
+      [
+       "B",
+       "A"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "six orders",
+     "args_py": "[list('ABCDEF')]",
+     "expected_py": "[list(x) for x in __import__('itertools').permutations('ABCDEF')]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You've put B first. Which orders can go second?",
+    "Trace [A, B]. Which choices does each place have, and what do you undo?",
+    "At any place, you may use whatever isn't in the path yet. How will a call know what that is?"
+   ],
+   "followups": [
+    "Why does the problem stop at 7 orders? How many sequences would 10 have?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 46: Permutations",
+     "url": "https://leetcode.com/problems/permutations/"
+    },
+    {
+     "title": "Video: Permutations, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=s7AvT7cGdSo"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "dead-ends",
+   "type": "lesson",
+   "title": "Skip what can't work",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Backtracking looks at a lot of possibilities. Two habits keep that number down.\n\n### 1. Don't make the same thing twice\n\nA café lets you put two different toppings on a waffle: berries, cream, honey or nuts. \"Berries, then cream\" and \"cream, then berries\" are the same waffle.\n\nIf every place can take any topping, you'd make each waffle twice. So give yourself a rule: **only ever move forward in the list**. After cream, look only at honey and nuts."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Toppings, moving forward only",
+      "values": [
+       "berries",
+       "cream",
+       "honey",
+       "nuts"
+      ],
+      "frames": [
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "Berries first. Cream, honey and nuts are still ahead.",
+        "vars": {
+         "first": "berries",
+         "waffles": 3
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Cream first. Only honey and nuts are ahead. Berries with cream is already done.",
+        "vars": {
+         "first": "cream",
+         "waffles": 5
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Honey first. Only nuts is ahead.",
+        "vars": {
+         "first": "honey",
+         "waffles": 6
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "active": [],
+        "caption": "Nuts first. Nothing is ahead, so there is no waffle to make. Six in total, each made once.",
+        "vars": {
+         "first": "nuts",
+         "waffles": 6
+        },
+        "pointers": {
+         "i": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "In code, each call is told where it may start looking. What you pass on decides the rules: the place **after** your choice means nothing can be used twice, and the **same** place means it can be used again.\n\n### 2. Stop as soon as it's hopeless\n\nYou're packing a suitcase with a limit of 20 kg, and it already weighs 23. There is no point in trying the remaining clothes. Nothing you add will make it lighter.\n\nThat is called **pruning**, like cutting a branch off a tree: everything that would have grown from it goes too. The earlier you notice, the more you save. A check near the top can remove thousands of possibilities at once.\n\nSorting often helps. If the items go from light to heavy and this one doesn't fit, none of the later ones will, so you can `break` out of the loop instead of moving on to the next with `continue`.\n\nTake care that the shortcut is really true. \"Too heavy already\" only works because clothes never weigh less than zero."
+    }
+   ]
+  },
+  {
+   "id": "quiz-dead-ends",
+   "type": "quiz",
+   "title": "Quick check: dead ends",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "There are 5 toppings and you pick 2 different ones. How many waffles are there?",
+     "code": null,
+     "options": [
+      "10",
+      "20",
+      "25"
+     ],
+     "answer": 0,
+     "explain": "Moving forward only: 4 + 3 + 2 + 1 = 10."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "for n in [1, 2, 3, 4]:\n    if n == 3:\n        break\n    print(n, end=\" \")",
+     "options": [
+      "`1 2`",
+      "`1 2 4`",
+      "`1 2 3 4`"
+     ],
+     "answer": 0,
+     "explain": "`break` leaves the loop as soon as it meets the 3, so the 4 is never looked at."
+    },
+    {
+     "id": "q3",
+     "prompt": "The suitcase is over the limit, but one item in the list is a balloon that **lifts** 5 kg. Can you still stop early?",
+     "code": null,
+     "options": [
+      "Yes, it is over the limit",
+      "No, a later item might bring it back under"
+     ],
+     "answer": 1,
+     "explain": "The shortcut relied on nothing making the total smaller."
+    }
+   ]
+  },
+  {
+   "id": "baskets-on-budget",
+   "type": "code",
+   "title": "Baskets that hit a budget",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have an exact amount of money to spend, and you want to use all of it. You can buy as many of each share as you like.\n\nWrite `baskets(prices, budget)`. Return every basket whose prices add up to exactly `budget`. Write each basket as a list of prices from low to high, and return the baskets sorted.",
+   "examples": [
+    {
+     "input": "prices = [2, 3, 5], budget = 8",
+     "output": "[[2, 2, 2, 2], [2, 3, 3], [3, 5]]",
+     "note": "[3, 2, 3] is the same basket as [2, 3, 3], so it is listed once."
+    },
+    {
+     "input": "prices = [4], budget = 6",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices are all different, above 0, and sorted from low to high",
+    "`budget` is at least 1"
+   ],
+   "starter": "def baskets(prices: list[int], budget: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "baskets"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three prices",
+     "args": [
+      [
+       2,
+       3,
+       5
+      ],
+      8
+     ],
+     "expected": [
+      [
+       2,
+       2,
+       2,
+       2
+      ],
+      [
+       2,
+       3,
+       3
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "cannot be done",
+     "args": [
+      [
+       4
+      ],
+      6
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one of each kind",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": [
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly one share",
+     "args": [
+      [
+       7,
+       9
+      ],
+      9
+     ],
+     "expected": [
+      [
+       9
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "everything costs too much",
+     "args": [
+      [
+       10,
+       20
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "more ways",
+     "args": [
+      [
+       2,
+       3,
+       6,
+       7
+      ],
+      7
+     ],
+     "expected": [
+      [
+       2,
+       2,
+       3
+      ],
+      [
+       7
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Your basket is [2, 3] and the budget is 8. Which prices could you add next without listing a basket twice?",
+    "Trace prices [1, 2] with a budget of 3, and write down the money left after each choice.",
+    "Each choice leaves you with less money. What are the two ways a basket can stop growing?"
+   ],
+   "followups": [
+    "What if you could buy only one of each share?",
+    "What would go wrong if a price could be 0?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 39: Combination Sum",
+     "url": "https://leetcode.com/problems/combination-sum/"
+    },
+    {
+     "title": "Video: Combination Sum, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=GBKI9VSKdGg"
+    }
+   ]
+  },
+  {
+   "id": "share-them-out",
+   "type": "code",
+   "title": "Share the orders out evenly",
+   "minutes": 50,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "A desk has some orders to work and a team of traders. To be fair, every trader should get the same total size. An order can't be split.\n\nWrite `can_share(orders, traders)`. Return `True` if the orders can be shared out so that every trader has the same total, and `False` if they can't.",
+   "examples": [
+    {
+     "input": "orders = [4, 3, 2, 3, 5, 2, 1], traders = 4",
+     "output": "True",
+     "note": "5, 4 + 1, 3 + 2 and 3 + 2. Each trader has 5."
+    },
+    {
+     "input": "orders = [1, 2, 3, 4], traders = 3",
+     "output": "False",
+     "note": "The total is 10, which can't be split evenly into 3."
+    }
+   ],
+   "constraints": [
+    "Sizes are whole numbers above 0",
+    "1 to 16 orders, and at least 1 trader",
+    "Every order has to be given to someone",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def can_share(orders: list[int], traders: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "can_share"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four traders",
+     "args": [
+      [
+       4,
+       3,
+       2,
+       3,
+       5,
+       2,
+       1
+      ],
+      4
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "total does not divide",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      3
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "one trader takes all",
+     "args": [
+      [
+       5,
+       1
+      ],
+      1
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "one order is too big",
+     "args": [
+      [
+       8,
+       1,
+       1,
+       2
+      ],
+      2
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "divides, but cannot be done",
+     "args": [
+      [
+       3,
+       3,
+       3,
+       3
+      ],
+      3
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "more traders than orders",
+     "args": [
+      [
+       2,
+       2
+      ],
+      4
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "one each",
+     "args": [
+      [
+       6,
+       6,
+       6
+      ],
+      3
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "the biggest first is not always enough",
+     "args": [
+      [
+       5,
+       5,
+       4,
+       3,
+       3
+      ],
+      2
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The orders in the first example add up to 20 and there are four traders. What does that tell you before you share out anything?",
+    "Trace [3, 3, 2, 2, 2] with two traders. Give the first order to someone. Which choices does the next one have?",
+    "Take the orders one at a time. What do you need to remember about each trader? And when two traders have the same total so far, does it matter which one you pick?"
+   ],
+   "followups": [
+    "Which of your shortcuts saved the most time? Try taking each one out.",
+    "Does it help to hand out the largest orders first? Why?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 698: Partition to K Equal Sum Subsets",
+     "url": "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "Sixteen orders that nearly fit",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[8] * 15 + [5], 5]",
+      "expected_py": "False",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "every-trio",
+   "type": "code",
+   "title": "Every group of three",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `every_trio(stocks)`. Return a list of every group of **three** stocks, as tuples. Each group appears once, and its stocks are in the same order as in `stocks`.\n\nBegin with all the groups that hold the first stock, then those that begin with the second, and so on.",
+   "examples": [
+    {
+     "input": "stocks = ['A', 'B', 'C', 'D']",
+     "output": "[('A', 'B', 'C'), ('A', 'B', 'D'), ('A', 'C', 'D'), ('B', 'C', 'D')]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No stock appears twice",
+    "With fewer than three stocks, return an empty list"
+   ],
+   "starter": "def every_trio(stocks: list[str]) -> list[tuple[str, str, str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "every_trio"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four stocks",
+     "args_py": "[['A', 'B', 'C', 'D']]",
+     "expected_py": "[('A', 'B', 'C'), ('A', 'B', 'D'), ('A', 'C', 'D'), ('B', 'C', 'D')]",
+     "sample": true
+    },
+    {
+     "name": "too few",
+     "args_py": "[['A', 'B']]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "exactly three",
+     "args_py": "[['X', 'Y', 'Z']]",
+     "expected_py": "[('X', 'Y', 'Z')]",
+     "sample": false
+    },
+    {
+     "name": "no stocks",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "any order",
+     "args_py": "[['C', 'A', 'B', 'D']]",
+     "expected_py": "[('C', 'A', 'B'), ('C', 'A', 'D'), ('C', 'B', 'D'), ('A', 'B', 'D')]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If a group begins with B, which stocks can come second?",
+    "Write down all groups of three from A, B, C, D and E. How can you be sure that none is missing?",
+    "After choosing one stock, where in the list do the next ones have to come from?"
+   ],
+   "followups": [
+    "How would you write it for groups of any size?"
+   ],
+   "related": [],
+   "of": "every-pair",
+   "stage": "interview"
+  },
+  {
+   "id": "no-two-sells",
+   "type": "code",
+   "title": "Never two sales in a row",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A plan for the next `days` days is a text with one letter for each day: `B` for buy and `S` for sell. There must never be two sales in a row.\n\nWrite `plans(days)`. Return all the plans that are allowed, in alphabetical order.",
+   "examples": [
+    {
+     "input": "days = 3",
+     "output": "['BBB', 'BBS', 'BSB', 'SBB', 'SBS']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` is from 1 to 12"
+   ],
+   "starter": "def plans(days: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "plans"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      3
+     ],
+     "expected": [
+      "BBB",
+      "BBS",
+      "BSB",
+      "SBB",
+      "SBS"
+     ],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      1
+     ],
+     "expected": [
+      "B",
+      "S"
+     ],
+     "sample": true
+    },
+    {
+     "name": "two days",
+     "args": [
+      2
+     ],
+     "expected": [
+      "BB",
+      "BS",
+      "SB"
+     ],
+     "sample": false
+    },
+    {
+     "name": "four days",
+     "args": [
+      4
+     ],
+     "expected": [
+      "BBBB",
+      "BBBS",
+      "BBSB",
+      "BSBB",
+      "BSBS",
+      "SBBB",
+      "SBBS",
+      "SBSB"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If a plan begins with S, what can come next?",
+    "Draw a tree for three days. At which points is there only one way on?",
+    "Could you make all plans first and throw some out? What's better about never beginning a bad one?"
+   ],
+   "followups": [
+    "How many plans are there for each number of days? Do you know these numbers?"
+   ],
+   "related": [],
+   "of": "one-from-each",
+   "stage": "interview"
+  },
+  {
+   "id": "bags-with-doubles",
+   "type": "code",
+   "title": "When things come twice",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now there can be equal things. From the coins `[1, 2, 2]`, you can take none, some or all. But whether you take the first 2 or the second one makes no difference.\n\nWrite `selections(coins)`. Return every **different** selection exactly once, each as a list from low to high. Put shorter ones first, and those of the same length in order. If `found` is your list, this last line does it:\n\n```python\nreturn sorted(found, key=lambda c: (len(c), c))\n```",
+   "examples": [
+    {
+     "input": "coins = [2, 1, 2]",
+     "output": "[[], [1], [2], [1, 2], [2, 2], [1, 2, 2]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`coins` may be empty and is in any order, with up to 10 coins",
+    "Leave `coins` unchanged"
+   ],
+   "starter": "def selections(coins: list[int]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "selections"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two equal ones",
+     "args": [
+      [
+       2,
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       1,
+       2,
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no coins",
+     "args": [
+      []
+     ],
+     "expected": [
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "all equal",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       5
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all different",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two pairs",
+     "args": [
+      [
+       1,
+       1,
+       2,
+       2
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       1,
+       1,
+       2
+      ],
+      [
+       1,
+       2,
+       2
+      ],
+      [
+       1,
+       1,
+       2,
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you treat the two 2s as different, which selections appear twice?",
+    "Sort the coins first. After you've decided **not** to take the first 2, what happens if you then take the second one?",
+    "For the 2s, only one thing matters: how many of them you take. How could you use that?"
+   ],
+   "followups": [
+    "How many different selections are there, without listing them?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 90: Subsets II",
+     "url": "https://leetcode.com/problems/subsets-ii/"
+    },
+    {
+     "title": "Video: Subsets II, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=Vn2v6ajA7U0"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "every-watchlist",
+   "stage": "interview"
+  },
+  {
+   "id": "no-bad-neighbours",
+   "type": "code",
+   "title": "Never one right after the other",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You send several orders one after another. Some pairs must **not** come right after each other, because together they'd move the price too much.\n\nWrite `good_sequences(orders, clashes)`. `clashes` is a list of pairs that must not be neighbours, in either order. Return every allowed sequence of all the orders. Those that begin with the first order come first, then those with the second, and so on at every place.",
+   "examples": [
+    {
+     "input": "orders = ['A', 'B', 'C'], clashes = [['A', 'B']]",
+     "output": "[['A', 'C', 'B'], ['B', 'C', 'A']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are 1 to 7 orders, all different",
+    "Leave both lists unchanged"
+   ],
+   "starter": "def good_sequences(orders: list[str], clashes: list[list[str]]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "good_sequences"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one clash",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ],
+      [
+       [
+        "A",
+        "B"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       "C",
+       "B"
+      ],
+      [
+       "B",
+       "C",
+       "A"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       [
+        "B",
+        "A"
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no clashes",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      []
+     ],
+     "expected": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "A"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "only one order",
+     "args": [
+      [
+       "A"
+      ],
+      []
+     ],
+     "expected": [
+      [
+       "A"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "four orders",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      [
+       [
+        "A",
+        "B"
+       ],
+       [
+        "B",
+        "C"
+       ],
+       [
+        "C",
+        "D"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "B",
+       "D",
+       "A",
+       "C"
+      ],
+      [
+       "C",
+       "A",
+       "D",
+       "B"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After A in the example, who can come next?",
+    "Draw the tree for the example. Where does a branch end before all orders are placed?",
+    "At every step, an order has to pass two checks. Which ones?"
+   ],
+   "followups": [
+    "Does it help to begin with the order that has the most clashes?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "order-of-orders",
+   "stage": "interview"
+  },
+  {
+   "id": "each-order-once",
+   "type": "code",
+   "title": "Every order only once",
+   "minutes": 32,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have some orders with fixed sizes, and want to fill a request for exactly `total` shares. Every order can be used **at most once**, but several can have the same size.\n\nWrite `exact_fills(sizes, total)`. Return every **different** combination of sizes that adds up to `total`, each from low to high, and all of them sorted.",
+   "examples": [
+    {
+     "input": "sizes = [2, 5, 2, 1, 2], total = 5",
+     "output": "[[1, 2, 2], [5]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Sizes are at least 1, in any order, with up to 30 of them",
+    "`total` is from 1 to 30",
+    "Leave `sizes` unchanged"
+   ],
+   "starter": "def exact_fills(sizes: list[int], total: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exact_fills"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two ways",
+     "args": [
+      [
+       2,
+       5,
+       2,
+       1,
+       2
+      ],
+      5
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       2
+      ],
+      [
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      [
+       4,
+       6
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "each only once",
+     "args": [
+      [
+       3
+      ],
+      6
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several ways",
+     "args": [
+      [
+       10,
+       1,
+       2,
+       7,
+       6,
+       1,
+       5
+      ],
+      8
+     ],
+     "expected": [
+      [
+       1,
+       1,
+       6
+      ],
+      [
+       1,
+       2,
+       5
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       2,
+       6
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "many equal ones",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's different from a basket in which you can take the same share again and again?",
+    "Sort the sizes of the example, and trace the search. Where would the same combination come up twice?",
+    "'Many equal ones' has thousands of ways to pick three orders, but one answer. After you've finished with one size at a certain place, what should you do with the other equal ones?"
+   ],
+   "followups": [
+    "When can you stop trying larger sizes?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 40: Combination Sum II",
+     "url": "https://leetcode.com/problems/combination-sum-ii/"
+    },
+    {
+     "title": "Video: Combination Sum II, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=FOyRpNUSFeA"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "baskets-on-budget",
+   "stage": "interview"
+  },
+  {
+   "id": "peaceful-queens",
+   "type": "code",
+   "title": "Queens that leave each other alone",
+   "minutes": 42,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A famous puzzle. On a board with `n` rows and `n` columns, you place `n` queens. A queen threatens everything in her row, in her column and on both of her diagonals, however far away.\n\nWrite `queens(n)`. Return in how many ways you can place `n` queens so that none of them threatens another.",
+   "examples": [
+    {
+     "input": "n = 4",
+     "output": "2",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`n` is from 1 to 8"
+   ],
+   "starter": "def queens(n: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "queens"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four",
+     "args": [
+      4
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args": [
+      1
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "two",
+     "args": [
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "five",
+     "args": [
+      5
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "six",
+     "args": [
+      6
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "eight",
+     "args": [
+      8
+     ],
+     "expected": 92,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many queens are there in each row?",
+    "Place the queens for n = 4, row by row. When do you have to go back?",
+    "For two squares on the same diagonal, compare row and column. What is always the same, and does it depend on the direction?"
+   ],
+   "followups": [
+    "How would you return the boards themselves?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 51: N-Queens",
+     "url": "https://leetcode.com/problems/n-queens/"
+    },
+    {
+     "title": "Video: N-Queens, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=Ph95IHmRp5M"
+    }
+   ],
+   "of": "share-them-out",
+   "stage": "interview"
+  },
+  {
+   "id": "letters-on-the-keys",
+   "type": "code",
+   "title": "Letters on the keys",
+   "minutes": 10,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On old phones, each key has several letters:\n\n```\n2 abc   3 def   4 ghi   5 jkl\n6 mno   7 pqrs  8 tuv   9 wxyz\n```\n\nReturn every text that you could mean by typing these `digits`, one letter for each, in alphabetical order. For no digits, that's exactly one: the empty text.",
+   "examples": [
+    {
+     "input": "digits = '23'",
+     "output": "['ad', 'ae', 'af', 'bd', 'be', 'bf', 'cd', 'ce', 'cf']",
+     "note": null
+    },
+    {
+     "input": "digits = ''",
+     "output": "['']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Only the digits from 2 to 9"
+   ],
+   "starter": "def words(digits: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "words"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two keys",
+     "args": [
+      "23"
+     ],
+     "expected": [
+      "ad",
+      "ae",
+      "af",
+      "bd",
+      "be",
+      "bf",
+      "cd",
+      "ce",
+      "cf"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no keys",
+     "args": [
+      ""
+     ],
+     "expected": [
+      ""
+     ],
+     "sample": true
+    },
+    {
+     "name": "one key",
+     "args": [
+      "7"
+     ],
+     "expected": [
+      "p",
+      "q",
+      "r",
+      "s"
+     ],
+     "sample": false
+    },
+    {
+     "name": "three keys",
+     "args": [
+      "222"
+     ],
+     "expected": [
+      "aaa",
+      "aab",
+      "aac",
+      "aba",
+      "abb",
+      "abc",
+      "aca",
+      "acb",
+      "acc",
+      "baa",
+      "bab",
+      "bac",
+      "bba",
+      "bbb",
+      "bbc",
+      "bca",
+      "bcb",
+      "bcc",
+      "caa",
+      "cab",
+      "cac",
+      "cba",
+      "cbb",
+      "cbc",
+      "cca",
+      "ccb",
+      "ccc"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which letters can the first key of the example mean?",
+    "If you know all the texts for the last key, how do you get those for the last two?",
+    "How many texts are there for 7 and 9 together?"
+   ],
+   "followups": [
+    "Which of them are real words? How would you find that out quickly?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 17: Letter Combinations of a Phone Number",
+     "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+    }
+   ],
+   "of": "one-from-each",
+   "stage": "interview"
+  },
+  {
+   "id": "cut-into-mirrors",
+   "type": "code",
+   "title": "Cut into mirrors",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A mirror text reads the same from both ends, such as `\"aba\"` or a single letter.\n\nCut the text into pieces, so that every piece is a mirror text. Return all the ways to do that. A way with a **shorter first piece** comes first. If the first pieces are the same, the second ones decide, and so on.",
+   "examples": [
+    {
+     "input": "text = 'aab'",
+     "output": "[['a', 'a', 'b'], ['aa', 'b']]",
+     "note": null
+    },
+    {
+     "input": "text = ''",
+     "output": "[[]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mirrors(text: str) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mirrors"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two ways",
+     "args": [
+      "aab"
+     ],
+     "expected": [
+      [
+       "a",
+       "a",
+       "b"
+      ],
+      [
+       "aa",
+       "b"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to cut",
+     "args": [
+      ""
+     ],
+     "expected": [
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "no choice",
+     "args": [
+      "abc"
+     ],
+     "expected": [
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaa"
+     ],
+     "expected": [
+      [
+       "a",
+       "a",
+       "a"
+      ],
+      [
+       "a",
+       "aa"
+      ],
+      [
+       "aa",
+       "a"
+      ],
+      [
+       "aaa"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "abba"
+     ],
+     "expected": [
+      [
+       "a",
+       "b",
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "bb",
+       "a"
+      ],
+      [
+       "abba"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which first pieces are possible in the example?",
+    "Once the first piece is fixed, what's left to do?",
+    "How many ways are there to cut nothing?"
+   ],
+   "followups": [
+    "And the smallest number of pieces?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 131: Palindrome Partitioning",
+     "url": "https://leetcode.com/problems/palindrome-partitioning/"
+    }
+   ],
+   "of": "every-watchlist",
+   "stage": "interview"
+  },
+  {
+   "id": "a-way-through-the-letters",
+   "type": "code",
+   "title": "A way through the letters",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`grid` is a list of rows with letters. Can you read `word` in it? Go from cell to cell, always to a neighbour above, below, left or right, and don't use a cell twice.",
+   "examples": [
+    {
+     "input": "grid = ['ABCE', 'SFCS', 'ADEE'], word = 'ABCCED'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "grid = ['ABCE', 'SFCS', 'ADEE'], word = 'ABCB'",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`word` has at least one letter"
+   ],
+   "starter": "def spelled(grid: list[str], word: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spelled"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "round two corners",
+     "args": [
+      [
+       "ABCE",
+       "SFCS",
+       "ADEE"
+      ],
+      "ABCCED"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "a cell twice",
+     "args": [
+      [
+       "ABCE",
+       "SFCS",
+       "ADEE"
+      ],
+      "ABCB"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "one letter",
+     "args": [
+      [
+       "X"
+      ],
+      "X"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "too long",
+     "args": [
+      [
+       "X"
+      ],
+      "XX"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a wrong turn first",
+     "args": [
+      [
+       "AAB",
+       "AAA"
+      ],
+      "AAAAAB"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       "AB",
+       "CD"
+      ],
+      "BDC"
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which way do you take through the example?",
+    "What do you do when a way leads nowhere?",
+    "How do you remember which cells you've used, and what happens to that when you go back?"
+   ],
+   "followups": [
+    "Which quick check could save you the whole search?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 79: Word Search",
+     "url": "https://leetcode.com/problems/word-search/"
+    }
+   ],
+   "of": "order-of-orders",
+   "stage": "interview"
+  },
+  {
+   "id": "fill-the-square",
+   "type": "code",
+   "title": "Fill the square",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "That's a small sudoku. A square has 4 rows and 4 columns, and consists of four boxes with 2 x 2 cells. In the end, every row, every column and every box must hold the numbers 1, 2, 3 and 4.\n\nSome cells are filled in already, and the others hold a 0. Return the finished square. There's always exactly one solution.",
+   "examples": [
+    {
+     "input": "square = [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]]",
+     "output": "[[1, 3, 2, 4], [4, 2, 3, 1], [2, 4, 1, 3], [3, 1, 4, 2]]",
+     "note": null
+    },
+    {
+     "input": "square = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 0]]",
+     "output": "[[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fill(square: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a few numbers",
+     "args": [
+      [
+       [
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        3,
+        0
+       ],
+       [
+        0,
+        4,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       3,
+       2,
+       4
+      ],
+      [
+       4,
+       2,
+       3,
+       1
+      ],
+      [
+       2,
+       4,
+       1,
+       3
+      ],
+      [
+       3,
+       1,
+       4,
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nearly done",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        3,
+        4,
+        1,
+        2
+       ],
+       [
+        2,
+        1,
+        4,
+        3
+       ],
+       [
+        4,
+        3,
+        2,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       3,
+       4,
+       1,
+       2
+      ],
+      [
+       2,
+       1,
+       4,
+       3
+      ],
+      [
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "five numbers",
+     "args": [
+      [
+       [
+        1,
+        0,
+        0,
+        4
+       ],
+       [
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        2,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       3,
+       2,
+       4
+      ],
+      [
+       2,
+       4,
+       1,
+       3
+      ],
+      [
+       4,
+       2,
+       3,
+       1
+      ],
+      [
+       3,
+       1,
+       4,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing missing",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        3,
+        4,
+        1,
+        2
+       ],
+       [
+        2,
+        1,
+        4,
+        3
+       ],
+       [
+        4,
+        3,
+        2,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       3,
+       4,
+       1,
+       2
+      ],
+      [
+       2,
+       1,
+       4,
+       3
+      ],
+      [
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers are possible in the second cell of the first row?",
+    "If you guess, and it goes wrong later, what do you have to undo?",
+    "In which cell would you begin, and why?"
+   ],
+   "followups": [
+    "What do you have to change for the usual 9 x 9 square?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 37: Sudoku Solver",
+     "url": "https://leetcode.com/problems/sudoku-solver/"
+    }
+   ],
+   "of": "share-them-out",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "bags-with-doubles",
+  "no-bad-neighbours"
+ ]
+}

@@ -1,0 +1,2298 @@
+{
+ "id": "trees",
+ "title": "Trees",
+ "goal": "Work with data that branches, by going deep or level by level, and keep it in order.",
+ "steps": [
+  {
+   "id": "watch-trees",
+   "type": "resources",
+   "title": "Watch: two ways to walk a tree",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Binary tree traversal: breadth-first and depth-first",
+     "by": "mycodeschool",
+     "url": "https://www.youtube.com/watch?v=9RHO6jU--GU",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "Both walks, drawn out by hand. There is no code in it."
+    }
+   ]
+  },
+  {
+   "id": "what-a-tree-is",
+   "type": "lesson",
+   "title": "Data that branches",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A linked list has one thing after another. In a **tree**, each thing can lead to several. A family tree, the folders on your Mac and a company's reporting lines are all trees.\n\n```\n            Olive\n           /     \\\n        Pam       Raj\n       /   \\        \\\n    Sam    Tia      Una\n```\n\nSome words you'll meet everywhere:\n\n- Each person is a **node**. Olive, at the top, is the **root**.\n- Pam's **children** are Sam and Tia. Pam is their **parent**.\n- Sam, Tia and Una have no children. They are **leaves**.\n- The **level** is how far down you are. Olive is on the first, Pam and Raj on the second.\n\nIn code, a node holds its data and its children:\n\n```python\nclass Person:\n    def __init__(self, name, children=()):\n        self.name = name\n        self.children = list(children)\n\npam = Person(\"Pam\", [Person(\"Sam\"), Person(\"Tia\")])\npam.children[1].name     # 'Tia'\n```\n\n### A tree is made of trees\n\nCover up Olive and look at Pam. Pam is the root of a smaller tree. So is Raj, and so is Tia, whose tree has one person.\n\nThat makes trees a natural fit for recursion. To answer a question about a tree, ask it about each child's tree and combine the answers. Take \"is there an Una in Olive's tree?\":"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Is there an Una?",
+      "values": [
+       "Olive",
+       "Pam's tree",
+       "Raj's tree"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Olive is not called Una, so ask the children.",
+        "vars": {
+         "found": "not yet"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Pam looks after the whole of Pam's tree, and the answer comes back: no.",
+        "vars": {
+         "found": "not yet"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Raj does the same, and the answer comes back: yes. So the answer for Olive is yes.",
+        "vars": {
+         "found": "yes"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Olive only spoke to Pam and Raj, and trusted what they said. How they found out was their business.\n\nFor your own problems, decide what one node does itself, what it asks its children, and how it combines the replies. Then think about a leaf, which has nobody to ask."
+    }
+   ]
+  },
+  {
+   "id": "quiz-trees",
+   "type": "quiz",
+   "title": "Quick check: tree words",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "In the family above, how many leaves are there?",
+     "code": null,
+     "options": [
+      "2",
+      "3",
+      "6"
+     ],
+     "answer": 1,
+     "explain": "Sam, Tia and Una have no children."
+    },
+    {
+     "id": "q2",
+     "prompt": "Each person here is written as `[name, children]`. What does this print?",
+     "code": "olive = ['Olive', [['Pam', [['Sam', []]]], ['Raj', []]]]\nprint(len(olive[1]))",
+     "options": [
+      "`3`",
+      "`2`",
+      "`1`"
+     ],
+     "answer": 1,
+     "explain": "Olive's list of children holds only Pam and Raj. Sam is one level further down, on Pam's list."
+    },
+    {
+     "id": "q3",
+     "prompt": "A tree has 100 nodes. How many links from a parent to a child does it have?",
+     "code": null,
+     "options": [
+      "100",
+      "99",
+      "200"
+     ],
+     "answer": 1,
+     "explain": "Every node except the root has exactly one parent."
+    }
+   ]
+  },
+  {
+   "id": "count-the-desks",
+   "type": "code",
+   "title": "Count the desks",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A trading firm is split into **desks**, which are teams that each trade one kind of thing. A desk can have smaller desks under it.\n\nWrite `count_desks(root)`. Return how many desks there are in the tree, including the one at the top.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef count_desks(root) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_desks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "5",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda N: [N(name='Head', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "1",
+     "sample": true
+    },
+    {
+     "name": "one long line",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[N(name='D', children=[])])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "4",
+     "sample": false
+    },
+    {
+     "name": "many side by side",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[]), N(name='C', children=[]), N(name='D', children=[]), N(name='E', children=[]), N(name='F', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "6",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many desks are in the tree that starts at Rates?",
+    "Trace the tree with Head and nothing under it. What do you add up?",
+    "If each child told you its own count, what would you do with those numbers? What have you not counted yet?"
+   ],
+   "followups": [
+    "How many times does your function get called for a tree of 100 desks?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "list-the-desks",
+   "type": "code",
+   "title": "List every desk, top first",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `desk_names(root)`. Return a list of every desk's name. A desk comes before everything under it, and all of one child's tree comes before the next child.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "[\"Head\", \"Rates\", \"Swaps\", \"Bonds\", \"Equities\"]",
+     "note": "Everything under Rates comes before Equities."
+    }
+   ],
+   "constraints": [
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef desk_names(root) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "desk_names"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head', 'Rates', 'Swaps', 'Bonds', 'Equities']",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda N: [N(name='Head', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head']",
+     "sample": true
+    },
+    {
+     "name": "deeper on the right",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[]), N(name='C', children=[N(name='D', children=[]), N(name='E', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A', 'B', 'C', 'D', 'E']",
+     "sample": false
+    },
+    {
+     "name": "two branches",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='X', children=[N(name='Y', children=[N(name='P', children=[])]), N(name='Z', children=[N(name='Q', children=[])])]), N(name='W', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head', 'X', 'Y', 'P', 'Z', 'Q', 'W']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What list should the tree starting at Rates give you?",
+    "Trace Head with two children that have no children. What does each child give back?",
+    "You get one list from each child. How do they join up with your own name to make a single flat list?"
+   ],
+   "followups": [
+    "What would change if you wanted each desk to come **after** everything under it?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "desks-at-the-bottom",
+   "type": "code",
+   "title": "The desks that do the trading",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Only the desks with nothing under them trade. Write `trading_desks(root)`. Return their names, from left to right.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "[\"Swaps\", \"Bonds\", \"Equities\"]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef trading_desks(root) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trading_desks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Swaps', 'Bonds', 'Equities']",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda N: [N(name='Head', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head']",
+     "sample": true
+    },
+    {
+     "name": "one long line",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['C']",
+     "sample": false
+    },
+    {
+     "name": "two branches",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='X', children=[N(name='Y', children=[N(name='P', children=[])]), N(name='Z', children=[N(name='Q', children=[])])]), N(name='W', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['P', 'Q', 'W']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which desks in the example are left out, and why?",
+    "Trace a tree with just Head. Does Head trade?",
+    "A desk either trades or it doesn't. What does it give back in each case?"
+   ],
+   "followups": [
+    "How would you find the trading desk that is furthest from the top?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "deep-or-wide",
+   "type": "lesson",
+   "title": "Go deep, or go level by level",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "There are two main ways to visit everyone in a tree:\n\n- **Depth-first**: follow one branch to the bottom, then come back and take the next. Recursion does this without being asked.\n- **Breadth-first**: finish each level before starting the next.\n\nBreadth-first is like news spreading. Olive tells Pam and Raj. Then Pam and Raj each tell their own children. Keep a **queue** of people who have heard the news but haven't passed it on yet."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "News spreading through the family",
+      "values": [
+       "Olive",
+       "Pam",
+       "Raj",
+       "Sam",
+       "Tia",
+       "Una"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Olive is the first to hear.",
+        "vars": {
+         "queue": [
+          "Olive"
+         ]
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "Olive leaves the queue and tells Pam and Raj, who join the back.",
+        "vars": {
+         "queue": [
+          "Pam",
+          "Raj"
+         ]
+        },
+        "leave": [
+         0
+        ]
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "Pam goes next and tells Sam and Tia.",
+        "vars": {
+         "queue": [
+          "Raj",
+          "Sam",
+          "Tia"
+         ]
+        },
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         3,
+         4,
+         5
+        ],
+        "caption": "Raj was in the queue before them, so Raj goes next and tells Una.",
+        "vars": {
+         "queue": [
+          "Sam",
+          "Tia",
+          "Una"
+         ]
+        },
+        "leave": [
+         2
+        ]
+       },
+       {
+        "active": [],
+        "caption": "Sam, Tia and Una have no one to tell. The queue empties.",
+        "vars": {
+         "queue": []
+        },
+        "leave": [
+         3,
+         4,
+         5
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "The queue has to be first in, first out. A `deque` does that well, with `append` at one end and `popleft` at the other. If you took from the wrong end, you would be going deep instead.\n\n### Which one?\n\n| Question | Good fit |\n|---|---|\n| Add something up over the whole tree | either |\n| Combine answers from the children | depth-first |\n| What is closest to the top? | breadth-first |\n| Work level by level | breadth-first |\n\nLook at the queue just after Olive has passed the news on. It holds exactly one whole level. That moment is worth noticing."
+    }
+   ]
+  },
+  {
+   "id": "quiz-walks",
+   "type": "quiz",
+   "title": "Quick check: two walks",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "In what order does a depth-first walk visit the family, parents first and left to right?",
+     "code": null,
+     "options": [
+      "Olive, Pam, Raj, Sam, Tia, Una",
+      "Olive, Pam, Sam, Tia, Raj, Una",
+      "Sam, Tia, Pam, Una, Raj, Olive"
+     ],
+     "answer": 1,
+     "explain": "Everything in Pam's branch is finished before Raj's begins."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "from collections import deque\nq = deque(['a', 'b', 'c'])\nq.popleft()\nq.append('d')\nq.popleft()\nprint(list(q))",
+     "options": [
+      "`['b', 'c', 'd']`",
+      "`['c', 'd']`",
+      "`['a', 'b', 'c', 'd']`"
+     ],
+     "answer": 1,
+     "explain": "`popleft` takes from the front twice, so `'a'` and then `'b'` leave."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the leaf nearest to the root of a huge tree. Why go breadth-first?",
+     "code": null,
+     "options": [
+      "It uses recursion",
+      "It visits fewer nodes in every tree",
+      "The first leaf you meet is the nearest one"
+     ],
+     "answer": 2,
+     "explain": "Levels are visited in order, so you can stop at the first leaf."
+    }
+   ]
+  },
+  {
+   "id": "how-many-levels",
+   "type": "code",
+   "title": "How many levels?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "More levels mean slower decisions. Write `count_levels(root)`. Return how many levels of desks the firm has. A tree with one desk has 1 level, and no tree at all (`None`) has 0.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef count_levels(root) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_levels"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "3",
+     "sample": true
+    },
+    {
+     "name": "no tree",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda N: [N(name='Head', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "1",
+     "sample": false
+    },
+    {
+     "name": "deepest is on the right",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[]), N(name='C', children=[N(name='D', children=[N(name='E', children=[])])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "4",
+     "sample": false
+    },
+    {
+     "name": "wide but flat",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[]), N(name='C', children=[]), N(name='D', children=[]), N(name='E', children=[]), N(name='F', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many levels does the tree starting at Rates have? And the one starting at Equities?",
+    "Trace Head with nothing under it. Which children are you comparing?",
+    "If every child told you how many levels it has, which of those answers matters to you?"
+   ],
+   "followups": [
+    "Which of the two walks did you use? Would the other one work as well?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 559: Maximum Depth of N-ary Tree",
+     "url": "https://leetcode.com/problems/maximum-depth-of-n-ary-tree/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "chart-by-level",
+   "type": "code",
+   "title": "Company chart by level",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `by_level(root)`. Return a list of levels, from the top down. Each level is a list of the desk names on it, from left to right. If the tree is `None`, return an empty list.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "[[\"Head\"], [\"Rates\", \"Equities\"], [\"Swaps\", \"Bonds\"]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef by_level(root) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "by_level"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "[['Head'], ['Rates', 'Equities'], ['Swaps', 'Bonds']]",
+     "sample": true
+    },
+    {
+     "name": "no tree",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda N: [N(name='Head', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "[['Head']]",
+     "sample": false
+    },
+    {
+     "name": "cousins share a level",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='D', children=[])]), N(name='C', children=[N(name='E', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "[['A'], ['B', 'C'], ['D', 'E']]",
+     "sample": false
+    },
+    {
+     "name": "uneven branches",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='X', children=[N(name='Y', children=[N(name='P', children=[])]), N(name='Z', children=[N(name='Q', children=[])])]), N(name='W', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "[['Head'], ['X', 'W'], ['Y', 'Z'], ['P', 'Q']]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which desks are on the second level of the example? Where do the desks on the third come from?",
+    "Trace A with children B and C, where B has D and C has E. Write down who is waiting after each step.",
+    "How can you tell where one level stops and the next begins? What do you know at the moment a level starts?"
+   ],
+   "followups": [
+    "How would you read every second level from right to left?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 429: N-ary Tree Level Order Traversal",
+     "url": "https://leetcode.com/problems/n-ary-tree-level-order-traversal/"
+    },
+    {
+     "title": "Video: Binary Tree Level Order Traversal, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=6ZnyEApgFYg"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "search-trees",
+   "type": "lesson",
+   "title": "A tree that keeps things in order",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A **binary** tree gives each node at most two children, called `left` and `right`. Add one rule and it becomes a **binary search tree**:\n\n**Everything in a node's left tree is smaller than it, and everything in its right tree is bigger.**\n\n```\n            mango\n           /     \\\n        fig       pear\n       /   \\        \\\n    apple   kiwi     plum\n```\n\nLook for \"kiwi\". It comes before mango, so go left. It comes after fig, so go right. Found it, and you never looked at the pear side."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The same fruit, left to right",
+      "values": [
+       "apple",
+       "fig",
+       "kiwi",
+       "mango",
+       "pear",
+       "plum"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "Start at mango. kiwi comes before it.",
+        "vars": {
+         "at": "mango"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Only the left side is still possible. Now at fig, and kiwi comes after it.",
+        "vars": {
+         "at": "fig"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "One place left. Here it is.",
+        "vars": {
+         "at": "kiwi"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "This is the halving idea again, but built out of nodes. The gain is that you can **add** something without shifting anything else along, which a sorted list can't do.\n\n### Read the rule carefully\n\n\"Everything in the left tree\" means all of it, not only the child directly below. In this tree every child is on the right side of its **parent**, and it still breaks the rule:\n\n```\n        mango\n       /\n     fig\n       \\\n       pear\n```\n\n`pear` comes after `fig`, which is fine. But it is in mango's left tree, and it comes after mango.\n\n### It isn't always quick\n\nAdd apple, fig, kiwi, mango in that order and each goes to the right of the last. You get one long line, which is no better than a linked list. Real libraries rearrange the tree as they go, to keep it bushy."
+    }
+   ]
+  },
+  {
+   "id": "play-with-a-search-tree",
+   "type": "resources",
+   "title": "Try it: a search tree you can poke",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Binary Search Tree",
+     "by": "VisuAlgo",
+     "url": "https://visualgo.net/en/bst",
+     "section": null,
+     "minutes": 5,
+     "optional": true,
+     "why": "Add and look for values, and watch which way it turns."
+    }
+   ]
+  },
+  {
+   "id": "quiz-search-trees",
+   "type": "quiz",
+   "title": "Quick check: search trees",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A search tree has 50 at the root and 30 to its left. Where can a 40 go?",
+     "code": null,
+     "options": [
+      "To the left of 30",
+      "To the right of 30",
+      "To the right of 50"
+     ],
+     "answer": 1,
+     "explain": "40 is less than 50, so it goes left. It is more than 30, so it goes right from there."
+    },
+    {
+     "id": "q2",
+     "prompt": "You add 1, 2, 3, 4 and 5 to an empty search tree, in that order. How many levels does it have?",
+     "code": null,
+     "options": [
+      "5",
+      "3",
+      "2"
+     ],
+     "answer": 0,
+     "explain": "Every number is bigger than all the ones before, so each goes to the right of the last."
+    },
+    {
+     "id": "q3",
+     "prompt": "Where is the smallest value in a search tree?",
+     "code": null,
+     "options": [
+      "At the root",
+      "Keep going left until you can not",
+      "It could be anywhere"
+     ],
+     "answer": 1,
+     "explain": "Smaller values are always to the left, so the last node on the way left is the smallest."
+    }
+   ]
+  },
+  {
+   "id": "price-tree",
+   "type": "code",
+   "title": "Keep price levels in order",
+   "minutes": 35,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Buyers and sellers keep naming new prices, and the desk needs them in order at all times. Build a binary search tree to hold them.\n\nWrite a class `PriceTree`:\n\n- `add(price)` adds a price. It returns `True` if the price is new, and `False` if it was already there.\n- `has(price)` returns `True` or `False`.\n- `in_order()` returns a list of all the prices, lowest first.\n\nYou'll need a small node class of your own. Don't sort, and don't keep the prices in a list.",
+   "examples": [
+    {
+     "input": "add(50), add(30), add(70), add(30), in_order()",
+     "output": "True, True, True, False, [30, 50, 70]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices are whole numbers",
+    "Fewer than 500 prices"
+   ],
+   "starter": "class PriceTree:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, price: int) -> bool:\n        raise NotImplementedError\n\n    def has(self, price: int) -> bool:\n        raise NotImplementedError\n\n    def in_order(self) -> list[int]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "PriceTree"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        50
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        30
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        70
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        30
+       ],
+       false
+      ],
+      [
+       "in_order",
+       [],
+       [
+        30,
+        50,
+        70
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "init": [],
+     "calls": [
+      [
+       "has",
+       [
+        5
+       ],
+       false
+      ],
+      [
+       "in_order",
+       [],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "finding prices",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        50
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        30
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        40
+       ],
+       true
+      ],
+      [
+       "has",
+       [
+        40
+       ],
+       true
+      ],
+      [
+       "has",
+       [
+        30
+       ],
+       true
+      ],
+      [
+       "has",
+       [
+        45
+       ],
+       false
+      ],
+      [
+       "has",
+       [
+        60
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two levels down",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        50
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        30
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        70
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        60
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        80
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        20
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        40
+       ],
+       true
+      ],
+      [
+       "in_order",
+       [],
+       [
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "always rising",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       false
+      ],
+      [
+       "in_order",
+       [],
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "always falling",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        3
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "in_order",
+       [],
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The tree has 50 at the top and 30 to its left. You add 40. Which way do you go at each node, and where does it end up?",
+    "Trace adding 5 to an empty tree. What is different from adding to a tree that has something in it?",
+    "For the sorted list, standing at one node: which prices have to come before it, and which after?"
+   ],
+   "followups": [
+    "What would removing a price involve? Which case is the hardest?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 701: Insert into a Binary Search Tree",
+     "url": "https://leetcode.com/problems/insert-into-a-binary-search-tree/"
+    }
+   ]
+  },
+  {
+   "id": "is-it-in-order",
+   "type": "code",
+   "title": "Is this tree in order?",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Another team sends you a tree of prices and says it is a binary search tree. Check it before you trust it.\n\nWrite `is_ordered(root)`. Return `True` if, for **every** node, all the prices in its left tree are lower and all the prices in its right tree are higher. Equal prices are not allowed. An empty tree is in order.",
+   "examples": [
+    {
+     "input": "50 with 30 on the left and 70 on the right",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "50 with 30 on the left, and a 60 to the right of that 30",
+     "output": "False",
+     "note": "60 is in the left tree of 50."
+    }
+   ],
+   "constraints": [
+    "Don't change the tree"
+   ],
+   "starter": "# Each node has node.price, node.left and node.right.\n# A missing left or right is None, and so is an empty tree.\ndef is_ordered(root) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_ordered"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a good tree",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=None, right=None), right=N(price=70, left=None, right=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": true
+    },
+    {
+     "name": "wrong further down",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=None, right=N(price=60, left=None, right=None)), right=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": false
+    },
+    {
+     "name": "one price",
+     "args_py": "(lambda N: [N(price=5, left=None, right=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": false
+    },
+    {
+     "name": "child on the wrong side",
+     "args_py": "(lambda N: [N(price=50, left=N(price=60, left=None, right=None), right=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "equal prices",
+     "args_py": "(lambda N: [N(price=50, left=N(price=50, left=None, right=None), right=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "three good levels",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=N(price=60, left=None, right=None), right=N(price=80, left=None, right=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": false
+    },
+    {
+     "name": "too low on the right",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=None, right=None), right=N(price=70, left=N(price=40, left=None, right=None), right=N(price=80, left=None, right=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the second example, 60 is on the correct side of 30. Which node is it on the wrong side of?",
+    "Trace 50 with 70 on the right, and 40 to the left of the 70. What range of prices would be allowed where the 40 is?",
+    "As you go down the tree, what do the nodes above you tell you about the prices allowed here?"
+   ],
+   "followups": [
+    "What would the list of prices from left to right look like for a good tree? Does that give you another way to check?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 98: Validate Binary Search Tree",
+     "url": "https://leetcode.com/problems/validate-binary-search-tree/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "nearest-shared-boss",
+   "type": "code",
+   "title": "Nearest shared boss",
+   "minutes": 45,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Two desks disagree, and someone above both of them has to decide. Who is the closest?\n\nWrite `nearest_boss(root, a, b)`. Return the name of the lowest desk in the tree that has both `a` and `b` in its tree. A desk counts as part of its own tree, so if `a` is above `b`, the answer is `a`.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities), a = \"Swaps\", b = \"Bonds\"",
+     "output": "\"Rates\"",
+     "note": "Head is above both too, but Rates is lower down."
+    },
+    {
+     "input": "the same tree, a = \"Rates\", b = \"Bonds\"",
+     "output": "\"Rates\"",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Names are unique, `a` and `b` are different, and both are in the tree",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef nearest_boss(root, a: str, b: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nearest_boss"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "same boss",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Swaps', 'Bonds'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'Rates'",
+     "sample": true
+    },
+    {
+     "name": "one is above the other",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Rates', 'Bonds'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'Rates'",
+     "sample": true
+    },
+    {
+     "name": "meet at the top",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Swaps', 'Equities'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'Head'",
+     "sample": false
+    },
+    {
+     "name": "cousins",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='X', children=[N(name='Y', children=[N(name='P', children=[])]), N(name='Z', children=[N(name='Q', children=[])])]), N(name='W', children=[])]), 'P', 'Q'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'X'",
+     "sample": false
+    },
+    {
+     "name": "the root itself",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='X', children=[N(name='Y', children=[N(name='P', children=[])]), N(name='Z', children=[N(name='Q', children=[])])]), N(name='W', children=[])]), 'Q', 'Head'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'Head'",
+     "sample": false
+    },
+    {
+     "name": "other way round",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Bonds', 'Rates'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'Rates'",
+     "sample": false
+    },
+    {
+     "name": "different depths",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='X', children=[N(name='Y', children=[N(name='P', children=[])]), N(name='Z', children=[N(name='Q', children=[])])]), N(name='W', children=[])]), 'W', 'P'])(__import__('types').SimpleNamespace)",
+     "expected_py": "'Head'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For Swaps and Bonds, list everyone above each of them. What do the two lists share?",
+    "Trace Swaps and Equities. What does the tree under Rates know about the two names? What does Head know?",
+    "Standing at one desk, what would you want each child to report back, so that you can tell whether you are the one?"
+   ],
+   "followups": [
+    "If each desk also knew its boss, how would you solve it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 236: Lowest Common Ancestor of a Binary Tree",
+     "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-many-in-charge",
+   "type": "code",
+   "title": "How many are in charge of others?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `count_bosses(root)`. Return how many desks have **at least one** desk directly under them.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "2",
+     "note": "Head and Rates"
+    }
+   ],
+   "constraints": [
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef count_bosses(root) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_bosses"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "only one desk",
+     "args_py": "(lambda N: [N(name='A', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "a chain",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[N(name='D', children=[])])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "all under one",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[]), N(name='C', children=[]), N(name='D', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "1",
+     "sample": false
+    },
+    {
+     "name": "two branches",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[])]), N(name='D', children=[N(name='E', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "3",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does a desk with nobody under it add to the answer?",
+    "Work out the answer for Rates alone, and then for the whole tree.",
+    "For one desk, there are two questions: does it count itself, and how many are there below?"
+   ],
+   "followups": [
+    "How would you return their names?"
+   ],
+   "related": [],
+   "of": "count-the-desks",
+   "stage": "interview"
+  },
+  {
+   "id": "from-the-bottom-up",
+   "type": "code",
+   "title": "From the bottom up",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "To add up the results of the day, a desk has to wait until **all** the desks under it are done.\n\nWrite `closing_order(root)`. Return the names of all the desks in such an order: everything under a desk comes before the desk itself, and the children come from left to right, each with everything under it.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "['Swaps', 'Bonds', 'Rates', 'Equities', 'Head']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef closing_order(root) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "closing_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Swaps', 'Bonds', 'Rates', 'Equities', 'Head']",
+     "sample": true
+    },
+    {
+     "name": "only one desk",
+     "args_py": "(lambda N: [N(name='A', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A']",
+     "sample": true
+    },
+    {
+     "name": "a chain",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['C', 'B', 'A']",
+     "sample": false
+    },
+    {
+     "name": "two branches",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[])]), N(name='D', children=[N(name='E', children=[]), N(name='F', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['C', 'B', 'E', 'F', 'D', 'A']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which desk is always the very last one?",
+    "Write down the answer for Rates alone. Where do you find it in the answer for the whole tree?",
+    "For one desk, what comes first: its own name, or the answers of its children?"
+   ],
+   "followups": [
+    "For which jobs is top first better, and for which is it bottom first?"
+   ],
+   "related": [],
+   "of": "list-the-desks",
+   "stage": "interview"
+  },
+  {
+   "id": "on-which-level",
+   "type": "code",
+   "title": "On which level is it?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `level_of(root, name)`. Return the level on which the desk called `name` is. The top desk is on level 1, the ones directly under it on level 2, and so on. If there's no such desk, return `None`.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities), name = 'Bonds'",
+     "output": "3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Names are unique",
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef level_of(root, name: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "level_of"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "on level 3",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Bonds'])(__import__('types').SimpleNamespace)",
+     "expected_py": "3",
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Gold'])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "the top one",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Head'])(__import__('types').SimpleNamespace)",
+     "expected_py": "1",
+     "sample": false
+    },
+    {
+     "name": "the second child",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Equities'])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "deep in the last branch",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[])]), N(name='D', children=[N(name='E', children=[N(name='F', children=[])])])]), 'F'])(__import__('types').SimpleNamespace)",
+     "expected_py": "4",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If Bonds is on level 2 of the tree under Rates, on which level is it in the whole tree?",
+    "Look for Equities. What does the search below Rates tell you?",
+    "A branch can answer with a level or with `None`. What do you do in each case?"
+   ],
+   "followups": [
+    "How would you do it level by level?"
+   ],
+   "related": [],
+   "of": "desks-at-the-bottom",
+   "stage": "interview"
+  },
+  {
+   "id": "the-furthest-apart",
+   "type": "code",
+   "title": "The two that are furthest apart",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A message goes from one desk to another by going up and down along the tree. Every link is one step.\n\nWrite `longest_way(root)`. Return the number of steps between the two desks that are **furthest apart**. The way doesn't have to go through the top desk.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "3",
+     "note": "Swaps, Rates, Head, Equities"
+    }
+   ],
+   "constraints": [
+    "There is always at least one desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef longest_way(root) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_way"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "through the top",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "3",
+     "sample": true
+    },
+    {
+     "name": "only one desk",
+     "args_py": "(lambda N: [N(name='A', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "a chain",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[N(name='D', children=[])])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "not through the top",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[N(name='D', children=[N(name='E', children=[])])]), N(name='F', children=[N(name='G', children=[N(name='H', children=[])])])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "6",
+     "sample": false
+    },
+    {
+     "name": "all under one",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[]), N(name='C', children=[]), N(name='D', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "three branches",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='X', children=[])]), N(name='C', children=[N(name='Y', children=[N(name='Z', children=[])])]), N(name='D', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "5",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Every way has a highest desk. For the way in the example, which one is it, and how deep does it go on both sides?",
+    "For each desk in 'not through the top', write down how many steps there are down to its deepest desk.",
+    "At one desk, which two of its branches make the longest way through it? And what does the desk above need to know about it?"
+   ],
+   "followups": [
+    "Does it matter how many children a desk has?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 543: Diameter of Binary Tree",
+     "url": "https://leetcode.com/problems/diameter-of-binary-tree/"
+    },
+    {
+     "title": "Video: Diameter of Binary Tree, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=bkxqA8Rfv04"
+    }
+   ],
+   "of": "how-many-levels",
+   "stage": "interview"
+  },
+  {
+   "id": "there-and-back",
+   "type": "code",
+   "title": "Left to right, right to left",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `winding(root)`. Return **one** list with all the names, level by level from the top. The first level goes from left to right, the second from right to left, the third from left to right again, and so on. If the tree is `None`, return an empty list.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities)",
+     "output": "['Head', 'Equities', 'Rates', 'Swaps', 'Bonds']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef winding(root) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "winding"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three levels",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head', 'Equities', 'Rates', 'Swaps', 'Bonds']",
+     "sample": true
+    },
+    {
+     "name": "no tree",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "only one desk",
+     "args_py": "(lambda N: [N(name='A', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A']",
+     "sample": false
+    },
+    {
+     "name": "two branches",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[]), N(name='D', children=[])]), N(name='E', children=[N(name='F', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A', 'E', 'B', 'C', 'D', 'F']",
+     "sample": false
+    },
+    {
+     "name": "four levels",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[N(name='D', children=[]), N(name='E', children=[])])]), N(name='F', children=[N(name='G', children=[N(name='H', children=[])])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A', 'F', 'B', 'C', 'G', 'H', 'E', 'D']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you had the levels as separate lists, what would be left to do?",
+    "Write down the levels of 'four levels'. Which ones do you have to turn around?",
+    "Does the direction change the order in which you **visit** the desks, or only the order in which you write them down?"
+   ],
+   "followups": [
+    "How would you do it without turning a list around?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 103: Binary Tree Zigzag Level Order Traversal",
+     "url": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
+    }
+   ],
+   "of": "chart-by-level",
+   "stage": "interview"
+  },
+  {
+   "id": "the-nth-lowest",
+   "type": "code",
+   "title": "The third-lowest price",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You get a binary search tree of prices: everything on the left of a node is lower, and everything on the right is higher.\n\nWrite `nth_lowest(root, n)`. Return the `n`-th lowest price, counting from 1, or `None` if there are fewer prices. Don't sort.",
+   "examples": [
+    {
+     "input": "50 with 30 (20, 40) on the left and 70 (nothing, 90) on the right, n = 3",
+     "output": "40",
+     "note": "20, 30, 40"
+    }
+   ],
+   "constraints": [
+    "`n` is at least 1",
+    "The tree may be empty",
+    "Don't change the tree"
+   ],
+   "starter": "# Each node has node.price, node.left and node.right.\n# A missing left or right is None, and so is an empty tree.\ndef nth_lowest(root, n: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nth_lowest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the third",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "40",
+     "sample": true
+    },
+    {
+     "name": "too few",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 7])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "an empty tree",
+     "args_py": "(lambda N: [None, 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "the lowest",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "20",
+     "sample": false
+    },
+    {
+     "name": "the highest",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 6])(__import__('types').SimpleNamespace)",
+     "expected_py": "90",
+     "sample": false
+    },
+    {
+     "name": "only to the right",
+     "args_py": "(lambda N: [N(price=1, left=None, right=N(price=2, left=None, right=N(price=3, left=None, right=None))), 2])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "the root itself",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 4])(__import__('types').SimpleNamespace)",
+     "expected_py": "50",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where in the tree is the lowest price? And where does the next one come from?",
+    "Write down the order in which you'd visit the nodes to meet the prices from low to high.",
+    "Do you have to go through the whole tree if `n` is 1? What tells you that you can stop?"
+   ],
+   "followups": [
+    "What could each node remember to make this even faster?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 230: Kth Smallest Element in a BST",
+     "url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/"
+    },
+    {
+     "title": "Video: Kth Smallest Element in a BST, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=5LUXSvjmGCw"
+    }
+   ],
+   "of": "price-tree",
+   "stage": "interview"
+  },
+  {
+   "id": "prices-in-the-range",
+   "type": "code",
+   "title": "Only the prices in this range",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You get a binary search tree of prices, with lower ones on the left and higher ones on the right.\n\nWrite `in_range(root, low, high)`. Return all the prices from `low` to `high`, both included, from low to high. Don't sort, and don't walk into parts of the tree that **can't** hold an answer.",
+   "examples": [
+    {
+     "input": "50 with 30 (20, 40) on the left and 70 (nothing, 90) on the right, low = 35, high = 70",
+     "output": "[40, 50, 70]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`low` is never above `high`",
+    "The tree may be empty",
+    "Don't change the tree"
+   ],
+   "starter": "# Each node has node.price, node.left and node.right.\n# A missing left or right is None, and so is an empty tree.\ndef in_range(root, low: int, high: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "in_range"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of six",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 35, 70])(__import__('types').SimpleNamespace)",
+     "expected_py": "[40, 50, 70]",
+     "sample": true
+    },
+    {
+     "name": "nothing in there",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 51, 69])(__import__('types').SimpleNamespace)",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "an empty tree",
+     "args_py": "(lambda N: [None, 1, 9])(__import__('types').SimpleNamespace)",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 0, 99])(__import__('types').SimpleNamespace)",
+     "expected_py": "[20, 30, 40, 50, 70, 90]",
+     "sample": false
+    },
+    {
+     "name": "one single price",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 20, 20])(__import__('types').SimpleNamespace)",
+     "expected_py": "[20]",
+     "sample": false
+    },
+    {
+     "name": "only the right side",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=40, left=None, right=None)), right=N(price=70, left=None, right=N(price=90, left=None, right=None))), 60, 95])(__import__('types').SimpleNamespace)",
+     "expected_py": "[70, 90]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You're at 30, and `low` is 35. Which side of this node can you forget?",
+    "Go through the example, and cross out every part of the tree that you never have to look at.",
+    "At each node, there are three decisions: go left, take it, go right. What does each one depend on?"
+   ],
+   "followups": [
+    "How many nodes do you visit if only one price is in the range?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 938: Range Sum of BST",
+     "url": "https://leetcode.com/problems/range-sum-of-bst/"
+    }
+   ],
+   "of": "is-it-in-order",
+   "stage": "interview"
+  },
+  {
+   "id": "from-desk-to-desk",
+   "type": "code",
+   "title": "From one desk to the other",
+   "minutes": 38,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A document has to go from desk `a` to desk `b`. It can only go along the links of the tree, up to a boss or down to a child.\n\nWrite `way(root, a, b)`. Return the names of all the desks along the way, with `a` first and `b` last.",
+   "examples": [
+    {
+     "input": "Head -> (Rates -> (Swaps, Bonds), Equities), a = 'Swaps', b = 'Equities'",
+     "output": "['Swaps', 'Rates', 'Head', 'Equities']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Names are unique, and both desks are in the tree",
+    "`a` and `b` can be the same desk",
+    "Don't change the tree"
+   ],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# A desk with nothing under it has an empty list.\ndef way(root, a: str, b: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "way"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "over the top",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Swaps', 'Equities'])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Swaps', 'Rates', 'Head', 'Equities']",
+     "sample": true
+    },
+    {
+     "name": "the same desk",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Bonds', 'Bonds'])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Bonds']",
+     "sample": true
+    },
+    {
+     "name": "straight up",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Bonds', 'Head'])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Bonds', 'Rates', 'Head']",
+     "sample": false
+    },
+    {
+     "name": "straight down",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Head', 'Swaps'])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head', 'Rates', 'Swaps']",
+     "sample": false
+    },
+    {
+     "name": "not over the top",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='Rates', children=[N(name='Swaps', children=[]), N(name='Bonds', children=[])]), N(name='Equities', children=[])]), 'Bonds', 'Swaps'])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Bonds', 'Rates', 'Swaps']",
+     "sample": false
+    },
+    {
+     "name": "deep on both sides",
+     "args_py": "(lambda N: [N(name='A', children=[N(name='B', children=[N(name='C', children=[N(name='D', children=[])])]), N(name='E', children=[N(name='F', children=[])])]), 'D', 'F'])(__import__('types').SimpleNamespace)",
+     "expected_py": "['D', 'C', 'B', 'A', 'E', 'F']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Write down the way from the top to Swaps, and the one from the top to Equities. What do they have in common?",
+    "Do the same for Bonds and Swaps. Which part of the two ways is no longer needed, and which desk do you still need?",
+    "The first part of the answer goes up and the second one down. How do you get each of them from the two ways?"
+   ],
+   "followups": [
+    "How would you do it if every node knew its boss?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 2096: Step-By-Step Directions From a Binary Tree Node to Another",
+     "url": "https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/"
+    }
+   ],
+   "of": "nearest-shared-boss",
+   "stage": "interview"
+  },
+  {
+   "id": "the-best-way-through",
+   "type": "code",
+   "title": "The best way through",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Each node of a tree holds a profit, or a loss if it's negative. A **way** goes along the links from node to node. It may begin and end anywhere, but it visits no node twice. So it can go up for a while, and then down on the other side.\n\nReturn the highest total of any way. A way has at least one node.",
+   "examples": [
+    {
+     "input": "-10 with 9 on the left and 20 (15, 7) on the right",
+     "output": "42",
+     "note": "15, 20 and 7. The -10 at the top would only make it worse."
+    },
+    {
+     "input": "1 with 2 and 3 below",
+     "output": "6",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "# Each node has node.price, node.left and node.right.\n# A missing left or right is None. The tree has at least one node.\ndef best_way(root) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_way"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "over the top",
+     "args_py": "(lambda N: [N(price=-10, left=N(price=9, left=None, right=None), right=N(price=20, left=N(price=15, left=None, right=None), right=N(price=7, left=None, right=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "42",
+     "sample": true
+    },
+    {
+     "name": "three nodes",
+     "args_py": "(lambda N: [N(price=1, left=N(price=2, left=None, right=None), right=N(price=3, left=None, right=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "6",
+     "sample": true
+    },
+    {
+     "name": "only losses",
+     "args_py": "(lambda N: [N(price=-3, left=N(price=-2, left=None, right=None), right=N(price=-5, left=None, right=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "-2",
+     "sample": false
+    },
+    {
+     "name": "one node",
+     "args_py": "(lambda N: [N(price=4, left=None, right=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "4",
+     "sample": false
+    },
+    {
+     "name": "one side is enough",
+     "args_py": "(lambda N: [N(price=5, left=N(price=4, left=N(price=11, left=None, right=None), right=None), right=N(price=-8, left=None, right=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "20",
+     "sample": false
+    },
+    {
+     "name": "not over the top",
+     "args_py": "(lambda N: [N(price=-20, left=N(price=8, left=N(price=3, left=None, right=None), right=N(price=4, left=None, right=None)), right=N(price=1, left=None, right=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "15",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which nodes belong to the best way in the example?",
+    "A node with two children: what can it offer to its parent, and what not?",
+    "What do you do with a side that only brings a loss?"
+   ],
+   "followups": [
+    "How would you also return the names on this way?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 124: Binary Tree Maximum Path Sum",
+     "url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+    }
+   ],
+   "of": "how-many-levels",
+   "stage": "interview"
+  },
+  {
+   "id": "the-smallest-gap",
+   "type": "code",
+   "title": "The smallest gap",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In this tree, everything on the left of a node is lower, and everything on its right is higher. No price appears twice.\n\nReturn the smallest difference between any two prices in the tree. If there are fewer than two, return `None`.",
+   "examples": [
+    {
+     "input": "50 with 30 (20, 42) on the left and 70 (55, 90) on the right",
+     "output": "5",
+     "note": "50 and 55."
+    },
+    {
+     "input": "5 alone",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "# Each node has node.price, node.left and node.right.\n# A missing left or right is None, and so is an empty tree.\ndef smallest_gap(root) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "smallest_gap"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "six nodes",
+     "args_py": "(lambda N: [N(price=50, left=N(price=30, left=N(price=20, left=None, right=None), right=N(price=42, left=None, right=None)), right=N(price=70, left=N(price=55, left=None, right=None), right=N(price=90, left=None, right=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "5",
+     "sample": true
+    },
+    {
+     "name": "one node",
+     "args_py": "(lambda N: [N(price=5, left=None, right=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "not parent and child",
+     "args_py": "(lambda N: [N(price=10, left=N(price=3, left=None, right=N(price=9, left=None, right=None)), right=N(price=20, left=None, right=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "1",
+     "sample": false
+    },
+    {
+     "name": "only to the right",
+     "args_py": "(lambda N: [N(price=1, left=None, right=N(price=4, left=None, right=N(price=6, left=None, right=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two prices are closest in the example? Is one the child of the other?",
+    "If all the prices stood in one sorted list, which pairs would you have to compare?",
+    "In which order do you have to walk through the tree, so that the prices come from low to high?"
+   ],
+   "followups": [
+    "Without the special order of this tree, how long would it take?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 530: Minimum Absolute Difference in BST",
+     "url": "https://leetcode.com/problems/minimum-absolute-difference-in-bst/"
+    }
+   ],
+   "of": "is-it-in-order",
+   "stage": "interview"
+  },
+  {
+   "id": "seen-from-the-side",
+   "type": "code",
+   "title": "Seen from the side",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Imagine the chart of all the desks on a wall, and you stand at its right edge. On each level, you only see the desk that's furthest to the right.\n\nReturn the names that you see, from top to bottom.",
+   "examples": [
+    {
+     "input": "Head with A (C below) and B",
+     "output": "['Head', 'B', 'C']",
+     "note": "B has nothing below it, so you can see C behind it."
+    },
+    {
+     "input": "no desks",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "# Each desk is a node with node.name and node.children, a list of nodes.\n# An empty chart is None.\ndef from_the_right(root) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "from_the_right"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three levels",
+     "args_py": "(lambda N: [N(name='Head', children=[N(name='A', children=[N(name='C', children=[])]), N(name='B', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head', 'B', 'C']",
+     "sample": true
+    },
+    {
+     "name": "no desks",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "one desk",
+     "args_py": "(lambda N: [N(name='Head', children=[])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['Head']",
+     "sample": false
+    },
+    {
+     "name": "the left side is deeper",
+     "args_py": "(lambda N: [N(name='H', children=[N(name='A', children=[N(name='C', children=[N(name='D', children=[])])]), N(name='B', children=[N(name='E', children=[])])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['H', 'B', 'E', 'D']",
+     "sample": false
+    },
+    {
+     "name": "three children",
+     "args_py": "(lambda N: [N(name='H', children=[N(name='A', children=[]), N(name='B', children=[]), N(name='C', children=[])])])(__import__('types').SimpleNamespace)",
+     "expected_py": "['H', 'C']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which desk do you see on the lowest level of the example? Is it on the right side?",
+    "What do you need to know about each level?",
+    "Can the last child of the last desk be missing, although the level exists?"
+   ],
+   "followups": [
+    "And from the left side? What changes?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 199: Binary Tree Right Side View",
+     "url": "https://leetcode.com/problems/binary-tree-right-side-view/"
+    }
+   ],
+   "of": "chart-by-level",
+   "stage": "interview"
+  },
+  {
+   "id": "rebuild-the-tree",
+   "type": "code",
+   "title": "Rebuild the tree",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A tree has been lost. In it, each node had at most one child on the left and one on the right. All that's left are two lists of its prices:\n\n- `top_first`: each node comes before everything on its left side, and after that comes everything on its right side\n- `in_order`: first everything on the left side, then the node itself, then everything on its right side\n\nNo price appears twice. Find out what the tree looked like. Return its prices level by level, from top to bottom, and from left to right on each level.",
+   "examples": [
+    {
+     "input": "top_first = [3, 9, 20, 15, 7], in_order = [9, 3, 15, 20, 7]",
+     "output": "[[3], [9, 20], [15, 7]]",
+     "note": "3 is at the top, with 9 on the left. On the right, there's 20 with 15 and 7."
+    },
+    {
+     "input": "top_first = [], in_order = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def levels(top_first: list[int], in_order: list[int]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "levels"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five nodes",
+     "args": [
+      [
+       3,
+       9,
+       20,
+       15,
+       7
+      ],
+      [
+       9,
+       3,
+       15,
+       20,
+       7
+      ]
+     ],
+     "expected": [
+      [
+       3
+      ],
+      [
+       9,
+       20
+      ],
+      [
+       15,
+       7
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only to the left",
+     "args": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      [
+       3
+      ],
+      [
+       2
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "only to the right",
+     "args": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      [
+       3
+      ],
+      [
+       2
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one node",
+     "args": [
+      [
+       5
+      ],
+      [
+       5
+      ]
+     ],
+     "expected": [
+      [
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "seven nodes",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       5,
+       3,
+       6,
+       7
+      ],
+      [
+       4,
+       2,
+       5,
+       1,
+       6,
+       3,
+       7
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       5,
+       6,
+       7
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which node of the example stands at the top, and how do you know?",
+    "Once you know the top, what does the second list tell you?",
+    "How many prices of the first list belong to the left side?"
+   ],
+   "followups": [
+    "Is the first list alone enough? And if it was a search tree?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 105: Construct Binary Tree from Preorder and Inorder Traversal",
+     "url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/"
+    }
+   ],
+   "of": "price-tree",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "the-nth-lowest",
+  "the-furthest-apart"
+ ]
+}

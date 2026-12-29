@@ -1,0 +1,3246 @@
+{
+ "id": "graphs",
+ "title": "Graphs",
+ "goal": "Find your way through a network without going in circles, and spot the networks hiding in other problems.",
+ "steps": [
+  {
+   "id": "watch-graphs",
+   "type": "resources",
+   "title": "Watch: networks, and a way to walk them",
+   "minutes": 7,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Graph Data Structure Intro",
+     "by": "freeCodeCamp.org",
+     "url": "https://www.youtube.com/watch?v=DBRW8nwZV-g",
+     "section": null,
+     "minutes": 5,
+     "optional": true,
+     "why": "What a graph is, and three ways to store one. The code is JavaScript, and we only use the first way, the adjacency list."
+    },
+    {
+     "kind": "video",
+     "title": "Breadth First Search (BFS): Visualized and Explained",
+     "by": "Reducible",
+     "url": "https://www.youtube.com/watch?v=xlVX7dXLS64",
+     "section": "0:00 - 2:40",
+     "minutes": 3,
+     "optional": false,
+     "why": "A walk that spreads out evenly from one point."
+    }
+   ]
+  },
+  {
+   "id": "what-a-graph-is",
+   "type": "lesson",
+   "title": "Things and the links between them",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Friends on a social network, train stations, web pages that link to each other: all of these are **graphs**. A graph has **nodes**, which are the things, and **edges**, which are the links between them.\n\nA tree is a graph too, but a very tidy one. A graph can have loops, it can have several ways to get to the same place, and there is no top.\n\nSome links go **both ways**, such as a road between two towns. Others go **one way**: Ivy follows Kai, but Kai may not follow Ivy.\n\n### In code\n\nThe simplest way to store a graph is a dictionary. Each name leads to a list of its **neighbours**, the ones you can reach in one step:\n\n```python\nfollows = {\n    \"Ivy\": [\"Kai\", \"Lea\"],\n    \"Kai\": [\"Lea\"],\n    \"Lea\": [\"Ivy\"],\n    \"Max\": [],\n}\nfollows[\"Ivy\"]      # ['Kai', 'Lea']\n```\n\nThis is called an **adjacency list**. For a link that goes both ways, each name has to appear in the other's list.\n\n### Don't go round in circles\n\nIvy leads to Lea, and Lea leads back to Ivy. Walk through this graph as you would a tree, and you'll never stop.\n\nThe cure is a **set of names you've already seen**. Say Ivy posts some news, and everyone who hears it passes it on. How many people hear it?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Who hears the news?",
+      "values": [
+       "Ivy",
+       "Kai",
+       "Lea",
+       "Max"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Ivy starts. Mark Ivy as seen.",
+        "vars": {
+         "to visit": [
+          "Ivy"
+         ],
+         "seen": 1
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Visit Ivy. Kai and Lea are new, so mark both and put them on the list to visit.",
+        "vars": {
+         "to visit": [
+          "Kai",
+          "Lea"
+         ],
+         "seen": 3
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Visit Kai. Lea has already been seen, so there is nothing to add.",
+        "vars": {
+         "to visit": [
+          "Lea"
+         ],
+         "seen": 3
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Visit Lea. Ivy has been seen. Without the set, this is where you would start going in circles.",
+        "vars": {
+         "to visit": [],
+         "seen": 3
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Nobody is left to visit. Three people heard it. Nothing leads to Max.",
+        "vars": {
+         "to visit": [],
+         "seen": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Mark a name as seen **when you put it on the list**, not when you visit it. Otherwise two people can add the same name before anyone gets round to visiting it.\n\n### What it costs\n\nEvery node is visited at most once, and every edge is looked at once from each end it can be walked from. That is `O(n + e)` for `n` nodes and `e` edges."
+    }
+   ]
+  },
+  {
+   "id": "quiz-graphs",
+   "type": "quiz",
+   "title": "Quick check: nodes and edges",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "In `follows` above, can news from Kai reach Ivy?",
+     "code": null,
+     "options": [
+      "Yes, through Lea",
+      "No, Kai does not lead to Ivy"
+     ],
+     "answer": 0,
+     "explain": "Kai leads to Lea, and Lea leads to Ivy."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "seen = {'a'}\nfor name in ['b', 'a', 'c', 'b']:\n    seen.add(name)\nprint(len(seen))",
+     "options": [
+      "`2`",
+      "`3`",
+      "`4`"
+     ],
+     "answer": 1,
+     "explain": "The set keeps one of each name. `add` does nothing if it is already there."
+    },
+    {
+     "id": "q3",
+     "prompt": "Five towns are joined by four roads. Each road goes both ways. How many names are there in all the neighbour lists together?",
+     "code": null,
+     "options": [
+      "4",
+      "5",
+      "8"
+     ],
+     "answer": 2,
+     "explain": "Each road appears twice: once in each town's list."
+    }
+   ]
+  },
+  {
+   "id": "build-the-map",
+   "type": "code",
+   "title": "Turn links into a map",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Two accounts are **linked** when they have sent money to each other. You get the links as a list of pairs. That's awkward to search, so turn it into a graph.\n\nWrite `build_graph(links)`. Return a dictionary that gives each account a list of the accounts it is linked to, in the order the links appear. Links go both ways.",
+   "examples": [
+    {
+     "input": "links = [(\"A\", \"B\"), (\"A\", \"C\")]",
+     "output": "{\"A\": [\"B\", \"C\"], \"B\": [\"A\"], \"C\": [\"A\"]}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No link appears twice, in either direction",
+    "No account is linked to itself",
+    "`links` may be empty"
+   ],
+   "starter": "def build_graph(links: list[tuple[str, str]]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "build_graph"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two links",
+     "args_py": "[[('A', 'B'), ('A', 'C')]]",
+     "sample": true,
+     "expected": {
+      "A": [
+       "B",
+       "C"
+      ],
+      "B": [
+       "A"
+      ],
+      "C": [
+       "A"
+      ]
+     }
+    },
+    {
+     "name": "no links",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": {}
+    },
+    {
+     "name": "a triangle",
+     "args_py": "[[('A', 'B'), ('B', 'C'), ('C', 'A')]]",
+     "sample": false,
+     "expected": {
+      "A": [
+       "B",
+       "C"
+      ],
+      "B": [
+       "A",
+       "C"
+      ],
+      "C": [
+       "B",
+       "A"
+      ]
+     }
+    },
+    {
+     "name": "two separate pairs",
+     "args_py": "[[('X', 'Y'), ('P', 'Q')]]",
+     "sample": false,
+     "expected": {
+      "X": [
+       "Y"
+      ],
+      "Y": [
+       "X"
+      ],
+      "P": [
+       "Q"
+      ],
+      "Q": [
+       "P"
+      ]
+     }
+    }
+   ],
+   "hints": [
+    "How many lists does the link (A, B) change?",
+    "Trace [(A, B), (A, C)]. What does the dictionary look like after the first link?",
+    "The first time you meet an account, it has no list yet. What do you do then?"
+   ],
+   "followups": [
+    "What would you change if links only went one way?"
+   ],
+   "related": []
+  },
+  {
+   "id": "most-links",
+   "type": "code",
+   "title": "The account with the most links",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `most_linked(graph)`. Return the name of the account with the most neighbours. If several are equal, return the one that comes first in the alphabet.",
+   "examples": [
+    {
+     "input": "graph = {\"A\": [\"B\"], \"B\": [\"A\", \"C\"], \"C\": [\"B\"]}",
+     "output": "\"B\"",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one account"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef most_linked(graph: dict[str, list[str]]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_linked"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one in the middle",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "B"
+       ]
+      }
+     ],
+     "expected": "B",
+     "sample": true
+    },
+    {
+     "name": "all equal",
+     "args": [
+      {
+       "C": [
+        "B"
+       ],
+       "B": [
+        "C"
+       ]
+      }
+     ],
+     "expected": "B",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "Z": []
+      }
+     ],
+     "expected": "Z",
+     "sample": false
+    },
+    {
+     "name": "a tie at the top",
+     "args": [
+      {
+       "D": [
+        "A",
+        "B"
+       ],
+       "C": [
+        "A",
+        "B"
+       ],
+       "A": [
+        "C",
+        "D"
+       ],
+       "B": [
+        "C",
+        "D"
+       ]
+      }
+     ],
+     "expected": "A",
+     "sample": false
+    },
+    {
+     "name": "last one wins",
+     "args": [
+      {
+       "A": [
+        "D"
+       ],
+       "B": [
+        "D"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "A",
+        "B",
+        "C"
+       ]
+      }
+     ],
+     "expected": "D",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many neighbours does each account have in the example?",
+    "Trace a graph where C and B have one neighbour each, and C comes first in the dictionary. Which do you want?",
+    "As you go through the accounts, when should a new one replace the best so far? There are two cases."
+   ],
+   "followups": [
+    "How would you list the top three?"
+   ],
+   "related": []
+  },
+  {
+   "id": "can-this-reach-that",
+   "type": "code",
+   "title": "Can this currency reach that one?",
+   "minutes": 15,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Not every pair of currencies can be swapped directly. You might have to go through others. A swap may exist in one direction only.\n\nWrite `can_convert(graph, start, goal)`. Return `True` if you can get from `start` to `goal` through any number of swaps, and `False` if you can't. You can always \"reach\" the currency you already hold.",
+   "examples": [
+    {
+     "input": "graph = {\"AUD\": [\"USD\"], \"USD\": [\"EUR\", \"AUD\"], \"EUR\": []}, start = \"AUD\", goal = \"EUR\"",
+     "output": "True",
+     "note": "Through USD."
+    },
+    {
+     "input": "the same graph, start = \"EUR\", goal = \"AUD\"",
+     "output": "False",
+     "note": "Nothing leads out of EUR."
+    }
+   ],
+   "constraints": [
+    "Every currency has an entry in `graph`"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef can_convert(graph: dict[str, list[str]], start: str, goal: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "can_convert"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two swaps",
+     "args": [
+      {
+       "AUD": [
+        "USD"
+       ],
+       "USD": [
+        "EUR",
+        "AUD"
+       ],
+       "EUR": []
+      },
+      "AUD",
+      "EUR"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "no way out",
+     "args": [
+      {
+       "AUD": [
+        "USD"
+       ],
+       "USD": [
+        "EUR",
+        "AUD"
+       ],
+       "EUR": []
+      },
+      "EUR",
+      "AUD"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      {
+       "AUD": []
+      },
+      "AUD",
+      "AUD"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a loop that misses the goal",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "A"
+       ],
+       "D": [
+        "A"
+       ]
+      },
+      "A",
+      "D"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a dead end first",
+     "args": [
+      {
+       "A": [
+        "B",
+        "C"
+       ],
+       "B": [],
+       "C": [
+        "D"
+       ],
+       "D": []
+      },
+      "A",
+      "D"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a long way",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "E"
+       ],
+       "E": []
+      },
+      "A",
+      "E"
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, which currencies can you hold after one swap? And after two?",
+    "Trace A to B to C and back to A, looking for D. Where would you go round in circles?",
+    "What do you need to remember so that you never look at the same currency twice? And when can you be sure the answer is no?"
+   ],
+   "followups": [
+    "How would you return the route itself, and not only yes or no?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1971: Find if Path Exists in Graph",
+     "url": "https://leetcode.com/problems/find-if-path-exists-in-graph/"
+    }
+   ],
+   "speed": {
+    "title": "A line of 200,000 currencies",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{i: [i + 1] if i < 199999 else [] for i in range(200000)}, 0, 199999]",
+      "expected_py": "True",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "rings",
+   "type": "lesson",
+   "title": "Spreading out in rings",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You can choose who to visit next in two ways, and you've met both in trees.\n\n- Take the **newest** name on the list: you go deep down one route before trying another.\n- Take the **oldest** name: you spread out evenly in rings.\n\nBoth reach the same places. The difference is **when** they get there.\n\nDrop a stone in a pond. The ripple reaches everything one metre away before anything two metres away. Walking a graph oldest first does the same. Everything one step from the start is visited before anything two steps away.\n\nHere are five train stations. From Ash you can go to Bay or Cob, from Bay to Dun, from Cob to Dun, and from Dun to Elm."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Stations, ring by ring",
+      "values": [
+       "Ash",
+       "Bay",
+       "Cob",
+       "Dun",
+       "Elm"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Start at Ash.",
+        "vars": {
+         "ring": 0,
+         "queue": [
+          "Ash"
+         ]
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "Ash leads to Bay and Cob. They make up the first ring.",
+        "vars": {
+         "ring": 1,
+         "queue": [
+          "Bay",
+          "Cob"
+         ]
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Bay leads to Dun, which joins the back of the queue. Cob is still ahead of it.",
+        "vars": {
+         "ring": 1,
+         "queue": [
+          "Cob",
+          "Dun"
+         ]
+        },
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Cob leads to Dun as well, but Dun has already been seen.",
+        "vars": {
+         "ring": 2,
+         "queue": [
+          "Dun"
+         ]
+        },
+        "leave": [
+         2
+        ]
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Dun leads to Elm. That is the third ring.",
+        "vars": {
+         "ring": 3,
+         "queue": [
+          "Elm"
+         ]
+        },
+        "leave": [
+         3
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "So the first time you see a station, you got there in as few stops as possible. If there were a shorter way, you'd have seen it in an earlier ring.\n\nThat is only true with the oldest first. Going deep might find a route with ten stops before one with two. It is also only true when every step counts the same. Once steps have different costs, such as minutes on a train, you need something more.\n\n### Remembering more than a yes or no\n\nA set tells you **that** you've seen a place. A dictionary can hold something about it as well, for instance where you came from:\n\n```python\ncame_from = {\"Ash\": None, \"Bay\": \"Ash\", \"Cob\": \"Ash\", \"Dun\": \"Bay\"}\n```\n\nStart at Dun and follow the names back: Dun, Bay, Ash. There's your route, in reverse. The keys do the job of the `seen` set at the same time."
+    }
+   ]
+  },
+  {
+   "id": "quiz-rings",
+   "type": "quiz",
+   "title": "Quick check: rings",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Which structure gives you the oldest item quickly?",
+     "code": null,
+     "options": [
+      "A list, with `pop()`",
+      "A `deque`, with `popleft()`",
+      "A set"
+     ],
+     "answer": 1,
+     "explain": "`pop()` on a list takes the newest. A set has no order."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "came_from = {'Ash': None, 'Bay': 'Ash', 'Cob': 'Ash', 'Dun': 'Bay'}\nroute = []\nplace = 'Dun'\nwhile place is not None:\n    route.append(place)\n    place = came_from[place]\nprint(route)",
+     "options": [
+      "`['Dun', 'Bay', 'Ash']`",
+      "`['Ash', 'Bay', 'Dun']`",
+      "`['Dun', 'Cob', 'Ash']`"
+     ],
+     "answer": 0,
+     "explain": "It starts at Dun and follows `came_from` until it reaches `None`."
+    },
+    {
+     "id": "q3",
+     "prompt": "Going through a network oldest first, you meet Elm in ring 3. Could there be a route to Elm with 2 steps?",
+     "code": null,
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "answer": 1,
+     "explain": "Everything two steps away was found in ring 2."
+    }
+   ]
+  },
+  {
+   "id": "fewest-conversions",
+   "type": "code",
+   "title": "Fewest conversions",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every swap costs a fee, so you want as few as possible.\n\nWrite `fewest_swaps(graph, start, goal)`. Return the smallest number of swaps that gets you from `start` to `goal`. Return `0` if they're the same, and `-1` if there is no way.",
+   "examples": [
+    {
+     "input": "graph = {\"AUD\": [\"USD\", \"NZD\"], \"USD\": [\"EUR\"], \"NZD\": [], \"EUR\": []}, start = \"AUD\", goal = \"EUR\"",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "the same graph, start = \"NZD\", goal = \"EUR\"",
+     "output": "-1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every currency has an entry in `graph`"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef fewest_swaps(graph: dict[str, list[str]], start: str, goal: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fewest_swaps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two swaps",
+     "args": [
+      {
+       "AUD": [
+        "USD",
+        "NZD"
+       ],
+       "USD": [
+        "EUR"
+       ],
+       "NZD": [],
+       "EUR": []
+      },
+      "AUD",
+      "EUR"
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      {
+       "AUD": [
+        "USD",
+        "NZD"
+       ],
+       "USD": [
+        "EUR"
+       ],
+       "NZD": [],
+       "EUR": []
+      },
+      "NZD",
+      "EUR"
+     ],
+     "expected": -1,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ]
+      },
+      "A",
+      "A"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the long way comes first",
+     "args": [
+      {
+       "A": [
+        "B",
+        "E"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "E"
+       ],
+       "E": []
+      },
+      "A",
+      "E"
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "two ways round",
+     "args": [
+      {
+       "A": [
+        "B",
+        "C"
+       ],
+       "B": [
+        "D"
+       ],
+       "C": [
+        "E"
+       ],
+       "D": [
+        "F"
+       ],
+       "E": [
+        "D",
+        "F"
+       ],
+       "F": []
+      },
+      "A",
+      "F"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "with a loop",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "C",
+        "A"
+       ],
+       "C": [
+        "A",
+        "D"
+       ],
+       "D": []
+      },
+      "A",
+      "D"
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, which currencies are one swap away from AUD? Which are two away?",
+    "Trace A leading to B and E, B to C, C to D, and D to E. How might you get the wrong answer for A to E?",
+    "When you first arrive at a currency, how do you know how many swaps it took? What could you store along with it?"
+   ],
+   "followups": [
+    "How would you return the list of currencies along the way?",
+    "What if each swap had a different fee?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1926: Nearest Exit from Entrance in Maze",
+     "url": "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"
+    },
+    {
+     "title": "LeetCode 127: Word Ladder (hard)",
+     "url": "https://leetcode.com/problems/word-ladder/"
+    },
+    {
+     "title": "Video: Breadth First Search, the whole thing with code, by Reducible",
+     "url": "https://www.youtube.com/watch?v=xlVX7dXLS64"
+    }
+   ]
+  },
+  {
+   "id": "linked-accounts",
+   "type": "code",
+   "title": "Groups of linked accounts",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Someone who trades with themselves through several accounts can make a stock look busier than it is. To spot that, the exchange looks for groups of accounts that are linked, directly or through others.\n\nWrite `account_groups(graph)`. Return how many separate groups there are. An account with no links is a group of its own. Links go both ways, so each account appears in the other's list.",
+   "examples": [
+    {
+     "input": "graph = {\"A\": [\"B\"], \"B\": [\"A\", \"C\"], \"C\": [\"B\"], \"D\": []}",
+     "output": "2",
+     "note": "A, B and C are one group, though A and C are not linked directly. D is the other."
+    }
+   ],
+   "constraints": [
+    "Every account has an entry in `graph`",
+    "`graph` may be empty"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef account_groups(graph: dict[str, list[str]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "account_groups"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a group and a loner",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "B"
+       ],
+       "D": []
+      }
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no accounts",
+     "args": [
+      {}
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "all on their own",
+     "args": [
+      {
+       "A": [],
+       "B": [],
+       "C": []
+      }
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "one big loop",
+     "args": [
+      {
+       "A": [
+        "B",
+        "D"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "B",
+        "D"
+       ],
+       "D": [
+        "C",
+        "A"
+       ]
+      }
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "joined late",
+     "args": [
+      {
+       "A": [
+        "D"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "B",
+        "D"
+       ],
+       "D": [
+        "A",
+        "C"
+       ]
+      }
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "three pairs",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "C"
+       ],
+       "E": [
+        "F"
+       ],
+       "F": [
+        "E"
+       ]
+      }
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Start at A and visit everyone you can. Who is left?",
+    "Trace three accounts with no links. When does your count go up?",
+    "After you've visited a whole group, how do you find an account that belongs to a different one?"
+   ],
+   "followups": [
+    "How would you return the size of the biggest group?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 547: Number of Provinces",
+     "url": "https://leetcode.com/problems/number-of-provinces/"
+    }
+   ]
+  },
+  {
+   "id": "hidden-graphs",
+   "type": "lesson",
+   "title": "Graphs in disguise",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Often nobody hands you a graph. You have to notice that there is one.\n\n### A grid is a graph\n\nEvery square is a node, and its neighbours are the squares above, below, left and right. You don't need a dictionary, because you can work the neighbours out when you need them.\n\nA bucket of paint tips over on a tiled floor and spreads to every smooth tile (`1`) it touches. Rough tiles (`0`) stop it. How many tiles get painted if it tips at row 0, column 0?\n\n```python\nfloor = [\n    [1, 1, 0],\n    [0, 1, 0],\n    [1, 0, 1],\n]\n```"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The nine tiles in one line, row after row",
+      "values": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       0,
+       1,
+       0,
+       1
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Row 0, column 0 is painted.",
+        "vars": {
+         "painted": 1,
+         "at": "(0, 0)"
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Its neighbour on the right is smooth, and the one below is rough.",
+        "vars": {
+         "painted": 2,
+         "at": "(0, 1)"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         4
+        ],
+        "caption": "From (0, 1), the tile below is smooth.",
+        "vars": {
+         "painted": 3,
+         "at": "(1, 1)"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         4
+        ],
+        "caption": "Every neighbour of (1, 1) is rough or already painted. It stops at 3. Tiles only touch along their sides, so the corners stay dry.",
+        "vars": {
+         "painted": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Four steps cover the neighbours, and one check keeps you on the floor:\n\n```python\nfor down, right in [(1, 0), (-1, 0), (0, 1), (0, -1)]:\n    r, c = row + down, col + right\n    if 0 <= r < len(floor) and 0 <= c < len(floor[0]):\n        ...\n```\n\nThe check on `r` and `c` has to come before `floor[r][c]`. An index that is too big raises an error. A negative one is worse: `floor[-1]` quietly gives you the last row.\n\n### \"This before that\" is a graph\n\nYou can't put on your shoes before your socks. Draw an arrow from everything to what has to come before it, and you have a one-way graph.\n\nWhat if the arrows make a loop? Then every job in the loop is waiting for another one, and none can start.\n\nBe careful, though: meeting a job **twice** doesn't mean there's a loop. Both your coat and your scarf might need a shirt first. You'd meet the shirt from two sides, and there is nothing wrong with that. It's only a loop if following the arrows brings you back to something you're **still in the middle of**."
+    }
+   ]
+  },
+  {
+   "id": "quiz-hidden",
+   "type": "quiz",
+   "title": "Quick check: spotting a graph",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "floor = [[1, 2], [3, 4], [5, 6]]\nprint(floor[0 - 1])",
+     "options": [
+      "An `IndexError`",
+      "`[1, 2]`",
+      "`[5, 6]`"
+     ],
+     "answer": 2,
+     "explain": "A negative index counts from the end, so there is no error to warn you."
+    },
+    {
+     "id": "q2",
+     "prompt": "How many neighbours does a corner square of a large grid have, counting only up, down, left and right?",
+     "code": null,
+     "options": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 0,
+     "explain": "The other two would be off the grid."
+    },
+    {
+     "id": "q3",
+     "prompt": "A needs B and C. B needs D. C needs D. Can all four jobs be done?",
+     "code": null,
+     "options": [
+      "Yes",
+      "No, D is needed twice"
+     ],
+     "answer": 0,
+     "explain": "Do D first, then B and C, then A. Being needed twice is not a loop."
+    }
+   ]
+  },
+  {
+   "id": "busy-blocks",
+   "type": "code",
+   "title": "Busy blocks on the heat map",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **heat map** shows where trading is happening. Each row is a price, each column is a minute, and a `1` means there were many trades. The desk wants to know how many separate busy areas there are.\n\nWrite `busy_blocks(grid)`. Return the number of blocks of `1`s. Squares belong to the same block if they touch above, below, left or right. Touching at a corner doesn't count.",
+   "examples": [
+    {
+     "input": "grid = [[1, 1, 0], [0, 0, 0], [0, 1, 1]]",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "grid = [[1, 0], [0, 1]]",
+     "output": "2",
+     "note": "They only touch at a corner."
+    }
+   ],
+   "constraints": [
+    "The grid has at least one row and one column, and every row is the same length",
+    "Leave `grid` unchanged"
+   ],
+   "starter": "def busy_blocks(grid: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "busy_blocks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two blocks",
+     "args": [
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "corners only",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "all quiet",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all busy",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a ring with a middle",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "joined at the bottom",
+     "args": [
+      [
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "edges do not wrap",
+     "args": [
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, which squares do you reach starting from the top left?",
+    "Trace [[1, 0, 1], [1, 1, 1]]. You start a block at the top left. What happens later when you come to the top right?",
+    "How is this like counting groups of accounts? What stops you from counting the same block twice without changing the grid?"
+   ],
+   "followups": [
+    "How would you find the biggest block?",
+    "What would change if corners did count?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 200: Number of Islands",
+     "url": "https://leetcode.com/problems/number-of-islands/"
+    },
+    {
+     "title": "Video: Number of Islands, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=pV2kpPD66nE"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "can-the-day-start",
+   "type": "code",
+   "title": "Can the day start?",
+   "minutes": 40,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Before the market opens, the desk has a list of jobs. Some of them can't start until others are finished. For example, \"send quotes\" needs \"load prices\".\n\nWrite `can_finish(needs)`. `needs` gives each job the list of jobs that must be done before it. Return `True` if there is an order that gets every job done, and `False` if some jobs are stuck waiting for each other.",
+   "examples": [
+    {
+     "input": "needs = {\"quote\": [\"prices\", \"limits\"], \"prices\": [\"login\"], \"limits\": [\"login\"], \"login\": []}",
+     "output": "True",
+     "note": "For example: login, prices, limits, quote."
+    },
+    {
+     "input": "needs = {\"A\": [\"B\"], \"B\": [\"A\"]}",
+     "output": "False",
+     "note": "Each one waits for the other."
+    }
+   ],
+   "constraints": [
+    "Every job has an entry in `needs`",
+    "`needs` may be empty",
+    "Leave `needs` unchanged"
+   ],
+   "starter": "def can_finish(needs: dict[str, list[str]]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "can_finish"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a normal morning",
+     "args": [
+      {
+       "quote": [
+        "prices",
+        "limits"
+       ],
+       "prices": [
+        "login"
+       ],
+       "limits": [
+        "login"
+       ],
+       "login": []
+      }
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "waiting for each other",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "no jobs",
+     "args": [
+      {}
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a job that needs itself",
+     "args": [
+      {
+       "A": [
+        "A"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a loop off to one side",
+     "args": [
+      {
+       "A": [],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "B"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "nothing needs anything",
+     "args": [
+      {
+       "A": [],
+       "B": [],
+       "C": []
+      }
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "needed twice is fine",
+     "args": [
+      {
+       "A": [
+        "B",
+        "C"
+       ],
+       "B": [
+        "D"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": []
+      }
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "two separate lines",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "C"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, which job can be done first? How can you tell?",
+    "Trace A needing B and C, with both of those needing D. You meet D twice. Is anyone stuck?",
+    "Each job is either not started, in the middle of being checked, or done. Which of those tells you that you've gone round in a circle?"
+   ],
+   "followups": [
+    "How would you return an order that works?",
+    "Which jobs could be done at the same time?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 207: Course Schedule",
+     "url": "https://leetcode.com/problems/course-schedule/"
+    },
+    {
+     "title": "Video: Course Schedule, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=EgI5nU9etnU"
+    },
+    {
+     "title": "LeetCode 210: Course Schedule II",
+     "url": "https://leetcode.com/problems/course-schedule-ii/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "Every job needs all ten before it",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{i: list(range(max(0, i - 10), i)) for i in range(900)}]",
+      "expected_py": "True",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "try-graph-walks",
+   "type": "resources",
+   "title": "Try it: step through both walks",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Graph Traversal",
+     "by": "VisuAlgo",
+     "url": "https://visualgo.net/en/dfsbfs",
+     "section": null,
+     "minutes": 6,
+     "optional": true,
+     "why": "Draw a network and watch both walks go through it."
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "turn-the-arrows-around",
+   "type": "code",
+   "title": "Turn the arrows around",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You know whom everybody follows. Now you want to know who their **followers** are.\n\nWrite `followers(follows)`. `follows` leads from each name to a list of the names they follow. Return a dictionary from each name to the list of those who follow them, in alphabetical order. Everybody appears in the answer, also those without followers.",
+   "examples": [
+    {
+     "input": "follows = {'Ivy': ['Kai'], 'Kai': [], 'Lea': ['Ivy', 'Kai']}",
+     "output": "{'Ivy': ['Lea'], 'Kai': ['Ivy', 'Lea'], 'Lea': []}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Everybody has an entry in `follows`",
+    "Leave `follows` unchanged"
+   ],
+   "starter": "def followers(follows: dict[str, list[str]]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "followers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three people",
+     "args": [
+      {
+       "Ivy": [
+        "Kai"
+       ],
+       "Kai": [],
+       "Lea": [
+        "Ivy",
+        "Kai"
+       ]
+      }
+     ],
+     "expected": {
+      "Ivy": [
+       "Lea"
+      ],
+      "Kai": [
+       "Ivy",
+       "Lea"
+      ],
+      "Lea": []
+     },
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "both ways",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ]
+      }
+     ],
+     "expected": {
+      "A": [
+       "B"
+      ],
+      "B": [
+       "A"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "nobody follows anybody",
+     "args": [
+      {
+       "A": [],
+       "B": []
+      }
+     ],
+     "expected": {
+      "A": [],
+      "B": []
+     },
+     "sample": false
+    },
+    {
+     "name": "alphabetical order",
+     "args": [
+      {
+       "C": [
+        "A"
+       ],
+       "B": [
+        "A"
+       ],
+       "A": []
+      }
+     ],
+     "expected": {
+      "A": [
+       "B",
+       "C"
+      ],
+      "B": [],
+      "C": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Lea follows Ivy. In whose list does that put a name, and which name?",
+    "Go through the example, one arrow at a time.",
+    "What do you have to do about somebody with no followers?"
+   ],
+   "followups": [
+    "What do you get if you do it twice?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "build-the-map",
+   "stage": "interview"
+  },
+  {
+   "id": "friends-in-common",
+   "type": "code",
+   "title": "What two accounts have in common",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `in_common(graph, a, b)`. Return the names of all the accounts that are linked to **both** `a` and `b`, in alphabetical order.",
+   "examples": [
+    {
+     "input": "graph = {'A': ['B', 'C', 'D'], 'B': ['A', 'C', 'D'], 'C': ['A', 'B'], 'D': ['A', 'B']}, a = 'A', b = 'B'",
+     "output": "['C', 'D']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Links go both ways",
+    "`a` and `b` are different, and both are in the graph",
+    "No account is linked to itself"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef in_common(graph: dict[str, list[str]], a: str, b: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "in_common"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two in common",
+     "args": [
+      {
+       "A": [
+        "B",
+        "C",
+        "D"
+       ],
+       "B": [
+        "A",
+        "C",
+        "D"
+       ],
+       "C": [
+        "A",
+        "B"
+       ],
+       "D": [
+        "A",
+        "B"
+       ]
+      },
+      "A",
+      "B"
+     ],
+     "expected": [
+      "C",
+      "D"
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ],
+       "C": []
+      },
+      "A",
+      "C"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only linked to each other",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ]
+      },
+      "A",
+      "B"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "alphabetical order",
+     "args": [
+      {
+       "A": [
+        "Z",
+        "M"
+       ],
+       "B": [
+        "Z",
+        "M"
+       ],
+       "Z": [
+        "A",
+        "B"
+       ],
+       "M": [
+        "A",
+        "B"
+       ]
+      },
+      "A",
+      "B"
+     ],
+     "expected": [
+      "M",
+      "Z"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where in the graph do you find the neighbours of A? And those of B?",
+    "Write down both lists for the example, and mark what's in both.",
+    "Can `a` or `b` themselves end up in the answer?"
+   ],
+   "followups": [
+    "How would you find the two accounts with the most in common?"
+   ],
+   "related": [],
+   "of": "most-links",
+   "stage": "interview"
+  },
+  {
+   "id": "within-a-few-steps",
+   "type": "code",
+   "title": "Within a few steps",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "News spreads from account to account, one link per hour.\n\nWrite `heard_by(graph, start, hours)`. Return the names of everybody who has heard the news after `hours` hours, in alphabetical order. `start` knows it from the beginning.",
+   "examples": [
+    {
+     "input": "graph = {'A': ['B'], 'B': ['C'], 'C': ['D'], 'D': []}, start = 'A', hours = 2",
+     "output": "['A', 'B', 'C']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every account has an entry in `graph`, and the links go one way",
+    "`hours` is 0 or more"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef heard_by(graph: dict[str, list[str]], start: str, hours: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "heard_by"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two hours",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": []
+      },
+      "A",
+      2
+     ],
+     "expected": [
+      "A",
+      "B",
+      "C"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no time at all",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": []
+      },
+      "A",
+      0
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": true
+    },
+    {
+     "name": "longer than needed",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ],
+       "C": []
+      },
+      "A",
+      9
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a detour and a short cut",
+     "args": [
+      {
+       "A": [
+        "B",
+        "D"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "D"
+       ],
+       "D": [
+        "E"
+       ],
+       "E": []
+      },
+      "A",
+      2
+     ],
+     "expected": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a loop",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "A"
+       ]
+      },
+      "B",
+      1
+     ],
+     "expected": [
+      "B",
+      "C"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who hears it in the first hour? And who in the second?",
+    "In 'a detour and a short cut', at what hour does D hear it? What would go wrong if you followed the longer way first?",
+    "Which way of walking through a network finds everybody at their earliest hour?"
+   ],
+   "followups": [
+    "How would you return the hour at which each one hears it?"
+   ],
+   "related": [],
+   "of": "can-this-reach-that",
+   "stage": "interview"
+  },
+  {
+   "id": "out-of-the-maze",
+   "type": "code",
+   "title": "Out of the maze",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A maze is a grid. `0` is free, and `1` is a wall. You begin in the top left corner and want to get to the bottom right one. You can move up, down, left and right.\n\nWrite `steps_out(maze)`. Return the smallest number of steps, or `None` if there's no way out.",
+   "examples": [
+    {
+     "input": "maze = [[0, 1, 0], [0, 0, 0], [1, 1, 0]]",
+     "output": "4",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one row and one column",
+    "A corner can be a wall. Then there is no way",
+    "Leave `maze` unchanged"
+   ],
+   "starter": "def steps_out(maze: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "steps_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four steps",
+     "args": [
+      [
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a single square",
+     "args": [
+      [
+       [
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the start is a wall",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "up again",
+     "args": [
+      [
+       [
+        0,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "all free",
+     "args": [
+      [
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "the goal is a wall",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which squares can you reach with exactly one step? And with two?",
+    "Write the number of steps into every square of the example.",
+    "What are the names in this network, and which ones are neighbours? Do you need to build it first?"
+   ],
+   "followups": [
+    "What would change if you could also move diagonally?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1091: Shortest Path in Binary Matrix",
+     "url": "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "fewest-conversions",
+   "stage": "interview"
+  },
+  {
+   "id": "two-teams",
+   "type": "code",
+   "title": "Can you make two teams?",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some people can't work together. You want to split everybody into **two teams**, so that nobody is in the same team as someone they can't work with.\n\nWrite `two_teams(graph)`. `graph` leads from each name to the list of people they can't work with. Return `True` if it's possible.",
+   "examples": [
+    {
+     "input": "graph = {'A': ['B'], 'B': ['A', 'C'], 'C': ['B']}",
+     "output": "True",
+     "note": "A and C in one team, B in the other"
+    }
+   ],
+   "constraints": [
+    "It always goes both ways, and everybody has an entry",
+    "`graph` may be empty, and a team may be empty too"
+   ],
+   "starter": "# graph is a dictionary: each name leads to the list of names it connects to.\ndef two_teams(graph: dict[str, list[str]]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "two_teams"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a chain",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "B"
+       ]
+      }
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "three who all clash",
+     "args": [
+      {
+       "A": [
+        "B",
+        "C"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "A",
+        "B"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a circle of four",
+     "args": [
+      {
+       "A": [
+        "B",
+        "D"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "B",
+        "D"
+       ],
+       "D": [
+        "C",
+        "A"
+       ]
+      }
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "the trouble is in another group",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "A"
+       ],
+       "X": [
+        "Y",
+        "Z"
+       ],
+       "Y": [
+        "X",
+        "Z"
+       ],
+       "Z": [
+        "X",
+        "Y"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a circle of five",
+     "args": [
+      {
+       "A": [
+        "B",
+        "E"
+       ],
+       "B": [
+        "A",
+        "C"
+       ],
+       "C": [
+        "B",
+        "D"
+       ],
+       "D": [
+        "C",
+        "E"
+       ],
+       "E": [
+        "D",
+        "A"
+       ]
+      }
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "no clashes",
+     "args": [
+      {
+       "A": [],
+       "B": []
+      }
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If A is in team 1, where does B have to go? And C?",
+    "Go round the circle of four and the circle of five, and write down the teams. What happens when you get back?",
+    "Once the first one of a group has a team, do you still have any choice?"
+   ],
+   "followups": [
+    "How would you return the teams themselves?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 785: Is Graph Bipartite?",
+     "url": "https://leetcode.com/problems/is-graph-bipartite/"
+    },
+    {
+     "title": "Video: Is Graph Bipartite?, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=mev55LTubBY"
+    }
+   ],
+   "of": "linked-accounts",
+   "stage": "interview"
+  },
+  {
+   "id": "how-far-it-spreads",
+   "type": "code",
+   "title": "How long until it has spread?",
+   "minutes": 32,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On a heat map, `2` is a square with panic, `1` is a calm one, and `0` is empty. Every minute, the panic spreads from each square with panic to all the calm ones above, below, left and right of it.\n\nWrite `minutes_to_spread(grid)`. Return after how many minutes there's no calm square left. If some are never reached, return `None`.",
+   "examples": [
+    {
+     "input": "grid = [[2, 1, 1], [1, 1, 0], [0, 1, 1]]",
+     "output": "4",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The grid has at least one row and one column",
+    "If there is no calm square at the start, the answer is 0",
+    "Leave `grid` unchanged"
+   ],
+   "starter": "def minutes_to_spread(grid: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "minutes_to_spread"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from one corner",
+     "args": [
+      [
+       [
+        2,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "never reached",
+     "args": [
+      [
+       [
+        2,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nothing calm",
+     "args": [
+      [
+       [
+        2,
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "from two sides",
+     "args": [
+      [
+       [
+        2,
+        1,
+        1,
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "nowhere to begin",
+     "args": [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      [
+       [
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the closest one counts",
+     "args": [
+      [
+       [
+        2,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In 'from two sides', when is the square in the middle reached, and by whom?",
+    "Write the minute into each square of the example.",
+    "Every square with panic spreads at the same time. What does that mean for the start of your walk?"
+   ],
+   "followups": [
+    "How would you find the calm square that is reached last?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 994: Rotting Oranges",
+     "url": "https://leetcode.com/problems/rotting-oranges/"
+    },
+    {
+     "title": "Video: Rotting Oranges, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=y704fEOx0s0"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "busy-blocks",
+   "stage": "interview"
+  },
+  {
+   "id": "an-order-that-works",
+   "type": "code",
+   "title": "In which order?",
+   "minutes": 38,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now you want to know **in which order** the jobs can be done.\n\nWrite `job_order(needs)`. `needs` gives each job the list of jobs that must be done before it. Do one job after another. Whenever several could be done next, take the one that comes first in the **alphabet**. Return the list of all the jobs in this order, or `None` if some of them wait for each other.",
+   "examples": [
+    {
+     "input": "needs = {'quote': ['prices'], 'prices': ['login'], 'login': [], 'coffee': []}",
+     "output": "['coffee', 'login', 'prices', 'quote']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every job has an entry in `needs`",
+    "`needs` may be empty",
+    "Leave `needs` unchanged"
+   ],
+   "starter": "def job_order(needs: dict[str, list[str]]) -> list[str] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "job_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a normal morning",
+     "args": [
+      {
+       "quote": [
+        "prices"
+       ],
+       "prices": [
+        "login"
+       ],
+       "login": [],
+       "coffee": []
+      }
+     ],
+     "expected": [
+      "coffee",
+      "login",
+      "prices",
+      "quote"
+     ],
+     "sample": true
+    },
+    {
+     "name": "waiting for each other",
+     "args": [
+      {
+       "a": [
+        "b"
+       ],
+       "b": [
+        "a"
+       ],
+       "c": []
+      }
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no jobs",
+     "args": [
+      {}
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one becomes possible later",
+     "args": [
+      {
+       "a": [
+        "z"
+       ],
+       "b": [],
+       "z": []
+      }
+     ],
+     "expected": [
+      "b",
+      "z",
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "two before one",
+     "args": [
+      {
+       "d": [
+        "b",
+        "c"
+       ],
+       "b": [
+        "a"
+       ],
+       "c": [
+        "a"
+       ],
+       "a": []
+      }
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ],
+     "sample": false
+    },
+    {
+     "name": "waits for itself",
+     "args": [
+      {
+       "a": [
+        "a"
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "jump back in the alphabet",
+     "args": [
+      {
+       "a": [
+        "c"
+       ],
+       "b": [
+        "a"
+       ],
+       "c": [],
+       "d": []
+      }
+     ],
+     "expected": [
+      "c",
+      "a",
+      "b",
+      "d"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At the start of the example, which jobs could be done right away?",
+    "Go through 'jump back in the alphabet'. After each job, write down which ones are possible now.",
+    "For each job, what's the smallest thing you have to know to see whether it's possible now? When does it change?"
+   ],
+   "followups": [
+    "How would you do it with two people working at the same time?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 210: Course Schedule II",
+     "url": "https://leetcode.com/problems/course-schedule-ii/"
+    },
+    {
+     "title": "Video: Course Schedule II, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=Akt3glAwyfY"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "can-the-day-start",
+   "stage": "interview"
+  },
+  {
+   "id": "down-to-both-seas",
+   "type": "code",
+   "title": "Down to both seas",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A map shows the height of each field on an island. The **western** sea touches the upper and the left edge of the map, and the **eastern** sea the lower and the right edge. When it rains, water runs from a field to a neighbour above, below, left or right, if that one is **as high or lower**. From the edge, it runs into the sea.\n\nReturn all the fields `[row, column]` from which water can reach both seas, sorted by row, and then by column.",
+   "examples": [
+    {
+     "input": "heights = [[1, 2, 3], [2, 9, 2], [3, 1, 1]]",
+     "output": "[[0, 2], [1, 1], [2, 0]]",
+     "note": null
+    },
+    {
+     "input": "heights = [[5]]",
+     "output": "[[0, 0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def both_seas(heights: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "both_seas"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small island",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        9,
+        2
+       ],
+       [
+        3,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one field",
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all flat",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a valley",
+     "args": [
+      [
+       [
+        9,
+        9,
+        9
+       ],
+       [
+        9,
+        1,
+        9
+       ],
+       [
+        9,
+        9,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        3,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does the water from the 9 in the middle go?",
+    "From how many fields would you have to begin if you followed each drop?",
+    "Which fields touch a sea directly? Where could their water have come from?"
+   ],
+   "followups": [
+    "And how long does the longest way to the sea take?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 417: Pacific Atlantic Water Flow",
+     "url": "https://leetcode.com/problems/pacific-atlantic-water-flow/"
+    }
+   ],
+   "of": "busy-blocks",
+   "stage": "interview"
+  },
+  {
+   "id": "who-never-gets-stuck",
+   "type": "code",
+   "title": "Who never gets stuck?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`passes_on` says for each job to which jobs it can pass a message. A message moves on and on, until it reaches a job that passes on to nobody. But in a circle, it would run for ever.\n\nA job is **safe** if a message from it always ends, whichever way it takes. Return all the safe jobs in alphabetical order.",
+   "examples": [
+    {
+     "input": "passes_on = {'a': ['b', 'c'], 'b': ['a'], 'c': ['d'], 'd': []}",
+     "output": "['c', 'd']",
+     "note": null
+    },
+    {
+     "input": "passes_on = {}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every target is also a key"
+   ],
+   "starter": "def safe_jobs(passes_on: dict[str, list[str]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "safe_jobs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one circle",
+     "args": [
+      {
+       "a": [
+        "b",
+        "c"
+       ],
+       "b": [
+        "a"
+       ],
+       "c": [
+        "d"
+       ],
+       "d": []
+      }
+     ],
+     "expected": [
+      "c",
+      "d"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "everybody is safe",
+     "args": [
+      {
+       "a": [
+        "b"
+       ],
+       "b": []
+      }
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "to itself",
+     "args": [
+      {
+       "a": [
+        "a"
+       ],
+       "b": []
+      }
+     ],
+     "expected": [
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "leads into a circle",
+     "args": [
+      {
+       "a": [
+        "b"
+       ],
+       "b": [
+        "c"
+       ],
+       "c": [
+        "b"
+       ],
+       "d": [
+        "a",
+        "e"
+       ],
+       "e": []
+      }
+     ],
+     "expected": [
+      "e"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why isn't a safe in the example, although it can also reach c?",
+    "Which jobs are certainly safe, without thinking?",
+    "If you know that all the targets of a job are safe, what follows?"
+   ],
+   "followups": [
+    "How would you print one of the circles?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 802: Find Eventual Safe States",
+     "url": "https://leetcode.com/problems/find-eventual-safe-states/"
+    }
+   ],
+   "of": "can-the-day-start",
+   "stage": "interview"
+  },
+  {
+   "id": "one-letter-at-a-time",
+   "type": "code",
+   "title": "One letter at a time",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to turn the name `start` into the name `end`. In each step, you may change exactly one letter, and every name on the way has to be in `names`, the last one too.\n\nReturn the smallest number of steps, or `None` if it's impossible. All the names are equally long, and consist of capital letters.",
+   "examples": [
+    {
+     "input": "start = 'HIT', end = 'COG', names = ['HOT', 'DOT', 'DOG', 'LOT', 'LOG', 'COG']",
+     "output": "4",
+     "note": "HIT, HOT, DOT, DOG, COG."
+    },
+    {
+     "input": "start = 'HIT', end = 'COG', names = ['HOT', 'DOT', 'DOG']",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def changes(start: str, end: str, names: list[str]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "changes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four steps",
+     "args": [
+      "HIT",
+      "COG",
+      [
+       "HOT",
+       "DOT",
+       "DOG",
+       "LOT",
+       "LOG",
+       "COG"
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "the end isn't allowed",
+     "args": [
+      "HIT",
+      "COG",
+      [
+       "HOT",
+       "DOT",
+       "DOG"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      "A",
+      "A",
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one step",
+     "args": [
+      "AB",
+      "AC",
+      [
+       "AC"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "no connection",
+     "args": [
+      "AAA",
+      "BBB",
+      [
+       "BBB",
+       "AAB"
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which way do you find in the example?",
+    "From one name, which others can you reach in a single step?",
+    "How do you make sure that the first way you find is also the shortest?"
+   ],
+   "followups": [
+    "And if you look from both ends at the same time?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 127: Word Ladder",
+     "url": "https://leetcode.com/problems/word-ladder/"
+    }
+   ],
+   "of": "fewest-conversions",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "two-teams",
+  "how-far-it-spreads"
+ ]
+}

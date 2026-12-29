@@ -1,0 +1,2077 @@
+{
+ "id": "diversification",
+ "title": "Not all eggs in one basket",
+ "goal": "See why two risky things together can be safer than each one alone.",
+ "proof": [
+  "the-same-thing-twice",
+  "birds-of-a-feather",
+  "choose-the-team"
+ ],
+ "steps": [
+  {
+   "id": "watch-holy-grail",
+   "type": "resources",
+   "title": "Watch: fifteen good bets",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Ray Dalio Breaks Down His \"Holy Grail\"",
+     "by": "Investopedia",
+     "url": "https://www.youtube.com/watch?v=Nu4lHaSh7D4",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "The idea on one whiteboard."
+    },
+    {
+     "kind": "video",
+     "title": "Efficient Frontier and Portfolio Optimization Explained",
+     "by": "Ryan O'Connell",
+     "url": "https://www.youtube.com/watch?v=pwyR9uAM0iU",
+     "section": null,
+     "minutes": 13,
+     "optional": true,
+     "why": "The maths behind it."
+    },
+    {
+     "kind": "article",
+     "title": "Diversification",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Diversification_(finance)",
+     "section": null,
+     "minutes": 5,
+     "optional": true,
+     "why": "Background."
+    }
+   ]
+  },
+  {
+   "id": "umbrellas-and-ice-cream",
+   "type": "lesson",
+   "title": "Umbrellas and ice cream",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A shop on the beach sells ice cream. In a rainy summer, it earns nothing. The shop next to it sells umbrellas, and in a sunny summer, it earns nothing. Each of the two has a dangerous business.\n\nNow somebody buys **both**. In a sunny summer, the ice cream pays, and in a rainy one, the umbrellas do. Out of two risky things, one calm one has been made. And it hasn't cost any profit!\n\nThat's the only free lunch on the stock market, people say. It's called **diversification**.\n\n### What matters is that they're different\n\nTwo ice cream shops don't help each other. If it rains, both suffer. How much two things move together is measured by the **correlation**. It goes from 1 (always together) through 0 (nothing to do with each other) to -1 (always opposite).\n\n| Correlation | Risk of a half-and-half mix |\n|---|---|\n| 1 | as large as each one alone |\n| 0 | about 71% of that |\n| -1 | nothing |\n\n### More and more of them\n\nWith ten things that have nothing to do with each other, the risk falls to about a third. With a hundred, to a tenth. But if they all have a correlation of 0.3, it can never fall below about 55%, however many you buy. So it's better to have a few things that are really different than many that are alike."
+    }
+   ]
+  },
+  {
+   "id": "when-it-pours",
+   "type": "lesson",
+   "title": "When it pours, it pours everywhere",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "On a calm day, a bank, a car maker and an airline each do their own thing. On a day of panic, everybody wants cash, and sells whatever they have. Suddenly, all the prices fall together.\n\nSo the protection is weakest exactly when you need it. If you measure the correlation over all the days, you get a pleasant number, because most days are calm. It pays to look at the bad days on their own.\n\n### The mix moves by itself\n\nYou begin with half and half. One share doubles, and the other stays where it is. Now you have two thirds in one of them, without having done anything. That's called **drift**. If you want to go back to your plan, you have to sell some of the winner and buy some of the loser. That's called **rebalancing**. It costs fees, so nobody does it every day.\n\n### What do you really own?\n\nSomebody owns five funds and feels safe. But all five have put a tenth of their money into the same three technology companies. So it isn't five different bets, but one and a half. Always count the **bets**, and not the names."
+    }
+   ]
+  },
+  {
+   "id": "quiz-diversification",
+   "type": "quiz",
+   "title": "Quick check: baskets",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Two shares with the same risk and a correlation of 0. You mix them half and half. What happens to the risk?",
+     "code": null,
+     "options": [
+      "It stays the same",
+      "It falls to about 71%",
+      "It disappears"
+     ],
+     "answer": 1,
+     "explain": "It falls by the root of 2."
+    },
+    {
+     "id": "q2",
+     "prompt": "What's better for your peace of mind?",
+     "code": null,
+     "options": [
+      "30 technology companies",
+      "5 companies that have nothing to do with one another"
+     ],
+     "answer": 1,
+     "explain": "The 30 are nearly one single bet."
+    },
+    {
+     "id": "q3",
+     "prompt": "You planned half and half. One share has risen a lot. What do you do to get back to the plan?",
+     "code": null,
+     "options": [
+      "Buy more of the winner",
+      "Sell some of the winner, buy the other one",
+      "Nothing, it comes back by itself"
+     ],
+     "answer": 1,
+     "explain": "That feels wrong, but it keeps the risk where you wanted it."
+    },
+    {
+     "id": "q4",
+     "prompt": "The correlation of two shares was 0.2 over ten years. What do you expect on a day of panic?",
+     "code": null,
+     "options": [
+      "Also 0.2",
+      "More",
+      "Less"
+     ],
+     "answer": 1,
+     "explain": "If everybody sells, everything falls together."
+    }
+   ]
+  },
+  {
+   "id": "it-moves-by-itself",
+   "type": "code",
+   "title": "It moves by itself",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`parts` says which part of your money is in each stock. Together, that's 1. `returns` holds what each stock did today: 0.1 means 10% up, and -0.1 means 10% down.\n\nReturn which part of your money is in each stock **now**.",
+   "examples": [
+    {
+     "input": "parts = [0.5, 0.5], returns = [1.0, 0.0]",
+     "output": "[0.6667, 0.3333]",
+     "note": "The first one has doubled. 100 of 150 dollars are in it now."
+    },
+    {
+     "input": "parts = [0.3, 0.7], returns = [0, 0]",
+     "output": "[0.3, 0.7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Not all of the stocks lose everything"
+   ],
+   "starter": "def drifted(parts: list[float], returns: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drifted"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half and half",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       1.0,
+       0.0
+      ]
+     ],
+     "expected": [
+      0.6666666666666666,
+      0.3333333333333333
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      [
+       0.3,
+       0.7
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.3,
+      0.7
+     ],
+     "sample": true
+    },
+    {
+     "name": "everything rises the same",
+     "args": [
+      [
+       0.2,
+       0.8
+      ],
+      [
+       0.1,
+       0.1
+      ]
+     ],
+     "expected": [
+      0.2,
+      0.8
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       0.5,
+       0.3,
+       0.2
+      ],
+      [
+       0.1,
+       -0.2,
+       0.05
+      ]
+     ],
+     "expected": [
+      0.55,
+      0.24,
+      0.21000000000000002
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is worthless",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -1,
+       0.2
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You had $50 in each. How much is in each now?",
+    "And how much do you have altogether?",
+    "What do the parts have to add up to?"
+   ],
+   "followups": [
+    "After ten years without doing anything, what does such a mix look like?"
+   ],
+   "related": []
+  },
+  {
+   "id": "back-to-the-plan",
+   "type": "code",
+   "title": "Back to the plan",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your mix has drifted, and you want to get back to your plan. `shares` holds how many shares of each stock you have, `prices` their prices in cents, and `percents` how much of your money should be in each of them.\n\nWork out what everything is worth. For each stock, find the largest number of **whole** shares that fits into its part of this. Return how many shares you have to buy of each stock. If you have to sell, the number is negative.",
+   "examples": [
+    {
+     "input": "shares = [10, 10], prices = [200, 100], percents = [50, 50]",
+     "output": "[-3, 5]",
+     "note": "Everything is worth 3,000. So 1,500 each: 7 and 15 shares."
+    },
+    {
+     "input": "shares = [5, 5], prices = [100, 100], percents = [50, 50]",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The percentages are whole numbers that add up to 100"
+   ],
+   "starter": "def rebalance(shares: list[int], prices: list[int], percents: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rebalance"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "sell the winner",
+     "args": [
+      [
+       10,
+       10
+      ],
+      [
+       200,
+       100
+      ],
+      [
+       50,
+       50
+      ]
+     ],
+     "expected": [
+      -3,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       100,
+       100
+      ],
+      [
+       50,
+       50
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "begin with something new",
+     "args": [
+      [
+       10,
+       0
+      ],
+      [
+       100,
+       300
+      ],
+      [
+       40,
+       60
+      ]
+     ],
+     "expected": [
+      -6,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "you own nothing",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       50,
+       50
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       12,
+       7,
+       30
+      ],
+      [
+       2599,
+       10410,
+       333
+      ],
+      [
+       30,
+       50,
+       20
+      ]
+     ],
+     "expected": [
+      1,
+      -2,
+      38
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are all your shares worth in the first example?",
+    "How much money should be in the first stock, and how many shares is that?",
+    "From what you should have, how do you get to what you have to do?"
+   ],
+   "followups": [
+    "Because you round down, some money is left. Can that ever be more than one share of each stock?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-many-bets-is-that",
+   "type": "code",
+   "title": "How many bets is that?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Somebody owns 20 stocks, but 90% of the money is in one of them. That isn't 20 bets, but hardly more than one.\n\n`amounts` holds how much money is in each position. Negative amounts are shares that are owed, and their size counts just the same. Work out which part of the total each position has, square all the parts, and add them up. **One divided by this sum** tells you how many equally large positions it would really be.\n\nReturn this number, or 0 if there's nothing at all.",
+   "examples": [
+    {
+     "input": "amounts = [50, 50]",
+     "output": "2.0",
+     "note": "0.25 + 0.25 is a half, and one divided by that is 2."
+    },
+    {
+     "input": "amounts = [90, 5, 5]",
+     "output": "1.227",
+     "note": "0.81 + 0.0025 + 0.0025."
+    }
+   ],
+   "constraints": [],
+   "starter": "def bets(amounts: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bets"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two equal ones",
+     "args": [
+      [
+       50,
+       50
+      ]
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "hardly more than one",
+     "args": [
+      [
+       90,
+       5,
+       5
+      ]
+     ],
+     "expected": 1.2269938650306749,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "only zeros",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "long and short",
+     "args": [
+      [
+       100,
+       -100,
+       100,
+       -100
+      ]
+     ],
+     "expected": 4.0,
+     "sample": false
+    },
+    {
+     "name": "ten positions",
+     "args": [
+      [
+       10,
+       20,
+       30,
+       40,
+       50,
+       60,
+       70,
+       80,
+       90,
+       100
+      ]
+     ],
+     "expected": 7.857142857142858,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of the total does each position have in the second example?",
+    "What are the squares of these parts?",
+    "What comes out with four equal positions?"
+   ],
+   "followups": [
+    "Four equal positions in four banks: does your number tell the truth?"
+   ],
+   "related": []
+  },
+  {
+   "id": "when-it-rains",
+   "type": "code",
+   "title": "When it rains",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two stocks seem to have little to do with each other. But what about the bad days?\n\n`first`, `second` and `market` hold the moves of two stocks and of the whole market, for the same days. A day is **stormy** if the market fell by `fall` or more, and calm otherwise.\n\nReturn `[correlation on calm days, correlation on stormy days]`. The correlation of two lists is the sum of the products of their distances from their averages, divided by the root of the product of their two sums of squared distances.\n\nIf a group has fewer than two days, or if one of the stocks doesn't move in it at all, use `None`.",
+   "examples": [
+    {
+     "input": "first = [1, -1, 2, -5, -3, -4], second = [1, 2, -1, -6, -4, -5], market = [0, 1, 0, -4, -3, -5], fall = 3",
+     "output": "[-0.9286, 1.0]",
+     "note": "On calm days, they go in opposite directions, and on stormy days, exactly together."
+    },
+    {
+     "input": "first = [1, 2], second = [2, 1], market = [0, 0], fall = 1",
+     "output": "[-1.0, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`fall` is above 0"
+   ],
+   "starter": "def calm_and_storm(first: list[float], second: list[float], market: list[float], fall: float) -> list[float | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calm_and_storm"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "together in the storm",
+     "args": [
+      [
+       1,
+       -1,
+       2,
+       -5,
+       -3,
+       -4
+      ],
+      [
+       1,
+       2,
+       -1,
+       -6,
+       -4,
+       -5
+      ],
+      [
+       0,
+       1,
+       0,
+       -4,
+       -3,
+       -5
+      ],
+      3
+     ],
+     "expected": [
+      -0.9285714285714288,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no storm",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       0,
+       0
+      ],
+      1
+     ],
+     "expected": [
+      -1.0,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      [],
+      [],
+      1
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "one doesn't move",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       5,
+       5,
+       5
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      1
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly at the limit",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       4,
+       3,
+       2,
+       2
+      ],
+      [
+       -1,
+       -1,
+       0,
+       0
+      ],
+      1
+     ],
+     "expected": [
+      null,
+      -1.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which days are stormy in the first example?",
+    "If you only look at these three days, how do the two stocks move?",
+    "You need the same calculation twice. How do you avoid writing it twice?"
+   ],
+   "followups": [
+    "There are only three stormy days. How much is this number worth?"
+   ],
+   "related": []
+  },
+  {
+   "id": "never-all-on-the-same-day",
+   "type": "code",
+   "title": "Never all on the same day",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Three strategies each have their bad times. But if these don't come at the same time, the desk as a whole hardly notices.\n\nEach item of `strategies` holds the result of each day for one strategy. The **worst fall** of a list of results is the largest distance from a high of the running total down to a later point. The running total begins at 0, and that counts as a high as well.\n\nAdd up the worst falls of all the strategies, each on its own. Subtract the worst fall of the whole desk, whose result on each day is the sum of all the strategies. Return this difference.",
+   "examples": [
+    {
+     "input": "strategies = [[5, -4, 3, 2], [-3, 6, -2, 1]]",
+     "output": "7",
+     "note": "4 and 3 on their own. Together, the desk makes 2, 2, 1, 3, and never falls."
+    },
+    {
+     "input": "strategies = [[1, -5, 2]]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the strategies have the same number of days"
+   ],
+   "starter": "def cushion(strategies: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cushion"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one after the other",
+     "args": [
+      [
+       [
+        5,
+        -4,
+        3,
+        2
+       ],
+       [
+        -3,
+        6,
+        -2,
+        1
+       ]
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       [
+        1,
+        -5,
+        2
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no strategies",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "twice the same",
+     "args": [
+      [
+       [
+        2,
+        -3
+       ],
+       [
+        2,
+        -3
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      [
+       [
+        4,
+        -6,
+        1,
+        3,
+        -2
+       ],
+       [
+        -1,
+        2,
+        -3,
+        5,
+        1
+       ],
+       [
+        2,
+        2,
+        2,
+        -8,
+        4
+       ]
+      ]
+     ],
+     "expected": 15,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the worst fall of each of the two strategies in the first example?",
+    "What does the desk make on each day, and what's its worst fall?",
+    "You need the same calculation several times. What do you write it as?"
+   ],
+   "followups": [
+    "The difference can never be negative. Can you see why?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-calmest-of-all",
+   "type": "code",
+   "title": "The calmest of all",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You split your money over three stocks, in whole percentages. Which mix shakes the least?\n\n`covariances[a][b]` says how strongly the stocks `a` and `b` move together. For a stock with itself, that's its variance. The variance of a mix is the sum over all nine pairs `a`, `b` of `percent[a] * percent[b] * covariances[a][b]`.\n\nReturn the three percentages with the smallest variance. They're at least 0, and add up to 100. If several mixes are equally calm, take the one with the smallest first number, and then the one with the smallest second number.",
+   "examples": [
+    {
+     "input": "covariances = [[4, 0, 0], [0, 4, 0], [0, 0, 2]]",
+     "output": "[25, 25, 50]",
+     "note": "The calmer the stock, the more of it."
+    },
+    {
+     "input": "covariances = [[9, 0, 0], [0, 0, 0], [0, 0, 9]]",
+     "output": "[0, 100, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The table is the same if you swap rows and columns",
+    "No mix has a negative variance"
+   ],
+   "starter": "def calmest(covariances: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calmest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three independent ones",
+     "args": [
+      [
+       [
+        4,
+        0,
+        0
+       ],
+       [
+        0,
+        4,
+        0
+       ],
+       [
+        0,
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      25,
+      25,
+      50
+     ],
+     "sample": true
+    },
+    {
+     "name": "one doesn't shake at all",
+     "args": [
+      [
+       [
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      100,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      100
+     ],
+     "sample": false
+    },
+    {
+     "name": "two opposites",
+     "args": [
+      [
+       [
+        4,
+        -4,
+        0
+       ],
+       [
+        -4,
+        4,
+        0
+       ],
+       [
+        0,
+        0,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      50,
+      50,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "all connected",
+     "args": [
+      [
+       [
+        100,
+        30,
+        20
+       ],
+       [
+        30,
+        64,
+        -10
+       ],
+       [
+        20,
+        -10,
+        225
+       ]
+      ]
+     ],
+     "expected": [
+      20,
+      60,
+      20
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the variance if everything is in the third stock in the first example? And with a third in each?",
+    "How many mixes are there, if you only use whole percentages?",
+    "How do you make sure that the three numbers always add up to 100?"
+   ],
+   "followups": [
+    "With ten stocks, you can't try all the mixes. What then?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-same-thing-twice",
+   "type": "code",
+   "title": "The same thing twice",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You own two funds, and think that you're well spread. But perhaps they've bought the same things.\n\n`first` and `second` say which part of its money each fund has put into each stock. For each stock, they have the **smaller** of the two parts in common. Return how much that is altogether. 0 means that they have nothing in common, and 1 means that they're the same.",
+   "examples": [
+    {
+     "input": "first = {'AXQ': 0.5, 'BRZ': 0.5}, second = {'BRZ': 0.3, 'CDL': 0.7}",
+     "output": "0.3",
+     "note": "Only BRZ, and the smaller part of that is 0.3."
+    },
+    {
+     "input": "first = {'A': 1.0}, second = {'B': 1.0}",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def overlap(first: dict[str, float], second: dict[str, float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "overlap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a third in common",
+     "args": [
+      {
+       "AXQ": 0.5,
+       "BRZ": 0.5
+      },
+      {
+       "BRZ": 0.3,
+       "CDL": 0.7
+      }
+     ],
+     "expected": 0.3,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      {
+       "A": 1.0
+      },
+      {
+       "B": 1.0
+      }
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "the same",
+     "args": [
+      {
+       "A": 0.4,
+       "B": 0.6
+      },
+      {
+       "B": 0.6,
+       "A": 0.4
+      }
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "an empty fund",
+     "args": [
+      {},
+      {
+       "A": 1.0
+      }
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      {
+       "A": 0.2,
+       "B": 0.3,
+       "C": 0.5
+      },
+      {
+       "C": 0.1,
+       "B": 0.5,
+       "A": 0.25,
+       "D": 0.15
+      }
+     ],
+     "expected": 0.6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stocks are in both funds?",
+    "How much of BRZ do the two have in common?",
+    "What does a stock add that's only in one of them?"
+   ],
+   "followups": [
+    "Two funds have nothing in common, but one owns Shell and the other BP. What does your number miss?"
+   ],
+   "related": [],
+   "of": "it-moves-by-itself",
+   "stage": "interview"
+  },
+  {
+   "id": "only-when-it-matters",
+   "type": "code",
+   "title": "Only when it matters",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Trading costs money, so you don't correct your mix every day. You only do it when it has moved too far away.\n\nYou begin with the parts from `plan`, which add up to 1. Each day in `days` holds the return of each stock, such as 0.1 for 10% up. The parts change with that. If at the end of a day at least one part is **more than** `most` away from the plan, in either direction, you put everything back to the plan at once.\n\nReturn the days on which you did that, counted from 0.",
+   "examples": [
+    {
+     "input": "plan = [0.5, 0.5], days = [[0.1, 0], [0.1, 0], [0.1, 0]], most = 0.04",
+     "output": "[1]",
+     "note": "After day 0, the first part is about 0.524, and after day 1, about 0.548."
+    },
+    {
+     "input": "plan = [0.5, 0.5], days = [[0.1, 0]], most = 0.1",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def corrections(plan: list[float], days: list[list[float]], most: float) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "corrections"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "on the second day",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       [
+        0.1,
+        0
+       ],
+       [
+        0.1,
+        0
+       ],
+       [
+        0.1,
+        0
+       ]
+      ],
+      0.04
+     ],
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       [
+        0.1,
+        0
+       ]
+      ],
+      0.1
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [
+       1.0
+      ],
+      [],
+      0.1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "every day",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       [
+        0.5,
+        0
+       ],
+       [
+        0,
+        0.5
+       ]
+      ],
+      0.05
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       0.4,
+       0.4,
+       0.2
+      ],
+      [
+       [
+        0.02,
+        -0.03,
+        0.1
+       ],
+       [
+        0.05,
+        -0.04,
+        0.12
+       ],
+       [
+        -0.1,
+        0.1,
+        0.0
+       ],
+       [
+        0.0,
+        0.03,
+        0.2
+       ],
+       [
+        0.01,
+        0.0,
+        0.15
+       ]
+      ],
+      0.03
+     ],
+     "expected": [
+      1,
+      2,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the parts after the first day of the first example? Is that too far away?",
+    "And after the second day?",
+    "Where do you begin on the third day?"
+   ],
+   "followups": [
+    "How would you choose `most`, if you know your fees?"
+   ],
+   "related": [],
+   "of": "back-to-the-plan",
+   "stage": "interview"
+  },
+  {
+   "id": "the-more-the-safer",
+   "type": "code",
+   "title": "The more, the safer?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You split your money evenly over `count` stocks. All of them have the same standard deviation `spread`, and any two of them have the same `correlation`.\n\nThe variance of the mix is a sum over **all pairs** of stocks, including each stock with itself: the two parts times the two standard deviations times the correlation. A stock has a correlation of 1 with itself. The standard deviation of the mix is the root of that.\n\nReturn this standard deviation.",
+   "examples": [
+    {
+     "input": "count = 2, spread = 10, correlation = 0",
+     "output": "7.0711",
+     "note": "About 71% of the risk of a single one."
+    },
+    {
+     "input": "count = 1, spread = 10, correlation = 0.5",
+     "output": "10.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1",
+    "`correlation` is from 0 to 1"
+   ],
+   "starter": "def mix_spread(count: int, spread: float, correlation: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mix_spread"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two independent ones",
+     "args": [
+      2,
+      10,
+      0
+     ],
+     "expected": 7.0710678118654755,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      1,
+      10,
+      0.5
+     ],
+     "expected": 10.0,
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      5,
+      10,
+      1
+     ],
+     "expected": 10.0,
+     "sample": false
+    },
+    {
+     "name": "a hundred",
+     "args": [
+      100,
+      10,
+      0
+     ],
+     "expected": 1.0000000000000002,
+     "sample": false
+    },
+    {
+     "name": "a hundred that are alike",
+     "args": [
+      100,
+      10,
+      0.3
+     ],
+     "expected": 5.540758070878125,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many pairs are there with two stocks, if each stock also counts with itself?",
+    "What does each of these pairs add in the first example?",
+    "Many pairs are equal. How many are there of each kind?"
+   ],
+   "followups": [
+    "With more and more stocks, where does the risk end up?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Ten million stocks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[10_000_000, 20, 0.25]",
+      "expected": 10.000001499999888,
+      "sample": false
+     }
+    ]
+   },
+   "of": "how-many-bets-is-that",
+   "stage": "interview"
+  },
+  {
+   "id": "birds-of-a-feather",
+   "type": "code",
+   "title": "Birds of a feather",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Among many stocks, which ones are really the same bet?\n\n`correlations[a][b]` is the correlation of the stocks `a` and `b`. Two stocks belong together if it's `least` or more. And if a belongs with b, and b with c, then all three are one group, even if a and c on their own aren't alike.\n\nReturn the groups. The stocks in each group are sorted, and the groups are sorted by their first stock. A stock on its own is a group too.",
+   "examples": [
+    {
+     "input": "correlations = [[1, 0.8, 0.1, 0.0], [0.8, 1, 0.7, 0.1], [0.1, 0.7, 1, 0.2], [0.0, 0.1, 0.2, 1]], least = 0.6",
+     "output": "[[0, 1, 2], [3]]",
+     "note": "0 belongs with 1, and 1 with 2."
+    },
+    {
+     "input": "correlations = [], least = 0.5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def groups(correlations: list[list[float]], least: float) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "groups"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a chain",
+     "args": [
+      [
+       [
+        1,
+        0.8,
+        0.1,
+        0.0
+       ],
+       [
+        0.8,
+        1,
+        0.7,
+        0.1
+       ],
+       [
+        0.1,
+        0.7,
+        1,
+        0.2
+       ],
+       [
+        0.0,
+        0.1,
+        0.2,
+        1
+       ]
+      ],
+      0.6
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       3
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [],
+      0.5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all alone",
+     "args": [
+      [
+       [
+        1,
+        0.1
+       ],
+       [
+        0.1,
+        1
+       ]
+      ],
+      0.5
+     ],
+     "expected": [
+      [
+       0
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      [
+       [
+        1,
+        0.5
+       ],
+       [
+        0.5,
+        1
+       ]
+      ],
+      0.5
+     ],
+     "expected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "opposites don't belong together",
+     "args": [
+      [
+       [
+        1,
+        -0.9,
+        0.6
+       ],
+       [
+        -0.9,
+        1,
+        -0.5
+       ],
+       [
+        0.6,
+        -0.5,
+        1
+       ]
+      ],
+      0.6
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who belongs with stock 0 in the first example? And who belongs with that one?",
+    "How do you make sure that you find everybody in the chain?",
+    "What do you have to remember, so that no stock is counted twice?"
+   ],
+   "followups": [
+    "With a slightly lower limit, everything becomes one group. How would you choose it?"
+   ],
+   "related": [],
+   "of": "when-it-rains",
+   "stage": "interview"
+  },
+  {
+   "id": "who-should-join-the-team",
+   "type": "code",
+   "title": "Who should join the team?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your desk already has a team of strategies. `team` holds what they make together on each day. Now one more may join.\n\nThe **best** candidate isn't always the one with the highest profit. What counts is the score of the team **with** the new one: the average result per day, divided by the standard deviation. If all the days are equal, the score is 0.\n\nReturn the name of the candidate with which the team gets the highest score. If several are equally good, take the first in the alphabet. If nobody makes the score better, return `None`.",
+   "examples": [
+    {
+     "input": "team = [5, -3, 6, -2], candidates = {'loud': [8, -4, 9, -3], 'odd': [-2, 4, -3, 4]}",
+     "output": "'odd'",
+     "note": "With \"odd\", the team makes 3, 1, 3 and 2: a little less, but almost without shaking."
+    },
+    {
+     "input": "team = [1, 2], candidates = {}",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the lists have the same length, and at least two days"
+   ],
+   "starter": "def best_addition(team: list[int], candidates: dict[str, list[int]]) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_addition"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the quiet partner",
+     "args": [
+      [
+       5,
+       -3,
+       6,
+       -2
+      ],
+      {
+       "loud": [
+        8,
+        -4,
+        9,
+        -3
+       ],
+       "odd": [
+        -2,
+        4,
+        -3,
+        4
+       ]
+      }
+     ],
+     "expected": "odd",
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [
+       1,
+       2
+      ],
+      {}
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nobody helps",
+     "args": [
+      [
+       5,
+       4,
+       5,
+       4
+      ],
+      {
+       "bad": [
+        -3,
+        -4,
+        -2,
+        -3
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "equally good",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      {
+       "z": [
+        3,
+        2,
+        2
+       ],
+       "a": [
+        3,
+        2,
+        2
+       ]
+      }
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      [
+       3,
+       -1,
+       2,
+       0,
+       4,
+       -2
+      ],
+      {
+       "p": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       "q": [
+        9,
+        -5,
+        8,
+        -4,
+        9,
+        -9
+       ],
+       "r": [
+        -1,
+        2,
+        -1,
+        1,
+        -2,
+        3
+       ]
+      }
+     ],
+     "expected": "r",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the team make on each day together with \"loud\"? And with \"odd\"?",
+    "Which of the two teams is calmer?",
+    "What do you compare the best candidate with at the end?"
+   ],
+   "followups": [
+    "\"odd\" makes less profit than \"loud\". Why does it still help more?"
+   ],
+   "related": [],
+   "of": "never-all-on-the-same-day",
+   "stage": "interview"
+  },
+  {
+   "id": "choose-the-team",
+   "type": "code",
+   "title": "Choose the team",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "From many stocks, you choose exactly `size`, and put the same amount of money into each of them. Which choice shakes the least?\n\n`covariances[a][b]` says how strongly the stocks `a` and `b` move together. For a stock with itself, that's its variance. The risk of a team is the sum of `covariances[a][b]` over all pairs of its members, including each one with itself. Each pair counts in both directions.\n\nReturn the numbers of the stocks in the calmest team, in rising order. If several teams are equally calm, take the one whose list comes first in sorted order.",
+   "examples": [
+    {
+     "input": "covariances = [[4, 1, -3], [1, 3, 2], [-3, 2, 5]], size = 2",
+     "output": "[0, 2]",
+     "note": "4 + 5 - 3 - 3. The two calmest ones on their own, 0 and 1, would make 9."
+    },
+    {
+     "input": "covariances = [[4, 1], [1, 3]], size = 1",
+     "output": "[1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is from 1 to the number of stocks",
+    "The table is the same if you swap rows and columns"
+   ],
+   "starter": "def calm_team(covariances: list[list[int]], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calm_team"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two that cancel out",
+     "args": [
+      [
+       [
+        4,
+        1,
+        -3
+       ],
+       [
+        1,
+        3,
+        2
+       ],
+       [
+        -3,
+        2,
+        5
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       [
+        4,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "everybody",
+     "args": [
+      [
+       [
+        4,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "five stocks",
+     "args": [
+      [
+       [
+        9,
+        2,
+        -1,
+        4,
+        0
+       ],
+       [
+        2,
+        7,
+        3,
+        -2,
+        1
+       ],
+       [
+        -1,
+        3,
+        8,
+        2,
+        -3
+       ],
+       [
+        4,
+        -2,
+        2,
+        6,
+        1
+       ],
+       [
+        0,
+        1,
+        -3,
+        1,
+        10
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      0,
+      2,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the risk of the team 0 and 2 in the first example?",
+    "Why isn't it enough to take the stocks with the smallest variance?",
+    "How do you go through all the teams, without looking at any of them twice?"
+   ],
+   "followups": [
+    "How many teams of 10 are there among 100 stocks?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Eighteen stocks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[(200 + a * 37 % 91) if a == b else (a * b * 7 + a + b) % 61 - 30 for b in range(18)] for a in range(18)], 8]",
+      "expected": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       8,
+       9,
+       17
+      ],
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-calmest-of-all",
+   "stage": "interview"
+  },
+  {
+   "id": "who-would-you-miss",
+   "type": "code",
+   "title": "Who would you miss?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to drop one strategy. The one with the smallest profit? Perhaps it's the one that earns when all the others lose.\n\n`results` holds the daily results of each strategy, in dollars. Look at the whole team: start at 0, add up day by day, and find the **worst fall**, which is the largest drop from any earlier high to a later low. The start at 0 counts as a high too.\n\nReturn for each strategy how much **larger** the worst fall of the team would be without it. If the fall would be smaller, the number is negative.",
+   "examples": [
+    {
+     "input": "results = {'trend': [5, -6, 3], 'pair': [2, 1, 1], 'crash': [-1, 4, -1]}",
+     "output": "{'trend': -1, 'pair': 1, 'crash': 4}",
+     "note": null
+    },
+    {
+     "input": "results = {'a': [1, -3]}",
+     "output": "{'a': -3}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def missed(results: dict[str, list[int]]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "missed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one saves the others",
+     "args": [
+      {
+       "trend": [
+        5,
+        -6,
+        3
+       ],
+       "pair": [
+        2,
+        1,
+        1
+       ],
+       "crash": [
+        -1,
+        4,
+        -1
+       ]
+      }
+     ],
+     "expected": {
+      "trend": -1,
+      "pair": 1,
+      "crash": 4
+     },
+     "sample": true
+    },
+    {
+     "name": "alone",
+     "args": [
+      {
+       "a": [
+        1,
+        -3
+       ]
+      }
+     ],
+     "expected": {
+      "a": -3
+     },
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "twins",
+     "args": [
+      {
+       "a": [
+        3,
+        -2
+       ],
+       "b": [
+        3,
+        -2
+       ]
+      }
+     ],
+     "expected": {
+      "a": -2,
+      "b": -2
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the whole team earn on each day in the example, and what's its worst fall?",
+    "What does the team earn each day if `crash` is missing?",
+    "For how many different teams do you have to find the worst fall?"
+   ],
+   "followups": [
+    "How would you judge a strategy that hasn't had a bad day of the others yet?"
+   ],
+   "related": [],
+   "of": "how-many-bets-is-that",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,1611 @@
+{
+ "id": "talking-to-a-model",
+ "title": "Talking to a model",
+ "goal": "Know what a model sees, what it costs, and why it stops.",
+ "proof": [
+  "how-many-can-you-afford",
+  "only-pay-once",
+  "word-by-word"
+ ],
+ "steps": [
+  {
+   "id": "watch-models",
+   "type": "resources",
+   "title": "Watch: what a language model does",
+   "minutes": 8,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Large Language Models explained briefly",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=LPZh9BOjkQs",
+     "section": null,
+     "minutes": 8,
+     "optional": false,
+     "why": "The best eight minutes on what happens inside."
+    }
+   ]
+  },
+  {
+   "id": "the-next-word",
+   "type": "lesson",
+   "title": "It only ever writes the next word",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A language model does one thing: it gets a text, and works out how likely each possible next word is. One of them is chosen and added to the text. Then everything starts again, word by word.\n\n```\nThe price of the share has\n    risen    41%\n    fallen   33%\n    been     12%\n    ...\n```\n\nIt learned these numbers from an enormous amount of text. So it knows a lot. But it **always** has a next word, even if it doesn't know the answer. That's why it can write complete nonsense in a confident tone. People call that a **hallucination**.\n\n### Tokens\n\nInside, it's not quite words, but pieces of words, called **tokens**. Short, common words are one token, and long or rare ones are cut into several. In English, a token is about four letters on average.\n\nTokens matter because everything is counted in them:\n\n- **The price.** You pay for each token that the model reads, and several times as much for each one that it writes\n- **The limit.** Only so many tokens fit into one call. This is called the **context window**\n\n### Temperature\n\nShould it always take the most likely word? With a **temperature** of 0, it does. With a higher one, less likely words come up too, and the text becomes more varied. Several of the newest models don't let you set it any more, but it still comes up in interviews."
+    }
+   ]
+  },
+  {
+   "id": "it-forgets",
+   "type": "lesson",
+   "title": "It forgets everything, every time",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A chat seems to have a memory. It doesn't. After each answer, the model has forgotten everything. Your program sends the **whole conversation** again with every new question."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What the model has to read",
+      "values": [
+       100,
+       200,
+       100,
+       300,
+       100,
+       250
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "First question: 100 tokens. That's all it reads.",
+        "vars": {
+         "reads": 100
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "It answers with 200 tokens.",
+        "vars": {
+         "writes": 200
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Second question. It has to read the old question, its own answer and the new question.",
+        "vars": {
+         "reads": 400
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "It writes 300 more.",
+        "vars": {
+         "writes": 300
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "caption": "Third question. By now, it reads 800 tokens to answer a question with 100.",
+        "vars": {
+         "reads": 800
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So a long chat becomes more and more expensive, although the questions stay short. An agent with fifty rounds has the same problem, only faster. There are three answers to that, and you'll build all of them in this tree:\n\n- **Caching.** If the beginning is exactly the same as last time, many providers charge far less for it, often about a tenth\n- **Shortening.** Old parts are left out or summed up\n- **Splitting.** Several smaller conversations, instead of a large one\n\n### Why did it stop?\n\nEvery reply comes with a reason why it ended. Always look at it before you use the text:\n\n| Reason | Meaning |\n|---|---|\n| done | it has said everything |\n| length | it hit the limit you set, and the text is **cut off** |\n| tool | it wants you to run a function |\n\nThe names are a little different for each provider, but the idea is the same everywhere."
+    }
+   ]
+  },
+  {
+   "id": "quiz-models",
+   "type": "quiz",
+   "title": "Quick check: tokens and memory",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You ask a second question in a chat. What does the model get?",
+     "code": null,
+     "options": [
+      "Only the new question",
+      "The whole conversation again"
+     ],
+     "answer": 1,
+     "explain": "It has forgotten everything else."
+    },
+    {
+     "id": "q2",
+     "prompt": "What costs more for most models?",
+     "code": null,
+     "options": [
+      "1,000 tokens that it reads",
+      "1,000 tokens that it writes"
+     ],
+     "answer": 1,
+     "explain": "Often about five times as much."
+    },
+    {
+     "id": "q3",
+     "prompt": "The model gives you a source that doesn't exist. Why?",
+     "code": null,
+     "options": [
+      "It's lying to you",
+      "It writes what's likely, and that looks like a source"
+     ],
+     "answer": 1,
+     "explain": "It has no idea whether the source is there. Your program has to check."
+    },
+    {
+     "id": "q4",
+     "prompt": "A reply ends in the middle of a sentence. What do you look at first?",
+     "code": null,
+     "options": [
+      "The reason why it stopped",
+      "The temperature"
+     ],
+     "answer": 0,
+     "explain": "Most likely, it hit the limit."
+    },
+    {
+     "id": "q5",
+     "prompt": "A question has 1,000 tokens, and each answer too. How many tokens does the model read in three rounds? What does this print?",
+     "code": "length = read = 0\nfor turn in range(3):\n    length += 1000\n    read += length\n    length += 1000\nprint(read)",
+     "options": [
+      "3000",
+      "9000",
+      "6000"
+     ],
+     "answer": 1,
+     "explain": "1,000, then 3,000, then 5,000."
+    }
+   ]
+  },
+  {
+   "id": "what-does-one-call-cost",
+   "type": "code",
+   "title": "What does one call cost?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Providers name their prices for **a million** tokens, and there are two of them: one for what the model reads, and one for what it writes.\n\nReturn what a call costs in dollars. The model reads `tokens_in` tokens, and writes `tokens_out`.",
+   "examples": [
+    {
+     "input": "tokens_in = 50000, tokens_out = 2000, price_in = 2.0, price_out = 10.0",
+     "output": "0.12",
+     "note": "Ten cents for reading, and two cents for writing."
+    },
+    {
+     "input": "tokens_in = 0, tokens_out = 0, price_in = 3.0, price_out = 15.0",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cost(tokens_in: int, tokens_out: int, price_in: float, price_out: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cost"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a long report",
+     "args": [
+      50000,
+      2000,
+      2.0,
+      10.0
+     ],
+     "expected": 0.12,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      0,
+      0,
+      3.0,
+      15.0
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "a million of each",
+     "args": [
+      1000000,
+      1000000,
+      2.0,
+      10.0
+     ],
+     "expected": 12.0,
+     "sample": false
+    },
+    {
+     "name": "a tiny one",
+     "args": [
+      12,
+      3,
+      0.5,
+      2.5
+     ],
+     "expected": 1.35e-05,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do 50,000 tokens cost if a million cost $2?",
+    "Which of the two parts is more expensive in the example?",
+    "What do you have to divide by?"
+   ],
+   "followups": [
+    "An agent makes 20 such calls for each customer, and there are 5,000 customers a day. What does it cost in a year?"
+   ],
+   "related": []
+  },
+  {
+   "id": "it-forgets-everything",
+   "type": "code",
+   "title": "A chat that remembers",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Build a chat that seems to have a memory. `Chat(model)` gets a model. `say(text)` asks a question, and returns the text of the answer.\n\nThe model is a function. It gets a list of messages such as `{\"role\": \"user\", \"text\": \"Hello\"}`, and returns a dictionary with the answer under `text`. It has no memory at all. So send everything that's been said so far with each question, in the right order, with the role `user` for your questions and `assistant` for its answers.\n\nIn the tests, a small function stands in for the model. It gives fixed replies, so you need no account, and every run is the same.",
+   "examples": [
+    {
+     "input": "model answers with the number of messages it gets\nsay(\"Hello\")\nsay(\"And now?\")\nsay(\"Once more\")",
+     "output": "'1 messages', '3 messages', '5 messages'",
+     "note": "With the second question, it also gets the first question and its answer."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Chat:\n    def __init__(self, model):\n        raise NotImplementedError\n\n    def say(self, text: str) -> str:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Chat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it counts the messages",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': f'{len(messages)} messages', 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['Hello']), ('say', ['And now?']), ('say', ['Once more'])], [('1 messages',), ('3 messages',), ('5 messages',)])]",
+     "sample": true
+    },
+    {
+     "name": "what the model gets",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['Hi']), ('say', ['Why?'])], [('user: Hi',), ('user: Hi | assistant: user: Hi | user: Why?',)])]",
+     "sample": true
+    },
+    {
+     "name": "one question",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['What is a share?'])], [('user: What is a share?',)])]",
+     "sample": false
+    },
+    {
+     "name": "two that say the same",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': f'{len(messages)} messages', 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['a']), ('say', ['a']), ('say', ['a']), ('say', ['a'])], [('1 messages',), ('3 messages',), ('5 messages',), ('7 messages',)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages does the model get with the second question of the example?",
+    "Who wrote each of these messages?",
+    "What do you have to keep after an answer, besides the question?"
+   ],
+   "followups": [
+    "Two people use the same `Chat` at the same time. What goes wrong?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-chat-gets-longer",
+   "type": "code",
+   "title": "The chat gets longer",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A chat has several turns. Each one is `[tokens of the question, tokens of the answer]`.\n\nWith every question, the model reads the **whole** chat so far: all the old questions and answers, and the new question.\n\nReturn how many tokens it reads altogether, and how many it writes altogether, as `[read, written]`.",
+   "examples": [
+    {
+     "input": "turns = [[100, 200], [100, 300], [100, 250]]",
+     "output": "[1300, 750]",
+     "note": "It reads 100, 400 and 800 tokens."
+    },
+    {
+     "input": "turns = [[50, 10]]",
+     "output": "[50, 10]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def tokens_of_a_chat(turns: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tokens_of_a_chat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three turns",
+     "args": [
+      [
+       [
+        100,
+        200
+       ],
+       [
+        100,
+        300
+       ],
+       [
+        100,
+        250
+       ]
+      ]
+     ],
+     "expected": [
+      1300,
+      750
+     ],
+     "sample": true
+    },
+    {
+     "name": "one turn",
+     "args": [
+      [
+       [
+        50,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      50,
+      10
+     ],
+     "sample": true
+    },
+    {
+     "name": "no chat",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "it only gets longer",
+     "args": [
+      [
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      1000,
+      100
+     ],
+     "sample": false
+    },
+    {
+     "name": "one long answer",
+     "args": [
+      [
+       [
+        10,
+        5000
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      10070,
+      5020
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many tokens does the model read for the second question of the example?",
+    "What does it read for the third one?",
+    "Which number do you need to carry from one turn to the next?"
+   ],
+   "followups": [
+    "A chat with 100 turns costs how many times as much as one with 10 turns?"
+   ],
+   "related": []
+  },
+  {
+   "id": "it-was-cut-off",
+   "type": "code",
+   "title": "It was cut off",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every reply has two entries: `text`, and `stop`, the reason why it ended. `'done'` means that it's complete. `'length'` means that it hit the limit, so the text is cut off.\n\nAsk the question. As long as the reply was cut off, add two messages, and ask again:\n\n1. the text that you've just got, with the role `assistant`\n2. `Go on.`, with the role `user`\n\nStop when a reply is done, or when you've called the model `most` times. Return all the texts, joined together.",
+   "examples": [
+    {
+     "input": "model replies 'Shares are ' (length),\n'parts of ' (length), 'a company.' (done)\nquestion = 'What are shares?', most = 5",
+     "output": "'Shares are parts of a company.'",
+     "note": null
+    },
+    {
+     "input": "model replies 'Yes.' (done)\nquestion = 'Is it open?', most = 3",
+     "output": "'Yes.'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def whole_answer(model, question: str, most: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "whole_answer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three pieces",
+     "args_py": "[scripted({'text': 'Shares are ', 'stop': 'length'}, {'text': 'parts of ', 'stop': 'length'}, {'text': 'a company.', 'stop': 'done'}), 'What are shares?', 5]",
+     "expected": "Shares are parts of a company.",
+     "sample": true
+    },
+    {
+     "name": "done at once",
+     "args_py": "[scripted({'text': 'Yes.', 'stop': 'done'}), 'Is it open?', 3]",
+     "expected": "Yes.",
+     "sample": true
+    },
+    {
+     "name": "the limit",
+     "args_py": "[scripted({'text': 'Shares are ', 'stop': 'length'}, {'text': 'parts of ', 'stop': 'length'}, {'text': 'a company.', 'stop': 'done'}), 'What are shares?', 2]",
+     "expected": "Shares are parts of ",
+     "sample": false
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': '/'.join(m['role'][0] + ':' + m['text'] for m in messages) + ' ', 'stop': 'length' if len(messages) < 3 else 'done'}), 'Q', 4]",
+     "expected": "u:Q u:Q/a:u:Q /u:Go on. ",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages does the model get with its second call in the example?",
+    "How would the model know where to go on?",
+    "Which two reasons are there to stop?"
+   ],
+   "followups": [
+    "The answer should be JSON, and it was cut off. Is going on a good idea, or would you rather ask again?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-sure-is-it",
+   "type": "code",
+   "title": "How sure is it?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "For every possible next word, the model works out a **score**. A higher one means more likely, but these aren't percentages yet. This is how they're turned into chances:\n\n```\npower  = e ** (score / temperature)\nchance = power / total of all the powers\n```\n\nWith a high temperature, the chances move closer together. With a low one, the best word gets nearly everything. If the temperature is **0**, the word with the highest score gets 1, and all the others get 0. If two are equally high, the first one gets it.\n\nReturn the chance of each word.",
+   "examples": [
+    {
+     "input": "scores = [2.0, 1.0, 0.0], temperature = 1.0",
+     "output": "[0.6652, 0.2447, 0.09]",
+     "note": "7.39, 2.72 and 1. Together that's 11.11."
+    },
+    {
+     "input": "scores = [1.0, 3.0, 3.0], temperature = 0",
+     "output": "[0.0, 1.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chances(scores: list[float], temperature: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chances"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "normal",
+     "args": [
+      [
+       2.0,
+       1.0,
+       0.0
+      ],
+      1.0
+     ],
+     "expected": [
+      0.6652409557748218,
+      0.24472847105479764,
+      0.09003057317038046
+     ],
+     "sample": true
+    },
+    {
+     "name": "always the best",
+     "args": [
+      [
+       1.0,
+       3.0,
+       3.0
+      ],
+      0
+     ],
+     "expected": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "warmer",
+     "args": [
+      [
+       2.0,
+       1.0,
+       0.0
+      ],
+      10.0
+     ],
+     "expected": [
+      0.3671654011109255,
+      0.3322249935333472,
+      0.3006096053557273
+     ],
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       5.0
+      ],
+      0.5
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "huge scores",
+     "args": [
+      [
+       1000.0,
+       999.0
+      ],
+      1.0
+     ],
+     "expected": [
+      0.7310585786300049,
+      0.2689414213699951
+     ],
+     "sample": false
+    },
+    {
+     "name": "colder",
+     "args": [
+      [
+       2.0,
+       1.0,
+       0.0
+      ],
+      0.1
+     ],
+     "expected": [
+      0.999954600070331,
+      4.539786860886666e-05,
+      2.061060046209062e-09
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's `e ** 2`, `e ** 1` and `e ** 0`, and what do they add up to?",
+    "What happens to the formula if the temperature is 0?",
+    "`e ** 1000` is too large for the computer. Does the result change if you subtract the same number from all the scores?"
+   ],
+   "followups": [
+    "Why would you use a low temperature for reading data out of a form?"
+   ],
+   "related": []
+  },
+  {
+   "id": "cut-it-into-tokens",
+   "type": "code",
+   "title": "Cut it into tokens",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "How does a word become tokens? Many models use a list of **rules**. Each rule is a pair of pieces that may be joined.\n\nBegin with the single letters. Then take the rules one by one, in their order. For each rule, walk through the pieces from left to right. Wherever the two pieces of the rule stand side by side, join them to one.\n\nReturn the pieces that are left in the end.",
+   "examples": [
+    {
+     "input": "word = 'lower', rules = [['l', 'o'], ['lo', 'w'], ['e', 'r']]",
+     "output": "['low', 'er']",
+     "note": "After the first rule: `lo`, `w`, `e`, `r`."
+    },
+    {
+     "input": "word = 'abc', rules = []",
+     "output": "['a', 'b', 'c']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No rule comes twice"
+   ],
+   "starter": "def tokens(word: str, rules: list[list[str]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tokens"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "lower",
+     "args": [
+      "lower",
+      [
+       [
+        "l",
+        "o"
+       ],
+       [
+        "lo",
+        "w"
+       ],
+       [
+        "e",
+        "r"
+       ]
+      ]
+     ],
+     "expected": [
+      "low",
+      "er"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rules",
+     "args": [
+      "abc",
+      []
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to cut",
+     "args": [
+      "",
+      [
+       [
+        "a",
+        "b"
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three times the same",
+     "args": [
+      "aaa",
+      [
+       [
+        "a",
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      "aa",
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the order counts",
+     "args": [
+      "abc",
+      [
+       [
+        "b",
+        "c"
+       ],
+       [
+        "a",
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "bc"
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice in a word",
+     "args": [
+      "banana",
+      [
+       [
+        "a",
+        "n"
+       ],
+       [
+        "an",
+        "an"
+       ],
+       [
+        "b",
+        "anan"
+       ]
+      ]
+     ],
+     "expected": [
+      "banan",
+      "a"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the pieces after the first rule in the example?",
+    "With `aaa` and the rule `a` + `a`, what comes out, and why?",
+    "If you change the list while you walk along it, what happens to the places?"
+   ],
+   "followups": [
+    "Why does a model find it hard to count the letters in a word?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-many-can-you-afford",
+   "type": "code",
+   "title": "How many can you afford?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have a fixed amount of money, in cents. Every call reads `tokens_in` tokens, and writes `tokens_out`. The prices are in cents for **a million** tokens.\n\nReturn how many calls you can pay for. You can't pay for half a call.",
+   "examples": [
+    {
+     "input": "cents = 1000, tokens_in = 50000, tokens_out = 2000, price_in = 200, price_out = 1000",
+     "output": "83",
+     "note": "Each one costs 12 cents. 83 of them cost $9.96."
+    },
+    {
+     "input": "cents = 1, tokens_in = 1000000, tokens_out = 0, price_in = 300, price_out = 1500",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A call always costs something"
+   ],
+   "starter": "def affordable(cents: int, tokens_in: int, tokens_out: int, price_in: int, price_out: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "affordable"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten dollars",
+     "args": [
+      1000,
+      50000,
+      2000,
+      200,
+      1000
+     ],
+     "expected": 83,
+     "sample": true
+    },
+    {
+     "name": "not even one",
+     "args": [
+      1,
+      1000000,
+      0,
+      300,
+      1500
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no money",
+     "args": [
+      0,
+      10,
+      10,
+      100,
+      100
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      12,
+      50000,
+      2000,
+      200,
+      1000
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a very cheap one",
+     "args": [
+      7,
+      30,
+      10,
+      10,
+      50
+     ],
+     "expected": 8750,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does one call cost in the example, in cents?",
+    "What if the money isn't enough for the last call?",
+    "A call may cost a tiny part of a cent. How do you avoid numbers with many decimals?"
+   ],
+   "followups": [
+    "How would you make sure that a program never spends more than this?"
+   ],
+   "related": [],
+   "of": "what-does-one-call-cost",
+   "stage": "interview"
+  },
+  {
+   "id": "say-that-again",
+   "type": "code",
+   "title": "Say that again",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You know the buttons from every chat: try again, and take the last question back. The model has no memory, so they're easy to build.\n\n- `say(text)` asks a question with everything that came before, and returns the answer\n- `again()` throws the last answer away, asks once more, and returns the new answer. If nothing has been said yet, it returns `None`\n- `take_back()` removes the last question **and** its answer, and returns how many messages are left. If there are none, nothing happens.\n\nThe messages have the roles `user` and `assistant`, and the model returns a dictionary with the answer under `text`.",
+   "examples": [
+    {
+     "input": "model repeats everything it gets\nsay(\"Hi\")\ntake_back()\nsay(\"Hello\")",
+     "output": "'user: Hi', 0, 'user: Hello'",
+     "note": "After taking it back, the model knows nothing about \"Hi\"."
+    }
+   ],
+   "constraints": [],
+   "starter": "class EditableChat:\n    def __init__(self, model):\n        raise NotImplementedError\n\n    def say(self, text: str) -> str:\n        raise NotImplementedError\n\n    def again(self) -> str | None:\n        raise NotImplementedError\n\n    def take_back(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "EditableChat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "take it back",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['Hi']), ('take_back', []), ('say', ['Hello'])], [('user: Hi',), (0,), ('user: Hello',)])]",
+     "sample": true
+    },
+    {
+     "name": "again",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages, _n=[0]: (_n.append(0), {'text': f'try {len(_n) - 1}, {len(messages)} messages'})[1])]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['Hi']), ('again', []), ('again', []), ('say', ['And?'])], [('try 1, 1 messages',), ('try 2, 1 messages',), ('try 3, 1 messages',), ('try 4, 3 messages',)])]",
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': f'{len(messages)} messages', 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('again', []), ('take_back', []), ('say', ['x'])], [(None,), (0,), ('1 messages',)])]",
+     "sample": false
+    },
+    {
+     "name": "back to the first",
+     "init_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'stop': 'done'})]",
+     "calls_py": "[(*c, *r) for c, r in zip([('say', ['a']), ('say', ['b']), ('take_back', []), ('again', [])], [('user: a',), ('user: a | assistant: user: a | user: b',), (2,), ('user: a',)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages are left after `take_back` in the example?",
+    "What does the model have to get when you ask it once more?",
+    "Which of these methods share a step?"
+   ],
+   "followups": [
+    "How would you keep all the versions, so that people can go back to an old answer?"
+   ],
+   "related": [],
+   "of": "it-forgets-everything",
+   "stage": "interview"
+  },
+  {
+   "id": "only-pay-once",
+   "type": "code",
+   "title": "Only pay once",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each turn of a chat is `[tokens of the question, tokens of the answer]`, and with every question, the model reads the whole chat so far.\n\nBut there's a **cache**. Everything that the model has **read** in the turn before is still there, and costs only a tenth. The rest costs the full price: the new question, and also the last answer, which the model has written but not yet read.\n\nReturn `[cheap, full]`: how many tokens it reads from the cache altogether, and how many at the full price.",
+   "examples": [
+    {
+     "input": "turns = [[100, 200], [100, 300], [100, 250]]",
+     "output": "[500, 800]",
+     "note": "For the second question, 100 are cheap and 300 are new. For the third one, 400 are cheap and 400 are new."
+    },
+    {
+     "input": "turns = [[50, 10]]",
+     "output": "[0, 50]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cached_tokens(turns: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cached_tokens"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three turns",
+     "args": [
+      [
+       [
+        100,
+        200
+       ],
+       [
+        100,
+        300
+       ],
+       [
+        100,
+        250
+       ]
+      ]
+     ],
+     "expected": [
+      500,
+      800
+     ],
+     "sample": true
+    },
+    {
+     "name": "one turn",
+     "args": [
+      [
+       [
+        50,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      50
+     ],
+     "sample": true
+    },
+    {
+     "name": "no chat",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "it only gets longer",
+     "args": [
+      [
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      810,
+      190
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the model read for the second question of the example, and which part has it read before?",
+    "Why isn't its own last answer in the cache yet?",
+    "Which two lengths do you need to remember?"
+   ],
+   "followups": [
+    "Somebody puts the current time at the very beginning of the instructions. What happens to the cache?"
+   ],
+   "related": [],
+   "of": "the-chat-gets-longer",
+   "stage": "interview"
+  },
+  {
+   "id": "word-by-word",
+   "type": "code",
+   "title": "Word by word",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Nobody likes to look at an empty screen for ten seconds. So models can send their reply in small pieces, while they're still writing. That's called **streaming**.\n\nA reply can have several parts, for example a text and then a call of a tool. These are the pieces:\n\n- `{\"type\": \"start\", \"part\": 0, \"kind\": \"text\"}`: a new part begins\n- `{\"type\": \"text\", \"part\": 0, \"text\": \"I will \"}`: some more text for this part\n- anything else: ignore it\n\nReturn the finished parts in the order in which they began, each as `{\"kind\": ..., \"text\": ...}`.",
+   "examples": [
+    {
+     "input": "pieces = [{'type': 'start', 'part': 0, 'kind': 'text'}, {'type': 'text', 'part': 0, 'text': 'I will '}, {'type': 'text', 'part': 0, 'text': 'look.'}, {'type': 'start', 'part': 1, 'kind': 'call'}, {'type': 'text', 'part': 1, 'text': '{\"stock\": '}, {'type': 'text', 'part': 1, 'text': '\"AXQ\"}'}, {'type': 'end'}]",
+     "output": "[{'kind': 'text', 'text': 'I will look.'}, {'kind': 'call', 'text': '{\"stock\": \"AXQ\"}'}]",
+     "note": null
+    },
+    {
+     "input": "pieces = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def put_together(pieces: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "put_together"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a text and a call",
+     "args": [
+      [
+       {
+        "type": "start",
+        "part": 0,
+        "kind": "text"
+       },
+       {
+        "type": "text",
+        "part": 0,
+        "text": "I will "
+       },
+       {
+        "type": "text",
+        "part": 0,
+        "text": "look."
+       },
+       {
+        "type": "start",
+        "part": 1,
+        "kind": "call"
+       },
+       {
+        "type": "text",
+        "part": 1,
+        "text": "{\"stock\": "
+       },
+       {
+        "type": "text",
+        "part": 1,
+        "text": "\"AXQ\"}"
+       },
+       {
+        "type": "end"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "kind": "text",
+       "text": "I will look."
+      },
+      {
+       "kind": "call",
+       "text": "{\"stock\": \"AXQ\"}"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "mixed up",
+     "args": [
+      [
+       {
+        "type": "start",
+        "part": 0,
+        "kind": "text"
+       },
+       {
+        "type": "start",
+        "part": 1,
+        "kind": "text"
+       },
+       {
+        "type": "text",
+        "part": 1,
+        "text": "b"
+       },
+       {
+        "type": "text",
+        "part": 0,
+        "text": "a"
+       },
+       {
+        "type": "text",
+        "part": 1,
+        "text": "c"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "kind": "text",
+       "text": "a"
+      },
+      {
+       "kind": "text",
+       "text": "bc"
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty part",
+     "args": [
+      [
+       {
+        "type": "ping"
+       },
+       {
+        "type": "start",
+        "part": 5,
+        "kind": "text"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "kind": "text",
+       "text": ""
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which parts does the reply in the example have?",
+    "How do you know where a piece of text belongs?",
+    "What do you have to keep while pieces are still coming in?"
+   ],
+   "followups": [
+    "When may you run the call of a tool: as soon as it begins, or only at the end?"
+   ],
+   "related": [],
+   "of": "it-was-cut-off",
+   "stage": "interview"
+  },
+  {
+   "id": "only-the-likely-ones",
+   "type": "code",
+   "title": "Only the likely ones",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Even a very unlikely word is chosen now and then, and it can ruin a whole answer. So many systems leave out the unlikely ones first. This is called **top-p**.\n\nGo through the words from the most likely to the least likely. Keep them until, together, they've reached `share`. The word that reaches it is kept too. If two are equally likely, the one that's first in the alphabet goes first.\n\nThen make the chances of the words you've kept add up to 1 again: divide each one by their total.",
+   "examples": [
+    {
+     "input": "chances = {'risen': 0.5, 'fallen': 0.3, 'been': 0.15, 'eaten': 0.05}, share = 0.9",
+     "output": "{'risen': 0.5263157894736842, 'fallen': 0.3157894736842105, 'been': 0.15789473684210525}",
+     "note": null
+    },
+    {
+     "input": "chances = {'a': 0.6, 'b': 0.4}, share = 0.1",
+     "output": "{'a': 1.0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def likely_ones(chances: dict[str, float], share: float) -> dict[str, float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "likely_ones"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nine tenths",
+     "args": [
+      {
+       "risen": 0.5,
+       "fallen": 0.3,
+       "been": 0.15,
+       "eaten": 0.05
+      },
+      0.9
+     ],
+     "expected": {
+      "risen": 0.5263157894736842,
+      "fallen": 0.3157894736842105,
+      "been": 0.15789473684210525
+     },
+     "sample": true
+    },
+    {
+     "name": "only the best",
+     "args": [
+      {
+       "a": 0.6,
+       "b": 0.4
+      },
+      0.1
+     ],
+     "expected": {
+      "a": 1.0
+     },
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      {
+       "a": 0.6,
+       "b": 0.4
+      },
+      1.0
+     ],
+     "expected": {
+      "a": 0.6,
+      "b": 0.4
+     },
+     "sample": false
+    },
+    {
+     "name": "exactly reached",
+     "args": [
+      {
+       "a": 0.5,
+       "b": 0.25,
+       "c": 0.25
+      },
+      0.75
+     ],
+     "expected": {
+      "a": 0.6666666666666666,
+      "b": 0.3333333333333333
+     },
+     "sample": false
+    },
+    {
+     "name": "equally likely",
+     "args": [
+      {
+       "z": 0.25,
+       "y": 0.25,
+       "x": 0.25,
+       "w": 0.25
+      },
+      0.5
+     ],
+     "expected": {
+      "w": 0.5,
+      "x": 0.5
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which words of the example do you need to reach 0.9?",
+    "Why is there always at least one word left?",
+    "What do the chances of the words you've kept add up to before you change them?"
+   ],
+   "followups": [
+    "Why is \"only the best 40 words\" sometimes too few, and sometimes too many?"
+   ],
+   "related": [],
+   "of": "how-sure-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "where-do-the-rules-come-from",
+   "type": "code",
+   "title": "Where do the rules come from?",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The rules for tokens are learned from lots of text. This is how:\n\n1. Cut every word into single letters\n2. Count for each pair of neighbouring pieces how often it comes up, in all the words together. Count every place, even if two of them overlap.\n3. The most frequent pair becomes a new rule. If several are equally frequent, take the one that's first in the alphabet: compare the first pieces, then the second ones.\n4. Join this pair in all the words, from left to right. Then go on with step 2.\n\nStop after `most` rules, or when no pair comes up at least twice. Return the rules in the order in which you found them.",
+   "examples": [
+    {
+     "input": "words = ['low', 'lower', 'lowest'], most = 3",
+     "output": "[['l', 'o'], ['lo', 'w'], ['low', 'e']]",
+     "note": "`l` + `o` and `o` + `w` both come up three times. Then `lo` + `w`, and after that `low` + `e`."
+    },
+    {
+     "input": "words = ['ab', 'cd'], most = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 0"
+   ],
+   "starter": "def learn_rules(words: list[str], most: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "learn_rules"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three words",
+     "args": [
+      [
+       "low",
+       "lower",
+       "lowest"
+      ],
+      3
+     ],
+     "expected": [
+      [
+       "l",
+       "o"
+      ],
+      [
+       "lo",
+       "w"
+      ],
+      [
+       "low",
+       "e"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing comes twice",
+     "args": [
+      [
+       "ab",
+       "cd"
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no words",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same word",
+     "args": [
+      [
+       "aa",
+       "aa"
+      ],
+      9
+     ],
+     "expected": [
+      [
+       "a",
+       "a"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       "xy",
+       "xy",
+       "ab",
+       "ab"
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer and longer",
+     "args": [
+      [
+       "banana",
+       "banana"
+      ],
+      10
+     ],
+     "expected": [
+      [
+       "a",
+       "n"
+      ],
+      [
+       "an",
+       "a"
+      ],
+      [
+       "an",
+       "ana"
+      ],
+      [
+       "b",
+       "anana"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pair comes up most often in the example, and how often?",
+    "What do the words look like after the first rule?",
+    "Which counts change when you join a pair?"
+   ],
+   "followups": [
+    "Rare languages are cut into many more tokens. What does that mean for their users?"
+   ],
+   "related": [],
+   "of": "cut-it-into-tokens",
+   "stage": "interview"
+  }
+ ]
+}

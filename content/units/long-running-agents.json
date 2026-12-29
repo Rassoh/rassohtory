@@ -1,0 +1,1230 @@
+{
+ "id": "long-running-agents",
+ "title": "Long-running agents",
+ "goal": "Survive crashes, wait for people, and do everything only once.",
+ "proof": [
+  "what-is-left",
+  "is-the-yes-still-good",
+  "only-lent"
+ ],
+ "steps": [
+  {
+   "id": "read-long",
+   "type": "resources",
+   "title": "Read: hours instead of seconds",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Effective harnesses for long-running agents",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "How an agent picks up its work again with an empty desk."
+    },
+    {
+     "kind": "article",
+     "title": "Durable Agent Workflows Need Idempotency Before They Need Checkpoints",
+     "by": "HackerNoon",
+     "url": "https://hackernoon.com/durable-agent-workflows-need-idempotency-before-they-need-checkpoints",
+     "section": null,
+     "minutes": 12,
+     "optional": true,
+     "why": "Why saving alone isn't enough. It's harder to read, so come back to it after the problems."
+    }
+   ]
+  },
+  {
+   "id": "it-will-crash",
+   "type": "lesson",
+   "title": "Something will go wrong",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "An agent looks into 200 companies. That takes three hours. After two and a half, your computer restarts for an update. Does it all begin again?\n\nWith short tasks, you simply start once more. With long ones, you need a **checkpoint**: after every step, the agent saves what it has. When it starts again, it skips what's done.\n\n### The dangerous moment\n\nLook closely at one step that sends an order:\n\n```\n1. write down: \"start order 7\"\n2. send the order\n3. write down: \"done order 7\"\n```\n\nIf the crash comes between 2 and 3, the order is out, but your notes don't know it. If the agent simply tries again, you've bought twice.\n\nThere's no perfect way around it, because nobody can do two things at exactly the same moment. But there's a good trick: give every order a **key** of its own, such as `report-0412-buy-AXQ`, and send it along. If the other side sees the same key again, it does nothing, and only returns the old answer.\n\nAn action that you can repeat without harm is called **idempotent**. That's an awkward word, but interviewers love it. Many payment services accept such a key."
+    }
+   ]
+  },
+  {
+   "id": "play-it-again-sam",
+   "type": "lesson",
+   "title": "Play it from the beginning",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Some systems go one step further. They don't save where the program was. Instead, they start it from the beginning, and answer all steps that are already done from a log. Watch it start again after a crash."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The steps of the flow",
+      "values": [
+       "price",
+       "news",
+       "buy",
+       "mail"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The log holds two results from before the crash.",
+        "vars": {
+         "log": 2
+        }
+       },
+       {
+        "active": [
+         0
+        ],
+        "caption": "The program begins again. \"price\" is in the log, so nobody is asked.",
+        "vars": {
+         "from": "log"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The same goes for \"news\".",
+        "vars": {
+         "from": "log"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "\"buy\" isn't in there yet, so it's really done now, and written down.",
+        "vars": {
+         "from": "real",
+         "log": 3
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "And on it goes.",
+        "vars": {
+         "from": "real",
+         "log": 4
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "This is called **durable execution**. Tools such as Temporal and Inngest are built around it. There's one condition: the program has to take the same way every time. So the current time and random numbers have to come out of the log as well.\n\n### Waiting for people\n\nSometimes the next step needs a yes, and the person is asleep. A program that sits there and waits for eight hours is fragile. Better: save everything, stop, and go on when the answer comes.\n\nBut the world keeps turning in the meantime. A yes to \"Buy at $52\" isn't worth much if the price is at $60 by now. So a yes should run out, and you should check again right before you act.\n\n### Who's working on what?\n\nIf several workers share the tasks, one of them can crash with a task in its hand. So tasks are only **lent**: for five minutes, say. Whoever is still busy has to say so in time. Otherwise, somebody else gets the task."
+    }
+   ]
+  },
+  {
+   "id": "quiz-long",
+   "type": "quiz",
+   "title": "Quick check: hours later",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "When should an agent save its progress?",
+     "code": null,
+     "options": [
+      "After every step",
+      "At the end"
+     ],
+     "answer": 0,
+     "explain": "At the end, it's too late for a crash in the middle."
+    },
+    {
+     "id": "q2",
+     "prompt": "The log says \"start order 7\", but not \"done\". What do you do?",
+     "code": null,
+     "options": [
+      "Send it again",
+      "Find out first whether it arrived"
+     ],
+     "answer": 1,
+     "explain": "Both are possible. Only the other side knows."
+    },
+    {
+     "id": "q3",
+     "prompt": "Which action can you repeat without harm?",
+     "code": null,
+     "options": [
+      "\"Set the limit to 100\"",
+      "\"Buy 100 more\""
+     ],
+     "answer": 0,
+     "explain": "The limit is 100 afterwards, no matter how often you do it."
+    },
+    {
+     "id": "q4",
+     "prompt": "You play a flow again from its log. Which line causes trouble?",
+     "code": null,
+     "options": [
+      "if price < 60:",
+      "if random() < 0.5:"
+     ],
+     "answer": 1,
+     "explain": "The second time, it can take another way, and the log no longer fits."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "def flow():\n    price = yield 'price'\n    return price\n\nrun = flow()\nnext(run)\ntry:\n    run.send(52)\nexcept StopIteration as end:\n    print(end.value)",
+     "options": [
+      "52",
+      "None"
+     ],
+     "answer": 0,
+     "explain": "`send` gives the value to the `yield`, and the function goes on from there."
+    }
+   ]
+  },
+  {
+   "id": "where-was-i",
+   "type": "code",
+   "title": "Where was I?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your program has crashed, and is started again. `steps` is a list of `[name, do]`, and `saved` holds the results of all steps that were finished before the crash.\n\nGo through the steps in their order. Skip those that already have a result. For the others, call `do(results)`, where `results` is a dictionary with all results so far. Right after each of them, call `save(name, result)`.\n\nReturn a dictionary with all the results. Don't change `saved`.",
+   "examples": [
+    {
+     "input": "load is done: 'AXQ'\ncount returns the length of 'AXQ'",
+     "output": "{'load': 'AXQ', 'count': 3}",
+     "note": null
+    },
+    {
+     "input": "a returns 1, b returns a + 1\nnothing is saved yet",
+     "output": "{'a': 1, 'b': 2}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def resume(steps: list, saved: dict, save) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "resume"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the first one is done",
+     "args_py": "[[['load', scripted()], ['count', lambda results: len(results['load'])]], {'load': 'AXQ'}, scripted(None, name='save')]",
+     "expected": {
+      "load": "AXQ",
+      "count": 3
+     },
+     "sample": true
+    },
+    {
+     "name": "from the beginning",
+     "args_py": "[[['a', lambda r: 1], ['b', lambda r: r['a'] + 1]], {}, scripted(None, None, name='save')]",
+     "expected": {
+      "a": 1,
+      "b": 2
+     },
+     "sample": true
+    },
+    {
+     "name": "all done",
+     "args_py": "[[['a', scripted()]], {'a': None}, scripted(name='save')]",
+     "expected": {
+      "a": null
+     },
+     "sample": false
+    },
+    {
+     "name": "saved in time",
+     "args_py": "(lambda disk: [[['a', lambda r: 5], ['b', lambda r: dict(disk)]], {}, disk.__setitem__])({})",
+     "expected": {
+      "a": 5,
+      "b": {
+       "a": 5
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's left to do in the example?",
+    "When exactly do you call `save`, and why not later?",
+    "A step can have the result `None`. How do you still notice that it's done?"
+   ],
+   "followups": [
+    "What if `save` itself fails?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-once",
+   "type": "code",
+   "title": "Only once",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Make sure that the same order never goes out twice, even if the agent asks for it again after a crash.\n\n`send(order)` sends an order to the exchange, and returns its number. `place(key, order)` does the following:\n\n- If this key is new, send the order, and return its number\n- If there was already an order with this key, don't send anything. Return the number from back then.\n- If the key was used for a **different** order, raise a `ValueError`\n\nIf `send` raises an error, pass it on, and forget the key. The next try may use it again.",
+   "examples": [
+    {
+     "input": "send: 101, then 102\nplace('k1', 'buy AXQ')\nplace('k1', 'buy AXQ')\nplace('k2', 'buy AXQ')",
+     "output": "101, 101, 102",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Orders:\n    def __init__(self, send):\n        raise NotImplementedError\n\n    def place(self, key: str, order: str) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "asked twice",
+     "init_py": "[scripted(101, 102, name='send')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('place', ['k1', 'buy AXQ']), ('place', ['k1', 'buy AXQ']), ('place', ['k2', 'buy AXQ'])], [(101,), (101,), (102,)])]",
+     "sample": true
+    },
+    {
+     "name": "something else",
+     "init_py": "[scripted(101, name='send')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('place', ['k1', 'buy AXQ']), ('place', ['k1', 'buy BRZ']), ('place', ['k1', 'buy AXQ'])], [(101,), (None, 'ValueError'), (101,)])]",
+     "sample": true
+    },
+    {
+     "name": "an error first",
+     "init_py": "[scripted(ConnectionError('lost'), 7, name='send')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('place', ['k', 'x']), ('place', ['k', 'x'])], [(None, 'ConnectionError'), (7,)])]",
+     "sample": false
+    },
+    {
+     "name": "the number 0",
+     "init_py": "[scripted(0, name='send')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('place', ['k', 'x']), ('place', ['k', 'x'])], [(0,), (0,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the three calls in the example really sends something?",
+    "What do you have to store for each key?",
+    "When do you store it, before or after sending?"
+   ],
+   "followups": [
+    "Your program restarts, and its memory is gone. Where would the keys have to be?"
+   ],
+   "related": []
+  },
+  {
+   "id": "waiting-for-a-yes",
+   "type": "code",
+   "title": "Waiting for a yes",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Before some calls, a person has to say yes. That can take hours, so the agent doesn't wait, but looks in from time to time.\n\n- `ask(name, call, now)` puts a question. Every question has its own name.\n- `answer(name, yes, now)` is what the person says. Return `True` if the answer still counts. Return `False` if there's no such question, if it already has an answer, or if **more than** `lifetime` seconds have passed since it was asked.\n- `ready()` returns all calls that may run now, in the order of the answers. Each one is only returned once.",
+   "examples": [
+    {
+     "input": "lifetime = 60\nask('q1', 'buy AXQ', 0)\nready()\nanswer('q1', True, 60)\nready()\nready()",
+     "output": "None, [], True, ['buy AXQ'], []",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Approvals:\n    def __init__(self, lifetime: int):\n        raise NotImplementedError\n\n    def ask(self, name: str, call: str, now: int) -> None:\n        raise NotImplementedError\n\n    def answer(self, name: str, yes: bool, now: int) -> bool:\n        raise NotImplementedError\n\n    def ready(self) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Approvals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a yes",
+     "init_py": "[60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', ['q1', 'buy AXQ', 0]), ('ready', []), ('answer', ['q1', True, 60]), ('ready', []), ('ready', [])], [(None,), ([],), (True,), (['buy AXQ'],), ([],)])]",
+     "sample": true
+    },
+    {
+     "name": "too late",
+     "init_py": "[60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', ['q1', 'buy', 0]), ('answer', ['q1', True, 61]), ('ready', []), ('answer', ['q1', True, 10])], [(None,), (False,), ([],), (False,)])]",
+     "sample": true
+    },
+    {
+     "name": "a no",
+     "init_py": "[60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', ['q1', 'buy', 0]), ('answer', ['q1', False, 5]), ('ready', []), ('answer', ['q1', True, 6]), ('ready', [])], [(None,), (True,), ([],), (False,), ([],)])]",
+     "sample": false
+    },
+    {
+     "name": "two of them",
+     "init_py": "[9]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', ['a', 'x', 0]), ('ask', ['b', 'y', 1]), ('answer', ['b', True, 2]), ('answer', ['a', True, 3]), ('ready', [])], [(None,), (None,), (True,), (True,), (['y', 'x'],)])]",
+     "sample": false
+    },
+    {
+     "name": "no question",
+     "init_py": "[9]",
+     "calls_py": "[(*c, *r) for c, r in zip([('answer', ['z', True, 0])], [(False,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does `ready` return each time in the example?",
+    "Which three states can a question be in?",
+    "What happens to a question once it has its answer?"
+   ],
+   "followups": [
+    "How would you show the question, so that a tired person sees what matters?"
+   ],
+   "related": []
+  },
+  {
+   "id": "when-is-it-time",
+   "type": "code",
+   "title": "When is it time?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A report is to be written at regular times: at second `start`, then at `start + every`, and so on. `last` says when it last ran, or is `None` if it never has.\n\nIt's due if there's a planned time that has already come, but lies after the last run. If the computer was off for a while, several of them may have been missed. But the report only has to run **once**.\n\nReturn `[whether it's due now, the next planned time after now]`.",
+   "examples": [
+    {
+     "input": "start = 0, every = 60, last = 55, now = 200",
+     "output": "[True, 240]",
+     "note": null
+    },
+    {
+     "input": "start = 0, every = 60, last = 120, now = 130",
+     "output": "[False, 180]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def next_run(start: int, every: int, last: int | None, now: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "next_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three missed",
+     "args": [
+      0,
+      60,
+      55,
+      200
+     ],
+     "expected": [
+      true,
+      240
+     ],
+     "sample": true
+    },
+    {
+     "name": "already done",
+     "args": [
+      0,
+      60,
+      120,
+      130
+     ],
+     "expected": [
+      false,
+      180
+     ],
+     "sample": true
+    },
+    {
+     "name": "never before",
+     "args": [
+      100,
+      60,
+      null,
+      100
+     ],
+     "expected": [
+      true,
+      160
+     ],
+     "sample": false
+    },
+    {
+     "name": "not yet",
+     "args": [
+      100,
+      60,
+      null,
+      50
+     ],
+     "expected": [
+      false,
+      100
+     ],
+     "sample": false
+    },
+    {
+     "name": "late, but done",
+     "args": [
+      0,
+      60,
+      61,
+      119
+     ],
+     "expected": [
+      false,
+      120
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly now",
+     "args": [
+      0,
+      60,
+      60,
+      120
+     ],
+     "expected": [
+      true,
+      180
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which planned times lie between the last run and now in the example?",
+    "Which one is the latest planned time that has already come?",
+    "If you know this one, what do you compare it with?"
+   ],
+   "followups": [
+    "For which jobs would it be wrong to leave out the missed ones?"
+   ],
+   "related": []
+  },
+  {
+   "id": "play-it-again",
+   "type": "code",
+   "title": "Play it again",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Build the heart of a system that survives crashes. The flow is written as a function with `yield`. Every `yield` names a step, and gets its result back:\n\n```\ndef flow():\n    price = yield 'price'\n    if price < 60:\n        number = yield 'buy'\n        return f'bought, number {number}'\n    return 'too expensive'\n```\n\nYou start such a function with `run = flow()`. `run.send(None)` runs to the first `yield`, and returns what stands there. `run.send(result)` gives it the result, and runs on to the next one. At the end, a `StopIteration` is raised, and its `value` holds what the function returned.\n\n`log` holds `[name, result]` for all steps before the crash, in order. Start the flow from the beginning. As long as there are entries in the log, take the results from there. If the name doesn't match, raise a `ValueError`. After that, get each result with `do(name)`, and add it to the log at once.\n\nReturn `[value of the flow, log]`.",
+   "examples": [
+    {
+     "input": "the flow above\nlog = [['price', 52]]\ndo: 7",
+     "output": "['bought, number 7', [['price', 52], ['buy', 7]]]",
+     "note": null
+    },
+    {
+     "input": "the flow above\nlog = []\ndo: 75",
+     "output": "['too expensive', [['price', 75]]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def replay(flow, log: list, do) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "replay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "after a crash",
+     "args_py": "[(lambda ns: (exec(\"def flow():\\n    price = yield 'price'\\n    if price < 60:\\n        number = yield 'buy'\\n        return f'bought, number {number}'\\n    return 'too expensive'\", ns), ns['flow'])[1])({}), [['price', 52]], scripted(7, name='do')]",
+     "expected": [
+      "bought, number 7",
+      [
+       [
+        "price",
+        52
+       ],
+       [
+        "buy",
+        7
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "from the beginning",
+     "args_py": "[(lambda ns: (exec(\"def flow():\\n    price = yield 'price'\\n    if price < 60:\\n        number = yield 'buy'\\n        return f'bought, number {number}'\\n    return 'too expensive'\", ns), ns['flow'])[1])({}), [], scripted(75, name='do')]",
+     "expected": [
+      "too expensive",
+      [
+       [
+        "price",
+        75
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all in the log",
+     "args_py": "[(lambda ns: (exec(\"def flow():\\n    price = yield 'price'\\n    if price < 60:\\n        number = yield 'buy'\\n        return f'bought, number {number}'\\n    return 'too expensive'\", ns), ns['flow'])[1])({}), [['price', 52], ['buy', 7]], scripted(name='do')]",
+     "expected": [
+      "bought, number 7",
+      [
+       [
+        "price",
+        52
+       ],
+       [
+        "buy",
+        7
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no steps",
+     "args_py": "[(lambda ns: (exec(\"def flow():\\n    return 'nothing to do'\\n    yield\", ns), ns['flow'])[1])({}), [], scripted(name='do')]",
+     "expected": [
+      "nothing to do",
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "three steps",
+     "args_py": "[(lambda ns: (exec(\"def flow():\\n    total = 0\\n    for name in ['a', 'b', 'c']:\\n        total += yield name\\n    return total\", ns), ns['flow'])[1])({}), [['a', 1]], scripted(2, 3, name='do')]",
+     "expected": [
+      6,
+      [
+       [
+        "a",
+        1
+       ],
+       [
+        "b",
+        2
+       ],
+       [
+        "c",
+        3
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "written down in time",
+     "args_py": "(lambda log: [(lambda ns: (exec(\"def flow():\\n    total = 0\\n    for name in ['a', 'b', 'c']:\\n        total += yield name\\n    return total\", ns), ns['flow'])[1])({}), log, lambda name: len(log)])([])",
+     "expected": [
+      3,
+      [
+       [
+        "a",
+        0
+       ],
+       [
+        "b",
+        1
+       ],
+       [
+        "c",
+        2
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the log does not fit",
+     "args_py": "[(lambda ns: (exec(\"def flow():\\n    price = yield 'price'\\n    if price < 60:\\n        number = yield 'buy'\\n        return f'bought, number {number}'\\n    return 'too expensive'\", ns), ns['flow'])[1])({}), [['news', 'rain']], scripted(name='do')]",
+     "raises": "ValueError",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which step of the example is really done, and which one only comes from the log?",
+    "What do you send to the function the very first time?",
+    "How do you know whether you're still inside the log?"
+   ],
+   "followups": [
+    "You change the flow while old runs are still going. What happens to them?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "what-is-left",
+   "type": "code",
+   "title": "What's left?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "After a crash, you only have the log. Its lines look like `start load`, `done load` or `failed load`. A step can come up several times.\n\nFor each step, only its **last** line counts:\n\n- `done`: it's finished\n- `start`: it's `unclear`. Nobody knows whether it still happened.\n- `failed`, or no line at all: it's `open`\n\nReturn a dictionary with the lists `done`, `unclear` and `open`, each in the order of `steps`.",
+   "examples": [
+    {
+     "input": "steps = ['load', 'buy', 'mail'], log = ['start load', 'done load', 'start buy']",
+     "output": "{'done': ['load'], 'unclear': ['buy'], 'open': ['mail']}",
+     "note": null
+    },
+    {
+     "input": "steps = ['load'], log = ['start load', 'failed load', 'start load', 'done load']",
+     "output": "{'done': ['load'], 'unclear': [], 'open': []}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def what_is_left(steps: list[str], log: list[str]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "what_is_left"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a crash while buying",
+     "args": [
+      [
+       "load",
+       "buy",
+       "mail"
+      ],
+      [
+       "start load",
+       "done load",
+       "start buy"
+      ]
+     ],
+     "expected": {
+      "done": [
+       "load"
+      ],
+      "unclear": [
+       "buy"
+      ],
+      "open": [
+       "mail"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "the second try",
+     "args": [
+      [
+       "load"
+      ],
+      [
+       "start load",
+       "failed load",
+       "start load",
+       "done load"
+      ]
+     ],
+     "expected": {
+      "done": [
+       "load"
+      ],
+      "unclear": [],
+      "open": []
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      []
+     ],
+     "expected": {
+      "done": [],
+      "unclear": [],
+      "open": [
+       "a",
+       "b"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "failed",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "start b",
+       "failed b",
+       "start a",
+       "done a"
+      ]
+     ],
+     "expected": {
+      "done": [
+       "a"
+      ],
+      "unclear": [],
+      "open": [
+       "b"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "names with spaces",
+     "args": [
+      [
+       "buy AXQ"
+      ],
+      [
+       "start buy AXQ"
+      ]
+     ],
+     "expected": {
+      "done": [],
+      "unclear": [
+       "buy AXQ"
+      ],
+      "open": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines are there about `buy` in the example, and which one is missing?",
+    "What do you have to remember about each step?",
+    "Why is `unclear` something else than `open`?"
+   ],
+   "followups": [
+    "Which unclear steps could you simply repeat, and which not?"
+   ],
+   "related": [],
+   "of": "where-was-i",
+   "stage": "interview"
+  },
+  {
+   "id": "did-it-arrive",
+   "type": "code",
+   "title": "Did it arrive?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've sent an order, but no answer comes. Did it get lost on the way there, or was it only the answer that got lost?\n\n- `send(key, order)` returns the number of the order, or raises a `TimeoutError` if no answer comes\n- `find(key)` looks up whether an order with this key has arrived. It returns its number, or `None`.\n\nSend the order. After a `TimeoutError`, look it up first. If it's there, you're finished. Otherwise, send it again, but at most `tries` times altogether. Return the number, or `None` if it never arrived.\n\nEvery other error is passed on.",
+   "examples": [
+    {
+     "input": "send: no answer\nfind: 101\ntries = 3",
+     "output": "101",
+     "note": null
+    },
+    {
+     "input": "send: no answer, then 102\nfind: None\ntries = 3",
+     "output": "102",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def place_safely(key: str, order: str, send, find, tries: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "place_safely"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "only the answer was lost",
+     "args_py": "['k1', 'buy AXQ', scripted(TimeoutError(), name='send'), scripted(101, name='find'), 3]",
+     "expected": 101,
+     "sample": true
+    },
+    {
+     "name": "really lost",
+     "args_py": "['k1', 'buy AXQ', scripted(TimeoutError(), 102, name='send'), scripted(None, name='find'), 3]",
+     "expected": 102,
+     "sample": true
+    },
+    {
+     "name": "it worked",
+     "args_py": "['k', 'x', scripted(5, name='send'), scripted(name='find'), 3]",
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "never",
+     "args_py": "['k', 'x', scripted(TimeoutError(), TimeoutError(), name='send'), scripted(None, None, name='find'), 2]",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the number 0",
+     "args_py": "['k', 'x', scripted(TimeoutError(), name='send'), scripted(0, name='find'), 2]",
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "found after the last try",
+     "args_py": "['k', 'x', scripted(TimeoutError(), TimeoutError(), name='send'), scripted(None, 9, name='find'), 2]",
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "another error",
+     "args_py": "['k', 'x', scripted(PermissionError('no'), name='send'), scripted(name='find'), 3]",
+     "raises": "PermissionError",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you do in the example after the first try, before anything else?",
+    "Which two things can have happened if no answer comes?",
+    "Do you have to look it up after the very last try too?"
+   ],
+   "followups": [
+    "The order is still on its way when you look it up. What could happen, and how does the key help?"
+   ],
+   "related": [],
+   "of": "only-once",
+   "stage": "interview"
+  },
+  {
+   "id": "is-the-yes-still-good",
+   "type": "code",
+   "title": "Is the yes still good?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A person said yes to an order this morning. Before you send it, check whether the world is still the same.\n\n`then` holds the numbers that the person saw, and `now` the current ones. Return the names of all numbers from `then` that have changed by **more than** `percent` percent of their old value, or that are missing in `now`. Sort them by the alphabet.",
+   "examples": [
+    {
+     "input": "then = {'price': 50, 'cash': 1000}, now = {'price': 56, 'cash': 1020}, percent = 10",
+     "output": "['price']",
+     "note": null
+    },
+    {
+     "input": "then = {'price': 50}, now = {'price': 55}, percent = 10",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def changed(then: dict[str, float], now: dict[str, float], percent: float) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "changed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the price has moved",
+     "args": [
+      {
+       "price": 50,
+       "cash": 1000
+      },
+      {
+       "price": 56,
+       "cash": 1020
+      },
+      10
+     ],
+     "expected": [
+      "price"
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly 10 percent",
+     "args": [
+      {
+       "price": 50
+      },
+      {
+       "price": 55
+      },
+      10
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "missing",
+     "args": [
+      {
+       "b": 1,
+       "a": 2
+      },
+      {
+       "c": 3
+      },
+      5
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "from zero",
+     "args": [
+      {
+       "debt": 0
+      },
+      {
+       "debt": 1
+      },
+      50
+     ],
+     "expected": [
+      "debt"
+     ],
+     "sample": false
+    },
+    {
+     "name": "still zero",
+     "args": [
+      {
+       "debt": 0
+      },
+      {
+       "debt": 0
+      },
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args": [
+      {
+       "gain": -100
+      },
+      {
+       "gain": -80
+      },
+      10
+     ],
+     "expected": [
+      "gain"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "By how many percent has each number of the example changed?",
+    "What happens if the old value is 0, and you divide by it?",
+    "Does it matter whether a number went up or down?"
+   ],
+   "followups": [
+    "Which number would you never want to have changed at all?"
+   ],
+   "related": [],
+   "of": "waiting-for-a-yes",
+   "stage": "interview"
+  },
+  {
+   "id": "only-lent",
+   "type": "code",
+   "title": "Only lent",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Several workers share a list of tasks. If one of them crashes, its task mustn't be lost. So tasks are only lent for `lifetime` seconds.\n\n- `take(worker, now)` lends the first free task, or returns `None`. A task is free if nobody has it, or if its time is up. Lent at second 0 for 60 seconds, it's free again at second 60.\n- `still_here(worker, name, now)` begins the time anew\n- `finish(worker, name, now)` takes the task off the list for good\n\nThe last two only work if the task is still lent to this worker, and return whether it worked.",
+   "examples": [
+    {
+     "input": "tasks = ['a', 'b'], lifetime = 60\ntake('ann', 0)\ntake('bob', 10)\ntake('cat', 60)\nfinish('ann', 'a', 65)\nfinish('cat', 'a', 70)",
+     "output": "'a', 'b', 'a', False, True",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No task comes up twice"
+   ],
+   "starter": "class Tasks:\n    def __init__(self, names: list[str], lifetime: int):\n        raise NotImplementedError\n\n    def take(self, worker: str, now: int) -> str | None:\n        raise NotImplementedError\n\n    def still_here(self, worker: str, name: str, now: int) -> bool:\n        raise NotImplementedError\n\n    def finish(self, worker: str, name: str, now: int) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Tasks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one crashes",
+     "init_py": "[['a', 'b'], 60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann', 0]), ('take', ['bob', 10]), ('take', ['cat', 60]), ('finish', ['ann', 'a', 65]), ('finish', ['cat', 'a', 70])], [('a',), ('b',), ('a',), (False,), (True,)])]",
+     "sample": true
+    },
+    {
+     "name": "still here",
+     "init_py": "[['a'], 60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann', 0]), ('still_here', ['ann', 'a', 50]), ('take', ['bob', 70]), ('finish', ['ann', 'a', 100]), ('take', ['bob', 200])], [('a',), (True,), (None,), (True,), (None,)])]",
+     "sample": true
+    },
+    {
+     "name": "too late",
+     "init_py": "[['a'], 10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann', 0]), ('still_here', ['ann', 'a', 10]), ('finish', ['ann', 'a', 10])], [('a',), (False,), (False,)])]",
+     "sample": false
+    },
+    {
+     "name": "not yours",
+     "init_py": "[['a', 'b'], 10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann', 0]), ('finish', ['bob', 'a', 1]), ('still_here', ['ann', 'b', 1]), ('finish', ['ann', 'zzz', 1])], [('a',), (False,), (False,), (False,)])]",
+     "sample": false
+    },
+    {
+     "name": "no tasks",
+     "init_py": "[[], 5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann', 0])], [(None,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who has the task `a` at second 65 of the example?",
+    "What do you have to note for each task that's lent?",
+    "Which question do `still_here` and `finish` have in common?"
+   ],
+   "followups": [
+    "Ann was only slow, and has already sent an order. What do you need besides lending?"
+   ],
+   "related": [],
+   "of": "when-is-it-time",
+   "stage": "interview"
+  },
+  {
+   "id": "take-it-all-back",
+   "type": "code",
+   "title": "Take it all back",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A trade consists of several steps: reserve the money, buy, book it. If the third one fails, the first two mustn't stay as they are.\n\nEach step is `[name, do, undo]`, with two functions without inputs. Run `do` for one step after the other. If one raises an error, stop, and undo everything that had worked, **the last one first**. If an `undo` fails, go on with the others anyway.\n\nWrite down what happened:\n\n- `reserve done` or `buy failed` for `do`\n- `reserve undone` or `reserve not undone` for `undo`\n\nReturn `[whether everything worked, list of these lines]`.",
+   "examples": [
+    {
+     "input": "reserve: works, can be undone\nbuy: works, can be undone\nbook: fails",
+     "output": "[False, ['reserve done', 'buy done', 'book failed', 'buy undone', 'reserve undone']]",
+     "note": null
+    },
+    {
+     "input": "a and b work",
+     "output": "[True, ['a done', 'b done']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_or_undo(steps: list) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_or_undo"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the last one fails",
+     "args_py": "[[['reserve', lambda: None, lambda: None], ['buy', lambda: None, lambda: None], ['book', lambda: 1 / 0, scripted()]]]",
+     "expected": [
+      false,
+      [
+       "reserve done",
+       "buy done",
+       "book failed",
+       "buy undone",
+       "reserve undone"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all is well",
+     "args_py": "[[['a', lambda: None, scripted()], ['b', lambda: None, scripted()]]]",
+     "expected": [
+      true,
+      [
+       "a done",
+       "b done"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "undoing fails",
+     "args_py": "[[['a', lambda: None, lambda: None], ['b', lambda: None, lambda: 1 / 0], ['c', lambda: 1 / 0, scripted()]]]",
+     "expected": [
+      false,
+      [
+       "a done",
+       "b done",
+       "c failed",
+       "b not undone",
+       "a undone"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first one fails",
+     "args_py": "[[['a', lambda: 1 / 0, scripted()], ['b', scripted(), scripted()]]]",
+     "expected": [
+      false,
+      [
+       "a failed"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no steps",
+     "args_py": "[[]]",
+     "expected": [
+      true,
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "the right order",
+     "args_py": "(lambda x: [[['a', lambda: x.append(1), lambda: x.remove(1) if x == [1] else 1 / 0], ['b', lambda: x.append(2), lambda: x.remove(2)], ['c', lambda: 1 / 0, scripted()]]])([])",
+     "expected": [
+      false,
+      [
+       "a done",
+       "b done",
+       "c failed",
+       "b undone",
+       "a undone"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines come after `book failed` in the example?",
+    "What do you have to remember while things go well?",
+    "Why is the last one undone first?"
+   ],
+   "followups": [
+    "A mail can't be taken back. Where would you put such a step?"
+   ],
+   "related": [],
+   "of": "play-it-again",
+   "stage": "interview"
+  }
+ ]
+}

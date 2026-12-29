@@ -1,0 +1,1624 @@
+{
+ "id": "range-questions",
+ "title": "Questions about a range",
+ "goal": "Change single values, and still answer questions about a whole stretch at once.",
+ "proof": [
+  "a-raise-for-many",
+  "many-questions-about-the-lowest",
+  "how-many-stretches-in-the-range"
+ ],
+ "steps": [
+  {
+   "id": "watch-fenwick",
+   "type": "resources",
+   "title": "Watch: sums that stay up to date",
+   "minutes": 9,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Fenwick Tree (Binary Index Tree) - Quick Tutorial",
+     "by": "Stable Sort",
+     "url": "https://www.youtube.com/watch?v=uSFzHCZ4E-8",
+     "section": "0:00 to 5:00",
+     "minutes": 5,
+     "optional": false,
+     "why": "A clever way to keep sums of many lengths at once. It shows code for one of the later problems, so stop when the code begins if you want to find it yourself."
+    },
+    {
+     "kind": "article",
+     "title": "Segment tree",
+     "by": "cp-algorithms",
+     "url": "https://cp-algorithms.com/data_structures/segment_tree.html",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "A thorough description with pictures. For later."
+    }
+   ]
+  },
+  {
+   "id": "a-library-of-totals",
+   "type": "lesson",
+   "title": "The accountant and the changing numbers",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "An accountant has a list with a million numbers, and people keep asking: \"What's the sum from here to there?\" You already know a trick for that: prepare running totals once, and then each answer is a single subtraction.\n\nBut now somebody changes a number near the beginning. Every running total after it is wrong, and has to be worked out again.\n\n| Method | One question | One change |\n|---|---|---|\n| Add it up each time | slow | instant |\n| Running totals | instant | slow |\n\nBoth are bad if questions **and** changes come all the time. You want something in the middle.\n\n### Totals for blocks\n\nCut the list into blocks of 1,000 numbers, and keep the sum of each block. A change only touches one number and one block. For a question, you take whole blocks wherever you can, and add up single numbers only at the two ends. So instead of a million steps, you need at most about 3,000.\n\n### Blocks of blocks\n\nWhy stop there? Put two blocks together into a larger one, two of those into an even larger one, and so on, until one block covers everything. That's a pyramid. With a million numbers, it only has 20 floors. A change touches one block on each floor: 20 steps. And any stretch can be put together from at most about 40 blocks.\n\nThis pyramid is called a **segment tree**. The **Fenwick tree** is a smaller relative of it, which only works for sums and similar things."
+    }
+   ]
+  },
+  {
+   "id": "climb-the-pyramid",
+   "type": "lesson",
+   "title": "Climb the pyramid",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "The pyramid fits into an ordinary list. The top is at place 1. Below it are 2 and 3, then 4 to 7, and so on. The children of cell `i` are at `2 * i` and `2 * i + 1`, and its parent is at `i // 2`.\n\nHere's one for the **largest** of the four numbers 5, 2, 7, 3. Place 0 stays empty."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Four numbers at the bottom, and the largest of each pair above",
+      "values": [
+       "",
+       "7",
+       "5",
+       "7",
+       "5",
+       "2",
+       "7",
+       "3"
+      ],
+      "frames": [
+       {
+        "active": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "caption": "The bottom row is at places 4 to 7: the numbers themselves."
+       },
+       {
+        "active": [
+         2,
+         4,
+         5
+        ],
+        "caption": "Place 2 holds the larger one of its children at 4 and 5."
+       },
+       {
+        "active": [
+         3,
+         6,
+         7
+        ],
+        "caption": "Place 3 holds the larger one of 6 and 7."
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "And place 1 the larger one of 2 and 3: the largest of all."
+       },
+       {
+        "active": [
+         6,
+         3,
+         1
+        ],
+        "caption": "Now the 7 at place 6 becomes a 1. Only its parents have to be checked: 3, and then 1."
+       }
+      ]
+     }
+    },
+    {
+     "md": "After the change, place 3 holds 3, and place 1 holds 5. Two steps up, and everything is right again. The other half of the pyramid never noticed.\n\n### Which one should you take?\n\n- **Nothing ever changes**: prepare everything once. For sums, running totals are enough.\n- **Sums, and things change**: blocks or a Fenwick tree.\n- **Lowest or highest, and things change**: a segment tree. You can't subtract a maximum, so running totals don't work."
+    }
+   ]
+  },
+  {
+   "id": "quiz-ranges",
+   "type": "quiz",
+   "title": "Quick check: ranges",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You prepare running totals for a million numbers. Then the very first one changes. How many totals are wrong now?",
+     "code": null,
+     "options": [
+      "1",
+      "About 20",
+      "All of them"
+     ],
+     "answer": 2,
+     "explain": "The first number is part of each of them."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why can't you get the **highest** price of a stretch from two running maximums, as you do with sums?",
+     "code": null,
+     "options": [
+      "A maximum can't be subtracted",
+      "It would be too slow"
+     ],
+     "answer": 0,
+     "explain": "If you know the highest up to 100 and up to 50, you don't know the highest in between."
+    },
+    {
+     "id": "q3",
+     "prompt": "In a pyramid over 1,000,000 numbers, how many cells change if one number changes?",
+     "code": null,
+     "options": [
+      "About 20",
+      "About 1,000",
+      "500,000"
+     ],
+     "answer": 0,
+     "explain": "One on each floor."
+    },
+    {
+     "id": "q4",
+     "prompt": "The list never changes, and you only need sums. What do you take?",
+     "code": null,
+     "options": [
+      "A segment tree",
+      "Simple running totals"
+     ],
+     "answer": 1,
+     "explain": "Nothing beats a single subtraction."
+    }
+   ]
+  },
+  {
+   "id": "sums-in-blocks",
+   "type": "code",
+   "title": "Sums in blocks",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Cut `values` into blocks of `size` numbers each. The last block may be shorter.\n\nReturn the sum of each block.",
+   "examples": [
+    {
+     "input": "values = [1, 2, 3, 4, 5, 6, 7], size = 3",
+     "output": "[6, 15, 7]",
+     "note": "1 + 2 + 3, 4 + 5 + 6 and 7."
+    },
+    {
+     "input": "values = [], size = 4",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "def block_sums(values: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "block_sums"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the last one is shorter",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      3
+     ],
+     "expected": [
+      6,
+      15,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "no numbers",
+     "args": [
+      [],
+      4
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "blocks of one",
+     "args": [
+      [
+       5,
+       -1
+      ],
+      1
+     ],
+     "expected": [
+      5,
+      -1
+     ],
+     "sample": false
+    },
+    {
+     "name": "one large block",
+     "args": [
+      [
+       1,
+       2
+      ],
+      10
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "it fits",
+     "args": [
+      [
+       1,
+       1,
+       2,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      2,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers are in the last block?",
+    "Where does each block begin?",
+    "How do you make sure that the last block doesn't go beyond the end?"
+   ],
+   "followups": [
+    "How would you choose the size, if you had a million numbers?"
+   ],
+   "related": []
+  },
+  {
+   "id": "live-totals",
+   "type": "code",
+   "title": "Totals that stay up to date",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You keep the number of shares at each price, and it changes all the time. At the same time, people keep asking for totals over a whole range of prices.\n\nWrite a class `LiveTotals`, made with a list of `values`.\n\n- `change(place, value)`: from now on, `value` is at this place. It returns nothing\n- `total(start, end)`: returns the sum from place `start` up to, but not including, `end`\n\nAny simple version passes the tests. The challenge is to make **both** of them fast.",
+   "examples": [
+    {
+     "input": "values = [5, 2, 7, 1]\ntotal(0, 3)\nchange(1, 10)\ntotal(0, 3)\ntotal(1, 2)\ntotal(2, 2)",
+     "output": "14, None, 22, 10, 0",
+     "note": "14 at first. After the change, 22."
+    }
+   ],
+   "constraints": [
+    "`0 <= start <= end`, and never beyond the end"
+   ],
+   "starter": "class LiveTotals:\n    def __init__(self, values: list[int]):\n        raise NotImplementedError\n\n    def change(self, place: int, value: int) -> None:\n        raise NotImplementedError\n\n    def total(self, start: int, end: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "LiveTotals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "change and ask",
+     "init": [
+      [
+       5,
+       2,
+       7,
+       1
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        0,
+        3
+       ],
+       14
+      ],
+      [
+       "change",
+       [
+        1,
+        10
+       ],
+       null
+      ],
+      [
+       "total",
+       [
+        0,
+        3
+       ],
+       22
+      ],
+      [
+       "total",
+       [
+        1,
+        2
+       ],
+       10
+      ],
+      [
+       "total",
+       [
+        2,
+        2
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one value",
+     "init": [
+      [
+       4
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        0,
+        1
+       ],
+       4
+      ],
+      [
+       "change",
+       [
+        0,
+        -4
+       ],
+       null
+      ],
+      [
+       "total",
+       [
+        0,
+        1
+       ],
+       -4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "many places",
+     "init": [
+      [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        3,
+        17
+       ],
+       14
+      ],
+      [
+       "change",
+       [
+        5,
+        100
+       ],
+       null
+      ],
+      [
+       "change",
+       [
+        17,
+        50
+       ],
+       null
+      ],
+      [
+       "total",
+       [
+        3,
+        17
+       ],
+       113
+      ],
+      [
+       "total",
+       [
+        0,
+        20
+       ],
+       168
+      ],
+      [
+       "change",
+       [
+        5,
+        0
+       ],
+       null
+      ],
+      [
+       "total",
+       [
+        5,
+        6
+       ],
+       0
+      ],
+      [
+       "total",
+       [
+        0,
+        20
+       ],
+       68
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the total from 0 to 3 before the change, and after it?",
+    "If you've prepared sums, which of them does a change make wrong?",
+    "Is there a kind of prepared sum that hardly any change touches?"
+   ],
+   "followups": [
+    "What if somebody wants to raise a whole range at once?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 307: Range Sum Query - Mutable",
+     "url": "https://leetcode.com/problems/range-sum-query-mutable/"
+    }
+   ],
+   "stage": "optimise"
+  },
+  {
+   "id": "the-lowest-in-between",
+   "type": "code",
+   "title": "The lowest in between",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Each exchange has a price, and the prices change all the time. You want to know the lowest one among a range of exchanges.\n\nWrite a class `Lowest`, made with a list of `values`.\n\n- `change(place, value)`: from now on, `value` is at this place. It returns nothing\n- `lowest(start, end)`: returns the lowest value from place `start` up to, but not including, `end`\n\nAny simple version passes the tests. The challenge is to make both of them fast.",
+   "examples": [
+    {
+     "input": "values = [5, 2, 7, 1]\nlowest(0, 3)\nchange(1, 9)\nlowest(0, 3)\nlowest(0, 4)",
+     "output": "2, None, 5, 1",
+     "note": "After the 2 has become a 9, the lowest of the first three is 5."
+    }
+   ],
+   "constraints": [
+    "`start` is below `end`"
+   ],
+   "starter": "class Lowest:\n    def __init__(self, values: list[int]):\n        raise NotImplementedError\n\n    def change(self, place: int, value: int) -> None:\n        raise NotImplementedError\n\n    def lowest(self, start: int, end: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Lowest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the lowest one goes away",
+     "init": [
+      [
+       5,
+       2,
+       7,
+       1
+      ]
+     ],
+     "calls": [
+      [
+       "lowest",
+       [
+        0,
+        3
+       ],
+       2
+      ],
+      [
+       "change",
+       [
+        1,
+        9
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [
+        0,
+        3
+       ],
+       5
+      ],
+      [
+       "lowest",
+       [
+        0,
+        4
+       ],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one value",
+     "init": [
+      [
+       3
+      ]
+     ],
+     "calls": [
+      [
+       "lowest",
+       [
+        0,
+        1
+       ],
+       3
+      ],
+      [
+       "change",
+       [
+        0,
+        8
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [
+        0,
+        1
+       ],
+       8
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "many",
+     "init": [
+      [
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3
+      ]
+     ],
+     "calls": [
+      [
+       "lowest",
+       [
+        1,
+        6
+       ],
+       4
+      ],
+      [
+       "change",
+       [
+        3,
+        0
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [
+        0,
+        7
+       ],
+       0
+      ],
+      [
+       "lowest",
+       [
+        4,
+        7
+       ],
+       3
+      ],
+      [
+       "change",
+       [
+        3,
+        99
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [
+        2,
+        5
+       ],
+       5
+      ],
+      [
+       "change",
+       [
+        6,
+        50
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [
+        5,
+        7
+       ],
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the lowest of the first three after the change in the example?",
+    "If you've stored the lowest value of a block, and exactly this one goes away, what do you have to do?",
+    "How could small blocks help you with large ones?"
+   ],
+   "followups": [
+    "What would you have to change for the highest value? And for the sum?"
+   ],
+   "related": [],
+   "stage": "optimise"
+  },
+  {
+   "id": "who-owns-share-number-k",
+   "type": "code",
+   "title": "Where is share number k?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Many sellers offer shares at prices from 0 to `count - 1`. The cheapest shares are always sold first. If somebody buys `k` shares, what's the price of the **last** one of them?\n\nWrite a class `Shares`, made with `count`. At first, there are no shares.\n\n- `add(price, shares)`: so many more shares are offered at this price. It returns nothing\n- `price_of(k)`: imagine all the shares in a row, sorted by price. Return the price of share number `k`, counted from 1. If there aren't that many, return `None`",
+   "examples": [
+    {
+     "input": "count = 10\nadd(3, 5)\nadd(7, 10)\nprice_of(5)\nprice_of(6)\nadd(1, 2)\nprice_of(6)\nprice_of(18)",
+     "output": "None, None, 3, 7, None, 3, None",
+     "note": "The first five cost 3, and the sixth one 7."
+    }
+   ],
+   "constraints": [
+    "`k` is at least 1",
+    "`shares` is at least 0"
+   ],
+   "starter": "class Shares:\n    def __init__(self, count: int):\n        raise NotImplementedError\n\n    def add(self, price: int, shares: int) -> None:\n        raise NotImplementedError\n\n    def price_of(self, k: int) -> int | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Shares"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two prices",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        3,
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        7,
+        10
+       ],
+       null
+      ],
+      [
+       "price_of",
+       [
+        5
+       ],
+       3
+      ],
+      [
+       "price_of",
+       [
+        6
+       ],
+       7
+      ],
+      [
+       "add",
+       [
+        1,
+        2
+       ],
+       null
+      ],
+      [
+       "price_of",
+       [
+        6
+       ],
+       3
+      ],
+      [
+       "price_of",
+       [
+        18
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "price_of",
+       [
+        1
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0,
+        3
+       ],
+       null
+      ],
+      [
+       "price_of",
+       [
+        3
+       ],
+       0
+      ],
+      [
+       "price_of",
+       [
+        4
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "more and more",
+     "init": [
+      6
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        5,
+        1
+       ],
+       null
+      ],
+      [
+       "price_of",
+       [
+        1
+       ],
+       5
+      ],
+      [
+       "add",
+       [
+        0,
+        1
+       ],
+       null
+      ],
+      [
+       "price_of",
+       [
+        1
+       ],
+       0
+      ],
+      [
+       "add",
+       [
+        2,
+        3
+       ],
+       null
+      ],
+      [
+       "price_of",
+       [
+        4
+       ],
+       2
+      ],
+      [
+       "price_of",
+       [
+        5
+       ],
+       5
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which prices do the first five shares have?",
+    "After two cheaper ones have come, which share is number 6?",
+    "If you knew the total of the lower half of all prices, what would that tell you?"
+   ],
+   "followups": [
+    "How would you get the average price of the first k shares?"
+   ],
+   "related": [],
+   "stage": "optimise"
+  }
+ ],
+ "variations": [
+  {
+   "id": "use-the-blocks",
+   "type": "code",
+   "title": "Use the blocks",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Somebody has already prepared the sums of all the blocks: `blocks[0]` is the sum of the first `size` values, `blocks[1]` that of the next ones, and so on.\n\nReturn the sum of the values from place `start` up to, but not including, place `end`. Use the prepared sums wherever you can, so that you have to look at only a few single values.",
+   "examples": [
+    {
+     "input": "values = [1, 2, 3, 4, 5, 6, 7, 8], blocks = [3, 7, 11, 15], size = 2, start = 1, end = 7",
+     "output": "27",
+     "note": "2 + 7 + 11 + 7. The two whole blocks in the middle are ready."
+    },
+    {
+     "input": "values = [1, 2], blocks = [3], size = 2, start = 1, end = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def range_sum(values: list[int], blocks: list[int], size: int, start: int, end: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "range_sum"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one block in the middle",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      [
+       3,
+       7,
+       11,
+       15
+      ],
+      2,
+      1,
+      7
+     ],
+     "expected": 27,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3
+      ],
+      2,
+      1,
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "inside one block",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       10
+      ],
+      4,
+      1,
+      3
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "everything",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      2,
+      0,
+      3
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "exactly two blocks",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      [
+       3,
+       7,
+       11
+      ],
+      2,
+      2,
+      6
+     ],
+     "expected": 18,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which blocks lie completely between place 1 and place 7 in the example?",
+    "Which single values are left over?",
+    "How do you notice, at a certain place, that a whole block can be taken?"
+   ],
+   "followups": [
+    "With a million values, which block size needs the fewest steps in the worst case?"
+   ],
+   "related": [],
+   "of": "sums-in-blocks",
+   "stage": "interview"
+  },
+  {
+   "id": "a-raise-for-many",
+   "type": "code",
+   "title": "A raise for many",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "There are `count` accounts, and at first, there's 0 in each of them. Again and again, a whole range of accounts gets the same amount.\n\nWrite a class `Raises`, made with `count`.\n\n- `add(start, end, amount)`: adds `amount` to every account from `start` up to, but not including, `end`. It returns nothing\n- `value(place)`: returns how much is in this account now\n\nTry to avoid touching every account of a large range.",
+   "examples": [
+    {
+     "input": "count = 5\nadd(1, 4, 10)\nadd(3, 5, 2)\nvalue(0)\nvalue(3)\nvalue(4)",
+     "output": "None, None, 0, 12, 2",
+     "note": "Account 3 is in both ranges: 10 + 2."
+    }
+   ],
+   "constraints": [
+    "`start` is below `end`"
+   ],
+   "starter": "class Raises:\n    def __init__(self, count: int):\n        raise NotImplementedError\n\n    def add(self, start: int, end: int, amount: int) -> None:\n        raise NotImplementedError\n\n    def value(self, place: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Raises"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two raises",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        4,
+        10
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        3,
+        5,
+        2
+       ],
+       null
+      ],
+      [
+       "value",
+       [
+        0
+       ],
+       0
+      ],
+      [
+       "value",
+       [
+        3
+       ],
+       12
+      ],
+      [
+       "value",
+       [
+        4
+       ],
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "value",
+       [
+        1
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "taken away again",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0,
+        3,
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        0,
+        2,
+        -5
+       ],
+       null
+      ],
+      [
+       "value",
+       [
+        1
+       ],
+       0
+      ],
+      [
+       "value",
+       [
+        2
+       ],
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "many",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0,
+        10,
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2,
+        8,
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        4,
+        6,
+        1
+       ],
+       null
+      ],
+      [
+       "value",
+       [
+        0
+       ],
+       1
+      ],
+      [
+       "value",
+       [
+        2
+       ],
+       2
+      ],
+      [
+       "value",
+       [
+        5
+       ],
+       3
+      ],
+      [
+       "value",
+       [
+        6
+       ],
+       2
+      ],
+      [
+       "value",
+       [
+        9
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much is in account 3 after both raises?",
+    "If somebody walked along the accounts, where would the amount change?",
+    "What's the least that you have to write down for a raise?"
+   ],
+   "followups": [
+    "And if you also want the sum over a range?"
+   ],
+   "related": [],
+   "of": "live-totals",
+   "stage": "interview"
+  },
+  {
+   "id": "many-questions-about-the-lowest",
+   "type": "code",
+   "title": "Many questions about the lowest",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The day is over, and the prices don't change any more. Now many people ask for the lowest price in some part of the day.\n\nEach question is a pair `[start, end]`. Return the lowest value from place `start` up to, but not including, `end`, for each question.",
+   "examples": [
+    {
+     "input": "values = [5, 2, 7, 1, 6], questions = [[0, 3], [2, 5], [0, 1]]",
+     "output": "[2, 1, 5]",
+     "note": "2, 1 and 5."
+    },
+    {
+     "input": "values = [1], questions = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`start` is below `end`"
+   ],
+   "starter": "def lows(values: list[int], questions: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lows"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three questions",
+     "args": [
+      [
+       5,
+       2,
+       7,
+       1,
+       6
+      ],
+      [
+       [
+        0,
+        3
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "no questions",
+     "args": [
+      [
+       1
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "everything",
+     "args": [
+      [
+       4,
+       3,
+       9
+      ],
+      [
+       [
+        0,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       8,
+       6,
+       7,
+       5,
+       3,
+       0,
+       9,
+       4
+      ],
+      [
+       [
+        0,
+        8
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      3,
+      4,
+      5,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the answers in the example?",
+    "Suppose that you know the lowest value of the places 0 to 3, and of the places 2 to 5. What do you know about 0 to 5?",
+    "Does it matter for the lowest value if some places are counted twice?"
+   ],
+   "followups": [
+    "Why doesn't the trick with overlapping parts work for sums?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Fifty thousand of each",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 100_003 for i in range(50_000)], [[i % 20_000, 30_000 + i % 20_000] for i in range(50_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm4!3n@100gjA9KeSnBF<8}{~BFEKL>?`Jgt_ks;a7Im#V6&s;a80s;a80s;a80rcPB=RaI40RaI40RaI40RZShLs;a80s;a80s;a80s;ZjWRaI40RaI5ho2{0us;a7Im#V6&s;a80s;a80s;a80rcPB=RaI40RaI40RaI40RZShLs;a80s;a80s;a80s;ZjWRaI40RaI5ho2{0us;a7Im#V6&s;a80s;a80s;a80rcPB=RaI40RaI5>kKYfWM}VF')))"
+     }
+    ]
+   },
+   "of": "the-lowest-in-between",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-stretches-in-the-range",
+   "type": "code",
+   "title": "How many stretches in the range?",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "`values` holds the profit of each day. How many stretches of one or more days **in a row** have a total from `low` to `high`, both included?",
+   "examples": [
+    {
+     "input": "values = [-2, 5, -1], low = -2, high = 2",
+     "output": "3",
+     "note": "-2 alone, -1 alone, and all three together with 2."
+    },
+    {
+     "input": "values = [], low = 0, high = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def in_range(values: list[int], low: int, high: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "in_range"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three stretches",
+     "args": [
+      [
+       -2,
+       5,
+       -1
+      ],
+      -2,
+      2
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      0,
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       4
+      ],
+      4,
+      4
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      1,
+      3
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "zeros",
+     "args": [
+      [
+       0,
+       0,
+       0
+      ],
+      0,
+      0
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       3,
+       -4,
+       6,
+       -1,
+       2,
+       -7,
+       5,
+       1
+      ],
+      -1,
+      4
+     ],
+     "expected": 20,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stretches are there in the first example, and what are their totals?",
+    "If you know the running totals, how do you get the sum of a stretch?",
+    "For a certain end, which earlier running totals would fit? How could you find them quickly?"
+   ],
+   "followups": [
+    "And if only the number of days counts, and not the total?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 327: Count of Range Sum",
+     "url": "https://leetcode.com/problems/count-of-range-sum/"
+    }
+   ],
+   "speed": {
+    "title": "Thirty thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 2_003 - 1_001 for i in range(30_000)], -500, 500]",
+      "expected": 71610979,
+      "sample": false
+     }
+    ]
+   },
+   "of": "who-owns-share-number-k",
+   "stage": "interview"
+  }
+ ]
+}

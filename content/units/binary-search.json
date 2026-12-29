@@ -1,0 +1,2415 @@
+{
+ "id": "binary-search",
+ "title": "Binary search",
+ "goal": "Halve the problem every step, and get the edges right.",
+ "steps": [
+  {
+   "id": "watch-binary-search",
+   "type": "resources",
+   "title": "Watch: the idea in 2 minutes",
+   "minutes": 2,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Binary search in 4 minutes",
+     "by": "Michael Sambol",
+     "url": "https://www.youtube.com/watch?v=fDKIpRe8GW4",
+     "section": "0:00 - 1:55",
+     "minutes": 2,
+     "optional": false,
+     "why": "The idea, fast. This part stops before the code."
+    }
+   ]
+  },
+  {
+   "id": "halving",
+   "type": "lesson",
+   "title": "Throw away half every time",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Someone picks a number from 1 to 100 and says \"higher\" or \"lower\" after each guess. Guessing 1, 2, 3 could take 100 tries. Guessing the middle takes at most 7, because every answer rules out half of what is left.\n\nA **sorted** list gives you the same \"higher\" or \"lower\" for free. Here are house numbers along a street. Is there a number 31?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "House numbers, looking for 31",
+      "values": [
+       3,
+       8,
+       12,
+       20,
+       27,
+       31,
+       45
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "caption": "It could be anywhere, so look in the middle. 20 is too small.",
+        "vars": {
+         "middle": 20
+        },
+        "pointers": {
+         "low": 0,
+         "mid": 3,
+         "high": 6
+        }
+       },
+       {
+        "active": [
+         4,
+         5,
+         6
+        ],
+        "caption": "Everything up to and including the 20 is gone. The middle of what is left is 31. Found it.",
+        "vars": {
+         "middle": 31
+        },
+        "pointers": {
+         "low": 4,
+         "mid": 5,
+         "high": 6
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "And when the number isn't there? Look for 10:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "House numbers, looking for 10",
+      "values": [
+       3,
+       8,
+       12,
+       20,
+       27,
+       31,
+       45
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "caption": "20 is too big.",
+        "vars": {
+         "middle": 20
+        },
+        "pointers": {
+         "low": 0,
+         "mid": 3,
+         "high": 6
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "8 is too small.",
+        "vars": {
+         "middle": 8
+        },
+        "pointers": {
+         "low": 0,
+         "mid": 1,
+         "high": 2
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "One house is left to check, and 12 is too big.",
+        "vars": {
+         "middle": 12
+        },
+        "pointers": {
+         "low": 2,
+         "mid": 2,
+         "high": 2
+        }
+       },
+       {
+        "active": [],
+        "caption": "Nothing is left. There is no number 10.",
+        "vars": {
+         "result": "not here"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Why it matters\n\n| Items | Looking one by one | Halving |\n|---|---|---|\n| 100 | up to 100 looks | 7 |\n| 1,000,000 | up to 1,000,000 | 20 |\n| 1,000,000,000 | up to 1,000,000,000 | 30 |\n\nTen times more data costs only three or four more looks.\n\n### Where it goes wrong\n\nThe idea is easy and the edges are not. Before you write one, decide:\n\n- Are `low` and `high` both still **possible** places, or is one of them just past the end?\n- After looking at the middle, is the middle itself still possible?\n- What do `low` and `high` look like when nothing is left?\n\nPick one meaning and keep to it on every line. And check that the range shrinks every time. If it can stay the same, the loop never ends."
+    }
+   ]
+  },
+  {
+   "id": "quiz-halving",
+   "type": "quiz",
+   "title": "Quick check: halving",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "low, high = 4, 7\nprint((low + high) // 2)",
+     "options": [
+      "`5`",
+      "`5.5`",
+      "`6`"
+     ],
+     "answer": 0,
+     "explain": "`//` rounds down to a whole number. A list index has to be a whole number, so plain `/` would not do."
+    },
+    {
+     "id": "q2",
+     "prompt": "`low` is 4 and `high` is 5, and both are still possible. The middle is 4 and it is too small. What must `low` become?",
+     "code": null,
+     "options": [
+      "4",
+      "5",
+      "6"
+     ],
+     "answer": 1,
+     "explain": "You have ruled out 4. If you leave `low` at 4, the next middle is 4 again and the loop never ends."
+    },
+    {
+     "id": "q3",
+     "prompt": "A sorted list has 1,000 prices. About how many looks does halving need at most?",
+     "code": null,
+     "options": [
+      "10",
+      "100",
+      "500"
+     ],
+     "answer": 0,
+     "explain": "Halving 1,000 ten times leaves less than one item."
+    },
+    {
+     "id": "q4",
+     "prompt": "You halve your way through a list that is **not** sorted, looking for 7. What happens?",
+     "code": null,
+     "options": [
+      "Python raises an error",
+      "It always works, only slower",
+      "You might miss a 7 that is there"
+     ],
+     "answer": 2,
+     "explain": "\"Too small\" no longer tells you which side to throw away, so the 7 could be in the half you dropped. Python will not warn you."
+    }
+   ]
+  },
+  {
+   "id": "how-many-halvings",
+   "type": "code",
+   "title": "How many halvings?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `halvings(n)`. Count how many times you can halve `n`, rounding down each time, before you reach 0.",
+   "examples": [
+    {
+     "input": "n = 7",
+     "output": "3",
+     "note": "7, 3, 1, 0"
+    }
+   ],
+   "constraints": [
+    "`n` is a whole number, 0 or more"
+   ],
+   "starter": "def halvings(n: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "halvings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "seven",
+     "args": [
+      7
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "already nothing",
+     "args": [
+      0
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args": [
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "eight",
+     "args": [
+      8
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "a thousand",
+     "args": [
+      1000
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "a million",
+     "args": [
+      1000000
+     ],
+     "expected": 20,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is 7 halved and rounded down? And that halved again?",
+    "Trace 8 and then 7. Why does one more item cost one more halving here?",
+    "What changes each time round, and what are you counting?"
+   ],
+   "followups": [
+    "If a list doubles in size, how many more looks does halving need?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-look",
+   "type": "code",
+   "title": "One look",
+   "minutes": 12,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Practise a single step before you build the whole search.\n\n`prices` is sorted from low to high with no repeats. Positions `low` to `high`, **both included**, might hold `target`. The middle position is `(low + high) // 2`.\n\nWrite `one_look(prices, low, high, target)`. Look at the middle price only, then return the new `(low, high)`:\n\n- If the middle price is the target, return `(middle, middle)`.\n- Otherwise, return the positions that could still hold it. The middle is ruled out.\n\nIf nothing is left, the new `low` ends up one more than the new `high`. That is fine.",
+   "examples": [
+    {
+     "input": "prices = [10, 20, 30, 40, 50], low = 0, high = 4, target = 40",
+     "output": "(3, 4)",
+     "note": "The middle is 30, which is too small."
+    }
+   ],
+   "constraints": [
+    "`low` is never more than `high`"
+   ],
+   "starter": "def one_look(prices: list[int], low: int, high: int, target: int) -> tuple[int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "one_look"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "go right",
+     "args_py": "[[10, 20, 30, 40, 50], 0, 4, 40]",
+     "expected_py": "(3, 4)",
+     "sample": true
+    },
+    {
+     "name": "go left",
+     "args_py": "[[10, 20, 30, 40, 50], 0, 4, 10]",
+     "expected_py": "(0, 1)",
+     "sample": true
+    },
+    {
+     "name": "found it",
+     "args_py": "[[10, 20, 30, 40, 50], 0, 4, 30]",
+     "expected_py": "(2, 2)",
+     "sample": false
+    },
+    {
+     "name": "two left, go right",
+     "args_py": "[[10, 20, 30, 40, 50], 3, 4, 50]",
+     "expected_py": "(4, 4)",
+     "sample": false
+    },
+    {
+     "name": "nothing left on the left",
+     "args_py": "[[10, 20, 30, 40, 50], 3, 4, 35]",
+     "expected_py": "(3, 2)",
+     "sample": false
+    },
+    {
+     "name": "nothing left on the right",
+     "args_py": "[[10, 20, 30], 2, 2, 99]",
+     "expected_py": "(3, 2)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, the middle price is 30 and you want 40. Which positions can't hold a 40?",
+    "Trace positions 3 to 4 with a target of 35. Which position is the middle? What is left after you rule it out?",
+    "The middle price has three possible relationships with the target. What stays possible in each?"
+   ],
+   "followups": [
+    "How will you know, from `low` and `high` alone, that a search has failed?"
+   ],
+   "related": []
+  },
+  {
+   "id": "find-level",
+   "type": "code",
+   "title": "Find a price level",
+   "minutes": 20,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **price level** is just one price at which people are willing to trade. `prices` lists them from low to high with no repeats. Write `find_level(prices, target)`. Return the position of `target`, or `-1` if it isn't there.\n\nWrite the search yourself. Don't use `in`, `index` or the `bisect` module.",
+   "examples": [
+    {
+     "input": "prices = [100, 103, 104, 109], target = 104",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "prices = [100, 103, 104, 109], target = 105",
+     "output": "-1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty"
+   ],
+   "starter": "def find_level(prices: list[int], target: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_level"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it is there",
+     "args": [
+      [
+       100,
+       103,
+       104,
+       109
+      ],
+      104
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "it is not there",
+     "args": [
+      [
+       100,
+       103,
+       104,
+       109
+      ],
+      105
+     ],
+     "expected": -1,
+     "sample": true
+    },
+    {
+     "name": "the first one",
+     "args": [
+      [
+       100,
+       103,
+       104,
+       109
+      ],
+      100
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the last one",
+     "args": [
+      [
+       100,
+       103,
+       104,
+       109
+      ],
+      109
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "below everything",
+     "args": [
+      [
+       100,
+       103
+      ],
+      1
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "above everything",
+     "args": [
+      [
+       100,
+       103
+      ],
+      999
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      5
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       5
+      ],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two prices, second one",
+     "args": [
+      [
+       5,
+       8
+      ],
+      8
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, which position do you look at first? What does that price tell you?",
+    "Trace `[5, 8]` with a target of 8, writing down both ends of your range after every look. Does the range shrink each time?",
+    "What do the two ends of your range look like when there is nowhere left to look?"
+   ],
+   "followups": [
+    "Add a `print` of your range on each pass and search a list of 1,000 prices. How many lines do you get?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 704: Binary Search",
+     "url": "https://leetcode.com/problems/binary-search/"
+    },
+    {
+     "title": "Video: Binary Search, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=s4DPM8ct1pI"
+    }
+   ]
+  },
+  {
+   "id": "first-yes",
+   "type": "lesson",
+   "title": "Find where \"no\" turns into \"yes\"",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Halving is good for more than finding a number. It works on anything that goes **no, no, no, yes, yes** and never turns back.\n\nA fridge broke down some time last week. The milk was fine at first and has been off ever since. On which day did it turn? Each check costs a sip, so you want as few as possible."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Is the milk off?",
+      "values": [
+       "no",
+       "no",
+       "no",
+       "no",
+       "yes",
+       "yes",
+       "yes"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "caption": "Check the middle day. Not off yet, so it turned later than this.",
+        "pointers": {
+         "low": 0,
+         "mid": 3,
+         "high": 6
+        }
+       },
+       {
+        "active": [
+         4,
+         5,
+         6
+        ],
+        "caption": "Off. But this may not be the **first** day, so it stays possible.",
+        "pointers": {
+         "low": 4,
+         "mid": 5,
+         "high": 6
+        }
+       },
+       {
+        "active": [
+         4,
+         5
+        ],
+        "caption": "Off as well, and nothing earlier is possible. Day 4 is the first.",
+        "pointers": {
+         "low": 4,
+         "mid": 4,
+         "high": 5
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The difference from before is what \"yes\" means. A yes is not the end of the search. It is the best answer **so far**, and there may be an earlier one.\n\n### Searching for an answer\n\nYou can also halve a range of possible **answers** with no list in sight.\n\nHow long a ladder do you need to reach a window? A 1 m ladder doesn't reach. A 10 m ladder does, and so does every longer one. No, no, no, yes, yes. So try 5 m, and throw away half.\n\nYou need two things: a quick way to test one answer, and a guarantee that the tests never switch back.\n\n### The version Python gives you\n\nThe `bisect` module finds where a value belongs in a sorted list. The two versions differ only when the value is already there:\n\n```python\nfrom bisect import bisect_left, bisect_right\n\nages = [18, 21, 21, 40]\nbisect_left(ages, 21)     # 1, just before the 21s\nbisect_right(ages, 21)    # 3, just after them\nbisect_left(ages, 30)     # 3, where a 30 would go\n```\n\nIt gives you a place to insert, not a \"found it\". The place can be `len(ages)`, which is not a valid index."
+    }
+   ]
+  },
+  {
+   "id": "quiz-first-yes",
+   "type": "quiz",
+   "title": "Quick check: first yes, and bisect",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "from bisect import bisect_left, bisect_right\nx = [2, 5, 5, 9]\nprint(bisect_left(x, 5), bisect_right(x, 5))",
+     "options": [
+      "`1 3`",
+      "`1 2`",
+      "`2 3`"
+     ],
+     "answer": 0,
+     "explain": "The 5s fill positions 1 and 2. The left version gives the place before them and the right version the place after."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "from bisect import bisect_left\nprint(bisect_left([10, 20, 30], 50))",
+     "options": [
+      "`-1`",
+      "`2`",
+      "`3`"
+     ],
+     "answer": 2,
+     "explain": "50 belongs after everything, so you get the length of the list. Using that as an index would raise an `IndexError`."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the **first** yes and the middle is a yes. What can you rule out?",
+     "code": null,
+     "options": [
+      "Everything after the middle",
+      "The middle and everything after it",
+      "Everything before the middle"
+     ],
+     "answer": 0,
+     "explain": "Later days can not be the first yes. The middle still can."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which of these can you not search by halving?",
+     "code": null,
+     "options": [
+      "The first day a growing savings account passed $1,000",
+      "The first day a share price passed $50, when the price goes up and down",
+      "The smallest box that a gift fits in"
+     ],
+     "answer": 1,
+     "explain": "A share price can pass $50 and fall back. No, yes, no, yes gives you no way to choose a half."
+    }
+   ]
+  },
+  {
+   "id": "first-and-last-trade",
+   "type": "code",
+   "title": "First and last trade at a price",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **trade** is one sale of shares from a seller to a buyer. Here the trades have been sorted by price, so the same price can appear many times in a row.\n\nWrite `first_and_last(prices, target)`. Return the first and last positions of `target` as a tuple. If it isn't there, return `None`.\n\nFinding one match and then walking outwards works, but it is slow when there are many repeats. Aim to use halving for both ends.",
+   "examples": [
+    {
+     "input": "prices = [10, 10, 11, 13, 13, 13], target = 13",
+     "output": "(3, 5)",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` is sorted and may be empty"
+   ],
+   "starter": "def first_and_last(prices: list[int], target: int) -> tuple[int, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_and_last"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three in a row",
+     "args_py": "[[10, 10, 11, 13, 13, 13], 13]",
+     "expected_py": "(3, 5)",
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args": [
+      [
+       10,
+       10,
+       11,
+       13
+      ],
+      12
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "at the start",
+     "args_py": "[[10, 10, 11, 13], 10]",
+     "expected_py": "(0, 1)",
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args_py": "[[10, 10, 11, 13], 11]",
+     "expected_py": "(2, 2)",
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args_py": "[[7, 7, 7, 7], 7]",
+     "expected_py": "(0, 3)",
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      7
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "above everything",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, you look at position 4 and see 13. Could the first 13 be earlier? Could the last be later?",
+    "Trace `[7, 7, 7, 7]` while looking only for the first 7. What do you do when the middle is a 7?",
+    "Can you turn \"where is the first one?\" into a question that goes no, no, yes, yes? What about the last one?"
+   ],
+   "followups": [
+    "How would you count the trades at a price without looking at each one?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 34: Find First and Last Position of Element in Sorted Array",
+     "url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+    }
+   ]
+  },
+  {
+   "id": "price-at",
+   "type": "code",
+   "title": "What was the price then?",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A client asks what the price was at certain moments. Each new price is called a **tick**, and it stays in force until the next one arrives.\n\n`ticks` is a list of `(time, price)` tuples in time order. Write `price_at(ticks, times)`. For each time asked, give the latest price that had arrived by then. A price that arrives at exactly that time counts. If none had arrived yet, give `None`.\n\nYou can write your own search or use `bisect`.",
+   "examples": [
+    {
+     "input": "ticks = [(10, 100), (20, 105), (30, 103)]\ntimes = [25, 10, 5]",
+     "output": "[105, 100, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No two ticks share a time",
+    "`times` can be in any order",
+    "Either list may be empty",
+    "Leave both lists unchanged"
+   ],
+   "starter": "def price_at(ticks: list[tuple[int, int]], times: list[int]) -> list[int | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "price_at"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "[[(10, 100), (20, 105), (30, 103)], [25, 10, 5]]",
+     "sample": true,
+     "expected": [
+      105,
+      100,
+      null
+     ]
+    },
+    {
+     "name": "no ticks yet",
+     "args_py": "[[], [1, 2]]",
+     "sample": true,
+     "expected": [
+      null,
+      null
+     ]
+    },
+    {
+     "name": "nobody asks",
+     "args_py": "[[(10, 100)], []]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "after the last tick",
+     "args_py": "[[(10, 100), (20, 105)], [99]]",
+     "sample": false,
+     "expected": [
+      105
+     ]
+    },
+    {
+     "name": "just before a tick",
+     "args_py": "[[(10, 100), (20, 105)], [19, 20, 21]]",
+     "sample": false,
+     "expected": [
+      100,
+      105,
+      105
+     ]
+    },
+    {
+     "name": "one tick",
+     "args_py": "[[(10, 100)], [9, 10, 11]]",
+     "sample": false,
+     "expected": [
+      null,
+      100,
+      100
+     ]
+    }
+   ],
+   "hints": [
+    "In the example, which ticks had arrived by time 25? Which of them counts?",
+    "Trace the one tick `(10, 100)` with times 9, 10 and 11. How many ticks had arrived by each time?",
+    "For one moment, which ticks are \"already here\" and which are \"not yet\"? Where does that change in the list?"
+   ],
+   "followups": [
+    "If `times` were sorted too, could you do it without searching at all?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 981: Time Based Key-Value Store",
+     "url": "https://leetcode.com/problems/time-based-key-value-store/"
+    },
+    {
+     "title": "Python documentation: bisect",
+     "url": "https://docs.python.org/3/library/bisect.html"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "50,000 ticks and 50,000 questions",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i, 7) for i in range(50000)], list(range(49999, -1, -1))]",
+      "expected_py": "[7] * 50000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "smallest-order-size",
+   "type": "code",
+   "title": "Smallest order size that finishes in time",
+   "minutes": 35,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An **order** is an instruction to buy or sell shares. One big order can push the price against you, so traders send it in pieces, and want the pieces as small as possible.\n\nYou have a list of orders, each a number of shares. Every minute, you pick **one** order and send up to `size` shares of it. If it has fewer than `size` shares left, you send those, and that minute is used up.\n\nWrite `smallest_size(orders, minutes)`. Return the smallest whole number `size` that gets every order finished within `minutes`.",
+   "examples": [
+    {
+     "input": "orders = [3, 6, 7, 11], minutes = 8",
+     "output": "4",
+     "note": "At size 4 the orders take 1, 2, 2 and 3 minutes. At size 3 they take 10 in total."
+    }
+   ],
+   "constraints": [
+    "Every order is at least 1 share",
+    "`minutes` is at least the number of orders, so an answer always exists"
+   ],
+   "starter": "def smallest_size(orders: list[int], minutes: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "smallest_size"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       3,
+       6,
+       7,
+       11
+      ],
+      8
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "one minute each",
+     "args": [
+      [
+       30,
+       11,
+       23,
+       4,
+       20
+      ],
+      5
+     ],
+     "expected": 30,
+     "sample": true
+    },
+    {
+     "name": "one minute to spare",
+     "args": [
+      [
+       30,
+       11,
+       23,
+       4,
+       20
+      ],
+      6
+     ],
+     "expected": 23,
+     "sample": false
+    },
+    {
+     "name": "plenty of time",
+     "args": [
+      [
+       5
+      ],
+      5
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "more time than shares",
+     "args": [
+      [
+       5
+      ],
+      100
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "rounding up",
+     "args": [
+      [
+       5
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "two orders",
+     "args": [
+      [
+       10,
+       1
+      ],
+      3
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At size 4, how many minutes does the order of 7 shares take? What about the order of 11?",
+    "Trace `[10, 1]` with 3 minutes. Which sizes from 1 to 10 finish in time?",
+    "If a size finishes in time, what do you know about every bigger size? What is the smallest size worth trying, and the biggest?"
+   ],
+   "followups": [
+    "How many different sizes did your code test for the example? How many are possible?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 875: Koko Eating Bananas",
+     "url": "https://leetcode.com/problems/koko-eating-bananas/"
+    }
+   ],
+   "speed": {
+    "title": "1,000 orders of a billion shares",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[10**9] * 1000, 1000]",
+      "expected_py": "10**9",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "fairest-split",
+   "type": "code",
+   "title": "Split the day fairly",
+   "minutes": 45,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "The trading day is split between several **desks**, which are teams of traders. The **volume** of a minute is how many shares changed hands in it. Each desk takes a run of neighbouring minutes, every minute goes to one desk, and the desks work in order. You want the busiest desk to have as little to do as possible.\n\nWrite `fairest_split(volumes, desks)`. Return the total volume of the busiest desk in the fairest possible split.",
+   "examples": [
+    {
+     "input": "volumes = [7, 2, 5, 10, 8], desks = 2",
+     "output": "18",
+     "note": "7 + 2 + 5 = 14 for one desk and 10 + 8 = 18 for the other."
+    }
+   ],
+   "constraints": [
+    "There is at least one minute and one desk",
+    "There are never more desks than minutes, and each desk gets at least one minute",
+    "Volumes are whole numbers, 0 or more"
+   ],
+   "starter": "def fairest_split(volumes: list[int], desks: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fairest_split"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       7,
+       2,
+       5,
+       10,
+       8
+      ],
+      2
+     ],
+     "expected": 18,
+     "sample": true
+    },
+    {
+     "name": "one desk does it all",
+     "args": [
+      [
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     "expected": 9,
+     "sample": true
+    },
+    {
+     "name": "a desk for each minute",
+     "args": [
+      [
+       1,
+       4,
+       4
+      ],
+      3
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "steady rise",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "one huge minute",
+     "args": [
+      [
+       9,
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "an even split",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ],
+      2
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "one minute",
+     "args": [
+      [
+       5
+      ],
+      1
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the example, could the busiest desk have only 17? Try to split the day that way.",
+    "Suppose no desk may go over 9 in `[1, 2, 3, 4, 5]`. Walk along and start a new desk only when you must. How many desks do you use?",
+    "If some limit for the busiest desk can be met, what about a slightly higher limit? What is the lowest limit that could possibly work?"
+   ],
+   "followups": [
+    "What is the same about this and the smallest order size?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 410: Split Array Largest Sum",
+     "url": "https://leetcode.com/problems/split-array-largest-sum/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 minutes and 10 desks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 100000, 10]",
+      "expected_py": "10000",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "rounds-of-a-knockout",
+   "type": "code",
+   "title": "Rounds of a knockout",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "In a knockout tournament, the players meet in pairs, and only the winners go on. If the number is odd, one player goes on without a match.\n\nWrite `knockout_rounds(players)`. Return how many rounds it takes until only one player is left.",
+   "examples": [
+    {
+     "input": "players = 5",
+     "output": "3",
+     "note": "5, 3, 2, 1"
+    }
+   ],
+   "constraints": [
+    "There is at least one player"
+   ],
+   "starter": "def knockout_rounds(players: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "knockout_rounds"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five",
+     "args": [
+      5
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "one player",
+     "args": [
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "two",
+     "args": [
+      2
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "exactly eight",
+     "args": [
+      8
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "one more than eight",
+     "args": [
+      9
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "a million",
+     "args": [
+      1000000
+     ],
+     "expected": 20,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With 5 players, how many are left after the first round?",
+    "Write down the number of players after every round, for 5 and for 9.",
+    "With an odd number, do you round up or down? How do you round up when you divide?"
+   ],
+   "followups": [
+    "How many matches are there in total?"
+   ],
+   "related": [],
+   "of": "how-many-halvings",
+   "stage": "interview"
+  },
+  {
+   "id": "one-look-for-the-first",
+   "type": "code",
+   "title": "One look for the first one",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "This time, you aren't looking for one exact price, but for the **first position whose price is `target` or more**. You know that it's somewhere in the positions from `low` to `high`, both included.\n\nWrite `one_step(prices, low, high, target)`. Look only at the middle, at `(low + high) // 2`. Return the new `(low, high)`:\n\n- If the price there is `target` or more, this position could be the answer, or one before it.\n- If not, the answer is further to the right.",
+   "examples": [
+    {
+     "input": "prices = [10, 20, 30, 40, 50], low = 0, high = 4, target = 25",
+     "output": "(0, 2)",
+     "note": "30 could be the first one."
+    }
+   ],
+   "constraints": [
+    "`prices` is sorted from low to high",
+    "`low` is below `high`, and the answer is always among these positions"
+   ],
+   "starter": "def one_step(prices: list[int], low: int, high: int, target: int) -> tuple[int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "one_step"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "keep the middle",
+     "args_py": "[[10, 20, 30, 40, 50], 0, 4, 25]",
+     "expected_py": "(0, 2)",
+     "sample": true
+    },
+    {
+     "name": "go right",
+     "args_py": "[[10, 20, 30, 40, 50], 0, 4, 35]",
+     "expected_py": "(3, 4)",
+     "sample": true
+    },
+    {
+     "name": "exactly the target",
+     "args_py": "[[10, 20, 30, 40, 50], 0, 4, 30]",
+     "expected_py": "(0, 2)",
+     "sample": false
+    },
+    {
+     "name": "two left, the first",
+     "args_py": "[[10, 20, 30], 1, 2, 15]",
+     "expected_py": "(1, 1)",
+     "sample": false
+    },
+    {
+     "name": "two left, the second",
+     "args_py": "[[10, 20, 30], 1, 2, 25]",
+     "expected_py": "(2, 2)",
+     "sample": false
+    },
+    {
+     "name": "many equal ones",
+     "args_py": "[[5, 5, 5, 5], 0, 3, 5]",
+     "expected_py": "(0, 1)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, can you rule out the 30?",
+    "Take all the examples in the tests, and write down which positions are still possible after one look.",
+    "In which of the two cases does the middle stay in, and in which does it drop out?"
+   ],
+   "followups": [
+    "If you repeat this step, when do you stop?"
+   ],
+   "related": [],
+   "of": "one-look",
+   "stage": "interview"
+  },
+  {
+   "id": "where-does-it-go",
+   "type": "code",
+   "title": "Where does it go?",
+   "minutes": 18,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A new price comes in, and the list has to stay in order.\n\nWrite `place_for(prices, price)`. Return the position at which `price` has to be put into the list. If the same price is already there, the new one goes **in front of** all the equal ones.\n\nWrite the search yourself, by halving. Don't use the `bisect` module.",
+   "examples": [
+    {
+     "input": "prices = [100, 103, 104, 109], price = 105",
+     "output": "3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` is sorted from low to high, may be empty, and can hold the same price several times"
+   ],
+   "starter": "def place_for(prices: list[int], price: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "place_for"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in between",
+     "args": [
+      [
+       100,
+       103,
+       104,
+       109
+      ],
+      105
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "an empty list",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "at the front",
+     "args": [
+      [
+       10,
+       20
+      ],
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       10,
+       20
+      ],
+      99
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "in front of the equal ones",
+     "args": [
+      [
+       10,
+       20,
+       20,
+       20,
+       30
+      ],
+      20
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "only equal ones",
+     "args": [
+      [
+       7,
+       7,
+       7
+      ],
+      7
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a single smaller one",
+     "args": [
+      [
+       5
+      ],
+      6
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many possible answers are there for a list with 4 prices?",
+    "Trace the search for 20 in [10, 20, 20, 20, 30]. What do you do when you hit a 20?",
+    "At the end, how do you get to the end of the list if every price is smaller?"
+   ],
+   "followups": [
+    "How do you change it so that the new price goes behind the equal ones?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 35: Search Insert Position",
+     "url": "https://leetcode.com/problems/search-insert-position/"
+    }
+   ],
+   "speed": {
+    "title": "two billion prices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[range(0,2000000000),1234567890]",
+      "expected_py": "1234567890",
+      "sample": false
+     }
+    ]
+   },
+   "of": "find-level",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-in-the-range",
+   "type": "code",
+   "title": "How many in this range?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The trades are sorted by price. Write `count_between(prices, low, high)`. Return how many prices are from `low` to `high`, **both included**.\n\nGoing through them all works. Aim to look at only a few of them.",
+   "examples": [
+    {
+     "input": "prices = [10, 10, 11, 13, 13, 15], low = 10, high = 13",
+     "output": "5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` is sorted and may be empty",
+    "`low` is never above `high`, but neither has to be in the list"
+   ],
+   "starter": "def count_between(prices: list[int], low: int, high: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_between"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five",
+     "args": [
+      [
+       10,
+       10,
+       11,
+       13,
+       13,
+       15
+      ],
+      10,
+      13
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       1,
+       2,
+       9
+      ],
+      3,
+      8
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      1,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all",
+     "args": [
+      [
+       3,
+       4,
+       5
+      ],
+      0,
+      9
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "one single price",
+     "args": [
+      [
+       2,
+       2,
+       2,
+       3
+      ],
+      2,
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "all too low",
+     "args": [
+      [
+       1,
+       2
+      ],
+      5,
+      9
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two positions do you need to know the answer?",
+    "Write the positions under the prices of the example. Where does the range begin, and what comes right after its end?",
+    "How can you find 'the first price above 13' with the same kind of search as 'the first price from 10'?"
+   ],
+   "followups": [
+    "How would you answer a million such questions for the same list?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "a huge range",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[range(0,2000000000),5,1999999990]",
+      "expected_py": "1999999986",
+      "sample": false
+     }
+    ]
+   },
+   "of": "first-and-last-trade",
+   "stage": "interview"
+  },
+  {
+   "id": "the-list-that-was-cut",
+   "type": "code",
+   "title": "The list that was cut",
+   "minutes": 34,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A sorted list was cut in two somewhere, and the two parts were put back together in the **wrong order**: `[1, 3, 5, 7, 9]` became `[7, 9, 1, 3, 5]`. No number appears twice.\n\nWrite `find_in_cut(numbers, target)`. Return the position of `target`, or `None` if it isn't there. Use halving, and don't go through the whole list.",
+   "examples": [
+    {
+     "input": "numbers = [7, 9, 1, 3, 5], target = 3",
+     "output": "3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "It may not be cut at all",
+    "`numbers` may be empty"
+   ],
+   "starter": "def find_in_cut(numbers: list[int], target: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_in_cut"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the second part",
+     "args": [
+      [
+       7,
+       9,
+       1,
+       3,
+       5
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args": [
+      [
+       7,
+       9,
+       1,
+       3,
+       5
+      ],
+      4
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      [],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "in the first part",
+     "args": [
+      [
+       7,
+       9,
+       1,
+       3,
+       5
+      ],
+      7
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "not cut",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      4
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "two numbers",
+     "args": [
+      [
+       2,
+       1
+      ],
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "cut near the end",
+     "args": [
+      [
+       2,
+       3,
+       4,
+       5,
+       6,
+       1
+      ],
+      1
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "cut near the start",
+     "args": [
+      [
+       6,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      6
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Look at the middle of [7, 9, 1, 3, 5]. Which of the two halves is in the right order?",
+    "For three different cuts of [1, 3, 5, 7, 9], look at the middle and mark the half that's in order. Is there always one?",
+    "In a half that's in order, you can see at once whether the target could be in it. What does that need?"
+   ],
+   "followups": [
+    "How would you find the place of the cut?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 33: Search in Rotated Sorted Array",
+     "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+    },
+    {
+     "title": "Video: Search in Rotated Sorted Array, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=U8XENwh8Oy8"
+    }
+   ],
+   "of": "price-at",
+   "stage": "interview"
+  },
+  {
+   "id": "as-far-apart-as-possible",
+   "type": "code",
+   "title": "As far apart as possible",
+   "minutes": 34,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to put `count` servers into free places along a line. If two stand close together, one fire can hit both. So the **smallest distance** between any two of them should be as large as possible.\n\nWrite `best_distance(places, count)`. `places` holds the positions of the free places. Return that largest possible smallest distance.",
+   "examples": [
+    {
+     "input": "places = [1, 2, 8, 4, 9], count = 3",
+     "output": "3",
+     "note": "At 1, 4 and 8, or at 1, 4 and 9"
+    }
+   ],
+   "constraints": [
+    "All places are different whole numbers, in any order",
+    "`count` is at least 2, and there are at least that many places",
+    "Leave `places` unchanged"
+   ],
+   "starter": "def best_distance(places: list[int], count: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_distance"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three servers",
+     "args": [
+      [
+       1,
+       2,
+       8,
+       4,
+       9
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "only two",
+     "args": [
+      [
+       5,
+       1,
+       20
+      ],
+      2
+     ],
+     "expected": 19,
+     "sample": true
+    },
+    {
+     "name": "every place is needed",
+     "args": [
+      [
+       1,
+       3,
+       4
+      ],
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "evenly spread",
+     "args": [
+      [
+       0,
+       10,
+       20,
+       30,
+       40
+      ],
+      3
+     ],
+     "expected": 20,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -10,
+       0,
+       10
+      ],
+      2
+     ],
+     "expected": 20,
+     "sample": false
+    },
+    {
+     "name": "four of six",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       8,
+       9,
+       15
+      ],
+      4
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Would a smallest distance of 4 work in the example? How do you check it?",
+    "Check the distances 1, 2, 3, 4 and 5 for the example. What do you notice about the answers?",
+    "To check a distance, where do you put the first server, and where the next one?"
+   ],
+   "followups": [
+    "Which other problem in this topic has the same pattern?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "50,000 places",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i*1000 for i in range(50000)],25000]",
+      "expected_py": "2000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "smallest-order-size",
+   "stage": "interview"
+  },
+  {
+   "id": "place-in-the-table",
+   "type": "code",
+   "title": "A certain place in a huge table",
+   "minutes": 40,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Imagine a multiplication table with `rows` rows and `columns` columns. In row 3 and column 4, there's a 12.\n\nWrite `at_place(rows, columns, place)`. If you wrote **all** the numbers of the table in one long sorted list, which number would be at `place`, counting from 1?\n\nFor small tables, you can do exactly that. In the speed trial, the table has 900 million numbers.",
+   "examples": [
+    {
+     "input": "rows = 3, columns = 3, place = 5",
+     "output": "3",
+     "note": "1, 2, 2, 3, 3, 4, 6, 6, 9"
+    }
+   ],
+   "constraints": [
+    "`place` is from 1 to `rows` times `columns`"
+   ],
+   "starter": "def at_place(rows: int, columns: int, place: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "at_place"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the fifth",
+     "args": [
+      3,
+      3,
+      5
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "the last one",
+     "args": [
+      2,
+      3,
+      6
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "the first one",
+     "args": [
+      4,
+      4,
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a single row",
+     "args": [
+      1,
+      9,
+      7
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "a single column",
+     "args": [
+      8,
+      1,
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a larger one",
+     "args": [
+      10,
+      10,
+      50
+     ],
+     "expected": 24,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In a table with 3 rows and 3 columns, how many numbers are 4 or less?",
+    "For each number from 1 to 9, write down how many numbers in the small table are at most that large. Where does the 5th place show up?",
+    "In row 3, how many numbers are at most 10? Can you work that out without going through the row?"
+   ],
+   "followups": [
+    "Why is the answer always a number that is really in the table?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 668: Kth Smallest Number in Multiplication Table",
+     "url": "https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/"
+    }
+   ],
+   "speed": {
+    "title": "30,000 rows and columns",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[30000,30000,900000000]",
+      "expected_py": "900000000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "fairest-split",
+   "stage": "interview"
+  },
+  {
+   "id": "lowest-after-the-cut",
+   "type": "code",
+   "title": "Lowest after the cut",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A sorted list was cut somewhere, and the two parts were put together in the wrong order: `[1, 3, 5, 7]` became `[5, 7, 1, 3]`. Perhaps it wasn't cut at all. No number appears twice.\n\nReturn the lowest number. Look at as few of them as you can.",
+   "examples": [
+    {
+     "input": "numbers = [5, 7, 1, 3]",
+     "output": "1",
+     "note": null
+    },
+    {
+     "input": "numbers = [1, 2, 3]",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def lowest(numbers: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lowest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "cut in the middle",
+     "args": [
+      [
+       5,
+       7,
+       1,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "not cut",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "one number",
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "two numbers",
+     "args": [
+      [
+       2,
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "cut at the end",
+     "args": [
+      [
+       2,
+       3,
+       4,
+       5,
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does the lowest number stand in the example?",
+    "Compare the middle one with the last one. What does that tell you?",
+    "May you leave out the middle one itself?"
+   ],
+   "followups": [
+    "What goes wrong if numbers can appear twice?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 153: Find Minimum in Rotated Sorted Array",
+     "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+    }
+   ],
+   "of": "price-at",
+   "stage": "interview"
+  },
+  {
+   "id": "the-nearest-prices",
+   "type": "code",
+   "title": "The nearest prices",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`prices` is sorted from low to high. Return the `count` prices that are closest to `target`, from low to high. If two are equally far away, the lower one goes first.",
+   "examples": [
+    {
+     "input": "prices = [1, 4, 6, 7, 12], count = 3, target = 7",
+     "output": "[4, 6, 7]",
+     "note": null
+    },
+    {
+     "input": "prices = [1, 3, 5], count = 1, target = 4",
+     "output": "[3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1, and not more than the number of prices"
+   ],
+   "starter": "def nearest(prices: list[int], count: int, target: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nearest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of five",
+     "args": [
+      [
+       1,
+       4,
+       6,
+       7,
+       12
+      ],
+      3,
+      7
+     ],
+     "expected": [
+      4,
+      6,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       1,
+       3,
+       5
+      ],
+      1,
+      4
+     ],
+     "expected": [
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "all",
+     "args": [
+      [
+       1,
+       2
+      ],
+      2,
+      9
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "left of all",
+     "args": [
+      [
+       5,
+       6,
+       7
+      ],
+      2,
+      0
+     ],
+     "expected": [
+      5,
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same price twice",
+     "args": [
+      [
+       1,
+       1,
+       2,
+       2
+      ],
+      3,
+      2
+     ],
+     "expected": [
+      1,
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far away is each price in the example?",
+    "Do the prices you're looking for always stand next to each other?",
+    "If you've chosen a run, how do you find out whether it should move on by one?"
+   ],
+   "followups": [
+    "How would you do it if the prices weren't sorted, and there were a billion of them?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 658: Find K Closest Elements",
+     "url": "https://leetcode.com/problems/find-k-closest-elements/"
+    }
+   ],
+   "of": "first-and-last-trade",
+   "stage": "interview"
+  },
+  {
+   "id": "the-middle-of-two-lists",
+   "type": "code",
+   "title": "The middle of two lists",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Two exchanges have each sorted their prices from low to high. If you put both lists together, which price would stand in the middle? If the number of prices is even, take the **lower** one of the two in the middle.\n\nPutting them together is fine for the tests. The famous question is how to do it by looking at only a few prices.",
+   "examples": [
+    {
+     "input": "first = [1, 5, 9], second = [2, 6]",
+     "output": "5",
+     "note": "1, 2, **5**, 6, 9."
+    },
+    {
+     "input": "first = [1, 2], second = [3, 4]",
+     "output": "2",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one price"
+   ],
+   "starter": "def middle(first: list[int], second: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "middle"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five prices",
+     "args": [
+      [
+       1,
+       5,
+       9
+      ],
+      [
+       2,
+       6
+      ]
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "an even number",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "one is empty",
+     "args": [
+      [],
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "one far above",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       10,
+       11
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "the same prices",
+     "args": [
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the whole list look like for the example?",
+    "The middle divides all the prices into a left and a right part. How many from each list belong to the left?",
+    "If you've guessed how many come from the first list, how do you see that it was too many?"
+   ],
+   "followups": [
+    "How do you find the price at any other place, not only in the middle?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 4: Median of Two Sorted Arrays",
+     "url": "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+    }
+   ],
+   "of": "fairest-split",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "the-list-that-was-cut",
+  "as-far-apart-as-possible"
+ ]
+}

@@ -1,0 +1,2804 @@
+{
+ "id": "heaps",
+ "title": "Heaps",
+ "goal": "Keep the smallest or largest item ready at all times, even while new ones arrive.",
+ "steps": [
+  {
+   "id": "watch-heaps",
+   "type": "resources",
+   "title": "Watch: what a heap is",
+   "minutes": 3,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Heaps Visually Explained",
+     "by": "ByteQuest",
+     "url": "https://www.youtube.com/watch?v=XycnarZEBvQ",
+     "section": "0:00 - 3:00",
+     "minutes": 3,
+     "optional": false,
+     "why": "How a heap is laid out, and what happens when you add something. It shows the kind with the largest item on top, and Python's has the smallest on top."
+    }
+   ]
+  },
+  {
+   "id": "always-ready",
+   "type": "lesson",
+   "title": "Always have the next one ready",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A hospital waiting room doesn't treat people in the order they arrive. The most urgent goes first, and new patients keep coming in.\n\nKeeping the whole room sorted works, but it's more than you need. You only ever ask one question: **who is next?** A **heap** is built to answer exactly that.\n\nA heap is a tree with one rule: **every parent is smaller than or equal to its children**. So the smallest item is always at the top. It says nothing about left and right, or about cousins.\n\n```\n          2\n        /   \\\n       5     3\n      / \\   /\n     9   6 8\n```\n\n### A tree inside a list\n\nThere are no node objects. The tree is stored in a plain list, one level after another: `[2, 5, 3, 9, 6, 8]`. The children of index `i` are at `2 * i + 1` and `2 * i + 2`.\n\nHere is what happens when a 1 arrives:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Adding a 1 to the heap",
+      "values": [
+       2,
+       5,
+       3,
+       9,
+       6,
+       8,
+       1
+      ],
+      "frames": [
+       {
+        "active": [
+         2,
+         6
+        ],
+        "caption": "The 1 goes in the first free spot, at index 6. Its parent is at index 2.",
+        "vars": {
+         "parent": 3,
+         "new": 1
+        },
+        "enter": [
+         6
+        ]
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "1 is smaller than 3, so they swap. The 1 is now at index 2, and its parent is at the top.",
+        "vars": {
+         "list": "[2, 5, 1, 9, 6, 8, 3]",
+         "parent": 2
+        }
+       },
+       {
+        "active": [
+         0
+        ],
+        "caption": "1 is smaller than 2, so they swap again. The 1 is on top, and the rule holds everywhere.",
+        "vars": {
+         "list": "[1, 5, 2, 9, 6, 8, 3]"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "It climbed two levels, and the other branch was never touched. A heap of a million items has about 20 levels, so adding one takes at most about 20 swaps. Taking the top off works the same way in reverse.\n\n### You don't have to build it\n\nPython has the functions ready, in `heapq`. They work on an ordinary list:\n\n```python\nimport heapq\n\nroom = [5, 9, 3]\nheapq.heapify(room)          # rearrange a list into a heap, in place\nheapq.heappush(room, 1)      # add an item\nroom[0]                      # look at the smallest: 1\nheapq.heappop(room)          # take the smallest out and return it: 1\n```\n\n| What you do | Cost for `n` items |\n|---|---|\n| Look at the smallest, `room[0]` | `O(1)` |\n| `heappush` or `heappop` | `O(log n)` |\n| `heapify` a whole list | `O(n)` |\n\nTwo warnings. Only index 0 is special: the rest of the list is **not** in sorted order. And `room[0]` on an empty heap raises an `IndexError`, as it does for any list."
+    }
+   ]
+  },
+  {
+   "id": "quiz-heaps",
+   "type": "quiz",
+   "title": "Quick check: heaps",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Which of these lists is a heap?",
+     "code": null,
+     "options": [
+      "`[1, 4, 2, 5, 3]`",
+      "`[1, 2, 3, 4, 5]`",
+      "`[2, 1, 3]`"
+     ],
+     "answer": 1,
+     "explain": "In a sorted list every parent comes before its children, so it is always a heap. In the first list, the 4 at index 1 is the parent of the 3 at index 4."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import heapq\nh = [4, 2, 3]\nheapq.heapify(h)\nprint(heapq.heappop(h), h[0])",
+     "options": [
+      "`2 3`",
+      "`2 4`",
+      "`4 2`"
+     ],
+     "answer": 0,
+     "explain": "`heappop` removes and returns the smallest. After that, the 3 is on top."
+    },
+    {
+     "id": "q3",
+     "prompt": "A heap has a million items. Roughly how many swaps does one `heappush` need, at worst?",
+     "code": null,
+     "options": [
+      "1",
+      "20",
+      "A million"
+     ],
+     "answer": 1,
+     "explain": "The new item climbs one level at a time, and a tree with a million nodes has about 20 levels."
+    },
+    {
+     "id": "q4",
+     "prompt": "You need the **largest** item in one of these heaps. What do you know about where it is?",
+     "code": null,
+     "options": [
+      "It is the last one in the list",
+      "It has no children",
+      "It is at index 1"
+     ],
+     "answer": 1,
+     "explain": "A parent is never bigger than its children, so a largest item sits at the bottom. It could be any of the ones there."
+    }
+   ]
+  },
+  {
+   "id": "cheapest-offers",
+   "type": "code",
+   "title": "The cheapest offers",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "An **offer** is a price someone is willing to sell at. You want to buy, so low prices come first.\n\nWrite `cheapest(offers, count)`. Return the `count` lowest prices, lowest first. If there are fewer than that, return them all.\n\nUse `heapq` for this one, to get used to it.",
+   "examples": [
+    {
+     "input": "offers = [105, 101, 109, 103], count = 2",
+     "output": "[101, 103]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1",
+    "`offers` may be empty",
+    "Leave `offers` unchanged"
+   ],
+   "starter": "import heapq\n\n\ndef cheapest(offers: list[int], count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of four",
+     "args": [
+      [
+       105,
+       101,
+       109,
+       103
+      ],
+      2
+     ],
+     "expected": [
+      101,
+      103
+     ],
+     "sample": true
+    },
+    {
+     "name": "fewer than you asked for",
+     "args": [
+      [
+       105,
+       101
+      ],
+      5
+     ],
+     "expected": [
+      101,
+      105
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing on offer",
+     "args": [
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "same price twice",
+     "args": [
+      [
+       7,
+       5,
+       5,
+       9
+      ],
+      3
+     ],
+     "expected": [
+      5,
+      5,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "just the best",
+     "args": [
+      [
+       8,
+       6,
+       7
+      ],
+      1
+     ],
+     "expected": [
+      6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Once the offers are in a heap, where is the lowest one?",
+    "Trace [105, 101] with a count of 5. What stops you after the second one?",
+    "`heapify` changes the list you give it. What does that mean for the caller's `offers`?"
+   ],
+   "followups": [
+    "When would sorting the list be just as good?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "biggest-first",
+   "type": "lesson",
+   "title": "Biggest first, and items with labels",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "`heapq` always puts the **smallest** on top. What if you want the biggest?\n\n### Flip the sign\n\nIf `9` is bigger than `4`, then `-9` is smaller than `-4`. So store every number with its sign flipped, and flip it back on the way out.\n\nA lift will only take one bag at a time, heaviest first:\n\n```python\nbags = []\nfor weight in [12, 30, 7]:\n    heapq.heappush(bags, -weight)\n\n-heapq.heappop(bags)      # 30\n```\n\nNewer versions of Python have ready-made functions for this, such as `heappop_max`, from 3.14 on. Flipping the sign works in every version.\n\n### Attach a label\n\nTo know **what** is on top and not only its number, store tuples. They are compared by the first item, then by the second if the first ones are equal:\n\n```python\npatients = []\nheapq.heappush(patients, (2, \"sprained wrist\"))\nheapq.heappush(patients, (1, \"chest pain\"))\nheapq.heappush(patients, (2, \"deep cut\"))\n\nheapq.heappop(patients)      # (1, 'chest pain')\nheapq.heappop(patients)      # (2, 'deep cut')\n```\n\nThe deep cut came out before the sprained wrist because \"d\" comes before \"s\", which is a silly reason. The wrist was there first. To make a tie go to whoever came first, put an arrival number in the middle: `(2, 1, \"sprained wrist\")` and `(2, 3, \"deep cut\")`.\n\nIt also saves you from an error. If the first items tie and the second ones can't be compared, as with two dictionaries, Python stops with a `TypeError`. An arrival number is never equal to another, so Python never looks past it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-biggest",
+   "type": "quiz",
+   "title": "Quick check: signs and labels",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "import heapq\nh = [-3, -8, -5]\nheapq.heapify(h)\nprint(heapq.heappop(h))",
+     "options": [
+      "`3`",
+      "`8`",
+      "`-8`"
+     ],
+     "answer": 2,
+     "explain": "The flipped numbers are -3, -8 and -5, and the smallest is -8. You would need one more minus sign to get back to 8."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import heapq\nh = [(1, 'b'), (0, 'z'), (1, 'a')]\nheapq.heapify(h)\nprint(h[0])",
+     "options": [
+      "`(1, 'b')`",
+      "`(1, 'a')`",
+      "`(0, 'z')`"
+     ],
+     "answer": 2,
+     "explain": "The first item decides. Letters only matter when the numbers are equal."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the most urgent first, and ties in order of arrival. What do you store?",
+     "code": null,
+     "options": [
+      "`(arrival, urgency, name)`",
+      "`(urgency, arrival, name)`",
+      "`(name, urgency, arrival)`"
+     ],
+     "answer": 1,
+     "explain": "Urgency is compared first, and arrival only breaks ties."
+    }
+   ]
+  },
+  {
+   "id": "best-bid",
+   "type": "code",
+   "title": "Best bid, always ready",
+   "minutes": 12,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **bid** is a price someone is willing to buy at. If you're selling, the best bid is the highest one. Bids arrive all day, and the desk sells to the best one each time.\n\nWrite a class `BestBid`:\n\n- `add(price)` stores a bid.\n- `best()` returns the highest bid without removing it, or `None` if there are none.\n- `take()` removes the highest bid and returns it, or returns `None` if there are none.",
+   "examples": [
+    {
+     "input": "add(100), add(104), add(102), best(), take(), best()",
+     "output": "None, None, None, 104, 104, 102",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices are whole numbers above 0",
+    "The same price can be added more than once"
+   ],
+   "starter": "import heapq\n\n\nclass BestBid:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, price: int) -> None:\n        raise NotImplementedError\n\n    def best(self) -> int | None:\n        raise NotImplementedError\n\n    def take(self) -> int | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "BestBid"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        100
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        104
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        102
+       ],
+       null
+      ],
+      [
+       "best",
+       [],
+       104
+      ],
+      [
+       "take",
+       [],
+       104
+      ],
+      [
+       "best",
+       [],
+       102
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no bids",
+     "init": [],
+     "calls": [
+      [
+       "best",
+       [],
+       null
+      ],
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same bid twice",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       5
+      ],
+      [
+       "take",
+       [],
+       5
+      ],
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a better one arrives later",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        10
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       10
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        12
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       12
+      ],
+      [
+       "best",
+       [],
+       7
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "looking does not remove",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "best",
+       [],
+       3
+      ],
+      [
+       "best",
+       [],
+       3
+      ],
+      [
+       "take",
+       [],
+       3
+      ],
+      [
+       "best",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You add 100, 104 and 102. Which one should be on top, and which one would `heapq` put on top?",
+    "Trace add(5), take(), take(). What is in your list each time?",
+    "The number you store and the number you give back don't have to be the same. Where do you change one into the other?"
+   ],
+   "followups": [
+    "What if a buyer cancels a bid that is not on top?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "50,000 bids in, then 50,000 out",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "lowest first",
+      "init": [],
+      "calls_py": "[['add', [i], None] for i in range(1, 50001)] + [['take', [], i] for i in range(50000, 0, -1)]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "cancel-the-biggest",
+   "type": "code",
+   "title": "Cancel out the two biggest",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two teams at a firm have large orders in opposite directions. Before going to the market, they cancel against each other.\n\nEach round, take the **two largest** orders. If they are the same size, both disappear. If not, the smaller one disappears and the larger one shrinks by that amount and goes back in. Repeat until there is one order left, or none.\n\nWrite `left_over(orders)`. Return the size of the last order, or `0` if nothing is left.",
+   "examples": [
+    {
+     "input": "orders = [7, 2, 5]",
+     "output": "0",
+     "note": "7 and 5 leave 2. Then 2 and 2 cancel."
+    },
+    {
+     "input": "orders = [9, 4, 3]",
+     "output": "2",
+     "note": "9 and 4 leave 5. Then 5 and 3 leave 2."
+    }
+   ],
+   "constraints": [
+    "Sizes are whole numbers above 0",
+    "`orders` may be empty",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "import heapq\n\n\ndef left_over(orders: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "left_over"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "all cancelled",
+     "args": [
+      [
+       7,
+       2,
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "some left",
+     "args": [
+      [
+       9,
+       4,
+       3
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args": [
+      [
+       6
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "no orders",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "equal pair",
+     "args": [
+      [
+       4,
+       4
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three the same",
+     "args": [
+      [
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       10,
+       8,
+       6,
+       1
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the second example, which two orders are the largest after the first round?",
+    "Trace [4, 4, 4]. What goes back in after the first round?",
+    "Each round needs the two largest, and may add a new one. What could hold the orders so that finding them is quick every time?"
+   ],
+   "followups": [
+    "How many rounds can there be, at most, for 1,000 orders?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1046: Last Stone Weight",
+     "url": "https://leetcode.com/problems/last-stone-weight/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "keep-a-few",
+   "type": "lesson",
+   "title": "Keep only a few of them",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A radio station wants the three **shortest** songs out of a million. The whole list could be sorted, but nobody cares about the order of the other 999,997.\n\nThink of a shelf with room for three. Songs come in one at a time. What do you need to know to decide whether a new one deserves a place?\n\nOnly one thing: the **longest** song on the shelf. That is the one at risk. If the new song is shorter, it takes that place. If not, forget the new song."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Song lengths in seconds. Keep the three shortest.",
+      "values": [
+       210,
+       185,
+       240,
+       200,
+       260,
+       150
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The first three fill the shelf. The one at risk is 240.",
+        "vars": {
+         "shelf": [
+          210,
+          185,
+          240
+         ],
+         "at risk": 240
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         3
+        ],
+        "caption": "200 is shorter than 240, so 240 goes. Now 210 is at risk.",
+        "vars": {
+         "shelf": [
+          210,
+          185,
+          200
+         ],
+         "at risk": 210
+        },
+        "enter": [
+         3
+        ],
+        "leave": [
+         2
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         3
+        ],
+        "caption": "260 is longer than 210. Forget it.",
+        "vars": {
+         "shelf": [
+          210,
+          185,
+          200
+         ],
+         "at risk": 210
+        }
+       },
+       {
+        "active": [
+         1,
+         3,
+         5
+        ],
+        "caption": "150 is shorter than 210, so 210 goes. The shelf holds the answer.",
+        "vars": {
+         "shelf": [
+          185,
+          200,
+          150
+         ],
+         "at risk": 200
+        },
+        "enter": [
+         5
+        ],
+        "leave": [
+         0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "The part that surprises people: you want the shortest songs, but you keep the **longest** of them within reach, because that is the one you may have to throw out.\n\nThe shelf never holds more than three songs. So you can do this with a list that is far too big for memory, or with songs that are still arriving. For `n` items and a shelf of `k`, it costs `O(n log k)`.\n\n`heapq.heappushpop(heap, item)` adds an item and removes the smallest in one step, which suits a full shelf."
+    }
+   ]
+  },
+  {
+   "id": "quiz-keep-a-few",
+   "type": "quiz",
+   "title": "Quick check: a full shelf",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The shelf holds the three shortest songs so far: 185, 200 and 210. A song of 205 arrives. What happens?",
+     "code": null,
+     "options": [
+      "It replaces 185",
+      "It replaces 210",
+      "It is forgotten"
+     ],
+     "answer": 1,
+     "explain": "205 is shorter than 210, the one at risk."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import heapq\nh = [5, 9]\nprint(heapq.heappushpop(h, 4), h)",
+     "options": [
+      "`3 [5, 9]`",
+      "`4 [5, 9]`",
+      "`5 [4, 9]`"
+     ],
+     "answer": 1,
+     "explain": "The 4 goes in and comes straight back out, because it is the smallest of the three."
+    },
+    {
+     "id": "q3",
+     "prompt": "You keep the 10 shortest of a billion songs this way. How many are in memory at once?",
+     "code": null,
+     "options": [
+      "About 10",
+      "About 30",
+      "A billion"
+     ],
+     "answer": 0,
+     "explain": "The shelf, plus the one that has just arrived."
+    }
+   ]
+  },
+  {
+   "id": "five-biggest-trades",
+   "type": "code",
+   "title": "The biggest trades of the day",
+   "minutes": 18,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "At the end of the day, the desk looks at its largest trades.\n\nWrite `biggest_trades(sizes, count)`. Return the `count` largest sizes, biggest first. If there are fewer than that, return them all.\n\nTry it without sorting the whole list.",
+   "examples": [
+    {
+     "input": "sizes = [300, 50, 900, 120, 700], count = 3",
+     "output": "[900, 700, 300]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1",
+    "`sizes` may be empty",
+    "Leave `sizes` unchanged"
+   ],
+   "starter": "import heapq\n\n\ndef biggest_trades(sizes: list[int], count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "biggest_trades"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of five",
+     "args": [
+      [
+       300,
+       50,
+       900,
+       120,
+       700
+      ],
+      3
+     ],
+     "expected": [
+      900,
+      700,
+      300
+     ],
+     "sample": true
+    },
+    {
+     "name": "fewer than you asked for",
+     "args": [
+      [
+       10,
+       20
+      ],
+      5
+     ],
+     "expected": [
+      20,
+      10
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same size twice",
+     "args": [
+      [
+       5,
+       8,
+       8,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      8,
+      8,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "just the biggest",
+     "args": [
+      [
+       4,
+       9,
+       2
+      ],
+      1
+     ],
+     "expected": [
+      9
+     ],
+     "sample": false
+    },
+    {
+     "name": "already in order",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      2
+     ],
+     "expected": [
+      6,
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You have kept 900, 700 and 300 so far. A trade of 400 arrives. Which one goes?",
+    "Trace [5, 8, 1] with a count of 2, and write down what you are keeping after each trade.",
+    "Which of the trades you are keeping do you need to find quickly? And what order does the final answer need?"
+   ],
+   "followups": [
+    "What is the cost when `count` is 5 and there are a billion trades? And when `count` is half of them?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 215: Kth Largest Element in an Array",
+     "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+    },
+    {
+     "title": "Python docs: heapq, which has functions for this too",
+     "url": "https://docs.python.org/3/library/heapq.html"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "200,000 trades, the biggest 5,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(200000)), 5000]",
+      "expected_py": "list(range(199999, 194999, -1))",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "merge-many-venues",
+   "type": "code",
+   "title": "One tape from many venues",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A stock trades on many exchanges, or **venues**, at once. Each venue sends its trade times in order. You want one list with every trade in order.\n\nWrite `merge_venues(tapes)`. `tapes` is a list of lists, and each inner list is already sorted. Return one sorted list.\n\nMake use of the fact that each tape is already in order.",
+   "examples": [
+    {
+     "input": "tapes = [[1, 5, 9], [2, 3], [4]]",
+     "output": "[1, 2, 3, 4, 5, 9]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`tapes` may be empty, and so may any tape in it",
+    "Two venues can trade at the same time",
+    "Leave `tapes` unchanged"
+   ],
+   "starter": "import heapq\n\n\ndef merge_venues(tapes: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge_venues"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three venues",
+     "args": [
+      [
+       [
+        1,
+        5,
+        9
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9
+     ],
+     "sample": true
+    },
+    {
+     "name": "one tape is empty",
+     "args": [
+      [
+       [
+        2,
+        4
+       ],
+       [],
+       [
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no tapes",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all empty",
+     "args": [
+      [
+       [],
+       []
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "same times",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      2,
+      2,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "args": [
+      [
+       [
+        7,
+        8
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      8
+     ],
+     "sample": false
+    },
+    {
+     "name": "only one venue",
+     "args": [
+      [
+       [
+        3,
+        6,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      3,
+      6,
+      6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At the very start, which trades could possibly be first?",
+    "Trace [[2, 4], [1]]. After you take the 1, which trades could be next?",
+    "Once you take a trade, only one new trade can become a candidate. How do you know which tape it comes from?"
+   ],
+   "followups": [
+    "Would your code work if the tapes were still arriving?",
+    "What is the cost for 10 venues with a million trades each?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 23: Merge k Sorted Lists",
+     "url": "https://leetcode.com/problems/merge-k-sorted-lists/"
+    },
+    {
+     "title": "Video: Merge K Sorted Lists, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=q5a5OiGbT6Q"
+    },
+    {
+     "title": "Python docs: heapq, which has a function for this too",
+     "url": "https://docs.python.org/3/library/heapq.html"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "3,000 venues with 40 trades each",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[list(range(v, 120000, 3000)) for v in range(3000)]]",
+      "expected_py": "list(range(120000))",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "two-sides",
+   "type": "lesson",
+   "title": "Split a pile in two",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Two heaps can work together when you care about a **dividing line** in the middle of your data.\n\nA school has a scholarship for the top quarter of its students, and new results keep arriving. For each new result you need to know the **cut-off**: the lowest mark that still gets in.\n\nKeep the students in two groups:\n\n- **In**: the best quarter. You need its *lowest* mark, so its smallest is on top.\n- **Out**: everyone else. You need its *highest* mark, so its biggest is on top."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Eight marks so far. The top quarter is two students.",
+      "values": [
+       52,
+       60,
+       64,
+       70,
+       71,
+       75,
+       81,
+       90
+      ],
+      "frames": [
+       {
+        "active": [
+         6,
+         7
+        ],
+        "caption": "Two are in. The lowest of them, 81, is the cut-off. The best of the rest is 75.",
+        "vars": {
+         "lowest in": 81,
+         "highest out": 75
+        }
+       },
+       {
+        "active": [
+         6,
+         7
+        ],
+        "caption": "A mark of 85 arrives. It beats the cut-off, so it goes in, and that makes three.",
+        "vars": {
+         "in": [
+          81,
+          85,
+          90
+         ],
+         "highest out": 75
+        }
+       },
+       {
+        "active": [
+         7
+        ],
+        "caption": "There is only room for two. The lowest one in, 81, moves across.",
+        "vars": {
+         "in": [
+          85,
+          90
+         ],
+         "highest out": 81
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Nothing far from the line was touched. Only the two tops ever move, and each move costs `O(log n)`.\n\nTwo rules keep it honest, and you should check both after every new item:\n\n1. Everything on one side is at least as big as everything on the other.\n2. Each side has the right **number** of items.\n\nA new item can break either rule. Decide which side it belongs on first, then fix the sizes by moving one top across if you need to."
+    }
+   ]
+  },
+  {
+   "id": "quiz-two-sides",
+   "type": "quiz",
+   "title": "Quick check: two groups",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "In is `[85, 90]` and the highest mark out is 81. A mark of 60 arrives. Where does it go?",
+     "code": null,
+     "options": [
+      "In",
+      "Out",
+      "It depends on the sizes"
+     ],
+     "answer": 1,
+     "explain": "It is below everything that is in."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why does the \"out\" group need its **biggest** mark on top?",
+     "code": null,
+     "options": [
+      "It is the next to go in if a place opens up",
+      "It is the easiest to store",
+      "So that both groups are sorted"
+     ],
+     "answer": 0,
+     "explain": "If the \"in\" group grows, the best of the rest moves across."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print((6 + 7) / 2)",
+     "options": [
+      "`6`",
+      "`6.5`",
+      "`7`"
+     ],
+     "answer": 1,
+     "explain": "`/` always gives a float, and 13 / 2 is 6.5."
+    }
+   ]
+  },
+  {
+   "id": "running-median",
+   "type": "code",
+   "title": "Running median price",
+   "minutes": 45,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "The **median** is the middle value once the prices are in order. With an even number of prices, it's halfway between the two in the middle. Desks like it because one crazy price barely moves it, while an average can jump.\n\nWrite a class `RunningMedian` with a method `add(price)` that stores the price and returns the median of every price so far, as a float.",
+   "examples": [
+    {
+     "input": "add(5), add(100), add(6)",
+     "output": "5.0, 52.5, 6.0",
+     "note": "After three prices, the order is 5, 6, 100."
+    }
+   ],
+   "constraints": [
+    "Prices are whole numbers"
+   ],
+   "starter": "import heapq\n\n\nclass RunningMedian:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, price: int) -> float:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "RunningMedian"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        5
+       ],
+       5.0
+      ],
+      [
+       "add",
+       [
+        100
+       ],
+       52.5
+      ],
+      [
+       "add",
+       [
+        6
+       ],
+       6.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "rising",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1
+       ],
+       1.0
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       1.5
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       2.0
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       2.5
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       3.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "falling",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        5
+       ],
+       5.0
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       4.5
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       4.0
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       3.5
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       3.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        7
+       ],
+       7.0
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       7.0
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       7.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        -4
+       ],
+       -4.0
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       -1.0
+      ],
+      [
+       "add",
+       [
+        -10
+       ],
+       -4.0
+      ],
+      [
+       "add",
+       [
+        8
+       ],
+       -1.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "jumping about",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        10
+       ],
+       10.0
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       5.5
+      ],
+      [
+       "add",
+       [
+        9
+       ],
+       9.0
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       5.5
+      ],
+      [
+       "add",
+       [
+        8
+       ],
+       8.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The prices so far are 5, 6 and 100. Which one or two do you need for the median, before and after adding a 7?",
+    "Trace adding 1, 2 and 3. Which prices are below the middle after each one, and which are above?",
+    "The middle only ever moves by one place. Which prices do you need within reach to move it?"
+   ],
+   "followups": [
+    "What would you change to keep the median of only the last 100 prices? What makes that harder?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 295: Find Median from Data Stream",
+     "url": "https://leetcode.com/problems/find-median-from-data-stream/"
+    },
+    {
+     "title": "Video: Find Median from Data Stream, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=itmhHWaHupI"
+    }
+   ],
+   "speed": {
+    "title": "100,000 prices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "always rising",
+      "init": [],
+      "calls_py": "[['add', [i], i / 2] for i in range(100000)]",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-next-best-offer",
+   "type": "code",
+   "title": "Not the best one, but the third",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "An **offer** is a price someone is willing to sell at. Your colleague buys the cheapest offers before you get your turn.\n\nWrite `price_left_for_you(offers, before)`. `before` is the number of shares that are bought before you, one from each of the cheapest offers. Return the price of the cheapest offer that's left, or `None` if there's none.\n\nUse a heap for this one.",
+   "examples": [
+    {
+     "input": "offers = [105, 101, 109, 103], before = 2",
+     "output": "105",
+     "note": "101 and 103 are gone."
+    }
+   ],
+   "constraints": [
+    "`before` is 0 or more",
+    "`offers` may be empty, and can hold the same price several times",
+    "Leave `offers` unchanged"
+   ],
+   "starter": "import heapq\n\n\ndef price_left_for_you(offers: list[int], before: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "price_left_for_you"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are gone",
+     "args": [
+      [
+       105,
+       101,
+       109,
+       103
+      ],
+      2
+     ],
+     "expected": 105,
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nobody before you",
+     "args": [
+      [
+       9,
+       4,
+       7
+      ],
+      0
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "no offers",
+     "args": [
+      [],
+      0
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "equal prices",
+     "args": [
+      [
+       3,
+       3,
+       3,
+       8
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After the two cheapest are gone, what is on top?",
+    "Go through the example, one purchase at a time.",
+    "When do you have to stop, even though not everybody has had their turn?"
+   ],
+   "followups": [
+    "When would sorting be just as good?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "cheapest-offers",
+   "stage": "interview"
+  },
+  {
+   "id": "the-most-urgent-first",
+   "type": "code",
+   "title": "The most urgent first",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Problems come in all day, and the most urgent one is handled first. If two are equally urgent, the one that came **first** is handled first.\n\nWrite a class `HelpDesk`, made without arguments.\n\n- `add(urgency, name)` stores a problem. 1 is the most urgent. It returns nothing.\n- `next()` removes the problem that should be handled now and returns its name, or `None` if there's none.",
+   "examples": [
+    {
+     "input": "add(2, \"slow\")\nadd(1, \"down\")\nadd(2, \"a typo\")\nnext()\nnext()",
+     "output": "None, None, None, 'down', 'slow'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The same name can come in several times"
+   ],
+   "starter": "import heapq\n\n\nclass HelpDesk:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, urgency: int, name: str) -> None:\n        raise NotImplementedError\n\n    def next(self) -> str | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "HelpDesk"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a tie",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        2,
+        "slow"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        1,
+        "down"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2,
+        "a typo"
+       ],
+       null
+      ],
+      [
+       "next",
+       [],
+       "down"
+      ],
+      [
+       "next",
+       [],
+       "slow"
+      ],
+      [
+       "next",
+       [],
+       "a typo"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "init": [],
+     "calls": [
+      [
+       "next",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an urgent one comes later",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        3,
+        "x"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2,
+        "y"
+       ],
+       null
+      ],
+      [
+       "next",
+       [],
+       "y"
+      ],
+      [
+       "add",
+       [
+        1,
+        "z"
+       ],
+       null
+      ],
+      [
+       "next",
+       [],
+       "z"
+      ],
+      [
+       "next",
+       [],
+       "x"
+      ],
+      [
+       "next",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        "c"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        1,
+        "a"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        1,
+        "b"
+       ],
+       null
+      ],
+      [
+       "next",
+       [],
+       "c"
+      ],
+      [
+       "next",
+       [],
+       "a"
+      ],
+      [
+       "next",
+       [],
+       "b"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you stored only the urgency and the name, which of 'slow' and 'a typo' would come out first?",
+    "For each problem in the example, write down everything that decides when it's its turn.",
+    "Tuples are compared from left to right. What has to come second, so that a tie goes to whoever was first?"
+   ],
+   "followups": [
+    "How would you make a problem more urgent the longer it waits?"
+   ],
+   "related": [],
+   "of": "best-bid",
+   "stage": "interview"
+  },
+  {
+   "id": "put-the-files-together",
+   "type": "code",
+   "title": "Put the files together",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have several files, and you want a single one. Joining two files takes as many seconds as **both sizes together**, and you get one file with that size. You can only join two at a time.\n\nWrite `join_time(sizes)`. Return the smallest total number of seconds until there's only one file.",
+   "examples": [
+    {
+     "input": "sizes = [8, 4, 6, 12]",
+     "output": "58",
+     "note": "4 + 6 = 10, then 8 + 10 = 18, then 12 + 18 = 30"
+    }
+   ],
+   "constraints": [
+    "Sizes are whole numbers above 0",
+    "With one file or none, the answer is 0",
+    "Leave `sizes` unchanged"
+   ],
+   "starter": "import heapq\n\n\ndef join_time(sizes: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "join_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four files",
+     "args": [
+      [
+       8,
+       4,
+       6,
+       12
+      ]
+     ],
+     "expected": 58,
+     "sample": true
+    },
+    {
+     "name": "one file",
+     "args": [
+      [
+       9
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no files",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two files",
+     "args": [
+      [
+       3,
+       5
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "the joined one is not always next",
+     "args": [
+      [
+       1,
+       1,
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": 36,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "A file that's joined early counts again and again. Which ones should be joined early?",
+    "Go through [1, 1, 5, 5, 5], and write down the sizes after each step.",
+    "After a step, there's a new size. Where does it belong among the others?"
+   ],
+   "followups": [
+    "Why is this a greedy rule, and why is it safe?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1167: Minimum Cost to Connect Sticks",
+     "url": "https://leetcode.com/problems/minimum-cost-to-connect-sticks/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "cancel-the-biggest",
+   "stage": "interview"
+  },
+  {
+   "id": "the-place-so-far",
+   "type": "code",
+   "title": "The third-largest so far",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Trades come in one by one, and after each one the screen shows the `place`-th largest size **so far**.\n\nWrite `place_so_far(sizes, place)`. Return a list with one entry for every trade. As long as there have been fewer than `place` trades, the entry is `None`.",
+   "examples": [
+    {
+     "input": "sizes = [5, 9, 2, 7], place = 2",
+     "output": "[None, 5, 5, 7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`place` is at least 1",
+    "Equal sizes count separately: in [9, 9], the second-largest is 9"
+   ],
+   "starter": "import heapq\n\n\ndef place_so_far(sizes: list[int], place: int) -> list[int | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "place_so_far"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second-largest",
+     "args": [
+      [
+       5,
+       9,
+       2,
+       7
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      5,
+      5,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "never enough",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the largest",
+     "args": [
+      [
+       3,
+       1,
+       4,
+       1,
+       5
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      3,
+      4,
+      4,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "equal sizes",
+     "args": [
+      [
+       9,
+       9,
+       9
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      9,
+      9
+     ],
+     "sample": false
+    },
+    {
+     "name": "it only falls",
+     "args": [
+      [
+       9,
+       8,
+       7,
+       6
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      7,
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When the 2 comes in, does the screen change? How do you know?",
+    "Go through the example, and write down only those sizes that can still matter.",
+    "If a size isn't among the `place` largest now, can it get there again later?"
+   ],
+   "followups": [
+    "How much memory does this need for a billion trades?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 703: Kth Largest Element in a Stream",
+     "url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
+    },
+    {
+     "title": "Video: Kth Largest Element in a Stream, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=hOjcdrqMoQ8"
+    }
+   ],
+   "speed": {
+    "title": "60,000 trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(60000)),20000]",
+      "expected_py": "[None]*19999+list(range(40001))",
+      "sample": false
+     }
+    ]
+   },
+   "of": "five-biggest-trades",
+   "stage": "interview"
+  },
+  {
+   "id": "the-cheapest-combinations",
+   "type": "code",
+   "title": "The cheapest combinations",
+   "minutes": 34,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You need one share of each of two stocks. `first` holds the offers for one of them and `second` those for the other, both sorted from low to high.\n\nWrite `cheapest_totals(first, second, count)`. Every offer in `first` can be combined with every offer in `second`. Return the `count` lowest totals, from low to high. If there are fewer combinations, return them all.",
+   "examples": [
+    {
+     "input": "first = [1, 7, 11], second = [2, 4, 6], count = 4",
+     "output": "[3, 5, 7, 9]",
+     "note": "1 + 2, 1 + 4, 1 + 6, 7 + 2"
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1",
+    "Both lists may be empty"
+   ],
+   "starter": "import heapq\n\n\ndef cheapest_totals(first: list[int], second: list[int], count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest_totals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four of nine",
+     "args": [
+      [
+       1,
+       7,
+       11
+      ],
+      [
+       2,
+       4,
+       6
+      ],
+      4
+     ],
+     "expected": [
+      3,
+      5,
+      7,
+      9
+     ],
+     "sample": true
+    },
+    {
+     "name": "one list is empty",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "fewer than asked",
+     "args": [
+      [
+       1
+      ],
+      [
+       1,
+       5
+      ],
+      9
+     ],
+     "expected": [
+      2,
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "equal offers",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      2,
+      2,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "back and forth",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       10
+      ],
+      4
+     ],
+     "expected": [
+      2,
+      3,
+      11,
+      12
+     ],
+     "sample": false
+    },
+    {
+     "name": "mixed",
+     "args": [
+      [
+       0,
+       5,
+       6
+      ],
+      [
+       0,
+       1,
+       9
+      ],
+      6
+     ],
+     "expected": [
+      0,
+      1,
+      5,
+      6,
+      6,
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which combination is the cheapest for sure? Which two could come second?",
+    "Write the totals of the example in a table, with `first` down the side and `second` along the top. Each row is in order.",
+    "You know a problem with several lists that are each in order. What plays the part of the lists here?"
+   ],
+   "followups": [
+    "How would you return the offers and not only the totals?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 373: Find K Pairs with Smallest Sums",
+     "url": "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
+    }
+   ],
+   "speed": {
+    "title": "25 million combinations",
+    "time_limit_s": 0.5,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(0, 20_000_000, 4_000)), list(range(5_000)), 2_000]",
+      "expected_py": "list(range(2_000))",
+      "sample": false
+     }
+    ]
+   },
+   "of": "merge-many-venues",
+   "stage": "interview"
+  },
+  {
+   "id": "a-pause-for-each-stock",
+   "type": "code",
+   "title": "A pause for every stock",
+   "minutes": 42,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You send one order per minute. If you trade the **same stock** again too soon, others notice you. So between two orders in the same stock, there must be at least `pause` other minutes. In a minute, you can also do nothing.\n\nWrite `minutes_needed(orders, pause)`. `orders` is a list of tickers, and you can send them in any order. Return the smallest number of minutes until all of them have been sent.",
+   "examples": [
+    {
+     "input": "orders = ['A', 'A', 'A', 'B', 'B', 'C'], pause = 2",
+     "output": "7",
+     "note": "A B C A B - A"
+    }
+   ],
+   "constraints": [
+    "`pause` is 0 or more",
+    "`orders` may be empty"
+   ],
+   "starter": "import heapq\n\n\ndef minutes_needed(orders: list[str], pause: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "minutes_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one empty minute",
+     "args": [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "C"
+      ],
+      2
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "no pause needed",
+     "args": [
+      [
+       "A",
+       "A",
+       "B"
+      ],
+      0
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only one stock",
+     "args": [
+      [
+       "A",
+       "A",
+       "A"
+      ],
+      2
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "enough others",
+     "args": [
+      [
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C"
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "two that come up often",
+     "args": [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      2
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "many different ones",
+     "args": [
+      [
+       "A",
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      1
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stock would you begin with, and why?",
+    "Go through the example minute by minute. Write down which stocks may be sent, and how many orders each one still has.",
+    "A stock that has just been sent has to wait until a certain minute, and then it's available again. Which two collections does that make?"
+   ],
+   "followups": [
+    "Can you also work out the answer without going through the minutes?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 621: Task Scheduler",
+     "url": "https://leetcode.com/problems/task-scheduler/"
+    },
+    {
+     "title": "Video: Task Scheduler, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=s8p8ukTyA2I"
+    }
+   ],
+   "of": "running-median",
+   "stage": "interview"
+  },
+  {
+   "id": "one-from-each-list",
+   "type": "code",
+   "title": "One from each list",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Several exchanges have each sorted the times of their trades. You're looking for the moment when all of them were busy at nearly the same time.\n\nFind the shortest range `[from, to]` that contains at least one number of **every** list, with both ends included. If several are equally short, take the one that begins first.",
+   "examples": [
+    {
+     "input": "lists = [[4, 10, 15, 24], [0, 9, 12, 20], [5, 18, 22, 30]]",
+     "output": "[20, 24]",
+     "note": "24, 20 and 22 are within 20 to 24."
+    },
+    {
+     "input": "lists = [[3, 8]]",
+     "output": "[3, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one list, and none is empty"
+   ],
+   "starter": "def smallest_range(lists: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "smallest_range"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three lists",
+     "args": [
+      [
+       [
+        4,
+        10,
+        15,
+        24
+       ],
+       [
+        0,
+        9,
+        12,
+        20
+       ],
+       [
+        5,
+        18,
+        22,
+        30
+       ]
+      ]
+     ],
+     "expected": [
+      20,
+      24
+     ],
+     "sample": true
+    },
+    {
+     "name": "one list",
+     "args": [
+      [
+       [
+        3,
+        8
+       ]
+      ]
+     ],
+     "expected": [
+      3,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same number everywhere",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        5,
+        9
+       ],
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "two ranges",
+     "args": [
+      [
+       [
+        1,
+        10
+       ],
+       [
+        3,
+        12
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is far away",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        100
+       ]
+      ]
+     ],
+     "expected": [
+      3,
+      100
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Take the first number of each list. Which range do you need for them?",
+    "You want a shorter range. Which of the numbers has to move?",
+    "When can't you go on?"
+   ],
+   "followups": [
+    "Could a window over all the numbers do it as well?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 632: Smallest Range Covering Elements from K Lists",
+     "url": "https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/"
+    }
+   ],
+   "of": "merge-many-venues",
+   "stage": "interview"
+  },
+  {
+   "id": "grow-your-capital",
+   "type": "code",
+   "title": "Grow your capital",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You begin with some `capital`. Each deal is `[needs, profit]`: you can only make it if you've at least `needs` dollars. You don't spend them, you only have to own them. Afterwards, your capital has grown by `profit`.\n\nYou can make at most `most` deals, one after the other, and each only once. Return the highest capital that you can end up with.",
+   "examples": [
+    {
+     "input": "capital = 0, deals = [[0, 1], [1, 2], [1, 3]], most = 2",
+     "output": "4",
+     "note": "First only the one with a profit of 1 is possible. After that, you can afford the one with 3."
+    },
+    {
+     "input": "capital = 1, deals = [[5, 9]], most = 3",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def grow(capital: int, deals: list[list[int]], most: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "grow"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      0,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "too poor",
+     "args": [
+      1,
+      [
+       [
+        5,
+        9
+       ]
+      ],
+      3
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no deals",
+     "args": [
+      7,
+      [],
+      2
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "step by step",
+     "args": [
+      1,
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        8,
+        8
+       ]
+      ],
+      4
+     ],
+     "expected": 16,
+     "sample": false
+    },
+    {
+     "name": "none allowed",
+     "args": [
+      5,
+      [
+       [
+        0,
+        9
+       ]
+      ],
+      0
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a small one first",
+     "args": [
+      0,
+      [
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        9
+       ]
+      ],
+      2
+     ],
+     "expected": 11,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which deals do you make in the example, and in which order?",
+    "If you can afford several deals, which one's best? Can it be wrong?",
+    "What changes when your capital grows?"
+   ],
+   "followups": [
+    "What if the money was really spent, and only came back later?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 502: IPO",
+     "url": "https://leetcode.com/problems/ipo/"
+    }
+   ],
+   "speed": {
+    "title": "Many deals",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[0, [[i, i % 5 + 1] for i in range(20_000)], 4_000]",
+      "expected": 19992,
+      "sample": false
+     }
+    ]
+   },
+   "of": "best-bid",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "the-place-so-far",
+  "the-cheapest-combinations"
+ ]
+}

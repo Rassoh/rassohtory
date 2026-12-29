@@ -1,0 +1,870 @@
+{
+ "id": "when-data-is-broken",
+ "title": "When the data is broken",
+ "goal": "Expect bad input, decide what happens to it, and never hide a real mistake.",
+ "proof": [
+  "your-own-error",
+  "try-again"
+ ],
+ "steps": [
+  {
+   "id": "watch-errors",
+   "type": "resources",
+   "title": "Watch or skip: try and except",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Using Try/Except Blocks for Error Handling",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=NIWwJbo-9_8",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "try, except, else and finally, and raising an error yourself."
+    },
+    {
+     "kind": "docs",
+     "title": "Errors and Exceptions",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/errors.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Every form there is, with short examples."
+    }
+   ]
+  },
+  {
+   "id": "expect-trouble",
+   "type": "lesson",
+   "title": "Expect trouble, and say what you expect",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "When Python can't go on, it **raises** an error, and the program stops. If you know what might go wrong, you can **catch** the error and go on.\n\n```python\ndef seats(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n```\n\n`int(\"four\")` raises a `ValueError`. The function jumps to the `except` and returns 0.\n\n### Catch only what you expect\n\nAn `except:` without a name catches everything, also your own typing mistakes. Then the program carries on with wrong results, and nobody notices. Name the error, and put as little as possible inside the `try`.\n\n| Error | For example |\n|---|---|\n| `ValueError` | `int(\"four\")`: the right type, but a value that makes no sense |\n| `TypeError` | `\"3\" + 4`: the wrong type |\n| `KeyError`, `IndexError` | something that isn't in the dictionary or the list |\n| `ZeroDivisionError` | `5 / 0` |\n\nYou can catch several at once: `except (KeyError, IndexError):`\n\n### Raise your own\n\nIf somebody hands your function nonsense, don't guess. Say so, loudly and early:\n\n```python\ndef book(seats):\n    if seats < 1:\n        raise ValueError(f\"seats must be 1 or more, not {seats}\")\n```\n\nYou can even make your own kind of error. It only takes two lines, and others can then catch exactly that one:\n\n```python\nclass SoldOut(Exception):\n    pass\n```\n\n### Whose job is it?\n\nA function that reads a file with a thousand lines can skip a bad one and count it. A function that sends an order for real money should refuse. Decide which one you're writing."
+    }
+   ]
+  },
+  {
+   "id": "quiz-errors",
+   "type": "quiz",
+   "title": "Quick check: errors",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "try:\n    int(\"x\")\n    print(\"A\")\nexcept ValueError:\n    print(\"B\")\nprint(\"C\")",
+     "options": [
+      "`A` and `C`",
+      "`B` and `C`",
+      "`A`, `B` and `C`"
+     ],
+     "answer": 1,
+     "explain": "`int` fails before `print(\"A\")` gets its turn. Then the program goes on after the `try`."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "try:\n    {}[\"a\"]\nexcept ValueError:\n    print(\"caught\")",
+     "options": [
+      "`caught`",
+      "Nothing",
+      "It stops with a `KeyError`"
+     ],
+     "answer": 2,
+     "explain": "Only a `ValueError` would be caught. A `KeyError` is a different kind."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why is `except:` without a name a bad habit?",
+     "code": null,
+     "options": [
+      "It is slow",
+      "It also hides mistakes in your own code",
+      "It only works once"
+     ],
+     "answer": 1,
+     "explain": "A typing mistake in the `try` would be swallowed like everything else."
+    }
+   ]
+  },
+  {
+   "id": "price-or-nothing",
+   "type": "code",
+   "title": "A price or nothing",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Prices arrive as text, in whole cents, and now and then one is broken.\n\nWrite `read_price(text)`. Return the price as a whole number. If the text isn't a whole number, return `None`.",
+   "examples": [
+    {
+     "input": "text = '2550'",
+     "output": "2550",
+     "note": null
+    },
+    {
+     "input": "text = '25x0'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`text` is always a string. There may be spaces around the number"
+   ],
+   "starter": "def read_price(text: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_price"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a price",
+     "args": [
+      "2550"
+     ],
+     "expected": 2550,
+     "sample": true
+    },
+    {
+     "name": "broken",
+     "args": [
+      "25x0"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "spaces",
+     "args": [
+      " 7 "
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "a point",
+     "args": [
+      "2.5"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "zero",
+     "args": [
+      "0"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args": [
+      "-3"
+     ],
+     "expected": -3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does Python do when you ask it to turn '25x0' into a number?",
+    "Go through '2550', '' and ' 7 '. Which of them does `int` accept?",
+    "Is it easier to check the text first, or to try and see what happens?"
+   ],
+   "followups": [
+    "Why is it better to return `None` than 0 here?"
+   ],
+   "related": []
+  },
+  {
+   "id": "refuse-loudly",
+   "type": "code",
+   "title": "Refuse a bad order loudly",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "An order that makes no sense must never reach the market. Write `make_order(side, shares)`.\n\n- If `side` is not `\"buy\"` or `\"sell\"`, raise a `ValueError`.\n- If `shares` is below 1, raise a `ValueError` too.\n- Otherwise, return text like `\"buy 10\"`.\n\nThe message of an error is up to you, but make it useful for whoever has to find the mistake.",
+   "examples": [
+    {
+     "input": "side = 'buy', shares = 10",
+     "output": "'buy 10'",
+     "note": null
+    },
+    {
+     "input": "side = 'hold', shares = 10",
+     "output": "raises ValueError",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`shares` is always a whole number"
+   ],
+   "starter": "def make_order(side: str, shares: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "make_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a good order",
+     "args": [
+      "buy",
+      10
+     ],
+     "expected": "buy 10",
+     "sample": true
+    },
+    {
+     "name": "no such side",
+     "args_py": "['hold', 10]",
+     "raises": "ValueError",
+     "sample": true
+    },
+    {
+     "name": "no shares",
+     "args_py": "['sell', 0]",
+     "raises": "ValueError",
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args_py": "['buy', -5]",
+     "raises": "ValueError",
+     "sample": false
+    },
+    {
+     "name": "one share",
+     "args": [
+      "sell",
+      1
+     ],
+     "expected": "sell 1",
+     "sample": false
+    },
+    {
+     "name": "capitals are not accepted",
+     "args_py": "['BUY', 1]",
+     "raises": "ValueError",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should happen with 'hold': return something, or stop?",
+    "Go through ('sell', 0). Which rule does it break?",
+    "Check everything first. What is left when nothing was wrong?"
+   ],
+   "followups": [
+    "Why not just return `None` for a bad order?"
+   ],
+   "related": []
+  },
+  {
+   "id": "good-lines-and-bad",
+   "type": "code",
+   "title": "Sort the good lines from the bad",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You get a list of lines, each with a stock and a number of shares, such as `\"AXQ,10\"`. Some are damaged. One bad line shouldn't stop everything, but you do want to know about it.\n\nWrite `sort_lines(lines)`. Return a tuple with two lists: the good trades as `(stock, shares)`, and the **line numbers** of the bad ones, counting from 1. A line is good if it has exactly two parts, a stock that isn't empty, and a whole number of shares above 0.",
+   "examples": [
+    {
+     "input": "lines = ['AXQ,10', 'BRZ', 'CDL,x', 'AXQ,5']",
+     "output": "([('AXQ', 10), ('AXQ', 5)], [2, 3])",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Ignore spaces around each part",
+    "`lines` may be empty"
+   ],
+   "starter": "def sort_lines(lines: list[str]) -> tuple[list[tuple[str, int]], list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sort_lines"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two bad ones",
+     "args_py": "[['AXQ,10', 'BRZ', 'CDL,x', 'AXQ,5']]",
+     "expected_py": "([('AXQ', 10), ('AXQ', 5)], [2, 3])",
+     "sample": true
+    },
+    {
+     "name": "no lines",
+     "args_py": "[[]]",
+     "expected_py": "([], [])",
+     "sample": true
+    },
+    {
+     "name": "three parts",
+     "args_py": "[['AXQ,1,2']]",
+     "expected_py": "([], [1])",
+     "sample": false
+    },
+    {
+     "name": "no stock",
+     "args_py": "[[',5', '  ,5']]",
+     "expected_py": "([], [1, 2])",
+     "sample": false
+    },
+    {
+     "name": "zero and below",
+     "args_py": "[['AXQ,0', 'AXQ,-2', 'AXQ,1']]",
+     "expected_py": "([('AXQ', 1)], [1, 2])",
+     "sample": false
+    },
+    {
+     "name": "spaces",
+     "args_py": "[[' BRZ , 7 ']]",
+     "expected_py": "([('BRZ', 7)], [])",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In how many different ways can a line be damaged?",
+    "Go through 'BRZ' and 'CDL,x'. At which moment does each one fail?",
+    "Every way of failing leads to the same result. How can you bring them together in one place?"
+   ],
+   "followups": [
+    "How would you also keep the reason for each bad line?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "first-good-price",
+   "type": "code",
+   "title": "The first good price",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The same price comes from several sources, best one first. Some are broken or missing.\n\nWrite `first_price(texts)`. Return the first one that is a whole number **above 0**. If there is none, return `None`. A source with nothing to say sends `None` instead of text.",
+   "examples": [
+    {
+     "input": "texts = [None, 'n/a', '-1', '2550', '2551']",
+     "output": "2550",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`texts` may be empty"
+   ],
+   "starter": "def first_price(texts: list[str | None]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_price"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the fourth one",
+     "args": [
+      [
+       null,
+       "n/a",
+       "-1",
+       "2550",
+       "2551"
+      ]
+     ],
+     "expected": 2550,
+     "sample": true
+    },
+    {
+     "name": "nothing useful",
+     "args": [
+      [
+       "x",
+       null,
+       "0"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nothing at all",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "right away",
+     "args": [
+      [
+       "5",
+       "x"
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "only the last",
+     "args": [
+      [
+       "",
+       "",
+       " 8 "
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does `int(None)` do? Is it the same error as `int('n/a')`?",
+    "Go through the example. Why is each of the first three passed over?",
+    "One bad source mustn't end the search. Where does the `try` have to be?"
+   ],
+   "followups": [
+    "How would you also report which source it came from?"
+   ],
+   "related": [],
+   "of": "price-or-nothing",
+   "stage": "interview"
+  },
+  {
+   "id": "your-own-error",
+   "type": "code",
+   "title": "An error of your own",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Whoever calls your code wants to tell \"not enough cash\" from every other problem.\n\nMake your own kind of error, called `NotEnoughCash`. Then write `pay(cash, amount)`. If `amount` is below 0, raise a `ValueError`. If it is more than `cash`, raise `NotEnoughCash`. Otherwise, return the cash that's left.",
+   "examples": [
+    {
+     "input": "cash = 100, amount = 30",
+     "output": "70",
+     "note": null
+    },
+    {
+     "input": "cash = 100, amount = 130",
+     "output": "raises NotEnoughCash",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both are whole numbers, and `cash` is 0 or more"
+   ],
+   "starter": "def pay(cash: int, amount: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "enough",
+     "args": [
+      100,
+      30
+     ],
+     "expected": 70,
+     "sample": true
+    },
+    {
+     "name": "too much",
+     "args_py": "[100, 130]",
+     "raises": "NotEnoughCash",
+     "sample": true
+    },
+    {
+     "name": "below 0",
+     "args_py": "[100, -1]",
+     "raises": "ValueError",
+     "sample": false
+    },
+    {
+     "name": "exactly all",
+     "args": [
+      100,
+      100
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      5,
+      0
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "no cash",
+     "args_py": "[0, 1]",
+     "raises": "NotEnoughCash",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the smallest pieces of code that make a new kind of error?",
+    "Which error should (100, 130) give, and which one (100, -1)?",
+    "An error is made from a class. What does your class have to build on, so that Python lets you raise it?"
+   ],
+   "followups": [
+    "What changes if `NotEnoughCash` builds on `ValueError`?"
+   ],
+   "related": [],
+   "of": "refuse-loudly",
+   "stage": "interview"
+  },
+  {
+   "id": "try-again",
+   "type": "code",
+   "title": "Try again",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Networks fail for a moment and then work again. So good programs try more than once.\n\nWrite `ask_again(ask, tries)`. `ask` is a function without arguments that you can call. Return its result. If it raises a `ConnectionError`, call it again, but not more than `tries` times in total. If the last try fails too, let its `ConnectionError` through. Any **other** error means a real mistake, so let it through at once.",
+   "examples": [
+    {
+     "input": "ask fails twice and then returns 2550, tries = 3",
+     "output": "2550",
+     "note": null
+    },
+    {
+     "input": "the same, tries = 2",
+     "output": "raises ConnectionError",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`tries` is at least 1"
+   ],
+   "starter": "def ask_again(ask, tries: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ask_again"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it works on the third try",
+     "args_py": "[type('F',(),dict(__call__=(lambda q: lambda s: (lambda x: (_ for _ in ()).throw(x) if isinstance(x,Exception) else x)(q.pop(0) if q else RuntimeError('called too often')))([ConnectionError('no answer'),ConnectionError('no answer'),2550]),__repr__=lambda s:'fails twice, then 2550'))(),3]",
+     "expected_py": "2550",
+     "sample": true
+    },
+    {
+     "name": "one try too few",
+     "args_py": "[type('F',(),dict(__call__=(lambda q: lambda s: (lambda x: (_ for _ in ()).throw(x) if isinstance(x,Exception) else x)(q.pop(0) if q else RuntimeError('called too often')))([ConnectionError('no answer'),ConnectionError('no answer'),2550]),__repr__=lambda s:'fails twice, then 2550'))(),2]",
+     "raises": "ConnectionError",
+     "sample": true
+    },
+    {
+     "name": "it works at once",
+     "args_py": "[type('F',(),dict(__call__=(lambda q: lambda s: (lambda x: (_ for _ in ()).throw(x) if isinstance(x,Exception) else x)(q.pop(0) if q else RuntimeError('called too often')))([7]),__repr__=lambda s:'returns 7'))(),5]",
+     "expected_py": "7",
+     "sample": false
+    },
+    {
+     "name": "None is a result too",
+     "args_py": "[type('F',(),dict(__call__=(lambda q: lambda s: (lambda x: (_ for _ in ()).throw(x) if isinstance(x,Exception) else x)(q.pop(0) if q else RuntimeError('called too often')))([None]),__repr__=lambda s:'returns None'))(),3]",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "another error is not tried again",
+     "args_py": "[type('F',(),dict(__call__=(lambda q: lambda s: (lambda x: (_ for _ in ()).throw(x) if isinstance(x,Exception) else x)(q.pop(0) if q else RuntimeError('called too often')))([KeyError('price'),5]),__repr__=lambda s:'raises a KeyError, then 5'))(),3]",
+     "raises": "KeyError",
+     "sample": false
+    },
+    {
+     "name": "a single try",
+     "args_py": "[type('F',(),dict(__call__=(lambda q: lambda s: (lambda x: (_ for _ in ()).throw(x) if isinstance(x,Exception) else x)(q.pop(0) if q else RuntimeError('called too often')))([ConnectionError('no answer'),5]),__repr__=lambda s:'fails once, then 5'))(),1]",
+     "raises": "ConnectionError",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If `tries` is 2, how often may you call `ask`?",
+    "Trace a source that fails twice, with 3 tries. What happens on each one?",
+    "On the last try, a failure should not be hidden. How do you know that it's the last?"
+   ],
+   "followups": [
+    "How would you wait a little longer before each new try?"
+   ],
+   "related": [],
+   "of": "good-lines-and-bad",
+   "stage": "interview"
+  },
+  {
+   "id": "everything-that-is-wrong",
+   "type": "code",
+   "title": "Everything that's wrong",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "If a form tells you about only one mistake at a time, you'll send it five times. So report **all** of them at once.\n\nAn order should have these fields:\n\n- `stock`: text with more in it than spaces\n- `shares`: a whole number above 0\n- `price`: a number above 0, whole or not\n\nReturn the names of the fields that are missing or wrong, in this order. `True` and `False` aren't numbers here. If everything is fine, return an empty list.",
+   "examples": [
+    {
+     "input": "order = {'stock': 'AXQ', 'shares': -5}",
+     "output": "['shares', 'price']",
+     "note": null
+    },
+    {
+     "input": "order = {'stock': 'AXQ', 'shares': 5, 'price': 10.5}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def problems(order: dict) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "problems"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two mistakes",
+     "args": [
+      {
+       "stock": "AXQ",
+       "shares": -5
+      }
+     ],
+     "expected": [
+      "shares",
+      "price"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      {
+       "stock": "AXQ",
+       "shares": 5,
+       "price": 10.5
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "args": [
+      {}
+     ],
+     "expected": [
+      "stock",
+      "shares",
+      "price"
+     ],
+     "sample": false
+    },
+    {
+     "name": "strange values",
+     "args": [
+      {
+       "stock": "  ",
+       "shares": true,
+       "price": "10"
+      }
+     ],
+     "expected": [
+      "stock",
+      "shares",
+      "price"
+     ],
+     "sample": false
+    },
+    {
+     "name": "half a share",
+     "args": [
+      {
+       "stock": "A",
+       "shares": 2.5,
+       "price": 1
+      }
+     ],
+     "expected": [
+      "shares"
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing inside",
+     "args": [
+      {
+       "stock": null,
+       "shares": null,
+       "price": null
+      }
+     ],
+     "expected": [
+      "stock",
+      "shares",
+      "price"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's wrong with the order in the example?",
+    "What does `order['price']` do if there's no price?",
+    "What does Python say to `isinstance(True, int)`?"
+   ],
+   "followups": [
+    "With thirty fields, you wouldn't want thirty `if`s. How could the rules look then?"
+   ],
+   "related": [],
+   "of": "refuse-loudly",
+   "stage": "interview"
+  },
+  {
+   "id": "the-last-good-price",
+   "type": "code",
+   "title": "The last good price",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now and then, a price is missing, and there's `None` in the list. Then you may use the last good price again, but not forever: an old price is dangerous.\n\nFill each hole with the last good price, but for at most `patience` holes in a row. After that, leave them as `None`. The same goes for holes before the first price.",
+   "examples": [
+    {
+     "input": "prices = [None, 5, None, None, None, 6], patience = 2",
+     "output": "[None, 5, 5, 5, None, 6]",
+     "note": null
+    },
+    {
+     "input": "prices = [1, None], patience = 0",
+     "output": "[1, None]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fill_holes(prices: list[float | None], patience: int) -> list[float | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fill_holes"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are allowed",
+     "args": [
+      [
+       null,
+       5,
+       null,
+       null,
+       null,
+       6
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      5,
+      5,
+      5,
+      null,
+      6
+     ],
+     "sample": true
+    },
+    {
+     "name": "no patience",
+     "args": [
+      [
+       1,
+       null
+      ],
+      0
+     ],
+     "expected": [
+      1,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several holes",
+     "args": [
+      [
+       1,
+       null,
+       2,
+       null,
+       null,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      1,
+      1,
+      2,
+      2,
+      null,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "only holes",
+     "args": [
+      [
+       null,
+       null
+      ],
+      5
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which holes of the example are filled, and with what?",
+    "What do you have to remember besides the last good price?",
+    "What happens to it when a new price comes?"
+   ],
+   "followups": [
+    "Should a program buy shares with a price that was filled in like this?"
+   ],
+   "related": [],
+   "of": "price-or-nothing",
+   "stage": "interview"
+  }
+ ]
+}

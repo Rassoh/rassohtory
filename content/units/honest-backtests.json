@@ -1,0 +1,2016 @@
+{
+ "id": "honest-backtests",
+ "title": "Backtests that don't lie",
+ "goal": "Test a strategy on the past without fooling yourself.",
+ "proof": [
+  "what-did-you-know",
+  "choose-again-and-again",
+  "the-best-of-many-coins"
+ ],
+ "steps": [
+  {
+   "id": "watch-looking-ahead",
+   "type": "resources",
+   "title": "Watch: a look into the future",
+   "minutes": 3,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Look-Ahead Bias: Future Data",
+     "by": "Quantra",
+     "url": "https://www.youtube.com/watch?v=az7M5X3BEWU",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "The most common way to fool yourself."
+    },
+    {
+     "kind": "article",
+     "title": "Backtesting",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Backtesting",
+     "section": null,
+     "minutes": 3,
+     "optional": true,
+     "why": "Background and limits."
+    }
+   ]
+  },
+  {
+   "id": "newspaper-from-tomorrow",
+   "type": "lesson",
+   "title": "Tomorrow's newspaper",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You have an idea for trading. Before you risk money, you try it on old prices: what would have happened if you'd done this for the last five years? That's called a **backtest**.\n\nIt's like an exam where you've already seen the answers. You promise not to use them. But they're lying on the table, and it's surprisingly easy to look at them by accident.\n\n### Looking ahead\n\n\"I buy on every day on which the price closes above the average.\" At what price? If you write: at the price of this day, then you've cheated. You only know the closing price when the market has closed. So you can only trade afterwards, at a **later** price.\n\nThis is called **look-ahead bias**. It creeps in everywhere:\n\n- You use the highest price of a day, before the day is over.\n- You use a company's profit for March, but it was only published in May.\n- You use a number that was corrected later. On the day itself, you'd have seen the wrong one.\n\nThe rule is simple: for each decision, only use what you could have known **at this moment**.\n\n### How do you notice it?\n\nA result that's too good is the best warning. If your strategy wins on nine of ten days, look for the mistake first, and only then for a boat."
+    }
+   ]
+  },
+  {
+   "id": "the-best-of-a-thousand",
+   "type": "lesson",
+   "title": "The best of a thousand",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A thousand people each flip a coin ten times. It's very likely that somebody gets ten heads. Is this person a gifted coin flipper? Of course not. If you let them flip again, they get about five.\n\nThe same thing happens if you try a thousand versions of a strategy: an average over 10 days, over 11, over 12, and so on. The best one looks brilliant. But part of that is luck, and luck doesn't come back. This is called **overfitting**: you've fitted your idea to the past so closely that it has learned the coincidences by heart.\n\n### The other half\n\nSo don't use all of your data. Choose with the first part, and look at the second part only at the end, **once**. If your choice is still good there, that's worth something.\n\nIf you look at the second part, change something, and look again, then it isn't unseen any more. You've used it up.\n\n### Other ways to fool yourself\n\n- **The dead are missing.** Your list contains the companies that exist today. Those that went broke aren't on it. So the past looks better than it was. That's called **survivorship bias**.\n- **Fees are missing.** A strategy that trades a hundred times a day needs a lot of profit just to pay for that.\n- **The order that's always filled.** In a backtest, everybody buys at the lowest price of the day. In reality, there was a queue, and you were at the end of it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-backtests",
+   "type": "quiz",
+   "title": "Quick check: honest tests",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A strategy decides with the closing price of a day. When can it buy at the earliest?",
+     "code": null,
+     "options": [
+      "At this closing price",
+      "At a price after the close",
+      "At the lowest price of the day"
+     ],
+     "answer": 1,
+     "explain": "Before the close, it doesn't know the closing price yet."
+    },
+    {
+     "id": "q2",
+     "prompt": "You've tried 500 versions, and the best one made 40% a year. What do you expect for next year?",
+     "code": null,
+     "options": [
+      "40%",
+      "Less than 40%",
+      "More than 40%"
+     ],
+     "answer": 1,
+     "explain": "The best of many was also lucky, and luck doesn't come back."
+    },
+    {
+     "id": "q3",
+     "prompt": "You test on all the companies that are in the index today, over the last 20 years. What's wrong?",
+     "code": null,
+     "options": [
+      "Nothing",
+      "Those that failed are missing",
+      "20 years is too long"
+     ],
+     "answer": 1,
+     "explain": "They're in the index today **because** they did well."
+    },
+    {
+     "id": "q4",
+     "prompt": "You look at the second half of your data, change your strategy, and look again. What is the second half now?",
+     "code": null,
+     "options": [
+      "Still unseen",
+      "Part of what you've chosen with"
+     ],
+     "answer": 1,
+     "explain": "Each look tells you something, and you act on it."
+    }
+   ]
+  },
+  {
+   "id": "decide-today-trade-tomorrow",
+   "type": "code",
+   "title": "Decide today, trade tomorrow",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A strategy decides at the end of each day how many shares it wants to have. `wanted` holds these numbers. But it takes `delay` days until a decision has been carried out.\n\nReturn how many shares it **really** holds on each day. Before the first decision takes effect, that's 0.",
+   "examples": [
+    {
+     "input": "wanted = [5, -3, 2, 4], delay = 1",
+     "output": "[0, 5, -3, 2]",
+     "note": "Everything moves back by a day. The 4 comes too late."
+    },
+    {
+     "input": "wanted = [1, 2], delay = 0",
+     "output": "[1, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`delay` is at least 0"
+   ],
+   "starter": "def held(wanted: list[int], delay: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "held"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one day later",
+     "args": [
+      [
+       5,
+       -3,
+       2,
+       4
+      ],
+      1
+     ],
+     "expected": [
+      0,
+      5,
+      -3,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      [
+       1,
+       2
+      ],
+      0
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two days",
+     "args": [
+      [
+       7,
+       7,
+       0,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      0,
+      7,
+      7,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "the delay is longer than the data",
+     "args": [
+      [
+       1,
+       2
+      ],
+      5
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the strategy hold on the first day?",
+    "Which decision counts on the third day of the example?",
+    "What happens to the last decision?"
+   ],
+   "followups": [
+    "A strategy that's wonderful with a delay of 0, and hopeless with a delay of 1: what do you suspect?"
+   ],
+   "related": []
+  },
+  {
+   "id": "does-it-peek",
+   "type": "code",
+   "title": "Does it peek?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody gives you a strategy and says: \"It makes a profit every day!\" You suspect that it looks into the future.\n\n`strategy` is a function. It takes a list of prices, and returns a list of the same length: the decision for each day. The decision for a day may only depend on the prices **up to and including** this day.\n\nReturn `True` if you can prove with these `prices` that the strategy uses later prices, and `False` otherwise. You may call it as often as you like. The same prices always give the same decisions.",
+   "examples": [
+    {
+     "input": "strategy = buy if tomorrow is higher\nprices = [5,6,4]",
+     "output": "True",
+     "note": "With only the first price, it wouldn't buy on day 0."
+    },
+    {
+     "input": "strategy = buy if yesterday was lower\nprices = [5,6,4,7]",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def peeks(strategy, prices: list[float]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "peeks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "buys before it rises",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [1 if i+1 < len(s) and s[i+1] > s[i] else 0 for i in range(len(s))],__repr__=lambda s:'buy if tomorrow is higher'))(), [5,6,4]]",
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "looks back only",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [1 if i > 0 and s[i-1] < s[i] else 0 for i in range(len(s))],__repr__=lambda s:'buy if yesterday was lower'))(), [5,6,4,7]]",
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "compares with the average of everything",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [x < sum(s) / len(s) for x in s],__repr__=lambda s:'buy below the average of all prices'))(), [1,2,3,9]]",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [],__repr__=lambda s:'do nothing'))(), []]",
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "always the same",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [1] * len(s),__repr__=lambda s:'always hold 1'))(), [3,1,2]]",
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "marks the highest price of all",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [x == max(s) for x in s],__repr__=lambda s:'buy at the highest price'))(), [1,2,3,3,2,9]]",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "honest about the highest price",
+     "args_py": "[type('F',(),dict(__call__=lambda _,s: [x == max(s[:i+1]) for i,x in enumerate(s)],__repr__=lambda s:'buy at a new high'))(), [1,2,3,3,2,9]]",
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the strategy is honest, what would it decide for day 1 if day 2 hadn't happened yet?",
+    "What do you give the strategy, so that it can't see the future?",
+    "Which decisions do you compare with one another?"
+   ],
+   "followups": [
+    "A strategy peeks, but you find nothing with these prices. How could that be?"
+   ],
+   "related": []
+  },
+  {
+   "id": "replay-with-fees",
+   "type": "code",
+   "title": "Replay it with fees",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You replay the decisions of a strategy on old prices. `positions` says how many shares it wants to hold at the end of each day. A negative number means that it owes shares. It begins with nothing, and trades each day at the price from `prices`, exactly as many shares as it needs. Each share that's bought or sold costs `fee` cents.\n\nAt the end, what it still holds is worth the last price. If it owes shares, their worth has to be subtracted. Return the profit in cents.",
+   "examples": [
+    {
+     "input": "prices = [100, 110, 105], positions = [10, -5, 0], fee = 1",
+     "output": "95",
+     "note": "+100 on the first night, +25 on the second. 10 + 15 + 5 shares were traded."
+    },
+    {
+     "input": "prices = [], positions = [], fee = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def replay(prices: list[int], positions: list[int], fee: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "replay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up, down and out",
+     "args": [
+      [
+       100,
+       110,
+       105
+      ],
+      [
+       10,
+       -5,
+       0
+      ],
+      1
+     ],
+     "expected": 95,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      [],
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing done",
+     "args": [
+      [
+       5,
+       6
+      ],
+      [
+       0,
+       0
+      ],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "still holding",
+     "args": [
+      [
+       100,
+       103
+      ],
+      [
+       4,
+       4
+      ],
+      0
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "in and out for nothing",
+     "args": [
+      [
+       50,
+       50,
+       50
+      ],
+      [
+       10,
+       -10,
+       10
+      ],
+      2
+     ],
+     "expected": -100,
+     "sample": false
+    },
+    {
+     "name": "owing",
+     "args": [
+      [
+       20,
+       15,
+       18,
+       12
+      ],
+      [
+       -3,
+       -3,
+       -6,
+       -6
+      ],
+      1
+     ],
+     "expected": 36,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares are traded on each day of the example?",
+    "What has the strategy won from day 0 to day 1, before fees?",
+    "If you hold 10 and want to owe 5, how many do you have to sell?"
+   ],
+   "followups": [
+    "The fee doubles, and the profit is gone. What does that tell you about the strategy?"
+   ],
+   "related": []
+  },
+  {
+   "id": "tune-and-then-test",
+   "type": "code",
+   "title": "Tune, and then test",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've tried several versions of your strategy. `profits` holds the profit of each day for each version, by its name.\n\nChoose the version that made the most in the first `split` days. Then look at how it did in all the days **after** that. Return `[name, profit after the split]`. If several versions are equally good at first, take the name that comes first in the alphabet.",
+   "examples": [
+    {
+     "input": "profits = {'fast': [5, -2, 6, -8, 1], 'slow': [1, 2, 1, 3, 2]}, split = 3",
+     "output": "['fast', -7]",
+     "note": "\"fast\" made 9 and \"slow\" made 4. After that, \"fast\" lost 7."
+    },
+    {
+     "input": "profits = {'a': [1, 2]}, split = 1",
+     "output": "['a', 2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one version, all with the same number of days",
+    "`split` is at least 1"
+   ],
+   "starter": "def tune(profits: dict[str, list[int]], split: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tune"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the winner disappoints",
+     "args": [
+      {
+       "fast": [
+        5,
+        -2,
+        6,
+        -8,
+        1
+       ],
+       "slow": [
+        1,
+        2,
+        1,
+        3,
+        2
+       ]
+      },
+      3
+     ],
+     "expected": [
+      "fast",
+      -7
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "a": [
+        1,
+        2
+       ]
+      },
+      1
+     ],
+     "expected": [
+      "a",
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "equally good",
+     "args": [
+      {
+       "z": [
+        2,
+        9
+       ],
+       "b": [
+        2,
+        5
+       ]
+      },
+      1
+     ],
+     "expected": [
+      "b",
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing after it",
+     "args": [
+      {
+       "a": [
+        1
+       ],
+       "b": [
+        2
+       ]
+      },
+      1
+     ],
+     "expected": [
+      "b",
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three versions",
+     "args": [
+      {
+       "x": [
+        0,
+        1,
+        -1,
+        4
+       ],
+       "y": [
+        3,
+        -5,
+        2,
+        2
+       ],
+       "z": [
+        1,
+        1,
+        -3,
+        9
+       ]
+      },
+      2
+     ],
+     "expected": [
+      "z",
+      6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which version made more in the first three days?",
+    "What did this version make after that?",
+    "Which numbers may you use for the choice, and which ones only for the result?"
+   ],
+   "followups": [
+    "The winner of the first part is the worst in the second. What have you learned?"
+   ],
+   "related": []
+  },
+  {
+   "id": "who-is-missing",
+   "type": "code",
+   "title": "Who is missing?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`returns` holds for each company of ten years ago what became of a share since then, in percent. `None` means that the company went broke. Then a share lost everything: -100%.\n\nSomebody who only looks at the companies that still exist gets an average that's too good. By how many percentage points? Return the average of the survivors minus the average of **all** the companies. If nobody survived, return `None`.",
+   "examples": [
+    {
+     "input": "returns = {'AXQ': 80, 'BRZ': 20, 'CDL': None, 'DMT': 50}",
+     "output": "37.5",
+     "note": "50 for the survivors, but only 12.5 for all of them."
+    },
+    {
+     "input": "returns = {'A': 5, 'B': -5}",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def flattery(returns: dict[str, float | None]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "flattery"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of four is gone",
+     "args": [
+      {
+       "AXQ": 80,
+       "BRZ": 20,
+       "CDL": null,
+       "DMT": 50
+      }
+     ],
+     "expected": 37.5,
+     "sample": true
+    },
+    {
+     "name": "all alive",
+     "args": [
+      {
+       "A": 5,
+       "B": -5
+      }
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "nobody left",
+     "args": [
+      {
+       "A": null
+      }
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no companies",
+     "args": [
+      {}
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "half of them",
+     "args": [
+      {
+       "A": 200,
+       "B": null,
+       "C": 40,
+       "D": null
+      }
+     ],
+     "expected": 110.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average of the three survivors in the example?",
+    "What does the fourth one do to the average of all?",
+    "What has to happen to a `None` before you can calculate with it?"
+   ],
+   "followups": [
+    "Your list of today's 500 largest companies: which other companies are missing, apart from the broke ones?"
+   ],
+   "related": []
+  },
+  {
+   "id": "would-it-have-been-filled",
+   "type": "code",
+   "title": "Would it have been filled?",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You test a strategy that places **limit orders**: \"buy, but only at this price or a better one\". When would they have been filled?\n\nFor each day, you have `[first, high, low]`: the first price of the day, the highest and the lowest. Each order is `[day, side, limit]`, with `\"buy\"` or `\"sell\"`. It's there from the beginning of this day, and stays until it's filled.\n\nBe careful, and don't flatter yourself:\n\n- If the price only just **touches** the limit, you probably weren't at the front of the queue. So a buy order is only filled if the lowest price of a day is **below** its limit, and a sell order if the highest price is **above** it\n- You get your limit as the price. But if the day already opens at a better price than that, you get the first price\n\nReturn for each order `[day, price]` for the first day on which it's filled, or `None`.",
+   "examples": [
+    {
+     "input": "days = [[50, 55, 48], [52, 58, 51], [45, 49, 44]], orders = [[0, 'buy', 47], [0, 'sell', 55], [1, 'sell', 60]]",
+     "output": "[[2, 45], [1, 55], None]",
+     "note": "Day 2 opens at 45, below the limit. The first sale is filled on day 1, and the second one never."
+    },
+    {
+     "input": "days = [[50, 55, 48]], orders = [[0, 'buy', 48], [0, 'sell', 55]]",
+     "output": "[None, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The first price is never below the lowest or above the highest"
+   ],
+   "starter": "def fills(days: list[list[int]], orders: list[list]) -> list[list[int] | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fills"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a purchase and two sales",
+     "args": [
+      [
+       [
+        50,
+        55,
+        48
+       ],
+       [
+        52,
+        58,
+        51
+       ],
+       [
+        45,
+        49,
+        44
+       ]
+      ],
+      [
+       [
+        0,
+        "buy",
+        47
+       ],
+       [
+        0,
+        "sell",
+        55
+       ],
+       [
+        1,
+        "sell",
+        60
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       2,
+       45
+      ],
+      [
+       1,
+       55
+      ],
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "only touched",
+     "args": [
+      [
+       [
+        50,
+        55,
+        48
+       ]
+      ],
+      [
+       [
+        0,
+        "buy",
+        48
+       ],
+       [
+        0,
+        "sell",
+        55
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [
+       [
+        1,
+        2,
+        1
+       ]
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      [
+       [
+        0,
+        "buy",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "a good opening",
+     "args": [
+      [
+       [
+        10,
+        12,
+        9
+       ]
+      ],
+      [
+       [
+        0,
+        "buy",
+        11
+       ],
+       [
+        0,
+        "sell",
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       10
+      ],
+      [
+       0,
+       10
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "too late",
+     "args": [
+      [
+       [
+        10,
+        12,
+        9
+       ],
+       [
+        10,
+        11,
+        10
+       ]
+      ],
+      [
+       [
+        1,
+        "buy",
+        10
+       ],
+       [
+        2,
+        "sell",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which day does the price fall below 47 in the first example? Which price do you get, and why not 47?",
+    "On day 0, the highest price is exactly 55. What does that mean for the sale at 55?",
+    "If many orders are waiting, which of the purchases is always filled first?"
+   ],
+   "followups": [
+    "Your backtest also needs to know what was traded at your limit. How would you estimate your place in the queue?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Twenty thousand orders",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[1000, 1005, 995]] * 20_000, [[i // 2, \"buy\" if i % 2 else \"sell\", 900 if i % 2 else 1100] for i in range(20_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm6F%1AP2mmlE6M&W(Sa$M){|^I5Xpg?zm2qs_wr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(Cz5fTP_e^X')))"
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "what-did-you-know",
+   "type": "code",
+   "title": "What did you know that day?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Companies publish their profit for a month much later, and sometimes correct it again. Each report is `[published, month, value]`: on which day it was published, which month it's about, and the profit. The reports are sorted by the day on which they were published.\n\nReturn what you could have known on the evening of `day`: for each month with a report, the newest value at that time.",
+   "examples": [
+    {
+     "input": "reports = [[40, 1, 100], [70, 2, 120], [75, 1, 90], [100, 3, 80]], day = 80",
+     "output": "{1: 90, 2: 120}",
+     "note": "The report about month 3 comes later. Month 1 has already been corrected."
+    },
+    {
+     "input": "reports = [[40, 1, 100], [75, 1, 90]], day = 74",
+     "output": "{1: 100}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def known(reports: list[list[int]], day: int) -> dict[int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "known"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one correction",
+     "args_py": "[[[40, 1, 100], [70, 2, 120], [75, 1, 90], [100, 3, 80]], 80]",
+     "expected_py": "{1: 90, 2: 120}",
+     "sample": true
+    },
+    {
+     "name": "before the correction",
+     "args_py": "[[[40, 1, 100], [75, 1, 90]], 74]",
+     "expected_py": "{1: 100}",
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      [
+       [
+        40,
+        1,
+        100
+       ]
+      ],
+      39
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "no reports",
+     "args": [
+      [],
+      5
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "published today",
+     "args_py": "[[[5, 1, 7]], 5]",
+     "expected_py": "{1: 7}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the four reports hadn't been published yet on day 80?",
+    "There are two reports about month 1. Which one counts on day 80, and which one on day 74?",
+    "What do you do if you already have a value for this month?"
+   ],
+   "followups": [
+    "Your database only keeps the newest value for each month. Why can't you test honestly with it?"
+   ],
+   "related": [],
+   "of": "decide-today-trade-tomorrow",
+   "stage": "interview"
+  },
+  {
+   "id": "the-price-that-never-was",
+   "type": "code",
+   "title": "The price that never was",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A share costs $600. The company replaces each share by 3 new ones, so that each of them costs $200. That's called a **split**. Nobody has lost anything, but in the data, it looks like a crash.\n\n`prices` holds the real price for each day. Each split is a pair `[day, factor]`: from this day on, there are `factor` times as many shares.\n\nMake the prices comparable: divide each price by the factors of all the splits that came **after** its day. A split on the same day is already part of the price.",
+   "examples": [
+    {
+     "input": "prices = [600, 630, 210, 220], splits = [[2, 3]]",
+     "output": "[200.0, 210.0, 210, 220]",
+     "note": "Nothing has crashed: 200, 210, 210, 220."
+    },
+    {
+     "input": "prices = [1, 2], splits = []",
+     "output": "[1, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def adjusted(prices: list[float], splits: list[list[int]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "adjusted"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one split",
+     "args": [
+      [
+       600,
+       630,
+       210,
+       220
+      ],
+      [
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      200.0,
+      210.0,
+      210,
+      220
+     ],
+     "sample": true
+    },
+    {
+     "name": "no splits",
+     "args": [
+      [
+       1,
+       2
+      ],
+      []
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "two splits",
+     "args": [
+      [
+       120,
+       60,
+       66,
+       22
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      20.0,
+      20.0,
+      22.0,
+      22
+     ],
+     "sample": false
+    },
+    {
+     "name": "on the first day",
+     "args": [
+      [
+       10,
+       11
+      ],
+      [
+       [
+        0,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      10,
+      11
+     ],
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "twice on the same day",
+     "args": [
+      [
+       120,
+       20
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      20.0,
+      20
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are 600 and 630 worth in today's shares?",
+    "If there are two splits, which prices are affected by both?",
+    "What changes if you begin with the last day?"
+   ],
+   "followups": [
+    "A strategy buys all shares under $50. Which prices does it have to use: the real ones, or yours?"
+   ],
+   "related": [],
+   "of": "does-it-peek",
+   "stage": "interview"
+  },
+  {
+   "id": "how-much-fee-can-it-bear",
+   "type": "code",
+   "title": "How much fee can it bear?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A strategy makes money, as long as trading costs nothing. How large may the fee be until nothing's left?\n\n`positions` says how many shares the strategy holds at the end of each day, beginning with nothing. It trades at the price of the day from `prices`. What it holds after the last day is worth the last price.\n\nReturn the fee per traded share with which the profit would be exactly 0. If the strategy loses even without fees, that's a negative number. If it never trades, return `None`.",
+   "examples": [
+    {
+     "input": "prices = [100, 110, 105], positions = [10, -5, 0]",
+     "output": "4.1667",
+     "note": "125 cents of profit from 30 traded shares."
+    },
+    {
+     "input": "prices = [1, 2], positions = [0, 0]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def break_even(prices: list[int], positions: list[int]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "break_even"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small margin",
+     "args": [
+      [
+       100,
+       110,
+       105
+      ],
+      [
+       10,
+       -5,
+       0
+      ]
+     ],
+     "expected": 4.166666666666667,
+     "sample": true
+    },
+    {
+     "name": "never trades",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a loss anyway",
+     "args": [
+      [
+       10,
+       8
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "bought once",
+     "args": [
+      [
+       100,
+       130
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": 30.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the profit without fees in the example?",
+    "How many shares were traded altogether?",
+    "If each of these shares costs one cent, how much of the profit is left?"
+   ],
+   "followups": [
+    "Your fee is 1 cent, and the limit is 1.2. Would you start the strategy?"
+   ],
+   "related": [],
+   "of": "replay-with-fees",
+   "stage": "interview"
+  },
+  {
+   "id": "choose-again-and-again",
+   "type": "code",
+   "title": "Choose again and again",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In reality, you don't choose once and for all. You choose, trade for a while, and choose again.\n\n`profits` holds the profit of each day for each version of a strategy. After the first `past` days, you choose for the first time: the version that has made the most in the last `past` days. You use it for the next `ahead` days. Then you choose again with the `past` days before **that** moment, and so on until the data ends. The last period may be shorter.\n\nIf several are equally good, take the name that comes first in the alphabet. Return your total profit.",
+   "examples": [
+    {
+     "input": "profits = {'a': [3, 1, -2, -1, 4, 4], 'b': [1, 1, 3, 2, -5, 0]}, past = 2, ahead = 2",
+     "output": "-8",
+     "note": "First a, with -2 and -1. Then b, with -5 and 0."
+    },
+    {
+     "input": "profits = {'a': [1, 2]}, past = 2, ahead = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`past` and `ahead` are at least 1",
+    "All versions have the same number of days"
+   ],
+   "starter": "def walk_forward(profits: dict[str, list[int]], past: int, ahead: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "walk_forward"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two choices",
+     "args": [
+      {
+       "a": [
+        3,
+        1,
+        -2,
+        -1,
+        4,
+        4
+       ],
+       "b": [
+        1,
+        1,
+        3,
+        2,
+        -5,
+        0
+       ]
+      },
+      2,
+      2
+     ],
+     "expected": -8,
+     "sample": true
+    },
+    {
+     "name": "not enough days",
+     "args": [
+      {
+       "a": [
+        1,
+        2
+       ]
+      },
+      2,
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "every day anew",
+     "args": [
+      {
+       "a": [
+        1,
+        -1,
+        1,
+        -1,
+        1
+       ],
+       "b": [
+        -1,
+        1,
+        -1,
+        1,
+        -1
+       ]
+      },
+      1,
+      1
+     ],
+     "expected": -4,
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "a": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      },
+      2,
+      2
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      {
+       "p": [
+        2,
+        -1,
+        3,
+        0,
+        1,
+        -2,
+        4,
+        1,
+        -3
+       ],
+       "q": [
+        0,
+        2,
+        -1,
+        3,
+        3,
+        1,
+        -4,
+        0,
+        2
+       ],
+       "r": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      3,
+      2
+     ],
+     "expected": -4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, who made more on days 0 and 1? What does this version make on days 2 and 3?",
+    "Which days decide about the second choice?",
+    "The same days are added up again and again. Can you prepare something?"
+   ],
+   "followups": [
+    "You try many values for `past` and `ahead`, and take the best. What have you just done?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A long history",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{k: [(i * p) % 23 - 11 for i in range(60_000)] for k, p in ((\"a\", 7919), (\"b\", 104729), (\"c\", 1299709))}, 20_000, 1]",
+      "expected": -10433,
+      "sample": false
+     }
+    ]
+   },
+   "of": "tune-and-then-test",
+   "stage": "interview"
+  },
+  {
+   "id": "the-best-of-many-coins",
+   "type": "code",
+   "title": "The best of many coins",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've tested `tries` versions of a strategy, for `days` days each. The best of them won on `wins` days. Is that good?\n\nSuppose that **all** of them are worthless, and win on each day with a chance of one half, like a coin. Return the chance that at least one of them would **still** win on `wins` days or more. All the days and all the versions are independent of one another.",
+   "examples": [
+    {
+     "input": "days = 10, wins = 8, tries = 100",
+     "output": "0.9964",
+     "note": "It's nearly certain that one of 100 coins gets that far."
+    },
+    {
+     "input": "days = 10, wins = 8, tries = 1",
+     "output": "0.0547",
+     "note": "One coin on its own rarely does."
+    }
+   ],
+   "constraints": [
+    "`wins` is at most `days`",
+    "`tries` is at least 1"
+   ],
+   "starter": "def by_luck(days: int, wins: int, tries: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "by_luck"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "eight of ten, a hundred tries",
+     "args": [
+      10,
+      8,
+      100
+     ],
+     "expected": 0.9963897268052606,
+     "sample": true
+    },
+    {
+     "name": "only one try",
+     "args": [
+      10,
+      8,
+      1
+     ],
+     "expected": 0.0546875,
+     "sample": true
+    },
+    {
+     "name": "always possible",
+     "args": [
+      5,
+      0,
+      3
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "ten of ten",
+     "args": [
+      10,
+      10,
+      1000
+     ],
+     "expected": 0.623576201943276,
+     "sample": false
+    },
+    {
+     "name": "a year",
+     "args": [
+      250,
+      150,
+      50
+     ],
+     "expected": 0.04601249484643133,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How likely is it that a single coin gives at least 8 heads out of 10?",
+    "And that it doesn't?",
+    "How likely is it that all 100 coins stay below that?"
+   ],
+   "followups": [
+    "How many wins would the best of 100 need to impress you?"
+   ],
+   "related": [],
+   "of": "who-is-missing",
+   "stage": "interview"
+  },
+  {
+   "id": "stop-or-target-first",
+   "type": "code",
+   "title": "Stop or target first?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You own a share, and have decided on two ways out: sell at `target` if it rises that far, or sell at `stop` if it falls that far.\n\nFor each day after the purchase, you have `[first, high, low]`: the first price, the highest and the lowest. The target has been reached if the highest price is at `target` or above, and the stop if the lowest one is at `stop` or below.\n\n- If a day has touched **both**, you can't know which one came first. Assume the worse: the stop\n- At the stop, you get `stop`. But if the day already opens below that, you only get the first price\n- At the target, you always get exactly `target`\n\nReturn `[day, price]`, with the days counted from 0, or `None` if you still own the share at the end.",
+   "examples": [
+    {
+     "input": "days = [[50, 53, 48], [51, 57, 44], [50, 60, 50]], stop = 45, target = 56",
+     "output": "[1, 45]",
+     "note": "Day 1 has reached 57 **and** 44. The worse one counts."
+    },
+    {
+     "input": "days = [[50, 53, 48], [54, 58, 50]], stop = 45, target = 56",
+     "output": "[1, 56]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`stop` is below `target`"
+   ],
+   "starter": "def way_out(days: list[list[int]], stop: int, target: int) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "way_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both on one day",
+     "args": [
+      [
+       [
+        50,
+        53,
+        48
+       ],
+       [
+        51,
+        57,
+        44
+       ],
+       [
+        50,
+        60,
+        50
+       ]
+      ],
+      45,
+      56
+     ],
+     "expected": [
+      1,
+      45
+     ],
+     "sample": true
+    },
+    {
+     "name": "the target",
+     "args": [
+      [
+       [
+        50,
+        53,
+        48
+       ],
+       [
+        54,
+        58,
+        50
+       ]
+      ],
+      45,
+      56
+     ],
+     "expected": [
+      1,
+      56
+     ],
+     "sample": true
+    },
+    {
+     "name": "a bad surprise",
+     "args": [
+      [
+       [
+        50,
+        52,
+        49
+       ],
+       [
+        40,
+        60,
+        38
+       ]
+      ],
+      45,
+      56
+     ],
+     "expected": [
+      1,
+      40
+     ],
+     "sample": false
+    },
+    {
+     "name": "still waiting",
+     "args": [
+      [
+       [
+        50,
+        51,
+        49
+       ]
+      ],
+      45,
+      56
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      1,
+      2
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "exactly at the stop",
+     "args": [
+      [
+       [
+        50,
+        51,
+        45
+       ]
+      ],
+      45,
+      56
+     ],
+     "expected": [
+      0,
+      45
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happened on day 1 of the first example? Can you tell in which order?",
+    "Which of the two do you have to check first?",
+    "In the third example, the day opens at 40. Could anybody still have sold at 45?"
+   ],
+   "followups": [
+    "How often does it happen that you can't tell? What data would you need?"
+   ],
+   "related": [],
+   "of": "would-it-have-been-filled",
+   "stage": "interview"
+  },
+  {
+   "id": "a-gap-in-between",
+   "type": "code",
+   "title": "A gap in between",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A program learns from old days what happens **within the next** `ahead` days. Afterwards, you test it on the days from `start` up to, but not including, `end`. All the other days are for learning.\n\nBut there's a trap. The answer for day 9 covers the days 10 and 11, if `ahead` is 2. If the test begins on day 10, the program has already seen a piece of it.\n\nSo a day is only good for learning if **its answer doesn't touch a test day**, and if **no test day's answer reaches it**. Return these days, from 0 to `days - 1`.",
+   "examples": [
+    {
+     "input": "days = 10, start = 4, end = 6, ahead = 2",
+     "output": "[0, 1, 8, 9]",
+     "note": "The days 2 and 3 look into the test. The answers for 4 and 5 reach up to day 7."
+    },
+    {
+     "input": "days = 6, start = 2, end = 4, ahead = 0",
+     "output": "[0, 1, 4, 5]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def days_to_learn(days: int, start: int, end: int, ahead: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "days_to_learn"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a test in the middle",
+     "args": [
+      10,
+      4,
+      6,
+      2
+     ],
+     "expected": [
+      0,
+      1,
+      8,
+      9
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing ahead",
+     "args": [
+      6,
+      2,
+      4,
+      0
+     ],
+     "expected": [
+      0,
+      1,
+      4,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "the test at the end",
+     "args": [
+      8,
+      6,
+      8,
+      1
+     ],
+     "expected": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the test at the start",
+     "args": [
+      8,
+      0,
+      2,
+      3
+     ],
+     "expected": [
+      5,
+      6,
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which days does the answer for day 3 cover? And the one for day 5?",
+    "Which is the last day before the test that's still safe?",
+    "And after the test, how many days does its last answer reach?"
+   ],
+   "followups": [
+    "You want to test on ten different pieces. How many days do you lose altogether?"
+   ],
+   "related": [],
+   "of": "does-it-peek",
+   "stage": "interview"
+  },
+  {
+   "id": "which-version-was-it",
+   "type": "code",
+   "title": "Which version was it?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The code of a desk changes all the time. When something goes wrong, the first question is always: since which version?\n\n`versions` holds `[time, name]`: from this moment on, this version was running, until the next one. It's sorted by time, and no name comes up twice. Each trade is `[time, profit]`.\n\nReturn the total profit of each version, also if it's 0. Leave out trades from before the first version.",
+   "examples": [
+    {
+     "input": "versions = [[10, 'v1'], [20, 'v2']], trades = [[12, 5], [20, -3], [25, 4], [5, 100]]",
+     "output": "{'v1': 5, 'v2': 1}",
+     "note": null
+    },
+    {
+     "input": "versions = [[0, 'a']], trades = []",
+     "output": "{'a': 0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def result_per_version(versions: list[list], trades: list[list[int]]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "result_per_version"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two versions",
+     "args": [
+      [
+       [
+        10,
+        "v1"
+       ],
+       [
+        20,
+        "v2"
+       ]
+      ],
+      [
+       [
+        12,
+        5
+       ],
+       [
+        20,
+        -3
+       ],
+       [
+        25,
+        4
+       ],
+       [
+        5,
+        100
+       ]
+      ]
+     ],
+     "expected": {
+      "v1": 5,
+      "v2": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [
+       [
+        0,
+        "a"
+       ]
+      ],
+      []
+     ],
+     "expected": {
+      "a": 0
+     },
+     "sample": true
+    },
+    {
+     "name": "no versions",
+     "args": [
+      [],
+      [
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "one never traded",
+     "args": [
+      [
+       [
+        0,
+        "a"
+       ],
+       [
+        5,
+        "b"
+       ],
+       [
+        6,
+        "c"
+       ]
+      ],
+      [
+       [
+        4,
+        1
+       ],
+       [
+        6,
+        2
+       ]
+      ]
+     ],
+     "expected": {
+      "a": 1,
+      "b": 0,
+      "c": 2
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which version was running at time 20 in the example?",
+    "If you have a time, which of all the starting times counts?",
+    "The starting times are sorted. How does that help if there are thousands?"
+   ],
+   "followups": [
+    "The new version earns less. How do you find out whether it's the code or just a worse day?"
+   ],
+   "related": [],
+   "of": "tune-and-then-test",
+   "stage": "interview"
+  }
+ ]
+}

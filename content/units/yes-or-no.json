@@ -1,0 +1,1490 @@
+{
+ "id": "yes-or-no",
+ "title": "Yes or no",
+ "goal": "Sort things into two groups, and choose which mistakes you can live with.",
+ "proof": [
+  "two-questions",
+  "make-the-rare-ones-count",
+  "when-it-says-eighty"
+ ],
+ "steps": [
+  {
+   "id": "watch-yes-no",
+   "type": "resources",
+   "title": "Watch: yes or no",
+   "minutes": 16,
+   "items": [
+    {
+     "kind": "video",
+     "title": "StatQuest: Logistic Regression",
+     "by": "StatQuest with Josh Starmer",
+     "url": "https://www.youtube.com/watch?v=yIYKR4sgzI8",
+     "section": null,
+     "minutes": 9,
+     "optional": false,
+     "why": "How a line turns into a chance."
+    },
+    {
+     "kind": "video",
+     "title": "Machine Learning Fundamentals: The Confusion Matrix",
+     "by": "StatQuest with Josh Starmer",
+     "url": "https://www.youtube.com/watch?v=Kdsp6soqA7o",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "Four boxes that you'll need in every interview."
+    },
+    {
+     "kind": "article",
+     "title": "Classification",
+     "by": "Google",
+     "url": "https://developers.google.com/machine-learning/crash-course/classification",
+     "section": null,
+     "minutes": 20,
+     "optional": true,
+     "why": "Precision, recall and thresholds, with something to try out."
+    }
+   ]
+  },
+  {
+   "id": "a-line-that-says-yes",
+   "type": "lesson",
+   "title": "A line that says yes",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Is this payment fraud? A straight line isn't made for that: it can say 7 or -3, but you'd like a chance between 0 and 1.\n\nSo take the result of the line, and squeeze it. Very large numbers become nearly 1, very negative ones nearly 0, and 0 becomes exactly 0.5. The formula is called the **sigmoid**:\n\n```\nchance = 1 / (1 + e to the power of -points)\n```\n\nA line with a sigmoid is called **logistic regression**. It's more than 60 years old, and still used in banks every day, because you can explain it: each input has a weight, and you see what speaks for fraud and what speaks against it.\n\n### How does it learn?\n\nAs before, downhill. Only the error is a different one. A model that says \"1% fraud\", and then it was fraud, should be punished hard. So you use the logarithm of the chance that the model gave to what really happened. It's called **log loss** or cross-entropy.\n\nYou know this number already: language models learn with exactly the same one. How surprised was the model by the next word?"
+    }
+   ]
+  },
+  {
+   "id": "which-mistake",
+   "type": "lesson",
+   "title": "Which mistake is worse?",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "There are two ways to be wrong. An honest customer is blocked, or a fraud goes through. A single number such as \"98% right\" hides which one happens."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "1,000 payments, 20 of them fraud",
+      "values": [
+       "15",
+       "5",
+       "30",
+       "950"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "15 frauds are caught.",
+        "vars": {
+         "caught": 15
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "5 are missed.",
+        "vars": {
+         "missed": 5
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "30 honest ones are blocked. That's a false alarm.",
+        "vars": {
+         "false alarms": 30
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "950 honest ones go through.",
+        "vars": {
+         "rightly quiet": 950
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So there are two questions, and two names that you should know in your sleep:\n\n| Name | Question | Here |\n|---|---|---|\n| **Precision** | If there's an alarm, how often is it right? | 15 of 45, so 33% |\n| **Recall** | Of all the frauds, how many are caught? | 15 of 20, so 75% |\n\n### Move the limit\n\nThe model only gives you a chance. You decide from which chance on there's an alarm. A lower limit catches more, but there are also more false alarms. You can't have both for free.\n\nWhich one matters more isn't a question for the computer. For a dangerous illness, you'd rather have a false alarm. For a filter that deletes mails, you wouldn't.\n\nYou've met this before: \"Did the search find the right page?\" is recall as well.\n\n### Rare cases\n\nIf only 20 of 1,000 are fraud, a model can learn to always say no. So make the rare rows count more, and never look only at how many were right altogether."
+    }
+   ]
+  },
+  {
+   "id": "quiz-yes-no",
+   "type": "quiz",
+   "title": "Quick check: yes or no",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A filter deletes mails that look like advertising. Which one matters more?",
+     "code": null,
+     "options": [
+      "Precision: what it deletes must really be advertising",
+      "Recall: it must find every single one"
+     ],
+     "answer": 0,
+     "explain": "An important mail that's gone is worse than some advertising."
+    },
+    {
+     "id": "q2",
+     "prompt": "You lower the limit from 0.8 to 0.5. What happens to recall?",
+     "code": null,
+     "options": [
+      "It can only go up or stay the same",
+      "It goes down"
+     ],
+     "answer": 0,
+     "explain": "Everything that was caught before is still caught."
+    },
+    {
+     "id": "q3",
+     "prompt": "10 alarms, 6 of them right. 8 frauds altogether. What's the recall?",
+     "code": null,
+     "options": [
+      "60%",
+      "75%"
+     ],
+     "answer": 1,
+     "explain": "6 of 8."
+    },
+    {
+     "id": "q4",
+     "prompt": "The points are 0. What's the chance?",
+     "code": null,
+     "options": [
+      "0",
+      "0.5",
+      "1"
+     ],
+     "answer": 1,
+     "explain": "Exactly in the middle."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "alarms = [1, 1, 0, 1]\nprint(sum(alarms) / len(alarms))",
+     "options": [
+      "0.8",
+      "0.6",
+      "0.75"
+     ],
+     "answer": 2,
+     "explain": "3 of the 4 alarms were right."
+    }
+   ]
+  },
+  {
+   "id": "from-points-to-a-chance",
+   "type": "code",
+   "title": "From points to a chance",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "How likely is it that this payment is fraud? First, the model adds up points:\n\n```\npoints = weight 1 * input 1 + ... + start\n```\n\nThen it turns them into a chance between 0 and 1:\n\n```\n1 / (1 + exp(-points))\n```\n\nCareful: with very negative points, `exp` gets too large, and Python raises an `OverflowError`. In this case, use the same formula in another form: `exp(points) / (1 + exp(points))`.",
+   "examples": [
+    {
+     "input": "weights = [0.5, -1], start = 1, row = [4, 1]",
+     "output": "0.8808",
+     "note": null
+    },
+    {
+     "input": "weights = [1], start = 0, row = [0]",
+     "output": "0.5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`weights` and `row` are equally long"
+   ],
+   "starter": "def chance(weights: list[float], start: float, row: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it speaks for fraud",
+     "args": [
+      [
+       0.5,
+       -1
+      ],
+      1,
+      [
+       4,
+       1
+      ]
+     ],
+     "expected": 0.8807970779778823,
+     "sample": true
+    },
+    {
+     "name": "zero points",
+     "args": [
+      [
+       1
+      ],
+      0,
+      [
+       0
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "very negative",
+     "args": [
+      [
+       1
+      ],
+      0,
+      [
+       -1000
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "very large",
+     "args": [
+      [
+       1
+      ],
+      0,
+      [
+       5000
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "no inputs",
+     "args": [
+      [],
+      -1,
+      []
+     ],
+     "expected": 0.2689414213699951,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many points does the payment in the example get?",
+    "What's `exp(0)`, and which chance follows from it?",
+    "For which points does the first form of the formula fail?"
+   ],
+   "followups": [
+    "One weight is -1. What does that say about its input?"
+   ],
+   "related": []
+  },
+  {
+   "id": "four-boxes",
+   "type": "code",
+   "title": "Four boxes",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Count how often each of the four cases came up. `actual` says whether it was really fraud, and `predicted` whether the model raised an alarm.\n\n- `caught`: fraud, and an alarm\n- `missed`: fraud, but no alarm\n- `false alarm`: no fraud, but an alarm\n- `rightly quiet`: no fraud, and no alarm\n\nIn books, these are called true positives, false negatives, false positives and true negatives.",
+   "examples": [
+    {
+     "input": "actual = [True, True, False, False, False], predicted = [True, False, True, False, False]",
+     "output": "{'caught': 1, 'missed': 1, 'false alarm': 1, 'rightly quiet': 2}",
+     "note": null
+    },
+    {
+     "input": "actual = [True, True], predicted = [True, True]",
+     "output": "{'caught': 2, 'missed': 0, 'false alarm': 0, 'rightly quiet': 0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def boxes(actual: list[bool], predicted: list[bool]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "boxes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of each, and one more",
+     "args": [
+      [
+       true,
+       true,
+       false,
+       false,
+       false
+      ],
+      [
+       true,
+       false,
+       true,
+       false,
+       false
+      ]
+     ],
+     "expected": {
+      "caught": 1,
+      "missed": 1,
+      "false alarm": 1,
+      "rightly quiet": 2
+     },
+     "sample": true
+    },
+    {
+     "name": "all caught",
+     "args": [
+      [
+       true,
+       true
+      ],
+      [
+       true,
+       true
+      ]
+     ],
+     "expected": {
+      "caught": 2,
+      "missed": 0,
+      "false alarm": 0,
+      "rightly quiet": 0
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": {
+      "caught": 0,
+      "missed": 0,
+      "false alarm": 0,
+      "rightly quiet": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "all wrong",
+     "args": [
+      [
+       true,
+       false
+      ],
+      [
+       false,
+       true
+      ]
+     ],
+     "expected": {
+      "caught": 0,
+      "missed": 1,
+      "false alarm": 1,
+      "rightly quiet": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Into which box does each of the five cases of the example go?",
+    "How do you go through two lists at the same time?",
+    "What do the four numbers have to add up to?"
+   ],
+   "followups": [
+    "Which of the four boxes is usually by far the largest, and why does that cause trouble?"
+   ],
+   "related": []
+  },
+  {
+   "id": "teach-it",
+   "type": "code",
+   "title": "Teach it",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now the model learns from examples what fraud looks like. `rows` holds the inputs, and `labels` a 1 for fraud and a 0 otherwise.\n\nFor a row, the model says `1 / (1 + exp(-points))`, where `points` is each input times its weight, added up, plus the start. Begin with zeros. In each step, use all rows:\n\n- `off` is what the model says, minus the label\n- each weight changes by `-rate * average of (off * its input)`\n- the start changes by `-rate * average of off`\n\nReturn `[weights, start]` after `steps` steps.",
+   "examples": [
+    {
+     "input": "rows = [[1], [3]], labels = [0, 1], rate = 1.0, steps = 1",
+     "output": "[[0.5], 0.0]",
+     "note": null
+    },
+    {
+     "input": "rows = [[1, 2]], labels = [1], rate = 0.5, steps = 0",
+     "output": "[[0.0, 0.0], 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The points stay small enough for `exp`"
+   ],
+   "starter": "def train(rows: list[list[float]], labels: list[int], rate: float, steps: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "train"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one step",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       0,
+       1
+      ],
+      1.0,
+      1
+     ],
+     "expected": [
+      [
+       0.5
+      ],
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       1
+      ],
+      0.5,
+      0
+     ],
+     "expected": [
+      [
+       0.0,
+       0.0
+      ],
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "two inputs",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       1,
+       0,
+       1
+      ],
+      0.5,
+      20
+     ],
+     "expected": [
+      [
+       1.7755551592524932,
+       -0.6385664765761484
+      ],
+      0.1737755077080834
+     ],
+     "sample": false
+    },
+    {
+     "name": "many steps",
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ],
+      0.5,
+      300
+     ],
+     "expected": [
+      [
+       3.9616638122058516
+      ],
+      -5.6618948902678525
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the model of the example say about both rows before the first step?",
+    "How far off is it for each row?",
+    "What's different from learning a line, and what's the same?"
+   ],
+   "followups": [
+    "If the two groups can be separated perfectly, the weights keep growing forever. Why?"
+   ],
+   "related": []
+  },
+  {
+   "id": "more-than-two",
+   "type": "code",
+   "title": "More than two",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Is the message a complaint, a question or an order? With more than two groups, each one gets its own points. The formula that turns them into chances is called **softmax**:\n\n```\nexp(points of this group)\n  / sum of exp(points) over all groups\n```\n\nTogether, all chances add up to 1. A language model does exactly this at the end, with one group for every possible next word.\n\nWith large points, `exp` fails. But you may take away the same number from all points first, for example the largest one. The result stays the same.\n\nReturn `[most likely group, dictionary with all chances]`. With a tie, take the first group.",
+   "examples": [
+    {
+     "input": "points = {'complaint': 2, 'question': 1, 'order': 0}",
+     "output": "['complaint', {'complaint': 0.6652409557748218, 'question': 0.24472847105479764, 'order': 0.09003057317038046}]",
+     "note": null
+    },
+    {
+     "input": "points = {'a': 1000, 'b': 1000}",
+     "output": "['a', {'a': 0.5, 'b': 0.5}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def shares(points: dict[str, float]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three groups",
+     "args": [
+      {
+       "complaint": 2,
+       "question": 1,
+       "order": 0
+      }
+     ],
+     "expected": [
+      "complaint",
+      {
+       "complaint": 0.6652409557748218,
+       "question": 0.24472847105479764,
+       "order": 0.09003057317038046
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "very large",
+     "args": [
+      {
+       "a": 1000,
+       "b": 1000
+      }
+     ],
+     "expected": [
+      "a",
+      {
+       "a": 0.5,
+       "b": 0.5
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "one group",
+     "args": [
+      {
+       "a": -5
+      }
+     ],
+     "expected": [
+      "a",
+      {
+       "a": 1.0
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "very different",
+     "args": [
+      {
+       "a": -2000,
+       "b": 0
+      }
+     ],
+     "expected": [
+      "b",
+      {
+       "a": 0.0,
+       "b": 1.0
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you get in the example if you raise e to each of the three numbers?",
+    "What do you divide by?",
+    "What's the largest number that `exp` still gets, once you've taken away the largest points?"
+   ],
+   "followups": [
+    "What happens to the chances if you divide all points by 2 first? You've seen this with language models."
+   ],
+   "related": []
+  },
+  {
+   "id": "any-random-pair",
+   "type": "code",
+   "title": "Any random pair",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You'd like to compare two models without choosing a limit first. There's a famous number for this, with the name **AUC**, and it has a simple meaning:\n\nDraw one real fraud and one honest payment by chance. How likely is it that the fraud has **more points**?\n\nLook at all such pairs. A pair counts 1 if the fraud has more points, and a half if both have the same. Divide by the number of pairs. A 1 is perfect, and 0.5 is no better than a coin.\n\n`actual` holds a 1 for fraud and a 0 otherwise. If one of the two groups is empty, return `None`.",
+   "examples": [
+    {
+     "input": "actual = [1, 0, 1, 0], points = [0.9, 0.6, 0.5, 0.1]",
+     "output": "0.75",
+     "note": null
+    },
+    {
+     "input": "actual = [0, 1], points = [1, 2]",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ranking(actual: list[int], points: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ranking"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four pairs",
+     "args": [
+      [
+       1,
+       0,
+       1,
+       0
+      ],
+      [
+       0.9,
+       0.6,
+       0.5,
+       0.1
+      ]
+     ],
+     "expected": 0.75,
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "no fraud",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the wrong way round",
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which four pairs are there in the example, and who wins each time?",
+    "How many pairs are there for 10 frauds and 1,000 honest payments?",
+    "If the honest ones were sorted, how could you quickly see how many of them one fraud beats?"
+   ],
+   "followups": [
+    "Both models have the same AUC. Why could you still prefer one of them?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 cases",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[int(i * 7919 % 10 < 4) for i in range(20000)], [(i * 104729) % 5003 for i in range(20000)]]",
+      "expected": 0.5001836770833333,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-surprised-were-you",
+   "type": "code",
+   "title": "How surprised were you?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "How good are the chances that a model gives? `chances` says how likely it thought a \"yes\" was, and `actual` whether it happened, as 1 or 0.\n\nFor each case, take the chance that the model gave to **what really happened**. If it said 0.9 and it was a 1, that's 0.9. If it was a 0, it's 0.1. The surprise is minus the natural logarithm of it.\n\nReturn the average surprise. The logarithm of 0 doesn't exist, so use at least `1e-15`.",
+   "examples": [
+    {
+     "input": "actual = [1, 0], chances = [0.9, 0.2]",
+     "output": "0.1643",
+     "note": null
+    },
+    {
+     "input": "actual = [1, 0], chances = [1, 0]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def surprise(actual: list[int], chances: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "surprise"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two cases",
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       0.9,
+       0.2
+      ]
+     ],
+     "expected": 0.164252033486018,
+     "sample": true
+    },
+    {
+     "name": "sure and right",
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "sure and wrong",
+     "args": [
+      [
+       1
+      ],
+      [
+       0
+      ]
+     ],
+     "expected": 34.538776394910684,
+     "sample": false
+    },
+    {
+     "name": "no idea",
+     "args": [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "expected": 0.6931471805599453,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which chance did the model of the example give to what really happened, in each case?",
+    "What's the logarithm of 1, and what does it mean here?",
+    "What happens to the surprise as the chance gets closer to 0?"
+   ],
+   "followups": [
+    "A language model has an average surprise of 0.7 for each word. What would 0 mean?"
+   ],
+   "related": [],
+   "of": "from-points-to-a-chance",
+   "stage": "interview"
+  },
+  {
+   "id": "two-questions",
+   "type": "code",
+   "title": "Two questions",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Work out three numbers that you'll see in every report about a model:\n\n- **precision**: of all the alarms, how many were right?\n- **recall**: of all the real cases, how many were caught?\n- **F1**: `2 * precision * recall / (precision + recall)`. It's only high if both are.\n\nIf there was no alarm, precision is `None`. If there was no real case, recall is `None`. If nothing was caught, F1 is 0.\n\nReturn `[precision, recall, F1]`.",
+   "examples": [
+    {
+     "input": "caught = 15, missed = 5, false_alarms = 30",
+     "output": "[0.3333, 0.75, 0.4615]",
+     "note": null
+    },
+    {
+     "input": "caught = 4, missed = 0, false_alarms = 0",
+     "output": "[1.0, 1.0, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def scores(caught: int, missed: int, false_alarms: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "scores"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from the lesson",
+     "args": [
+      15,
+      5,
+      30
+     ],
+     "expected": [
+      0.3333333333333333,
+      0.75,
+      0.46153846153846156
+     ],
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      4,
+      0,
+      0
+     ],
+     "expected": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no alarm",
+     "args": [
+      0,
+      3,
+      0
+     ],
+     "expected": [
+      null,
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing to catch",
+     "args": [
+      0,
+      0,
+      2
+     ],
+     "expected": [
+      0.0,
+      null,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing at all",
+     "args": [
+      0,
+      0,
+      0
+     ],
+     "expected": [
+      null,
+      null,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many alarms were there in the example, and how many real cases?",
+    "What do the two fractions have in common?",
+    "In which cases would you divide by zero?"
+   ],
+   "followups": [
+    "A model has a recall of 100%. What's the simplest way to achieve that?"
+   ],
+   "related": [],
+   "of": "four-boxes",
+   "stage": "interview"
+  },
+  {
+   "id": "make-the-rare-ones-count",
+   "type": "code",
+   "title": "Make the rare ones count",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Of 1,000 payments, 20 are fraud. If each row counts the same, the model hardly cares about them. So give each label a weight:\n\n```\nnumber of rows\n  / (number of different labels\n     * number of rows with this label)\n```\n\nThen all the fraud rows together count as much as all the honest ones.\n\n`actual` holds a 1 for fraud and a 0 otherwise, and `chances` how likely the model thought fraud was. The surprise of a row is minus the logarithm of the chance that the model gave to what really happened. Multiply it by the weight of its label.\n\nReturn `[weight of 0, weight of 1, average of the weighted surprises]`. If a label doesn't come up, its weight is `None`.",
+   "examples": [
+    {
+     "input": "actual = [0, 0, 0, 1], chances = [0.2, 0.1, 0.2, 0.4]",
+     "output": "[0.6667, 2.0, 0.5501]",
+     "note": null
+    },
+    {
+     "input": "actual = [0, 1], chances = [0.5, 0.5]",
+     "output": "[1.0, 1.0, 0.6931]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The chances lie strictly between 0 and 1"
+   ],
+   "starter": "def weighted_surprise(actual: list[int], chances: list[float]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "weighted_surprise"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of four",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       0.2,
+       0.1,
+       0.2,
+       0.4
+      ]
+     ],
+     "expected": [
+      0.6666666666666666,
+      2.0,
+      0.5500866356514518
+     ],
+     "sample": true
+    },
+    {
+     "name": "half and half",
+     "args": [
+      [
+       0,
+       1
+      ],
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "expected": [
+      1.0,
+      1.0,
+      0.6931471805599453
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one label",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       0.1,
+       0.1
+      ]
+     ],
+     "expected": [
+      1.0,
+      null,
+      0.10536051565782628
+     ],
+     "sample": false
+    },
+    {
+     "name": "rare",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1
+      ]
+     ],
+     "expected": [
+      0.5555555555555556,
+      5.0,
+      1.203972804325936
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which weights do the two labels of the example get?",
+    "By how much do the four rows together count, if you add up their weights?",
+    "In which order do you do things: count, weigh, or take the logarithm?"
+   ],
+   "followups": [
+    "The model now raises far more alarms. Is that a mistake?"
+   ],
+   "related": [],
+   "of": "teach-it",
+   "stage": "interview"
+  },
+  {
+   "id": "when-it-says-eighty",
+   "type": "code",
+   "title": "When it says eighty",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If a model says \"80%\" a hundred times, it should happen about eighty times. Then it's well **calibrated**, and you can rely on its numbers.\n\nCheck that! `percents` holds what the model said, from 0 to 100, and `actual` whether it happened, as 1 or 0. Put the cases into drawers: 0 to 9, 10 to 19, and so on. The last one goes from 90 to 100.\n\nReturn for each drawer that isn't empty, from low to high:\n\n`[lower end, average of what was said, percent in which it happened]`",
+   "examples": [
+    {
+     "input": "actual = [1, 0, 1, 0, 0], percents = [85, 81, 86, 12, 18]",
+     "output": "[[10, 15.0, 0.0], [80, 84.0, 66.6667]]",
+     "note": null
+    },
+    {
+     "input": "actual = [1, 1], percents = [100, 90]",
+     "output": "[[90, 95.0, 100.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def drawers(actual: list[int], percents: list[int]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drawers"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too sure of itself",
+     "args": [
+      [
+       1,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       85,
+       81,
+       86,
+       12,
+       18
+      ]
+     ],
+     "expected": [
+      [
+       10,
+       15.0,
+       0.0
+      ],
+      [
+       80,
+       84.0,
+       66.66666666666667
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "100 percent",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       100,
+       90
+      ]
+     ],
+     "expected": [
+      [
+       90,
+       95.0,
+       100.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "0 percent",
+     "args": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       9
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       4.5,
+       50.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which drawers are used in the example, and what's in them?",
+    "How do you get from 85 to the drawer 80?",
+    "What's special about 100?"
+   ],
+   "followups": [
+    "The model says 85%, but it only happens in 67%. How could you still use its numbers?"
+   ],
+   "related": [],
+   "of": "more-than-two",
+   "stage": "interview"
+  },
+  {
+   "id": "as-many-as-possible",
+   "type": "code",
+   "title": "As many as possible",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your team says: \"We can check alarms by hand, but at least 80% of them have to be real.\" How many frauds can you catch under this condition?\n\nIf the limit is `x`, there's an alarm for every payment with at least `x` points. Find the limit that catches the most frauds, while the share of real frauds among the alarms is at least `precision`.\n\nOnly the points that come up are possible limits. Return `[limit, number of frauds caught]`. If several limits catch the same number, take the highest one. If no limit is good enough, or none catches anything, return `None`.",
+   "examples": [
+    {
+     "input": "actual = [1, 1, 0, 1, 0], points = [9, 8, 7, 6, 5], precision = 0.75",
+     "output": "[6, 3]",
+     "note": null
+    },
+    {
+     "input": "actual = [0, 1], points = [9, 1], precision = 0.9",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def widest_net(actual: list[int], points: list[float], precision: float) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "widest_net"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four",
+     "args": [
+      [
+       1,
+       1,
+       0,
+       1,
+       0
+      ],
+      [
+       9,
+       8,
+       7,
+       6,
+       5
+      ],
+      0.75
+     ],
+     "expected": [
+      6,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      [
+       0,
+       1
+      ],
+      [
+       9,
+       1
+      ],
+      0.9
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the same points",
+     "args": [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       5,
+       5,
+       9
+      ],
+      0.6
+     ],
+     "expected": [
+      5,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      1.0
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "no fraud",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ],
+      0.0
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "better again later",
+     "args": [
+      [
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       9,
+       8,
+       7,
+       6,
+       5
+      ],
+      0.8
+     ],
+     "expected": [
+      5,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For each limit in the example, how many alarms are there, and how many are real?",
+    "If you lower the limit by one step, what changes?",
+    "Why don't you stop at the first limit that isn't good enough?"
+   ],
+   "followups": [
+    "Next month, the frauds look different. How do you notice that the limit no longer fits?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 cases",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[int(i * 7919 % 10 < 4) for i in range(20000)], [(i * 104729) % 15013 for i in range(20000)], 0.4]",
+      "expected": [
+       0,
+       8000
+      ],
+      "sample": false
+     }
+    ]
+   },
+   "of": "any-random-pair",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,2098 @@
+{
+ "id": "inside-a-dictionary",
+ "title": "Inside a dictionary",
+ "goal": "Build the structure that nearly every program depends on.",
+ "proof": [
+  "files-that-are-the-same",
+  "maybe-you-have-seen-it",
+  "close-the-gap"
+ ],
+ "steps": [
+  {
+   "id": "watch-hash",
+   "type": "resources",
+   "title": "Watch: how a hash table works",
+   "minutes": 8,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Hash Tables",
+     "by": "Michael Sambol",
+     "url": "https://www.youtube.com/watch?v=knV86FlSXJ8",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "The idea in four minutes, with drawings."
+    },
+    {
+     "kind": "video",
+     "title": "How Python dictionaries work inside",
+     "by": "A Byte of Code",
+     "url": "https://www.youtube.com/watch?v=vJvqYFKXo5E",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "Very short, to see what Python really does."
+    },
+    {
+     "kind": "video",
+     "title": "Hash Tables (CS50)",
+     "by": "CS50",
+     "url": "https://www.youtube.com/watch?v=nvzVHwrrub0",
+     "section": null,
+     "minutes": 19,
+     "optional": true,
+     "why": "A bit longer, with everything from the beginning."
+    }
+   ]
+  },
+  {
+   "id": "the-cloakroom",
+   "type": "lesson",
+   "title": "The cloakroom",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "At the theatre, you hand in your coat, and the attendant hangs it up somewhere. If there were 1,000 coats without any order, finding yours again would take all night.\n\nThis attendant has a trick: they do a small calculation with your **name**, and get the number of a hook. When you come back, they do the same calculation, and go straight to that hook. No searching at all.\n\nA dictionary works like this. The calculation is called a **hash function**. It turns any key into a number, and the remainder of a division turns this number into a drawer.\n\n### What a good hash function has to do\n\n- The same key must always give the same number\n- Different keys should be spread over all the drawers as evenly as possible\n- It has to be quick\n\n### Two coats on one hook\n\nSooner or later, two names get the same number. That's a **collision**, and it can't be avoided: there are far more possible names than hooks. There are two ways to deal with it:\n\n| Method | What happens |\n|---|---|\n| **Chaining** | several coats hang on one hook, and you look through these few |\n| **Open addressing** | the second coat goes to the next free hook |\n\nPython uses the second one. In both, you have to compare the real keys at the end. The number only says where to look.\n\n### Why keys mustn't change\n\nIf somebody changed their name in the break, the attendant would calculate another hook, and never find the coat. That's why a list can't be a key in Python."
+    }
+   ]
+  },
+  {
+   "id": "when-it-gets-crowded",
+   "type": "lesson",
+   "title": "When it gets crowded",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Here are eight places. Each number wants to go to its remainder when divided by 8. If the place is taken, it goes on to the next free one."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Four numbers look for a place",
+      "values": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "frames": [
+       {
+        "active": [
+         2
+        ],
+        "caption": "10 wants place 2, and gets it.",
+        "vars": {
+         "row": "- - 10 - - - - -"
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "18 also wants place 2. It's taken, so it goes to 3.",
+        "vars": {
+         "row": "- - 10 18 - - - -"
+        }
+       },
+       {
+        "active": [
+         3,
+         4
+        ],
+        "caption": "3 wants place 3. But 18 is sitting there now. So it goes to 4.",
+        "vars": {
+         "row": "- - 10 18 3 - - -"
+        }
+       },
+       {
+        "active": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "If you look for 26, you begin at 2, and go on: 3, 4, 5. Place 5 is empty, so 26 isn't here.",
+        "vars": {
+         "row": "- - 10 18 3 - - -"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The fuller the row, the longer these walks. If it's half full, you need about one or two steps. If it's nine tenths full, it can be dozens.\n\nSo a dictionary **grows** in time. When about two thirds are taken, Python makes a larger one, and every key moves. That single moment is slow, but it's so rare that adding stays quick on average.\n\n### What you can take away from this\n\n- Looking something up in a dictionary or a set takes the same time with ten entries or with ten million\n- It's `O(1)` **on average**. In an interview, say that, and add that it could be `O(n)` at worst\n- A dictionary needs more memory than a list, because many places are always empty"
+    }
+   ]
+  },
+  {
+   "id": "quiz-hash",
+   "type": "quiz",
+   "title": "Quick check: hooks and coats",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Two different keys get the same number. What now?",
+     "code": null,
+     "options": [
+      "The second one replaces the first",
+      "Both are kept, and the real keys are compared"
+     ],
+     "answer": 1,
+     "explain": "The number only tells you where to look."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which of these can be a key in Python?",
+     "code": null,
+     "options": [
+      "`[1, 2]`",
+      "`(1, 2)`",
+      "`{1, 2}`"
+     ],
+     "answer": 1,
+     "explain": "Lists and sets can change. A tuple of numbers can't."
+    },
+    {
+     "id": "q3",
+     "prompt": "All the keys land in one single drawer. How long does it take to find one of `n`?",
+     "code": null,
+     "options": [
+      "O(1)",
+      "O(n)"
+     ],
+     "answer": 1,
+     "explain": "Then it's only a list with extra work."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "print(hash(1) == hash(1.0))",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0,
+     "explain": "1 and 1.0 are equal, so they must have the same hash. In a dictionary, they're the same key."
+    },
+    {
+     "id": "q5",
+     "prompt": "Why does a dictionary grow before it's completely full?",
+     "code": null,
+     "options": [
+      "Because the walks to the next free place get longer and longer",
+      "Because the memory runs out"
+     ],
+     "answer": 0,
+     "explain": "Growing in time keeps every operation short."
+    }
+   ]
+  },
+  {
+   "id": "which-drawer",
+   "type": "code",
+   "title": "Which drawer?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Work out in which drawer a key belongs. Begin with the number 0. Then, for each letter from left to right:\n\n- multiply the number by 31\n- add the number of the letter. `ord(\"a\")` tells you that it's 97\n\nThe drawer is the remainder when you divide the result by `drawers`.",
+   "examples": [
+    {
+     "input": "key = 'ab', drawers = 8",
+     "output": "1",
+     "note": "97 at first. Then 97 * 31 + 98 = 3105, and the remainder is 1."
+    },
+    {
+     "input": "key = '', drawers = 7",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def drawer(key: str, drawers: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drawer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two letters",
+     "args": [
+      "ab",
+      8
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "an empty key",
+     "args": [
+      "",
+      7
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "the other way round",
+     "args": [
+      "ba",
+      8
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "a name",
+     "args": [
+      "AXQ",
+      8
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "a long one",
+     "args": [
+      "a rather long key for a drawer",
+      1000
+     ],
+     "expected": 875,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the number after the a, and after the b?",
+    "Why do ab and ba end up in different drawers?",
+    "How large does the number get with a very long key?"
+   ],
+   "followups": [
+    "What happens if `drawers` is 31?"
+   ],
+   "related": []
+  },
+  {
+   "id": "everybody-in-one-drawer",
+   "type": "code",
+   "title": "Everybody in one drawer",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Somebody wants to make your program slow. They send you keys that all land in the same drawer. A key is a number from 0 on, and its drawer is the remainder when divided by `drawers`.\n\nReturn the `count` smallest keys that land in this `drawer`, from the smallest to the largest.",
+   "examples": [
+    {
+     "input": "drawer = 2, drawers = 8, count = 3",
+     "output": "[2, 10, 18]",
+     "note": null
+    },
+    {
+     "input": "drawer = 0, drawers = 5, count = 0",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`drawer` is less than `drawers`"
+   ],
+   "starter": "def same_drawer(drawer: int, drawers: int, count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_drawer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of them",
+     "args": [
+      2,
+      8,
+      3
+     ],
+     "expected": [
+      2,
+      10,
+      18
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      0,
+      5,
+      0
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one drawer only",
+     "args": [
+      0,
+      1,
+      4
+     ],
+     "expected": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "the last drawer",
+     "args": [
+      9,
+      10,
+      2
+     ],
+     "expected": [
+      9,
+      19
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which is the smallest key that lands in drawer 2?",
+    "How far is it from one to the next?",
+    "How many keys would you have to try if you went through all the numbers?"
+   ],
+   "followups": [
+    "How does Python protect itself against this attack with texts? Print `hash(\"a\")` in two separate runs."
+   ],
+   "related": []
+  },
+  {
+   "id": "build-your-own-dictionary",
+   "type": "code",
+   "title": "Build your own dictionary",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build a dictionary yourself, without using `dict` or `set`. You may use Python's `hash(key)`, which turns a key into a number.\n\nWrite a class `Table`, made with the number of `drawers`. It stays the same.\n\n- `put(key, value)`: stores the value under this key. If the key is already there, the new value replaces the old one. It returns nothing\n- `get(key)`: returns the value, or `None` if the key isn't there\n- `remove(key)`: takes the key out. It returns `True` if it was there, and `False` if not\n\nMore keys than drawers is fine.",
+   "examples": [
+    {
+     "input": "drawers = 4\nput('AXQ', 5)\nput('BRZ', 7)\nput('AXQ', 6)\nget('AXQ')\nremove('BRZ')\nget('BRZ')\nremove('BRZ')",
+     "output": "None, None, None, 6, True, None, False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`drawers` is at least 1"
+   ],
+   "starter": "class Table:\n    def __init__(self, drawers: int):\n        raise NotImplementedError\n\n    def put(self, key: str, value: int) -> None:\n        raise NotImplementedError\n\n    def get(self, key: str) -> int | None:\n        raise NotImplementedError\n\n    def remove(self, key: str) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Table"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "put, get, remove",
+     "init": [
+      4
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "AXQ",
+        5
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "BRZ",
+        7
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "AXQ",
+        6
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "AXQ"
+       ],
+       6
+      ],
+      [
+       "remove",
+       [
+        "BRZ"
+       ],
+       true
+      ],
+      [
+       "get",
+       [
+        "BRZ"
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        "BRZ"
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one drawer for all",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       2
+      ],
+      [
+       "remove",
+       [
+        "a"
+       ],
+       true
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       3
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       2
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "get",
+       [
+        "x"
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        "x"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "many",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "k0",
+        0
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k1",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k2",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k3",
+        3
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k4",
+        4
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k5",
+        5
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k6",
+        6
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k7",
+        7
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k8",
+        8
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k9",
+        9
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k10",
+        10
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k11",
+        11
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k12",
+        12
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k13",
+        13
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k14",
+        14
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k15",
+        15
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k16",
+        16
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k17",
+        17
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k18",
+        18
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "k19",
+        19
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "k0"
+       ],
+       0
+      ],
+      [
+       "get",
+       [
+        "k7"
+       ],
+       7
+      ],
+      [
+       "get",
+       [
+        "k19"
+       ],
+       19
+      ],
+      [
+       "get",
+       [
+        "k20"
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        "k7"
+       ],
+       true
+      ],
+      [
+       "get",
+       [
+        "k7"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "k8"
+       ],
+       8
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the example return for AXQ, and why isn't it 5?",
+    "Two keys have landed in the same drawer. How do you tell them apart?",
+    "What does each drawer have to remember?"
+   ],
+   "followups": [
+    "How would you let it grow when it gets too full?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 706: Design HashMap",
+     "url": "https://leetcode.com/problems/design-hashmap/"
+    }
+   ]
+  },
+  {
+   "id": "when-does-it-grow",
+   "type": "code",
+   "title": "When does it grow?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A dictionary begins with 8 places. Items are added one after the other. Whenever a new item would make it **more than two thirds** full, it doubles its places first, and all the items that are already in it have to move.\n\nReturn `[places, moved]`: how many places there are after so many `items` have been added, and how many times an item had to move altogether.",
+   "examples": [
+    {
+     "input": "items = 6",
+     "output": "[16, 5]",
+     "note": "Six of 8 would be more than two thirds. So there are 16 places now, and the first five had to move."
+    },
+    {
+     "input": "items = 5",
+     "output": "[8, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def moves(items: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "moves"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the sixth item",
+     "args": [
+      6
+     ],
+     "expected": [
+      16,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "five fit in",
+     "args": [
+      5
+     ],
+     "expected": [
+      8,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      0
+     ],
+     "expected": [
+      8,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice",
+     "args": [
+      11
+     ],
+     "expected": [
+      32,
+      15
+     ],
+     "sample": false
+    },
+    {
+     "name": "a thousand",
+     "args": [
+      1000
+     ],
+     "expected": [
+      2048,
+      1356
+     ],
+     "sample": false
+    },
+    {
+     "name": "a million",
+     "args": [
+      1000000
+     ],
+     "expected": [
+      2097152,
+      1398087
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many items fit into 8 places before it gets too full?",
+    "How do you compare with two thirds without decimal numbers?",
+    "How many moves are there per item, if you look at a very large number?"
+   ],
+   "followups": [
+    "What would happen if it only grew by 8 places each time?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-next-free-place",
+   "type": "code",
+   "title": "The next free place",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "There's a row of `places`, and only one number fits into each. A number wants to go to the place that's its remainder when divided by `places`. If it's taken, it tries the next one, and so on. After the last place, it goes on at the first one.\n\nSeat all the `numbers`, one after the other. Return the whole row, with `None` for each empty place.",
+   "examples": [
+    {
+     "input": "numbers = [10, 18, 3], places = 8",
+     "output": "[None, None, 10, 18, 3, None, None, None]",
+     "note": "18 also wants place 2, and goes to 3. So the 3 has to go to 4."
+    },
+    {
+     "input": "numbers = [], places = 3",
+     "output": "[None, None, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least as many places as numbers",
+    "All the numbers are different"
+   ],
+   "starter": "def seat(numbers: list[int], places: int) -> list[int | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "seat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two want the same",
+     "args": [
+      [
+       10,
+       18,
+       3
+      ],
+      8
+     ],
+     "expected": [
+      null,
+      null,
+      10,
+      18,
+      3,
+      null,
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "round the end",
+     "args": [
+      [
+       3,
+       7
+      ],
+      4
+     ],
+     "expected": [
+      7,
+      null,
+      null,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "completely full",
+     "args": [
+      [
+       5,
+       8,
+       11
+      ],
+      3
+     ],
+     "expected": [
+      8,
+      11,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "all different",
+     "args": [
+      [
+       2,
+       0,
+       1
+      ],
+      4
+     ],
+     "expected": [
+      0,
+      1,
+      2,
+      null
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does each number of the example want to go, and where does it end up?",
+    "What happens if the last place is taken as well?",
+    "When does it take especially long to find a place?"
+   ],
+   "followups": [
+    "How do you find a number again in this row? When may you stop looking?"
+   ],
+   "related": []
+  },
+  {
+   "id": "leave-a-marker",
+   "type": "code",
+   "title": "Leave a marker",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Build a set of numbers in a row of `places`. A number wants to go to the place that's its remainder when divided by `places`. If it's taken, it goes on to the next one, and after the last place to the first.\n\nWhen a number is removed, its place gets a **marker**. Whoever is looking for a number walks past it, but a new number may use the place.\n\nWrite a class `Row`.\n\n- `add(number)`: puts the number into the first place on its way that's empty or has a marker, and returns this place. If the number is already there, nothing changes, and it returns the place where it is. If there's no room, it returns `None`\n- `find(number)`: returns the place of the number, or `None`\n- `remove(number)`: takes the number away, and returns whether it was there",
+   "examples": [
+    {
+     "input": "places = 8\nadd(10)\nadd(18)\nremove(10)\nfind(18)\nadd(26)\nfind(26)\nfind(10)",
+     "output": "2, 3, True, 3, 2, 2, None",
+     "note": "18 sits at place 3, because 10 had taken place 2. Later, 26 gets the place with the marker."
+    }
+   ],
+   "constraints": [
+    "`places` is at least 1"
+   ],
+   "starter": "class Row:\n    def __init__(self, places: int):\n        raise NotImplementedError\n\n    def add(self, number: int) -> int | None:\n        raise NotImplementedError\n\n    def find(self, number: int) -> int | None:\n        raise NotImplementedError\n\n    def remove(self, number: int) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Row"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "look past the marker",
+     "init": [
+      8
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        10
+       ],
+       2
+      ],
+      [
+       "add",
+       [
+        18
+       ],
+       3
+      ],
+      [
+       "remove",
+       [
+        10
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        18
+       ],
+       3
+      ],
+      [
+       "add",
+       [
+        26
+       ],
+       2
+      ],
+      [
+       "find",
+       [
+        26
+       ],
+       2
+      ],
+      [
+       "find",
+       [
+        10
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "full",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0
+       ],
+       0
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       1
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "find",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no doubles",
+     "init": [
+      4
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        1
+       ],
+       1
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       2
+      ],
+      [
+       "remove",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       2
+      ],
+      [
+       "find",
+       [
+        5
+       ],
+       2
+      ],
+      [
+       "remove",
+       [
+        5
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        5
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "only markers left",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0
+       ],
+       0
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       1
+      ],
+      [
+       "remove",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "remove",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        3
+       ],
+       false
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, 10 has gone. Where does somebody look for 18?",
+    "On the way, you see a marker. May you put the new number there at once?",
+    "When can you be sure that a number isn't there?"
+   ],
+   "followups": [
+    "After many removals, there are hardly any empty places left. What does that do to the speed, and what helps?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-fullest-drawer",
+   "type": "code",
+   "title": "The fullest drawer",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each key is a number, and it goes into the drawer that's its remainder when divided by `drawers`.\n\nHow many keys are in the fullest drawer?",
+   "examples": [
+    {
+     "input": "keys = [1, 5, 9, 2], drawers = 4",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "keys = [], drawers = 3",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`drawers` is at least 1"
+   ],
+   "starter": "def fullest(keys: list[int], drawers: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fullest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three in one",
+     "args": [
+      [
+       1,
+       5,
+       9,
+       2
+      ],
+      4
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no keys",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one drawer",
+     "args": [
+      [
+       7,
+       8,
+       9
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "evenly spread",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      4
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all in one",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      10
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which drawer does each key of the example land?",
+    "What do you have to know about each drawer?",
+    "How does the answer change if there's one drawer more?"
+   ],
+   "followups": [
+    "Why do people like to take a prime number of drawers?"
+   ],
+   "related": [],
+   "of": "which-drawer",
+   "stage": "interview"
+  },
+  {
+   "id": "files-that-are-the-same",
+   "type": "code",
+   "title": "Files that are the same",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`files` holds the name and the text of each file. Find the files that have exactly the same text.\n\nReturn the groups of names. Leave out files that have no twin. Inside each group, the names are in alphabetical order, and the groups are ordered by their first name.",
+   "examples": [
+    {
+     "input": "files = {'b.txt': 'hello', 'a.txt': 'hello', 'c.txt': 'bye'}",
+     "output": "[['a.txt', 'b.txt']]",
+     "note": null
+    },
+    {
+     "input": "files = {}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def same_files(files: dict[str, str]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_files"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two twins",
+     "args": [
+      {
+       "b.txt": "hello",
+       "a.txt": "hello",
+       "c.txt": "bye"
+      }
+     ],
+     "expected": [
+      [
+       "a.txt",
+       "b.txt"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no files",
+     "args": [
+      {}
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no twins",
+     "args": [
+      {
+       "a": "1",
+       "b": "2"
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two groups",
+     "args": [
+      {
+       "d": "x",
+       "c": "y",
+       "b": "x",
+       "a": "y",
+       "e": "x"
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       "c"
+      ],
+      [
+       "b",
+       "d",
+       "e"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "empty files",
+     "args": [
+      {
+       "a": "",
+       "b": ""
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which files belong together in the example?",
+    "How often do you compare two texts if there are many files?",
+    "What would you like to look up, instead of comparing?"
+   ],
+   "followups": [
+    "The files are huge, and lie on two computers. What do you send over the line?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 609: Find Duplicate File in System",
+     "url": "https://leetcode.com/problems/find-duplicate-file-in-system/"
+    }
+   ],
+   "of": "everybody-in-one-drawer",
+   "stage": "interview"
+  },
+  {
+   "id": "maybe-you-have-seen-it",
+   "type": "code",
+   "title": "Maybe you have seen it",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to know whether you've seen a number before, but there are billions of them, and they don't fit into memory. So you accept a small mistake: \"no\" is always right, but \"yes\" only means \"probably\". Such a memory is called a **Bloom filter**.\n\nWrite a class `Maybe`, made with a `size`. It has a row of so many marks, all of them off. For a number `n`, these three places count, each as the remainder when divided by `size`:\n\n- `n`\n- `n * 7 + 3`\n- `n * 31 + 11`\n\nThe methods:\n\n- `add(number)`: switches on its three marks. It returns nothing\n- `maybe(number)`: returns whether all three of its marks are on",
+   "examples": [
+    {
+     "input": "size = 10\nadd(4)\nmaybe(4)\nmaybe(5)\nadd(7)\nmaybe(1)",
+     "output": "None, True, False, None, False",
+     "note": "4 switches on places 4, 1 and 5. The number 5 would need 5, 8 and 6. After 7 has been added, 1 still misses a mark."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "class Maybe:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def add(self, number: int) -> None:\n        raise NotImplementedError\n\n    def maybe(self, number: int) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Maybe"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one false alarm",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        4
+       ],
+       null
+      ],
+      [
+       "maybe",
+       [
+        4
+       ],
+       true
+      ],
+      [
+       "maybe",
+       [
+        5
+       ],
+       false
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       null
+      ],
+      [
+       "maybe",
+       [
+        1
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing added",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "maybe",
+       [
+        0
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one mark",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "maybe",
+       [
+        9
+       ],
+       false
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "maybe",
+       [
+        9
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "more room",
+     "init": [
+      1000
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        9
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        16
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        25
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        36
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        49
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        64
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        81
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        100
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        121
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        144
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        169
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        196
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        225
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        256
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        289
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        324
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        361
+       ],
+       null
+      ],
+      [
+       "maybe",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "maybe",
+       [
+        2
+       ],
+       false
+      ],
+      [
+       "maybe",
+       [
+        81
+       ],
+       true
+      ],
+      [
+       "maybe",
+       [
+        82
+       ],
+       false
+      ],
+      [
+       "maybe",
+       [
+        361
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which marks does the number 4 switch on, and which does 5 need?",
+    "If one of the three marks is off, what do you know for certain?",
+    "How can a number be recognised that was never added?"
+   ],
+   "followups": [
+    "Why can't you remove a number again?",
+    "Where would a trading system use this?"
+   ],
+   "related": [],
+   "of": "build-your-own-dictionary",
+   "stage": "interview"
+  },
+  {
+   "id": "who-has-to-move",
+   "type": "code",
+   "title": "Who has to move?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A key belongs into the drawer that's its remainder when divided by the number of drawers. Now the number of drawers changes from `old` to `new`.\n\nReturn the keys that have to move into a drawer with another number, in the same order.",
+   "examples": [
+    {
+     "input": "keys = [1, 5, 12, 8], old = 4, new = 8",
+     "output": "[5, 12]",
+     "note": null
+    },
+    {
+     "input": "keys = [1, 2, 3], old = 5, new = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def movers(keys: list[int], old: int, new: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "movers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from 4 to 8",
+     "args": [
+      [
+       1,
+       5,
+       12,
+       8
+      ],
+      4,
+      8
+     ],
+     "expected": [
+      5,
+      12
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      5,
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no keys",
+     "args": [
+      [],
+      2,
+      4
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one drawer more",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      4,
+      5
+     ],
+     "expected": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does each key of the example live before and after?",
+    "Which keys stay if the number doubles?",
+    "How many have to move if there's only one drawer more?"
+   ],
+   "followups": [
+    "How do large systems with many computers avoid that nearly everything moves?"
+   ],
+   "related": [],
+   "of": "when-does-it-grow",
+   "stage": "interview"
+  },
+  {
+   "id": "close-the-gap",
+   "type": "code",
+   "title": "Close the gap",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In this row, each number wants to sit at the place that's its remainder when divided by the length of the row. If it was taken, the number went on to the next free one, and after the last place on to the first.\n\nPeople look for a number in the same way: they begin at its favourite place, and go on until they find it, or until they reach an empty place.\n\nNow `number` leaves. Return the row afterwards, so that everybody else can still be found. The first number behind the gap that may sit there moves into it. That leaves a new gap, and the same happens again, until nobody may move any more.\n\nThe old row must not change.",
+   "examples": [
+    {
+     "input": "row = [None, None, 10, 18, 3, None, None, None], number = 10",
+     "output": "[None, None, 18, 3, None, None, None, None]",
+     "note": "18 moves up to its favourite place. After that, 3 can too."
+    },
+    {
+     "input": "row = [4, None, 2, None], number = 2",
+     "output": "[4, None, None, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The number is in the row",
+    "There's at least one empty place"
+   ],
+   "starter": "def leave(row: list[int | None], number: int) -> list[int | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "leave"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "they move up",
+     "args": [
+      [
+       null,
+       null,
+       10,
+       18,
+       3,
+       null,
+       null,
+       null
+      ],
+      10
+     ],
+     "expected": [
+      null,
+      null,
+      18,
+      3,
+      null,
+      null,
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody behind",
+     "args": [
+      [
+       4,
+       null,
+       2,
+       null
+      ],
+      2
+     ],
+     "expected": [
+      4,
+      null,
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "the neighbour sits right",
+     "args": [
+      [
+       null,
+       1,
+       2,
+       null
+      ],
+      1
+     ],
+     "expected": [
+      null,
+      null,
+      2,
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "round the end",
+     "args": [
+      [
+       7,
+       null,
+       null,
+       3
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "some may, some may not",
+     "args": [
+      [
+       null,
+       9,
+       17,
+       3,
+       1,
+       null,
+       null,
+       null
+      ],
+      9
+     ],
+     "expected": [
+      null,
+      17,
+      1,
+      3,
+      null,
+      null,
+      null,
+      null
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After 10 has left the example, where would somebody look for 18, and what would they find?",
+    "Who may move into the gap, and who mustn't?",
+    "Where can you stop, because nobody further on can be affected?"
+   ],
+   "followups": [
+    "The other way is to leave a marker. What are the advantages of each?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "the-next-free-place",
+   "stage": "interview"
+  }
+ ]
+}

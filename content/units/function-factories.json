@@ -1,0 +1,862 @@
+{
+ "id": "function-factories",
+ "title": "Functions that build functions",
+ "goal": "Pass functions around, let them remember things, and wrap them.",
+ "proof": [
+  "the-next-number-please",
+  "only-so-often",
+  "with-a-plan-b"
+ ],
+ "steps": [
+  {
+   "id": "watch-closures",
+   "type": "resources",
+   "title": "Watch: functions that remember",
+   "minutes": 19,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Closures - How to Use Them and Why They Are Useful",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=swU3c34d2NQ",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "Builds up slowly, line by line."
+    },
+    {
+     "kind": "video",
+     "title": "Python decorators in 7 minutes",
+     "by": "Bro Code",
+     "url": "https://www.youtube.com/watch?v=U-G-mSd4KAE",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "What the @ means, with an ice cream shop."
+    },
+    {
+     "kind": "docs",
+     "title": "functools",
+     "by": "Python docs",
+     "url": "https://docs.python.org/3/library/functools.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "For looking things up later."
+    }
+   ]
+  },
+  {
+   "id": "a-machine-that-makes-machines",
+   "type": "lesson",
+   "title": "A machine that makes machines",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A key cutter doesn't open doors. They make **keys**, and each key opens one door. A function can do the same: it doesn't work out an answer itself, but builds another function that does.\n\n```python\ndef add(n):\n    def adder(x):\n        return x + n\n    return adder\n\nadd_five = add(5)\nprint(add_five(10))    # 15\n```\n\n`add(5)` returns the function `adder`. It uses `n`, although `n` belongs to `add`, which has long finished. The inner function has taken it along in its backpack. A function with such a backpack is called a **closure**.\n\n### With or without parentheses?\n\n| You write | You get |\n|---|---|\n| `adder` | the function itself, like a tool in your hand |\n| `adder(3)` | what comes out when you use it |\n\n`return adder(3)` and `return adder` are two very different things.\n\n### Reading is free, changing isn't\n\nThe inner function can always read an outer name. But if it gives the name a **new value**, Python makes a new name inside. To change the outer one, say so:\n\n```python\ndef counter():\n    count = 0\n    def click():\n        nonlocal count\n        count += 1\n        return count\n    return click\n```\n\n### Any number of arguments\n\n`def f(*values)` collects all the arguments in a tuple, and `g(*values)` spreads them out again. With both together, you can pass a call on without knowing what's in it."
+    }
+   ]
+  },
+  {
+   "id": "wrap-it",
+   "type": "lesson",
+   "title": "Wrap it up",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A phone case doesn't change the phone. You can still do everything with it, but there's something around it. A **decorator** does that with a function: it takes one, and returns a new one that does a little more.\n\n```python\ndef loud(function):\n    def wrapped(*values):\n        print(\"calling\", function.__name__)\n        return function(*values)\n    return wrapped\n\n@loud\ndef fee(shares):\n    return shares * 2\n```\n\nThe line `@loud` is only a short way to write `fee = loud(fee)`, after the `def`.\n\nFollow what happens with `fee(10)`:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "One call, from outside to inside and back",
+      "values": [
+       "fee(10)",
+       "wrapped(10)",
+       "print",
+       "function(10)",
+       "20"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "You call fee. But this name now belongs to the wrapped function."
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "It prints \"calling fee\"."
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Then it calls the real function, which it has in its backpack."
+       },
+       {
+        "active": [
+         4,
+         1,
+         0
+        ],
+        "caption": "That returns 20, and wrapped returns it to you."
+       }
+      ]
+     }
+    },
+    {
+     "md": "Don't forget the `return` in front of `function(*values)`. Otherwise the answer gets lost on the way, and you get `None`.\n\n### Where do you meet it?\n\n- `@cache` remembers answers\n- `@property` turns a method into something that looks like a value\n- Web frameworks write `@app.get(\"/orders\")` to say which function answers which address\n\n### A famous trap\n\n```python\nrules = [lambda x: x > limit for limit in (10, 20, 30)]\n```\n\nAll three functions compare with **30**. They don't remember the value, but the *name* `limit`, and look it up only when they're called. By then, the loop has finished. With a function that takes `limit` as an argument and returns the rule, each one gets a backpack of its own."
+    }
+   ]
+  },
+  {
+   "id": "quiz-closures",
+   "type": "quiz",
+   "title": "Quick check: functions as values",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "def times(n):\n    def inner(x):\n        return x * n\n    return inner\nprint(times(3)(5))",
+     "options": [
+      "6",
+      "15",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "`times(3)` returns a function, and that one is called with 5."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "functions = [lambda: i for i in range(3)]\nprint([f() for f in functions])",
+     "options": [
+      "[0, 1, 2]",
+      "[2, 2, 2]"
+     ],
+     "answer": 1,
+     "explain": "All three look up `i` when they're called, and by then it's 2."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "def loud(f):\n    def wrapped(x):\n        f(x)\n    return wrapped\n\n@loud\ndef double(x):\n    return 2 * x\n\nprint(double(10))",
+     "options": [
+      "20",
+      "None"
+     ],
+     "answer": 1,
+     "explain": "The wrapped function throws the answer away. There's a `return` missing."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "def counter():\n    n = 0\n    def click():\n        nonlocal n\n        n += 1\n        return n\n    return click\na, b = counter(), counter()\nprint(a(), a(), b())",
+     "options": [
+      "1 2 1",
+      "1 2 3"
+     ],
+     "answer": 0,
+     "explain": "Each call of `counter` makes a new count."
+    }
+   ]
+  },
+  {
+   "id": "run-them-all",
+   "type": "code",
+   "title": "Run them all",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`rules` is a list of **functions**. Each of them takes a price, and returns something.\n\nCall all of them with `price`, and return a list of their answers, in the same order.",
+   "examples": [
+    {
+     "input": "rules = [double, add_one]\nprice = 10",
+     "output": "[20, 11]",
+     "note": "`double` turns 10 into 20, and `add_one` turns it into 11."
+    },
+    {
+     "input": "rules = []\nprice = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_all(rules: list, price: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_all"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rules",
+     "args_py": "[[(lambda f: (setattr(f,'__name__','double'), setattr(f,'__qualname__','double'), f)[2])(lambda x: 2 * x), (lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1)], 10]",
+     "expected": [
+      20,
+      11
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rules",
+     "args_py": "[[], 5]",
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "the same one twice",
+     "args_py": "[[(lambda f: (setattr(f,'__name__','minus'), setattr(f,'__qualname__','minus'), f)[2])(lambda x: -x), (lambda f: (setattr(f,'__name__','minus'), setattr(f,'__qualname__','minus'), f)[2])(lambda x: -x)], 3]",
+     "expected": [
+      -3,
+      -3
+     ],
+     "sample": false
+    },
+    {
+     "name": "ready-made functions",
+     "args_py": "[[abs, str, float], -2]",
+     "expected": [
+      2,
+      "-2",
+      -2.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first rule of the example do with 10?",
+    "If you have a function under some name, how do you call it?",
+    "What's the difference between a function and the answer of a function?"
+   ],
+   "followups": [
+    "What if one of the rules takes two prices?"
+   ],
+   "related": []
+  },
+  {
+   "id": "build-a-fee",
+   "type": "code",
+   "title": "Build a fee",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every broker has a different fee. Instead of writing a function for each of them, write one that **builds** it.\n\n`fee_rule(cents, least)` returns a **function**. This new function takes a number of shares, and returns the fee: `cents` for each share, but never less than `least`.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "fee = fee_rule(2, 50)\nfee(100), fee(10)",
+     "output": "200, 50",
+     "note": "For 10 shares, it would only be 20 cents, but the least is 50."
+    }
+   ],
+   "constraints": [],
+   "starter": "def fee_rule(cents: int, least: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "fee_rule"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a normal broker",
+     "init_py": "[2, 50]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [100]), ('__call__', [10])], [(200,), (50,)])]",
+     "sample": true
+    },
+    {
+     "name": "free",
+     "init_py": "[0, 0]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [5])], [(0,)])]",
+     "sample": true
+    },
+    {
+     "name": "no shares",
+     "init_py": "[3, 20]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [0]), ('__call__', [7]), ('__call__', [6])], [(20,), (21,), (20,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the fee cost for 100 shares in the example, and for 10?",
+    "How many arguments does the new function get? Where do the other two numbers come from?",
+    "What exactly do you have to return: the fee, or the thing that works it out?"
+   ],
+   "followups": [
+    "How would you build a function that picks the cheapest of several fees?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-after-the-other",
+   "type": "code",
+   "title": "One after the other",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A price goes through several stations: it's cleaned, converted, and rounded. Each station is a function that takes one value and returns one.\n\n`chain(steps)` gets a list of such functions, and returns **one new function**. It puts a value through all of the steps, one after the other: what comes out of the first goes into the second, and so on.\n\nIf there aren't any steps, the new function returns the value as it is.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "go = chain([double, add_one])\ngo(10), go(0)",
+     "output": "21, 1",
+     "note": "10 becomes 20, and then 21."
+    }
+   ],
+   "constraints": [],
+   "starter": "def chain(steps: list):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "chain"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "init_py": "[[(lambda f: (setattr(f,'__name__','double'), setattr(f,'__qualname__','double'), f)[2])(lambda x: 2 * x), (lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1)]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [10]), ('__call__', [0])], [(21,), (1,)])]",
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "init_py": "[[]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [7])], [(7,)])]",
+     "sample": true
+    },
+    {
+     "name": "the order matters",
+     "init_py": "[[(lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1), (lambda f: (setattr(f,'__name__','double'), setattr(f,'__qualname__','double'), f)[2])(lambda x: 2 * x)]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [10])], [(22,)])]",
+     "sample": false
+    },
+    {
+     "name": "three",
+     "init_py": "[[(lambda f: (setattr(f,'__name__','minus'), setattr(f,'__qualname__','minus'), f)[2])(lambda x: -x), abs, (lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1)]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [5]), ('__call__', [-5])], [(6,), (6,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What comes out of the first step for 10, and what goes into the second one?",
+    "What does the new function have to remember, and what does it get when it's called?",
+    "What's the value before the first step?"
+   ],
+   "followups": [
+    "How would you stop on the way as soon as a step returns `None`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "remember-the-answer",
+   "type": "code",
+   "title": "Remember the answer",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`slow` is a function with one argument, and each call takes a long time. But for the same argument, one call would be enough.\n\n`remembers(slow)` returns a **new function** that gives the same answers. If it's called with an argument that it already knows, it returns the answer from its memory, and doesn't call `slow`.\n\nIn the tests, `slow` returns 100 for its first call, 200 for its second, and so on, plus the argument. So you can see how often it was really called.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "ask = remembers(slow)\nask(3), ask(5), ask(3)",
+     "output": "103, 205, 103",
+     "note": "The third call never reaches `slow`."
+    }
+   ],
+   "constraints": [],
+   "starter": "def remembers(slow):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "remembers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of them twice",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: (s.append(x), len(s) * 100 + x)[1]))([])]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [3]), ('__call__', [5]), ('__call__', [3])], [(103,), (205,), (103,)])]",
+     "sample": true
+    },
+    {
+     "name": "a new function starts empty",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: (s.append(x), len(s) * 100 + x)[1]))([])]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [3]), ('__call__', [4])], [(103,), (204,)])]",
+     "sample": true
+    },
+    {
+     "name": "answers can be nothing",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: (s.append(x), None if len(s) == 1 else len(s))[1]))([])]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [1]), ('__call__', [2])], [(None,), (None,), (2,)])]",
+     "sample": false
+    },
+    {
+     "name": "many",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: (s.append(x), len(s) * 100 + x)[1]))([])]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [i % 4]) for i in range(12)], [(100,), (201,), (302,), (403,), (100,), (201,), (302,), (403,), (100,), (201,), (302,), (403,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does the third call in the example return 103 again?",
+    "Where do the answers live between two calls?",
+    "How do you find out whether you already know something, if the answer might be `None` or 0?"
+   ],
+   "followups": [
+    "For which functions would this be a mistake?"
+   ],
+   "related": []
+  },
+  {
+   "id": "keep-trying",
+   "type": "code",
+   "title": "Keep trying",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The line to the exchange sometimes breaks down for a moment. Then it often helps to simply try again.\n\n`keep_trying(function, times)` returns a **new function** that passes all of its arguments on to `function`. If that raises a `ConnectionError`, it tries again, up to `times` attempts **altogether**. If the last attempt fails too, the error goes to the caller.\n\nAny other error goes to the caller at once.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "ask = keep_trying(shaky, 3)\nask(1, 2)",
+     "output": "3",
+     "note": "`shaky` adds its arguments, but its first two calls fail."
+    }
+   ],
+   "constraints": [
+    "`times` is at least 1"
+   ],
+   "starter": "def keep_trying(function, times: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "keep_trying"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "works the third time",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','shaky'), setattr(f,'__qualname__','shaky'), f)[2])(lambda *v, **k: (s.append(1), len(s) <= 2 and (_ for _ in ()).throw(ConnectionError(\"no line\")), sum(v) + sum(k.values()))[2]))([]), 3]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1, 2])], [(3,)])]",
+     "sample": true
+    },
+    {
+     "name": "not enough attempts",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','shaky'), setattr(f,'__qualname__','shaky'), f)[2])(lambda *v, **k: (s.append(1), len(s) <= 2 and (_ for _ in ()).throw(ConnectionError(\"no line\")), sum(v) + sum(k.values()))[2]))([]), 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1, 2]), ('__call__', [1, 2])], [(None, 'ConnectionError'), (3,)])]",
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "init_py": "[max, 5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [4, 9])], [(9,)])]",
+     "sample": false
+    },
+    {
+     "name": "only one attempt",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','shaky'), setattr(f,'__qualname__','shaky'), f)[2])(lambda *v, **k: (s.append(1), len(s) <= 1 and (_ for _ in ()).throw(ConnectionError(\"no line\")), sum(v) + sum(k.values()))[2]))([]), 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [1])], [(None, 'ConnectionError'), (1,)])]",
+     "sample": false
+    },
+    {
+     "name": "another error",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','broken'), setattr(f,'__qualname__','broken'), f)[2])(lambda x: (s.append(1), 1 // x if len(s) == 1 else 7)[1]))([]), 3]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [0]), ('__call__', [0])], [(None, 'ZeroDivisionError'), (7,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many attempts does the example need?",
+    "What do you do with the error of the first attempt, and what with that of the last one?",
+    "How do you pass on arguments that you know nothing about?"
+   ],
+   "followups": [
+    "Why is it a good idea to wait a little longer after each failure?",
+    "How would you write it so that you can put `@keep_trying(3)` above a function?"
+   ],
+   "related": []
+  },
+  {
+   "id": "call-me-back",
+   "type": "code",
+   "title": "Call me back",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "\"Don't call us, we'll call you.\" In a trading system, many parts want to know about the same news. So they leave a function, and it's called when something happens. Such a function is called a **callback**.\n\nWrite a class `Events`.\n\n- `on(kind, function)`: from now on, call this function for news of this kind. It returns nothing\n- `off(kind, function)`: don't call it any more. If it's there several times, take away the first one. If it isn't there, nothing happens. It returns nothing\n- `send(kind, value)`: calls all the functions for this kind with `value`, in the order in which they came. It returns a list of their answers",
+   "examples": [
+    {
+     "input": "on('price', double)\non('price', add_one)\nsend('price', 10)\noff('price', double)\nsend('price', 10)\nsend('trade', 5)",
+     "output": "None, None, [20, 11], None, [11], []",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Events:\n    def __init__(self):\n        raise NotImplementedError\n\n    def on(self, kind: str, function) -> None:\n        raise NotImplementedError\n\n    def off(self, kind: str, function) -> None:\n        raise NotImplementedError\n\n    def send(self, kind: str, value) -> list:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Events"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two listeners",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip((lambda double, add_one: [('on', ['price', double]), ('on', ['price', add_one]), ('send', ['price', 10]), ('off', ['price', double]), ('send', ['price', 10]), ('send', ['trade', 5])])((lambda f: (setattr(f,'__name__','double'), setattr(f,'__qualname__','double'), f)[2])(lambda x: 2 * x), (lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1)), [(None,), (None,), ([20, 11],), (None,), ([11],), ([],)])]",
+     "sample": true
+    },
+    {
+     "name": "nobody listens",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('send', ['price', 1]), ('off', ['price', abs])], [([],), (None,)])]",
+     "sample": true
+    },
+    {
+     "name": "twice the same",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('on', ['a', abs]), ('on', ['b', str]), ('on', ['a', abs]), ('send', ['a', -3]), ('off', ['a', abs]), ('send', ['a', -3]), ('off', ['a', str]), ('send', ['b', 4])], [(None,), (None,), (None,), ([3, 3],), (None,), ([3],), (None,), (['4'],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which functions are called for the second price in the example?",
+    "How do you keep the functions for different kinds apart?",
+    "What happens if nobody has ever asked for this kind?"
+   ],
+   "followups": [
+    "What should happen if one of the functions raises an error?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "who-complains-first",
+   "type": "code",
+   "title": "Who complains first?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`rules` is a dictionary. The keys are names, and the values are **functions** that take a number of shares, and return `True` if it's fine for them.\n\nReturn the name of the first rule that isn't happy with `shares`. If all of them are happy, return `None`.",
+   "examples": [
+    {
+     "input": "rules = {'small': at_least_10, 'large': at_most_100}\nshares = 200",
+     "output": "'large'",
+     "note": "200 is at least 10, but not at most 100."
+    },
+    {
+     "input": "rules = {'small': at_least_10, 'large': at_most_100}\nshares = 50",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def complains(rules: dict, shares: int) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "complains"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too many",
+     "args_py": "[{'small': (lambda f: (setattr(f,'__name__','at_least_10'), setattr(f,'__qualname__','at_least_10'), f)[2])(lambda n: n >= 10), 'large': (lambda f: (setattr(f,'__name__','at_most_100'), setattr(f,'__qualname__','at_most_100'), f)[2])(lambda n: n <= 100)}, 200]",
+     "expected": "large",
+     "sample": true
+    },
+    {
+     "name": "all happy",
+     "args_py": "[{'small': (lambda f: (setattr(f,'__name__','at_least_10'), setattr(f,'__qualname__','at_least_10'), f)[2])(lambda n: n >= 10), 'large': (lambda f: (setattr(f,'__name__','at_most_100'), setattr(f,'__qualname__','at_most_100'), f)[2])(lambda n: n <= 100)}, 50]",
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no rules",
+     "args_py": "[{}, 5]",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "two complain",
+     "args_py": "[{'even': (lambda f: (setattr(f,'__name__','even'), setattr(f,'__qualname__','even'), f)[2])(lambda n: n % 2 == 0), 'small': (lambda f: (setattr(f,'__name__','at_least_10'), setattr(f,'__qualname__','at_least_10'), f)[2])(lambda n: n >= 10)}, 3]",
+     "expected": "even",
+     "sample": false
+    },
+    {
+     "name": "don't ask any further",
+     "args_py": "[{'even': (lambda f: (setattr(f,'__name__','even'), setattr(f,'__qualname__','even'), f)[2])(lambda n: n % 2 == 0), 'broken': (lambda f: (setattr(f,'__name__','broken'), setattr(f,'__qualname__','broken'), f)[2])(lambda n: 1 // 0)}, 3]",
+     "expected": "even",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each rule say about 200?",
+    "When do you know enough to stop?",
+    "How do you get the name and the function at the same time?"
+   ],
+   "followups": [
+    "And if you want the names of **all** the rules that complain?"
+   ],
+   "related": [],
+   "of": "run-them-all",
+   "stage": "interview"
+  },
+  {
+   "id": "the-next-number-please",
+   "type": "code",
+   "title": "The next number, please",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every order needs a number of its own.\n\n`numbers(first, step)` returns a **function** without arguments. Each time it's called, it returns the next number: at first `first`, then `first + step`, and so on.\n\nTwo functions that were built separately mustn't get in each other's way. Try to do it without a class.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "following = numbers(100, 1)\nfollowing(), following(), following()",
+     "output": "100, 101, 102",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def numbers(first: int, step: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "numbers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three orders",
+     "init_py": "[100, 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [])] * 3, [(100,), (101,), (102,)])]",
+     "sample": true
+    },
+    {
+     "name": "in steps of five",
+     "init_py": "[0, 5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [])] * 4, [(0,), (5,), (10,), (15,)])]",
+     "sample": true
+    },
+    {
+     "name": "backwards",
+     "init_py": "[3, -1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [])] * 5, [(3,), (2,), (1,), (0,), (-1,)])]",
+     "sample": false
+    },
+    {
+     "name": "begins again",
+     "init_py": "[100, 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [])] * 2, [(100,), (101,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the third call in the example return?",
+    "What has to survive between two calls, and where can it live?",
+    "The inner function gives an outer name a new value. What does Python think about that?"
+   ],
+   "followups": [
+    "When would you rather write a class?"
+   ],
+   "related": [],
+   "of": "build-a-fee",
+   "stage": "interview"
+  },
+  {
+   "id": "with-a-plan-b",
+   "type": "code",
+   "title": "With a plan B",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You get a price from a fast service, and there's a slow one in reserve.\n\n`with_backup(first, second, most)` returns a **function** that takes one value, and passes it on:\n\n- Normally, it returns what `first` says\n- If `first` raises a `ConnectionError`, it returns what `second` says for this value\n- If `first` has failed `most` times **in a row**, it isn't asked any more, and `second` does all the work from then on\n\nAny other error is passed on to the caller.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "ask = with_backup(down, slow, 2)\nask(1), ask(2), ask(3)",
+     "output": "11, 21, 31",
+     "note": "`down` always fails, and `slow` returns ten times the value plus 1. On the third call, `down` isn't even asked."
+    }
+   ],
+   "constraints": [],
+   "starter": "def with_backup(first, second, most: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "with_backup"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "always down",
+     "init_py": "[(lambda f: (setattr(f,'__name__','down'), setattr(f,'__qualname__','down'), f)[2])(lambda x: (_ for _ in ()).throw(ConnectionError())), (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: x * 10 + 1), 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [2]), ('__call__', [3])], [(11,), (21,), (31,)])]",
+     "sample": true
+    },
+    {
+     "name": "always up",
+     "init_py": "[(lambda f: (setattr(f,'__name__','fast'), setattr(f,'__qualname__','fast'), f)[2])(lambda x: x * 10), (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: x * 10 + 1), 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [2])], [(10,), (20,)])]",
+     "sample": true
+    },
+    {
+     "name": "comes back, but too late",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','counting_down'), setattr(f,'__qualname__','counting_down'), f)[2])(lambda x: (s.append(1), len(s) <= 2 and (_ for _ in ()).throw(ConnectionError()), 0)[2]))([]), (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: x * 10 + 1), 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [2]), ('__call__', [3])], [(11,), (21,), (31,)])]",
+     "sample": false
+    },
+    {
+     "name": "comes back in time",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','counting_down'), setattr(f,'__qualname__','counting_down'), f)[2])(lambda x: (s.append(1), len(s) <= 2 and (_ for _ in ()).throw(ConnectionError()), 0)[2]))([]), (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: x * 10 + 1), 3]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [2]), ('__call__', [3])], [(11,), (21,), (0,)])]",
+     "sample": false
+    },
+    {
+     "name": "now and then",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','shaky'), setattr(f,'__qualname__','shaky'), f)[2])(lambda x: (s.__setitem__(0, s[0] + 1), s[0] in (2, 5) or [][1:] or (_ for _ in ()).throw(ConnectionError()), x * 10)[2]))([0]), (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: x * 10 + 1), 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [i]) for i in range(1, 8)], [(11,), (20,), (31,), (41,), (51,), (61,), (71,)])]",
+     "sample": false
+    },
+    {
+     "name": "another mistake",
+     "init_py": "[(lambda f: (setattr(f,'__name__','broken'), setattr(f,'__qualname__','broken'), f)[2])(lambda x: 1 // x), (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: x * 10 + 1), 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [0]), ('__call__', [1])], [(None, 'ZeroDivisionError'), (1,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which of the two answers each time?",
+    "What happens to the count when the fast one works again?",
+    "Which errors do you want to catch, and which ones not?"
+   ],
+   "followups": [
+    "How would you give the fast one another chance after a minute?"
+   ],
+   "related": [],
+   "of": "keep-trying",
+   "stage": "interview"
+  },
+  {
+   "id": "only-so-often",
+   "type": "code",
+   "title": "Only so often",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Sometimes a function must only be called so many times, for example one that sends an order.\n\n`at_most(function, most)` returns a **new function**. For its first `most` calls, it passes everything on to `function`, and returns its answer. After that, it returns `None`, and `function` isn't called any more.\n\n`function` can have any number of arguments.\n\n\nIn the test results, using your new function is shown as `.__call__(...)`. That's what Python does behind the scenes when you write the parentheses.",
+   "examples": [
+    {
+     "input": "biggest = at_most(max, 2)\nbiggest(1, 5), biggest(7, 2, 3), biggest(1, 2)",
+     "output": "5, 7, None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def at_most(function, most: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "at_most"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "twice",
+     "init_py": "[max, 2]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1, 5]), ('__call__', [7, 2, 3]), ('__call__', [1, 2])], [(5,), (7,), (None,)])]",
+     "sample": true
+    },
+    {
+     "name": "never",
+     "init_py": "[abs, 0]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [-1])], [(None,)])]",
+     "sample": true
+    },
+    {
+     "name": "really not called",
+     "init_py": "[(lambda s: (lambda f: (setattr(f,'__name__','slow'), setattr(f,'__qualname__','slow'), f)[2])(lambda x: (s.append(x), len(s) * 100 + x)[1]))([]), 1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [1]), ('__call__', [2]), ('__call__', [3])], [(101,), (None,), (None,)])]",
+     "sample": false
+    },
+    {
+     "name": "enough",
+     "init_py": "[pow, 5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('__call__', [2, 3]), ('__call__', [2, 3, 5])], [(8,), (3,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens with the third call in the example?",
+    "How do you accept any number of arguments, and pass them on?",
+    "What has to be counted, and who's allowed to change the count?"
+   ],
+   "followups": [
+    "How would you turn this into something that you can write with an @, above a function?"
+   ],
+   "related": [],
+   "of": "remember-the-answer",
+   "stage": "interview"
+  },
+  {
+   "id": "do-and-undo",
+   "type": "code",
+   "title": "Do and undo",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `Undoable`, made with a starting `value`. It can take back everything that has been done to this value.\n\n- `do(forward, backward)`: both are functions. `forward` turns the value into a new one, and `backward` would turn it back again. It returns the new value\n- `undo()`: takes back the latest step that hasn't been taken back yet. If there's nothing left to take back, the value stays as it is. It returns the value",
+   "examples": [
+    {
+     "input": "Undoable(10)\ndo(double, half)\ndo(add_one, take_one)\nundo()\nundo()\nundo()",
+     "output": "20, 21, 20, 10, 10",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`backward` always gives back exactly the value from before"
+   ],
+   "starter": "class Undoable:\n    def __init__(self, value: int):\n        raise NotImplementedError\n\n    def do(self, forward, backward) -> int:\n        raise NotImplementedError\n\n    def undo(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Undoable"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps back",
+     "init_py": "[10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('do', [(lambda f: (setattr(f,'__name__','double'), setattr(f,'__qualname__','double'), f)[2])(lambda x: 2 * x), (lambda f: (setattr(f,'__name__','half'), setattr(f,'__qualname__','half'), f)[2])(lambda x: x // 2)]), ('do', [(lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1), (lambda f: (setattr(f,'__name__','take_one'), setattr(f,'__qualname__','take_one'), f)[2])(lambda x: x - 1)]), ('undo', []), ('undo', []), ('undo', [])], [(20,), (21,), (20,), (10,), (10,)])]",
+     "sample": true
+    },
+    {
+     "name": "nothing done",
+     "init_py": "[5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('undo', [])], [(5,)])]",
+     "sample": true
+    },
+    {
+     "name": "back and on again",
+     "init_py": "[1]",
+     "calls_py": "[(*c, *r) for c, r in zip([('do', [(lambda f: (setattr(f,'__name__','add_one'), setattr(f,'__qualname__','add_one'), f)[2])(lambda x: x + 1), (lambda f: (setattr(f,'__name__','take_one'), setattr(f,'__qualname__','take_one'), f)[2])(lambda x: x - 1)]), ('undo', []), ('do', [(lambda f: (setattr(f,'__name__','double'), setattr(f,'__qualname__','double'), f)[2])(lambda x: 2 * x), (lambda f: (setattr(f,'__name__','half'), setattr(f,'__qualname__','half'), f)[2])(lambda x: x // 2)]), ('do', [(lambda f: (setattr(f,'__name__','minus'), setattr(f,'__qualname__','minus'), f)[2])(lambda x: -x), (lambda f: (setattr(f,'__name__','minus'), setattr(f,'__qualname__','minus'), f)[2])(lambda x: -x)]), ('undo', []), ('undo', [])], [(2,), (1,), (2,), (-2,), (2,), (1,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the value after each step of the example?",
+    "Which step has to be taken back first?",
+    "What do you have to keep for each step, so that you can go back?"
+   ],
+   "followups": [
+    "And a `redo()` that takes back the undoing?"
+   ],
+   "related": [],
+   "of": "call-me-back",
+   "stage": "interview"
+  }
+ ]
+}

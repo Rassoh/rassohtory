@@ -1,0 +1,1874 @@
+{
+ "id": "dp-tables",
+ "title": "Tables of answers",
+ "goal": "Solve problems that depend on two things at once, with one cell for each small question.",
+ "proof": [
+  "the-largest-calm-square",
+  "two-feeds-mixed-together",
+  "boxes-in-boxes"
+ ],
+ "steps": [
+  {
+   "id": "watch-tables",
+   "type": "resources",
+   "title": "Watch: answers in a grid",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Intro to 2D Dynamic Programming",
+     "by": "AlgoJS",
+     "url": "https://www.youtube.com/watch?v=bxPH1neh2z4",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "Why some questions need a table with rows and columns."
+    },
+    {
+     "kind": "video",
+     "title": "Top 5 Dynamic Programming Patterns for Coding Interviews",
+     "by": "NeetCode",
+     "url": "https://www.youtube.com/watch?v=mBNrRy2_hVs",
+     "section": null,
+     "minutes": 29,
+     "optional": true,
+     "why": "An overview of the kinds that come up again and again. Leave it for later, because it talks about solutions."
+    }
+   ]
+  },
+  {
+   "id": "two-fingers",
+   "type": "lesson",
+   "title": "Two fingers, one table",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Two traders have each written down what they did today, and you want to compare the lists. You put one finger on the first list and one on the second. Whatever is left to compare only depends on **where your two fingers are**. How you got there doesn't matter.\n\nWith 1,000 entries each, there are countless ways to move the fingers. But there are only 1,000 times 1,000 **positions**. So if you write down the answer for each position once, you never have to work it out again. That's a table with rows and columns:\n\n```\n         B  R  Z\n     A   .  .  .\n     B   .  .  .\n     R   .  .  .\n```\n\nEach cell is one small question: \"What's the answer if I only look at this much of the first list, and this much of the second one?\"\n\n### Three questions to ask\n\n1. **What does a cell mean?** Say it in one sentence. If you can't, the rest won't work.\n2. **Which neighbours does it need?** Usually the ones to the left, above, and diagonally in between.\n3. **What's at the edge?** If one of the lists is empty, the answer is nearly always obvious.\n\nThen fill the table so that the neighbours are always ready before you need them."
+    }
+   ]
+  },
+  {
+   "id": "fill-one",
+   "type": "lesson",
+   "title": "Fill one yourself",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A robot stands in the upper left corner of a grid with prices, and only walks right or down. How many **different** ways lead to each cell? That's a simple table, and we fill it row by row."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The second row: each cell is the one above plus the one to its left",
+      "values": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first cell can only be reached from above: 1 way.",
+        "vars": {
+         "above": 1,
+         "left": 0
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "1 way from above, and 1 from the left.",
+        "vars": {
+         "above": 1,
+         "left": 1
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "1 from above, 2 from the left.",
+        "vars": {
+         "above": 1,
+         "left": 2
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "1 from above, 3 from the left. Done.",
+        "vars": {
+         "above": 1,
+         "left": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Each cell only took one addition. With a grid of 20 by 20, there are over 35 billion ways, but only 400 cells.\n\n### Two ways to write it\n\n- **From above**: write a function that asks the smaller questions, and put `@cache` over it. That's often easiest to think of.\n- **From below**: two loops that fill the table. That's usually faster, and there's no limit on how deep it can go.\n\nOften, a cell only needs the row directly above it. Then you can throw away all the older rows, and the table shrinks to a single line.\n\n### What if it isn't about two lists?\n\nThe two directions of the table can be anything that describes where you are: a place and the money that's left, or the beginning and the end of a stretch. Ask yourself: what do I need to know in order to go on? Those are your rows and columns."
+    }
+   ]
+  },
+  {
+   "id": "quiz-tables",
+   "type": "quiz",
+   "title": "Quick check: tables",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You compare two lists with 500 and 300 entries, with one cell for each pair of places. How many cells are there?",
+     "code": null,
+     "options": [
+      "800",
+      "150,000",
+      "500 to the power of 300"
+     ],
+     "answer": 1,
+     "explain": "500 * 300."
+    },
+    {
+     "id": "q2",
+     "prompt": "Each cell needs the one above, the one to its left, and the one diagonally in between. In which order do you fill the table?",
+     "code": null,
+     "options": [
+      "Row by row from the top, each from left to right",
+      "From the bottom right to the top left",
+      "Any order"
+     ],
+     "answer": 0,
+     "explain": "Then all three are always ready."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does it mean if you can't say in one sentence what a cell stands for?",
+     "code": null,
+     "options": [
+      "The table needs a third direction",
+      "You don't have a plan yet"
+     ],
+     "answer": 1,
+     "explain": "Write the sentence first, and then the code."
+    },
+    {
+     "id": "q4",
+     "prompt": "Each row only needs the one above it. How much memory do you need?",
+     "code": null,
+     "options": [
+      "The whole table",
+      "About one or two rows"
+     ],
+     "answer": 1,
+     "explain": "Everything older can be forgotten."
+    }
+   ]
+  },
+  {
+   "id": "the-same-stretch",
+   "type": "code",
+   "title": "The same stretch",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two traders have each written down the stocks that they've traded, in order. You suspect that one of them copied from the other.\n\nReturn the length of the longest stretch **without gaps** that appears in both lists.",
+   "examples": [
+    {
+     "input": "first = ['A', 'B', 'C', 'D', 'B'], second = ['X', 'B', 'C', 'D', 'A']",
+     "output": "3",
+     "note": "B, C, D."
+    },
+    {
+     "input": "first = ['A', 'B'], second = ['C']",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def same_stretch(first: list[str], second: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_stretch"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "copied three",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D",
+       "B"
+      ],
+      [
+       "X",
+       "B",
+       "C",
+       "D",
+       "A"
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C"
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      [],
+      [
+       "A"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the same list",
+     "args": [
+      [
+       "A",
+       "B",
+       "A"
+      ],
+      [
+       "A",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "only with gaps",
+     "args": [
+      [
+       "A",
+       "X",
+       "B",
+       "Y",
+       "C"
+      ],
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "many of the same",
+     "args": [
+      [
+       "A",
+       "A",
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "A",
+       "C",
+       "A",
+       "A",
+       "A"
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stretch do the two lists of the example have in common?",
+    "If the stretch \"B, C\" matches, what do you have to look at to see whether it goes on?",
+    "Choose one place in each list. What do you know about the stretch that ends exactly there?"
+   ],
+   "followups": [
+    "How would you also return where the stretch begins in each list?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 718: Maximum Length of Repeated Subarray",
+     "url": "https://leetcode.com/problems/maximum-length-of-repeated-subarray/"
+    }
+   ],
+   "speed": {
+    "title": "Two long lists",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[\"A\"] * 700 + [\"B\"] + [\"A\"] * 700, [\"A\"] * 700 + [\"C\"] + [\"A\"] * 700]",
+      "expected": 700,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "in-the-same-order",
+   "type": "code",
+   "title": "In the same order",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two exchanges report the same orders, but each of them has lost some. What's left is still in the right order.\n\nReturn how many entries you can find in **both** lists in the same order. There may be others in between.",
+   "examples": [
+    {
+     "input": "first = ['A', 'B', 'C', 'D'], second = ['B', 'X', 'D', 'A']",
+     "output": "2",
+     "note": "B and D."
+    },
+    {
+     "input": "first = ['A'], second = ['B']",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def common(first: list[str], second: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "common"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of them",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      [
+       "B",
+       "X",
+       "D",
+       "A"
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the same",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "turned round",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ],
+      [
+       "C",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       "A",
+       "G",
+       "G",
+       "T",
+       "A",
+       "B",
+       "X",
+       "Y"
+      ],
+      [
+       "G",
+       "X",
+       "T",
+       "X",
+       "A",
+       "Y",
+       "B"
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, can you find A and D in both lists in the same order?",
+    "If both lists begin with the same entry, is it ever a mistake to take it?",
+    "If they begin with different entries, at least one of them has to go. Which one?"
+   ],
+   "followups": [
+    "How do you find out which entries they are, and not only how many?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1143: Longest Common Subsequence",
+     "url": "https://leetcode.com/problems/longest-common-subsequence/"
+    }
+   ]
+  },
+  {
+   "id": "how-many-corrections",
+   "type": "code",
+   "title": "How many corrections?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody has typed the name of a stock wrongly. How far is it from the right one?\n\nWith one correction, you can replace a letter, insert one, or leave one out. Return the smallest number of corrections that turn `wrong` into `right`.",
+   "examples": [
+    {
+     "input": "wrong = 'gogle', right = 'googly'",
+     "output": "2",
+     "note": "Insert an o, and replace the e."
+    },
+    {
+     "input": "wrong = 'abc', right = 'abc'",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def corrections(wrong: str, right: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "corrections"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one missing, one wrong",
+     "args": [
+      "gogle",
+      "googly"
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "already right",
+     "args": [
+      "abc",
+      "abc"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing typed",
+     "args": [
+      "",
+      "buy"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      "buy",
+      ""
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "everything different",
+     "args": [
+      "abc",
+      "xyz"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "microsft",
+      "micosoft"
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where do the two words in the first example first differ?",
+    "If the first letters are equal, what remains to be done?",
+    "If they aren't, there are three things you can do. What remains after each of them?"
+   ],
+   "followups": [
+    "How would you use this to suggest the right name for a typo?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 72: Edit Distance",
+     "url": "https://leetcode.com/problems/edit-distance/"
+    }
+   ]
+  },
+  {
+   "id": "two-equal-halves",
+   "type": "code",
+   "title": "Two equal halves",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You split a list of positions between two traders. Each position goes to one of them as a whole. The two sums should be as close as possible.\n\nReturn the smallest possible difference between the two sums.",
+   "examples": [
+    {
+     "input": "values = [8, 3, 5, 11, 4]",
+     "output": "1",
+     "note": "The total is 31, so 15 and 16 is as close as it gets."
+    },
+    {
+     "input": "values = [1, 5, 11, 5]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All values are whole numbers of at least 0"
+   ],
+   "starter": "def most_even(values: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_even"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "almost even",
+     "args": [
+      [
+       8,
+       3,
+       5,
+       11,
+       4
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "exactly even",
+     "args": [
+      [
+       1,
+       5,
+       11,
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no positions",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "one is too large",
+     "args": [
+      [
+       100,
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 94,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       14,
+       3,
+       9,
+       21,
+       8,
+       17,
+       5,
+       12
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the total in the first example? What would be perfect for each of the two?",
+    "If you know the sum of one side, do you still have to look at the other one?",
+    "Which sums can you reach with the first two positions? And with the third one in addition?"
+   ],
+   "followups": [
+    "How do you find out who gets what?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1049: Last Stone Weight II",
+     "url": "https://leetcode.com/problems/last-stone-weight-ii/"
+    }
+   ],
+   "speed": {
+    "title": "Two hundred positions",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1 + i * 37 % 199 for i in range(200)]]",
+      "expected": 1,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "the-longest-rise-with-gaps",
+   "type": "code",
+   "title": "The longest rise, with gaps",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A price goes up and down. If you may leave out as many days as you like, how long can a list be in which every price is **higher** than the one before it?\n\nReturn the largest possible number of days.",
+   "examples": [
+    {
+     "input": "prices = [10, 9, 2, 5, 3, 7, 18]",
+     "output": "4",
+     "note": "For example 2, 5, 7, 18."
+    },
+    {
+     "input": "prices = [5, 4, 3]",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def rising(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rising"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four days",
+     "args": [
+      [
+       10,
+       9,
+       2,
+       5,
+       3,
+       7,
+       18
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "always falling",
+     "args": [
+      [
+       5,
+       4,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all equal",
+     "args": [
+      [
+       7,
+       7,
+       7
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all rising",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       3,
+       10,
+       2,
+       1,
+       20,
+       4,
+       6,
+       5,
+       21,
+       7
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which days would you choose in the example?",
+    "For the 7: which earlier days could come directly before it?",
+    "If you know the answer for all the earlier days, how do you get the one for today?"
+   ],
+   "followups": [
+    "Two rises of the same length: which one is easier to continue?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 300: Longest Increasing Subsequence",
+     "url": "https://leetcode.com/problems/longest-increasing-subsequence/"
+    }
+   ],
+   "speed": {
+    "title": "Fifty thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 50_021 for i in range(50_000)]]",
+      "expected": 239,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "join-the-neighbours",
+   "type": "code",
+   "title": "Join the neighbours",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A long recording has been cut into several files. You want to join them into one again. In each step, you can join two files that lie **next to each other**. That costs as much as both are large together, and the new file is just as large.\n\nReturn the lowest total cost until only one file is left.",
+   "examples": [
+    {
+     "input": "sizes = [4, 1, 3]",
+     "output": "12",
+     "note": "First 1 + 3 = 4, and then 4 + 4 = 8."
+    },
+    {
+     "input": "sizes = [9]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At most 100 files"
+   ],
+   "starter": "def join_cost(sizes: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "join_cost"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three files",
+     "args": [
+      [
+       4,
+       1,
+       3
+      ]
+     ],
+     "expected": 12,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       9
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no files",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two",
+     "args": [
+      [
+       5,
+       6
+      ]
+     ],
+     "expected": 11,
+     "sample": false
+    },
+    {
+     "name": "all equal",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       6,
+       4,
+       4,
+       6,
+       1,
+       9,
+       2
+      ]
+     ],
+     "expected": 90,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does it cost to join the 1 and the 3 first, and then the 4? And the other way round?",
+    "Think of the very last step. Which two files are joined there?",
+    "Which smaller questions remain, if you know where the last border was?"
+   ],
+   "followups": [
+    "If you may join **any** two files, a much simpler way works. Why doesn't it work here?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1000: Minimum Cost to Merge Stones",
+     "url": "https://leetcode.com/problems/minimum-cost-to-merge-stones/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-largest-calm-square",
+   "type": "code",
+   "title": "The largest calm square",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each row of a map is a stock, and each column is an hour. A cell holds 1 if the price was calm, and 0 if it wasn't.\n\nReturn the side length of the largest **square** that contains only 1s.",
+   "examples": [
+    {
+     "input": "grid = [[1, 1, 0], [1, 1, 1], [0, 1, 1]]",
+     "output": "2",
+     "note": "There are two of them."
+    },
+    {
+     "input": "grid = [[0, 0], [0, 0]]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def largest_square(grid: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "largest_square"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two by two",
+     "args": [
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "nothing calm",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all calm",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "only a row",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "three by three",
+     "args": [
+      [
+       [
+        0,
+        1,
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        0,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which 2 by 2 squares can you find in the example?",
+    "Suppose that a cell is the lower right corner of a square with a side of 3. What must be true for the cell to its left?",
+    "What do the three neighbours have to tell you?"
+   ],
+   "followups": [
+    "And if it may also be a rectangle?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 221: Maximal Square",
+     "url": "https://leetcode.com/problems/maximal-square/"
+    }
+   ],
+   "of": "the-same-stretch",
+   "stage": "interview"
+  },
+  {
+   "id": "how-often-is-it-in-there",
+   "type": "code",
+   "title": "How often is it in there?",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In how many ways can you strike out letters of `text`, so that exactly `word` is left? The remaining letters keep their order.\n\nTwo ways are different if they use different **places** in the text, even if the result looks the same.",
+   "examples": [
+    {
+     "input": "text = 'bbuy', word = 'buy'",
+     "output": "2",
+     "note": "One of the two b has to go."
+    },
+    {
+     "input": "text = 'sell', word = 'x'",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ways(text: str, word: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ways"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two ways",
+     "args": [
+      "bbuy",
+      "buy"
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "not in there",
+     "args": [
+      "sell",
+      "x"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing to look for",
+     "args": [
+      "abc",
+      ""
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "nothing to search",
+     "args": [
+      "",
+      "a"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaaa",
+      "aa"
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "more",
+     "args": [
+      "babgbag",
+      "bag"
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which letters can you strike out in the first example?",
+    "Take the first letter of the text. If it's the one you need, do you have to use it?",
+    "Where are you after each decision? Which two places describe that?"
+   ],
+   "followups": [
+    "The number can get huge. How would you find out only whether there is **any** way?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 115: Distinct Subsequences",
+     "url": "https://leetcode.com/problems/distinct-subsequences/"
+    }
+   ],
+   "speed": {
+    "title": "A long text",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[\"ab\" * 300, \"ab\" * 40]",
+      "expected": 18607802142765330512970854934321612142431546365748897241253549063892900746831433,
+      "sample": false
+     }
+    ]
+   },
+   "of": "in-the-same-order",
+   "stage": "interview"
+  },
+  {
+   "id": "two-feeds-mixed-together",
+   "type": "code",
+   "title": "Two feeds, mixed together",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two feeds send their messages over the same cable. Each letter is a message. Within each feed, the order is right, but on the cable, they've been mixed in some way.\n\nReturn `True` if `both` can be made by mixing `first` and `second`. Every letter has to be used exactly once.",
+   "examples": [
+    {
+     "input": "first = 'abc', second = 'xby', both = 'axbbyc'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "first = 'ab', second = 'c', both = 'bac'",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mixed(first: str, second: str, both: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mixed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "well mixed",
+     "args": [
+      "abc",
+      "xby",
+      "axbbyc"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "wrong order",
+     "args": [
+      "ab",
+      "c",
+      "bac"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "all empty",
+     "args": [
+      "",
+      "",
+      ""
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "one is missing",
+     "args": [
+      "a",
+      "b",
+      "abb"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "only one feed",
+     "args": [
+      "",
+      "ab",
+      "ab"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a trap",
+     "args": [
+      "aabcc",
+      "dbbca",
+      "aadbbcbcac"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "nearly",
+     "args": [
+      "aabcc",
+      "dbbca",
+      "aadbbbaccc"
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does each letter come from in the first example?",
+    "The next letter fits both feeds. Which one do you choose?",
+    "What do you need to know in order to go on? The place on the cable, or something else as well?"
+   ],
+   "followups": [
+    "And with three feeds?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 97: Interleaving String",
+     "url": "https://leetcode.com/problems/interleaving-string/"
+    }
+   ],
+   "speed": {
+    "title": "Hard to tell apart",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[\"a\" * 400 + \"b\", \"a\" * 400 + \"c\", \"a\" * 800 + \"cb\"]",
+      "expected": true,
+      "sample": false
+     }
+    ]
+   },
+   "of": "how-many-corrections",
+   "stage": "interview"
+  },
+  {
+   "id": "two-budgets",
+   "type": "code",
+   "title": "Two budgets",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You can choose from several orders. Each one is `[price, danger, profit]`, and can only be taken once and as a whole.\n\nYou have two limits at the same time: all the prices together may be at most `money`, and all the dangers together at most `risk`. Return the largest total profit.",
+   "examples": [
+    {
+     "input": "orders = [[4, 1, 10], [3, 3, 9], [2, 2, 7]], money = 7, risk = 4",
+     "output": "19",
+     "note": "The first two need 7 money and 4 risk."
+    },
+    {
+     "input": "orders = [], money = 5, risk = 5",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All prices are at least 1, and all dangers at least 0"
+   ],
+   "starter": "def best_choice(orders: list[list[int]], money: int, risk: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_choice"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two fit",
+     "args": [
+      [
+       [
+        4,
+        1,
+        10
+       ],
+       [
+        3,
+        3,
+        9
+       ],
+       [
+        2,
+        2,
+        7
+       ]
+      ],
+      7,
+      4
+     ],
+     "expected": 19,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      5,
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no money",
+     "args": [
+      [
+       [
+        1,
+        0,
+        5
+       ]
+      ],
+      0,
+      9
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "too dangerous",
+     "args": [
+      [
+       [
+        1,
+        5,
+        9
+       ],
+       [
+        1,
+        1,
+        2
+       ]
+      ],
+      5,
+      4
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        2,
+        2,
+        2
+       ]
+      ],
+      9,
+      9
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        5,
+        2,
+        12
+       ],
+       [
+        4,
+        3,
+        11
+       ],
+       [
+        3,
+        1,
+        6
+       ],
+       [
+        6,
+        4,
+        16
+       ],
+       [
+        2,
+        2,
+        5
+       ]
+      ],
+      11,
+      6
+     ],
+     "expected": 28,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pairs of orders fit into both budgets in the first example?",
+    "For each order, there are two possibilities. What's left of each budget afterwards?",
+    "Which three numbers describe where you are?"
+   ],
+   "followups": [
+    "What changes if you may take each order as often as you like?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 474: Ones and Zeroes",
+     "url": "https://leetcode.com/problems/ones-and-zeroes/"
+    }
+   ],
+   "of": "two-equal-halves",
+   "stage": "interview"
+  },
+  {
+   "id": "boxes-in-boxes",
+   "type": "code",
+   "title": "Boxes in boxes",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to put boxes into one another. Each box is `[width, height]`. A box fits into another one if it's smaller in **both** directions. You can't turn it.\n\nReturn how many boxes you can put into one another at most.",
+   "examples": [
+    {
+     "input": "boxes = [[5, 4], [6, 4], [6, 7], [2, 3]]",
+     "output": "3",
+     "note": "2 by 3 in 5 by 4 in 6 by 7."
+    },
+    {
+     "input": "boxes = [[1, 1], [1, 1]]",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def nested(boxes: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nested"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three boxes",
+     "args": [
+      [
+       [
+        5,
+        4
+       ],
+       [
+        6,
+        4
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no boxes",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the same width",
+     "args": [
+      [
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        4,
+        3
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "one is wide, one is high",
+     "args": [
+      [
+       [
+        1,
+        9
+       ],
+       [
+        9,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       [
+        2,
+        100
+       ],
+       [
+        3,
+        200
+       ],
+       [
+        4,
+        300
+       ],
+       [
+        5,
+        500
+       ],
+       [
+        5,
+        400
+       ],
+       [
+        5,
+        250
+       ],
+       [
+        6,
+        370
+       ],
+       [
+        6,
+        360
+       ],
+       [
+        7,
+        380
+       ]
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which boxes fit into the box 6 by 7?",
+    "In which order do you have to look at the boxes, so that you never have to go back?",
+    "What about two boxes with the same width? Where could they lead you astray?"
+   ],
+   "followups": [
+    "And if you may turn the boxes by 90 degrees?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 354: Russian Doll Envelopes",
+     "url": "https://leetcode.com/problems/russian-doll-envelopes/"
+    }
+   ],
+   "speed": {
+    "title": "Thirty thousand boxes",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[(i * 7919) % 30_011, (i * 104729) % 30_013] for i in range(30_000)]]",
+      "expected": 588,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-longest-rise-with-gaps",
+   "stage": "interview"
+  },
+  {
+   "id": "take-from-either-end",
+   "type": "code",
+   "title": "Take from either end",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A row of envelopes lies on the table, and you can see how much is in each. Two players take turns. Whoever's turn it is takes one envelope, either from the left end or from the right end. Both of them play as well as possible.\n\nReturn by how much the **first** player is ahead at the end. If the second one is ahead, the number is negative.",
+   "examples": [
+    {
+     "input": "values = [3, 9, 1, 2]",
+     "output": "7",
+     "note": null
+    },
+    {
+     "input": "values = [1, 5, 2]",
+     "output": "-2",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At most 150 envelopes"
+   ],
+   "starter": "def lead(values: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lead"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "patience pays",
+     "args": [
+      [
+       3,
+       9,
+       1,
+       2
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "the second one wins",
+     "args": [
+      [
+       1,
+       5,
+       2
+      ]
+     ],
+     "expected": -2,
+     "sample": true
+    },
+    {
+     "name": "no envelopes",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "all equal",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       8,
+       15,
+       3,
+       7,
+       10,
+       22,
+       5
+      ]
+     ],
+     "expected": -18,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the first player takes the 3 in the first example, what does the other one take?",
+    "After your turn, the other one is in the same position as you were. What does that mean for the question?",
+    "Do you need two scores, or is one number enough?"
+   ],
+   "followups": [
+    "With an even number of envelopes, the first player never loses. Can you find a simple reason?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 877: Stone Game",
+     "url": "https://leetcode.com/problems/stone-game/"
+    }
+   ],
+   "of": "join-the-neighbours",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,1118 @@
+{
+ "id": "streams",
+ "title": "One at a time: generators",
+ "goal": "Handle a stream one value at a time, even if it never ends.",
+ "proof": [
+  "until-the-limit",
+  "take-turns"
+ ],
+ "steps": [
+  {
+   "id": "watch-generators",
+   "type": "resources",
+   "title": "Watch: generators",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Generators",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=bD05uGo_sVI",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "What yield does, and why it saves memory."
+    },
+    {
+     "kind": "docs",
+     "title": "Generators",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/classes.html#generators",
+     "section": "Generators",
+     "minutes": null,
+     "optional": true,
+     "why": "The official short version."
+    }
+   ]
+  },
+  {
+   "id": "hand-over-one",
+   "type": "lesson",
+   "title": "Hand over one, and wait",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A function with `return` works everything out and hands it over in one go. A function with `yield` hands over **one** value, and then waits exactly where it is until somebody asks for the next. It is called a **generator**.\n\n```python\ndef dice_total(rolls):\n    total = 0\n    for roll in rolls:\n        total += roll\n        yield total\n\nfor total in dice_total([3, 6, 2]):\n    print(total)         # 3, then 9, then 11\n```"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Rolls, one at a time",
+      "values": [
+       3,
+       6,
+       2
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The loop asks for a value. The function runs until yield, hands over 3, and stops there.",
+        "vars": {
+         "total": 3,
+         "handed over": 3
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The loop asks again. The function goes on after the yield, with total still at 3.",
+        "vars": {
+         "total": 9,
+         "handed over": 9
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "And once more.",
+        "vars": {
+         "total": 11,
+         "handed over": 11
+        }
+       },
+       {
+        "active": [],
+        "caption": "There are no rolls left, so the function ends, and the loop ends with it.",
+        "vars": {
+         "total": 11
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### What it's good for\n\n- **Little memory.** It holds one value at a time, not a million.\n- **No waiting.** The first result is there at once.\n- **Endless streams.** A `while True` with a `yield` in it is fine, as long as whoever reads it stops at some point.\n\n### Two surprises\n\nCalling the function doesn't run it. `dice_total([3, 6, 2])` only gives you a generator. The first line runs when somebody asks for a value.\n\nAnd you can go through it only **once**. After that, it is empty.\n\n### Handy tools\n\n| | |\n|---|---|\n| `next(stream)` | the next value, or a `StopIteration` error if there is none |\n| `next(stream, None)` | the next value, or `None` |\n| `iter(anything)` | turns a list, or anything you can loop over, into a stream you can call `next` on |\n| `yield from other` | hands over everything from `other`, one by one |\n\nIf your function takes a stream, don't write `stream[0]` or `len(stream)`. A stream only knows its next value."
+    }
+   ]
+  },
+  {
+   "id": "quiz-streams",
+   "type": "quiz",
+   "title": "Quick check: generators",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "g = (n for n in [1, 2, 3])\nprint(sum(g))\nprint(sum(g))",
+     "options": [
+      "`6` and `6`",
+      "`6` and `0`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "After the first sum, the generator is used up."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "def f():\n    print(\"hello\")\n    yield 1\n\nx = f()",
+     "options": [
+      "`hello`",
+      "Nothing",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "Calling a generator function runs none of it. Nobody has asked for a value yet."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "def f():\n    yield 1\n    yield 2\n\ng = f()\nprint(next(g))\nprint(next(g))",
+     "options": [
+      "`1` and `2`",
+      "`1` and `1`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "It goes on where it stopped."
+    }
+   ]
+  },
+  {
+   "id": "endless-clock",
+   "type": "code",
+   "title": "A clock that never stops",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The desk needs a clock for its tests. Write a generator `ticks(start, step)`. It hands over `start`, then `start + step`, then `start + 2 * step`, and so on **forever**.\n\nThe tests take only the first few values.",
+   "examples": [
+    {
+     "input": "start = 10, step = 5",
+     "output": "10, 15, 20, 25 and so on",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both are whole numbers, and `step` can be 0 or below"
+   ],
+   "starter": "def ticks(start: int, step: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ticks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the first five",
+     "args": [
+      10,
+      5
+     ],
+     "expected": [
+      10,
+      15,
+      20,
+      25,
+      30
+     ],
+     "collect": 5,
+     "sample": true
+    },
+    {
+     "name": "backwards",
+     "args": [
+      3,
+      -1
+     ],
+     "expected": [
+      3,
+      2,
+      1,
+      0,
+      -1
+     ],
+     "collect": 5,
+     "sample": true
+    },
+    {
+     "name": "standing still",
+     "args": [
+      7,
+      0
+     ],
+     "expected": [
+      7,
+      7,
+      7
+     ],
+     "collect": 3,
+     "sample": false
+    },
+    {
+     "name": "a long way",
+     "args_py": "[0,2]",
+     "expected_py": "list(range(0,2000,2))",
+     "collect": 1000,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which value comes first: `start`, or `start + step`?",
+    "Follow the first three values for start 10 and step 5. What changes in between?",
+    "The function should never end by itself. Which kind of loop does that?"
+   ],
+   "followups": [
+    "Python has this built in. Can you find it in `itertools`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-the-changes",
+   "type": "code",
+   "title": "Only the changes",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A feed sends the price every millisecond, even if nothing has happened. Write a generator `changes(prices)`. It hands over a price only if it's different from the one just before it. The first price always counts.\n\n`prices` may be an endless stream, so you can't wait for its end.",
+   "examples": [
+    {
+     "input": "prices = [5, 5, 6, 6, 5]",
+     "output": "5, 6, 5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` is anything you can loop over, and may be empty"
+   ],
+   "starter": "def changes(prices):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "changes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three changes",
+     "args": [
+      [
+       5,
+       5,
+       6,
+       6,
+       5
+      ]
+     ],
+     "expected": [
+      5,
+      6,
+      5
+     ],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": [
+      4
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "zero is a price",
+     "args": [
+      [
+       0,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "an endless stream",
+     "args_py": "[__import__('itertools').cycle([1,1,2])]",
+     "expected_py": "[1, 2, 1, 2]",
+     "sample": false,
+     "collect": 4
+    }
+   ],
+   "hints": [
+    "In the example, why does the last 5 count, although there was a 5 before?",
+    "Follow [5, 5, 6, 6, 5]. What do you compare each price with?",
+    "What do you remember before the first price has come?"
+   ],
+   "followups": [
+    "How would you hand over the position of each change as well?"
+   ],
+   "related": []
+  },
+  {
+   "id": "batches",
+   "type": "code",
+   "title": "Batches of updates",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Saving updates one at a time is slow. It's quicker in **batches**, small groups that are saved together.\n\nWrite a generator `batches(updates, size)`. Hand over lists with `size` updates each, in order. If some are left at the end, hand them over as a shorter list. `updates` may be endless, so hand over each batch as soon as it's full.",
+   "examples": [
+    {
+     "input": "updates = [1, 2, 3, 4, 5], size = 2",
+     "output": "[1, 2], [3, 4], [5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "`updates` is anything you can loop over, and may be empty"
+   ],
+   "starter": "def batches(updates, size: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "batches"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is left",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       5
+      ]
+     ],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "one each",
+     "args": [
+      [
+       7,
+       8
+      ],
+      1
+     ],
+     "expected": [
+      [
+       7
+      ],
+      [
+       8
+      ]
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "an endless stream",
+     "args_py": "[__import__('itertools').count(1), 3]",
+     "expected_py": "[[1, 2, 3], [4, 5, 6]]",
+     "sample": false,
+     "collect": 2
+    }
+   ],
+   "hints": [
+    "When is a batch ready to be handed over?",
+    "Follow the example. What is in your batch after each update?",
+    "What may still be waiting when the updates end? And what if there is nothing?"
+   ],
+   "followups": [
+    "What goes wrong if you empty the same list with `clear()` after handing it over?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "up-and-down",
+   "type": "code",
+   "title": "Up and down forever",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A test market should move in a simple pattern. Write a generator `bounce(low, high)`. It goes from `low` up to `high` in steps of 1, back down to `low`, up again, and so on forever. At the turning points, each value comes only **once**.",
+   "examples": [
+    {
+     "input": "low = 1, high = 3",
+     "output": "1, 2, 3, 2, 1, 2, 3 and so on",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`low` is below `high`, and both are whole numbers"
+   ],
+   "starter": "def bounce(low: int, high: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bounce"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one to three",
+     "args": [
+      1,
+      3
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      2,
+      1,
+      2,
+      3,
+      2,
+      1
+     ],
+     "collect": 9,
+     "sample": true
+    },
+    {
+     "name": "only two values",
+     "args": [
+      0,
+      1
+     ],
+     "expected": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "collect": 5,
+     "sample": true
+    },
+    {
+     "name": "below 0",
+     "args": [
+      -1,
+      1
+     ],
+     "expected": [
+      -1,
+      0,
+      1,
+      0,
+      -1,
+      0
+     ],
+     "collect": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After the 3 in the example, which value comes next?",
+    "Write down one full round for 1 to 3. Where does the next round begin?",
+    "You need to know where you are, and one more thing. Which?"
+   ],
+   "followups": [
+    "How would you do it with `yield from` and two ranges?"
+   ],
+   "related": [],
+   "of": "endless-clock",
+   "stage": "interview"
+  },
+  {
+   "id": "until-the-limit",
+   "type": "code",
+   "title": "Until the limit is reached",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Sizes of trades come in one after the other. You may handle only so many shares.\n\nWrite a generator `within_limit(sizes, limit)`. Hand over the sizes one by one, and stop **for good** before the first one that would bring the total above `limit`. `sizes` may be endless.",
+   "examples": [
+    {
+     "input": "sizes = [4, 3, 5, 1], limit = 8",
+     "output": "4, 3",
+     "note": "The 5 would make 12. The 1 would still fit, but it comes too late."
+    }
+   ],
+   "constraints": [
+    "Sizes are whole numbers above 0, and `limit` is 0 or more"
+   ],
+   "starter": "def within_limit(sizes, limit: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "within_limit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "stop for good",
+     "args": [
+      [
+       4,
+       3,
+       5,
+       1
+      ],
+      8
+     ],
+     "expected": [
+      4,
+      3
+     ],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      [
+       4,
+       4,
+       1
+      ],
+      8
+     ],
+     "expected": [
+      4,
+      4
+     ],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "not even the first",
+     "args": [
+      [
+       9
+      ],
+      8
+     ],
+     "expected": [],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       2
+      ],
+      50
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "an endless stream",
+     "args_py": "[__import__('itertools').repeat(3), 10]",
+     "expected_py": "[3, 3, 3]",
+     "sample": false,
+     "collect": 20
+    }
+   ],
+   "hints": [
+    "Why isn't the 1 handed over in the example?",
+    "Follow the example, with the total after each size.",
+    "When do you check: before you hand a size over, or after? And how does a generator stop?"
+   ],
+   "followups": [
+    "How would you hand over a part of the size that no longer fits?"
+   ],
+   "related": [],
+   "of": "only-the-changes",
+   "stage": "interview"
+  },
+  {
+   "id": "take-turns",
+   "type": "code",
+   "title": "Take turns",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two feeds should be read fairly. Write a generator `take_turns(first, second)`. Hand over one value from `first`, then one from `second`, then one from `first` again, and so on. When one of them ends, go on with the rest of the other. Either one may be endless.",
+   "examples": [
+    {
+     "input": "first = [1, 2, 3], second = [10]",
+     "output": "1, 10, 2, 3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both are anything you can loop over, and may be empty",
+    "`None` can be a value like any other"
+   ],
+   "starter": "def take_turns(first, second):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "take_turns"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second is short",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       10
+      ]
+     ],
+     "expected": [
+      1,
+      10,
+      2,
+      3
+     ],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "the first is empty",
+     "args": [
+      [],
+      [
+       7,
+       8
+      ]
+     ],
+     "expected": [
+      7,
+      8
+     ],
+     "collect": 20,
+     "sample": true
+    },
+    {
+     "name": "both empty",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "the first is short",
+     "args": [
+      [
+       1
+      ],
+      [
+       10,
+       20,
+       30
+      ]
+     ],
+     "expected": [
+      1,
+      10,
+      20,
+      30
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "None is a value",
+     "args": [
+      [
+       null,
+       2
+      ],
+      [
+       null
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      2
+     ],
+     "collect": 20,
+     "sample": false
+    },
+    {
+     "name": "two endless ones",
+     "args_py": "[__import__('itertools').count(1), __import__('itertools').repeat(0)]",
+     "expected_py": "[1, 0, 2, 0, 3]",
+     "sample": false,
+     "collect": 5
+    }
+   ],
+   "hints": [
+    "What do you ask for after the 10 in the example?",
+    "Follow the example. When do you find out that `second` has ended?",
+    "How can you tell the end of a stream from a value that happens to be None?"
+   ],
+   "followups": [
+    "How would you do it for any number of feeds?"
+   ],
+   "related": [],
+   "of": "batches",
+   "stage": "interview"
+  },
+  {
+   "id": "look-before-you-take",
+   "type": "code",
+   "title": "Look before you take",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A stream only knows one direction: when you've taken a value, it's gone. Sometimes, you'd like to see what comes next, without taking it.\n\n- `LookAhead(values)` gets anything that you can loop over\n- `has_next()` returns whether there's another value\n- `peek()` returns the next value, but leaves it there\n- `take()` returns the next value, and takes it away\n\n`peek` and `take` are only called if there's still a value.",
+   "examples": [
+    {
+     "input": "values = [7, 8]\npeek()\npeek()\ntake()\ntake()\nhas_next()",
+     "output": "7, 7, 7, 8, False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class LookAhead:\n    def __init__(self, values):\n        raise NotImplementedError\n\n    def has_next(self) -> bool:\n        raise NotImplementedError\n\n    def peek(self):\n        raise NotImplementedError\n\n    def take(self):\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "LookAhead"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "look and take",
+     "init": [
+      [
+       7,
+       8
+      ]
+     ],
+     "calls": [
+      [
+       "peek",
+       [],
+       7
+      ],
+      [
+       "peek",
+       [],
+       7
+      ],
+      [
+       "take",
+       [],
+       7
+      ],
+      [
+       "take",
+       [],
+       8
+      ],
+      [
+       "has_next",
+       [],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [
+      []
+     ],
+     "calls": [
+      [
+       "has_next",
+       [],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "without looking",
+     "init": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "calls": [
+      [
+       "take",
+       [],
+       1
+      ],
+      [
+       "has_next",
+       [],
+       true
+      ],
+      [
+       "take",
+       [],
+       2
+      ],
+      [
+       "peek",
+       [],
+       3
+      ],
+      [
+       "take",
+       [],
+       3
+      ],
+      [
+       "has_next",
+       [],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "zero and nothing are values",
+     "init": [
+      [
+       0,
+       null,
+       false
+      ]
+     ],
+     "calls": [
+      [
+       "has_next",
+       [],
+       true
+      ],
+      [
+       "take",
+       [],
+       0
+      ],
+      [
+       "has_next",
+       [],
+       true
+      ],
+      [
+       "peek",
+       [],
+       null
+      ],
+      [
+       "has_next",
+       [],
+       true
+      ],
+      [
+       "take",
+       [],
+       null
+      ],
+      [
+       "take",
+       [],
+       false
+      ],
+      [
+       "has_next",
+       [],
+       false
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens to the stream if you call `next` in order to look?",
+    "Where can the value wait until somebody takes it?",
+    "How do you know whether something is waiting there, if it could also be None?"
+   ],
+   "followups": [
+    "And if somebody wants to look three values ahead?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 284: Peeking Iterator",
+     "url": "https://leetcode.com/problems/peeking-iterator/"
+    }
+   ],
+   "of": "only-the-changes",
+   "stage": "interview"
+  },
+  {
+   "id": "two-streams-in-order",
+   "type": "code",
+   "title": "Two streams in order",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two exchanges send their prices, and both streams are sorted from low to high. Write a generator `in_order(first, second)` that makes **one** sorted stream out of them.\n\nEither one may be endless, so you can't collect everything first.",
+   "examples": [
+    {
+     "input": "first = [1, 4, 6], second = [2, 5]",
+     "output": "1, 2, 4, 5, 6",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both are anything you can loop over, and may be empty"
+   ],
+   "starter": "def in_order(first, second):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "in_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two short ones",
+     "args_py": "[[1, 4, 6], [2, 5]]",
+     "expected": [
+      1,
+      2,
+      4,
+      5,
+      6
+     ],
+     "collect": 12,
+     "sample": true
+    },
+    {
+     "name": "one is empty",
+     "args_py": "[[], [3, 4]]",
+     "expected": [
+      3,
+      4
+     ],
+     "collect": 12,
+     "sample": true
+    },
+    {
+     "name": "one never ends",
+     "args_py": "[__import__(\"itertools\").count(0, 10), [5, 25]]",
+     "expected": [
+      0,
+      5,
+      10,
+      20,
+      25,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+     ],
+     "collect": 12,
+     "sample": false
+    },
+    {
+     "name": "both never end",
+     "args_py": "[__import__(\"itertools\").count(0, 3), __import__(\"itertools\").count(1, 2)]",
+     "expected": [
+      0,
+      1,
+      3,
+      3,
+      5,
+      6,
+      7,
+      9,
+      9,
+      11,
+      12,
+      13
+     ],
+     "collect": 12,
+     "sample": false
+    },
+    {
+     "name": "the same values",
+     "args_py": "[[1, 1], [1]]",
+     "expected": [
+      1,
+      1,
+      1
+     ],
+     "collect": 12,
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args_py": "[[], []]",
+     "expected": [],
+     "collect": 12,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which value comes first, and which stream did it come from?",
+    "How many values do you have to hold at any time?",
+    "What's left to do when one of the two has ended?"
+   ],
+   "followups": [
+    "How would you do it for a hundred streams?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 21: Merge Two Sorted Lists",
+     "url": "https://leetcode.com/problems/merge-two-sorted-lists/"
+    }
+   ],
+   "of": "batches",
+   "stage": "interview"
+  }
+ ]
+}

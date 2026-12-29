@@ -1,0 +1,2507 @@
+{
+  "id": "classes",
+  "title": "Classes that hold a desk together",
+  "goal": "Build objects that remember things, protect themselves, and can be swapped for one another.",
+  "steps": [
+    {
+      "id": "watch-classes",
+      "type": "resources",
+      "title": "Watch: classes and instances",
+      "minutes": 15,
+      "items": [
+        {
+          "kind": "video",
+          "title": "OOP 1: Classes and Instances",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=ZDa-Z5JzLYM",
+          "section": null,
+          "minutes": 15,
+          "optional": false,
+          "why": "What a class is for, and what self means."
+        }
+      ]
+    },
+    {
+      "id": "data-and-actions",
+      "type": "lesson",
+      "title": "Keep the data and what you do with it together",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "Think of a stopwatch app. It has to remember how long it has run, and it has a few buttons. You could keep the time in one variable and write separate functions for the buttons. But what if you want three stopwatches?\n\nA **class** is a plan for a kind of object. It says what each object remembers and what it can do. Every object you make from it is an **instance**, with its own data.\n\n```python\nclass Stopwatch:\n    def __init__(self, label):\n        self.label = label\n        self.seconds = 0\n\n    def run(self, seconds):\n        self.seconds += seconds\n\n    def reading(self):\n        return self.seconds\n\neggs = Stopwatch(\"eggs\")\nrice = Stopwatch(\"rice\")\neggs.run(60)\n```\n\n- `__init__` runs by itself when you make an object. It sets up what the object remembers.\n- `self` is the object you're working with. In `eggs.run(60)`, Python passes `eggs` in as `self`.\n- `self.seconds` belongs to the object and lasts as long as it does. A plain `seconds` inside a method is gone when the method ends."
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "Two stopwatches from one class",
+            "values": [
+              "eggs",
+              "rice"
+            ],
+            "frames": [
+              {
+                "active": [
+                  0,
+                  1
+                ],
+                "caption": "Two objects are made. Each gets its own seconds, set to 0.",
+                "vars": {
+                  "eggs.seconds": 0,
+                  "rice.seconds": 0
+                }
+              },
+              {
+                "active": [
+                  0
+                ],
+                "caption": "eggs.run(60). self is eggs, so only that one changes.",
+                "vars": {
+                  "eggs.seconds": 60,
+                  "rice.seconds": 0
+                }
+              },
+              {
+                "active": [
+                  1
+                ],
+                "caption": "rice.run(600). Now self is rice.",
+                "vars": {
+                  "eggs.seconds": 60,
+                  "rice.seconds": 600
+                }
+              },
+              {
+                "active": [
+                  0
+                ],
+                "caption": "eggs.run(30) adds to what eggs already had.",
+                "vars": {
+                  "eggs.seconds": 90,
+                  "rice.seconds": 600
+                }
+              }
+            ]
+          }
+        },
+        {
+          "md": "### Two slips that everyone makes\n\nForgetting `self.` when you store something: `seconds = 0` in `__init__` makes a variable that disappears straight away. Later, `self.seconds` raises an `AttributeError`.\n\nForgetting `self` in the method's brackets: `def reading():` leads to \"takes 0 positional arguments but 1 was given\". The one that was given is the object."
+        }
+      ]
+    },
+    {
+      "id": "quiz-classes",
+      "type": "quiz",
+      "title": "Quick check: self and instances",
+      "minutes": 4,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "class Box:\n    def __init__(self, n):\n        self.n = n\n\na = Box(2)\nb = Box(3)\nb.n = 5\nprint(a.n)",
+          "options": [
+            "`2`",
+            "`0`",
+            "`5`"
+          ],
+          "answer": 0,
+          "explain": "`a` and `b` are separate objects. Changing `b` leaves `a` alone."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print?",
+          "code": "class Box:\n    def __init__(self, n):\n        self.n = n\n\na = Box(2)\nb = a\nb.n = 5\nprint(a.n)",
+          "options": [
+            "`2`",
+            "`5`"
+          ],
+          "answer": 1,
+          "explain": "There is only one object here, and `b` is a second name for it."
+        },
+        {
+          "id": "q3",
+          "prompt": "When does `__init__` run?",
+          "code": null,
+          "options": [
+            "When the class is defined",
+            "Each time you make an object",
+            "Each time you call a method"
+          ],
+          "answer": 1,
+          "explain": "Once for every object, at the moment it is made."
+        }
+      ]
+    },
+    {
+      "id": "trade-ticket",
+      "type": "code",
+      "title": "A trade ticket",
+      "minutes": 8,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "A **ticket** is the note a trader writes for each trade.\n\nWrite a class `Ticket`. It is made with a stock, a number of shares and a price in cents, such as `Ticket(\"AXQ\", 10, 2550)`.\n\n- `value()` returns the total value in cents.\n- `summary()` returns text like `\"10 AXQ at 2550\"`.",
+      "examples": [
+        {
+          "input": "Ticket(\"AXQ\", 10, 2550), value(), summary()",
+          "output": "25500, \"10 AXQ at 2550\"",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Shares and price are whole numbers"
+      ],
+      "starter": "class Ticket:\n    def __init__(self, stock: str, shares: int, price: int):\n        raise NotImplementedError\n\n    def value(self) -> int:\n        raise NotImplementedError\n\n    def summary(self) -> str:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "Ticket"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [
+            "AXQ",
+            10,
+            2550
+          ],
+          "calls": [
+            [
+              "value",
+              [],
+              25500
+            ],
+            [
+              "summary",
+              [],
+              "10 AXQ at 2550"
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "one share",
+          "init": [
+            "BRZ",
+            1,
+            7
+          ],
+          "calls": [
+            [
+              "summary",
+              [],
+              "1 BRZ at 7"
+            ],
+            [
+              "value",
+              [],
+              7
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "asking twice",
+          "init": [
+            "C",
+            3,
+            4
+          ],
+          "calls": [
+            [
+              "value",
+              [],
+              12
+            ],
+            [
+              "value",
+              [],
+              12
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "no shares",
+          "init": [
+            "D",
+            0,
+            99
+          ],
+          "calls": [
+            [
+              "value",
+              [],
+              0
+            ],
+            [
+              "summary",
+              [],
+              "0 D at 99"
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "After `Ticket(\"AXQ\", 10, 2550)` has been made, what does it need to remember?",
+        "Trace making the ticket and then calling `value()`. Where does `value` get its two numbers from?",
+        "`value()` is called with nothing in the brackets. How can it still reach the shares?"
+      ],
+      "followups": [
+        "How would you stop someone from making a ticket with a negative number of shares?"
+      ],
+      "related": []
+    },
+    {
+      "id": "position-that-adds-up",
+      "type": "code",
+      "title": "A position that adds up",
+      "minutes": 10,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "Your **position** is how many shares of a stock you own right now.\n\nWrite a class `Position`. A new one starts at 0 shares.\n\n- `buy(shares)` adds shares.\n- `sell(shares)` takes shares away.\n- `held()` returns how many you own.\n\n`buy` and `sell` both return the new number of shares.",
+      "examples": [
+        {
+          "input": "buy(100), sell(30), held()",
+          "output": "100, 70, 70",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "You can sell more than you own. The number then goes below 0, which is called being **short**: you owe shares."
+      ],
+      "starter": "class Position:\n    def __init__(self):\n        raise NotImplementedError\n\n    def buy(self, shares: int) -> int:\n        raise NotImplementedError\n\n    def sell(self, shares: int) -> int:\n        raise NotImplementedError\n\n    def held(self) -> int:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "Position"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [],
+          "calls": [
+            [
+              "buy",
+              [
+                100
+              ],
+              100
+            ],
+            [
+              "sell",
+              [
+                30
+              ],
+              70
+            ],
+            [
+              "held",
+              [],
+              70
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "brand new",
+          "init": [],
+          "calls": [
+            [
+              "held",
+              [],
+              0
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "going short",
+          "init": [],
+          "calls": [
+            [
+              "sell",
+              [
+                5
+              ],
+              -5
+            ],
+            [
+              "buy",
+              [
+                8
+              ],
+              3
+            ],
+            [
+              "held",
+              [],
+              3
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "back to nothing",
+          "init": [],
+          "calls": [
+            [
+              "buy",
+              [
+                4
+              ],
+              4
+            ],
+            [
+              "sell",
+              [
+                4
+              ],
+              0
+            ],
+            [
+              "held",
+              [],
+              0
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What does a new position have to remember before anything has been bought?",
+        "Trace buy(100) and then sell(30). What changes, and where is it kept in between?",
+        "`buy` does two things. Which one lasts, and which one is only for the caller?"
+      ],
+      "followups": [
+        "`buy` and `sell` are nearly the same. Can one of them use the other?"
+      ],
+      "related": []
+    },
+    {
+      "id": "watch-class-data",
+      "type": "resources",
+      "title": "Watch: data that is shared",
+      "minutes": 12,
+      "items": [
+        {
+          "kind": "video",
+          "title": "OOP 2: Class Variables",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=BJ-VvGyQxho",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "What belongs to the class, and what belongs to each object."
+        }
+      ]
+    },
+    {
+      "id": "protect-the-data",
+      "type": "lesson",
+      "title": "Shared data, and saying no",
+      "minutes": 6,
+      "blocks": [
+        {
+          "md": "### Shared by mistake\n\nData can also belong to the class itself. All the objects then share it:\n\n```python\nclass Shopping:\n    shop = \"Corner Store\"      # shared, and that's fine\n    items = []                 # shared, and that's a trap\n\nann = Shopping()\nbo = Shopping()\nann.items.append(\"milk\")\nbo.items                       # ['milk']\n```\n\nBo has milk on a list nobody meant to share. There's only one list, and both objects can reach it. Things that each object needs for itself are made in `__init__`: `self.items = []`.\n\nThe same trap is in default arguments. In `def __init__(self, items=[])`, the list is made **once**, when Python reads the class. Use `items=None`, and make a new list inside.\n\n### An object can protect itself\n\nPut the rules in the methods, and the object can never get into a state that makes no sense. Take a lift that holds up to 8 people:\n\n```python\nclass Lift:\n    def __init__(self):\n        self.people = 0\n\n    def enter(self, count):\n        if self.people + count > 8:\n            return False\n        self.people += count\n        return True\n```"
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "A lift that holds 8",
+            "values": [
+              "5 enter",
+              "4 enter",
+              "3 enter"
+            ],
+            "frames": [
+              {
+                "active": [
+                  0
+                ],
+                "caption": "0 + 5 is fine. The check passes, and then the number changes.",
+                "vars": {
+                  "people": 5,
+                  "returns": true
+                }
+              },
+              {
+                "active": [
+                  1
+                ],
+                "caption": "5 + 4 would be 9. It says no and nothing changes.",
+                "vars": {
+                  "people": 5,
+                  "returns": false
+                }
+              },
+              {
+                "active": [
+                  2
+                ],
+                "caption": "5 + 3 is exactly 8, which is allowed.",
+                "vars": {
+                  "people": 8,
+                  "returns": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "md": "**Check everything first, and change things second.** If you change one thing, then find a problem and stop, the object is left half changed. That kind of mistake is hard to find later.\n\nA name that starts with an underscore, such as `self._people`, tells other programmers: please don't touch this from outside. Python doesn't enforce it."
+        }
+      ]
+    },
+    {
+      "id": "quiz-shared",
+      "type": "quiz",
+      "title": "Quick check: whose data is it?",
+      "minutes": 4,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "class Desk:\n    log = []\n\na = Desk()\nb = Desk()\na.log.append('x')\nprint(b.log)",
+          "options": [
+            "`[]`",
+            "`['x']`"
+          ],
+          "answer": 1,
+          "explain": "`log` belongs to the class, so `a` and `b` are using the same list."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print?",
+          "code": "class Desk:\n    def __init__(self):\n        self.log = []\n\na = Desk()\nb = Desk()\na.log.append('x')\nprint(b.log)",
+          "options": [
+            "`[]`",
+            "`['x']`"
+          ],
+          "answer": 0,
+          "explain": "Now every desk makes its own list in `__init__`."
+        },
+        {
+          "id": "q3",
+          "prompt": "A method takes money from one account and puts it in another. When should it check that there is enough?",
+          "code": null,
+          "options": [
+            "Before either account changes",
+            "After taking the money out",
+            "At the end"
+          ],
+          "answer": 0,
+          "explain": "If the check fails, both accounts are still as they were."
+        }
+      ]
+    },
+    {
+      "id": "careful-account",
+      "type": "code",
+      "title": "An account that refuses bad orders",
+      "minutes": 20,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write a class `Account`. It's made with an amount of cash in cents, and owns no shares at first.\n\n- `buy(stock, shares, price)` pays `shares * price` and adds the shares. If there isn't enough cash, it changes nothing.\n- `sell(stock, shares, price)` adds the money and takes the shares away. If you don't own that many, it changes nothing.\n- `cash()` returns the cash left.\n- `shares(stock)` returns how many you own, or `0`.\n\n`buy` and `sell` return `True` if the order went through, and `False` if it was refused.",
+      "examples": [
+        {
+          "input": "Account(1000), buy(\"AXQ\", 3, 300), buy(\"AXQ\", 1, 200), cash()",
+          "output": "True, False, 100",
+          "note": "The second order costs 200, and only 100 is left."
+        }
+      ],
+      "constraints": [
+        "Shares and prices are whole numbers above 0"
+      ],
+      "starter": "class Account:\n    def __init__(self, cash: int):\n        raise NotImplementedError\n\n    def buy(self, stock: str, shares: int, price: int) -> bool:\n        raise NotImplementedError\n\n    def sell(self, stock: str, shares: int, price: int) -> bool:\n        raise NotImplementedError\n\n    def cash(self) -> int:\n        raise NotImplementedError\n\n    def shares(self, stock: str) -> int:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "Account"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [
+            1000
+          ],
+          "calls": [
+            [
+              "buy",
+              [
+                "AXQ",
+                3,
+                300
+              ],
+              true
+            ],
+            [
+              "buy",
+              [
+                "AXQ",
+                1,
+                200
+              ],
+              false
+            ],
+            [
+              "cash",
+              [],
+              100
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "buy, then sell",
+          "init": [
+            500
+          ],
+          "calls": [
+            [
+              "buy",
+              [
+                "A",
+                5,
+                100
+              ],
+              true
+            ],
+            [
+              "sell",
+              [
+                "A",
+                2,
+                150
+              ],
+              true
+            ],
+            [
+              "cash",
+              [],
+              300
+            ],
+            [
+              "shares",
+              [
+                "A"
+              ],
+              3
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "a refused order changes nothing",
+          "init": [
+            100
+          ],
+          "calls": [
+            [
+              "buy",
+              [
+                "A",
+                2,
+                60
+              ],
+              false
+            ],
+            [
+              "cash",
+              [],
+              100
+            ],
+            [
+              "shares",
+              [
+                "A"
+              ],
+              0
+            ],
+            [
+              "sell",
+              [
+                "A",
+                1,
+                50
+              ],
+              false
+            ],
+            [
+              "cash",
+              [],
+              100
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "down to the last cent",
+          "init": [
+            100
+          ],
+          "calls": [
+            [
+              "buy",
+              [
+                "A",
+                1,
+                100
+              ],
+              true
+            ],
+            [
+              "cash",
+              [],
+              0
+            ],
+            [
+              "sell",
+              [
+                "A",
+                1,
+                90
+              ],
+              true
+            ],
+            [
+              "cash",
+              [],
+              90
+            ],
+            [
+              "shares",
+              [
+                "A"
+              ],
+              0
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "stocks are separate",
+          "init": [
+            1000
+          ],
+          "calls": [
+            [
+              "buy",
+              [
+                "A",
+                1,
+                10
+              ],
+              true
+            ],
+            [
+              "sell",
+              [
+                "B",
+                1,
+                10
+              ],
+              false
+            ],
+            [
+              "buy",
+              [
+                "B",
+                2,
+                10
+              ],
+              true
+            ],
+            [
+              "shares",
+              [
+                "A"
+              ],
+              1
+            ],
+            [
+              "shares",
+              [
+                "B"
+              ],
+              2
+            ],
+            [
+              "shares",
+              [
+                "C"
+              ],
+              0
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "sell too many",
+          "init": [
+            100
+          ],
+          "calls": [
+            [
+              "buy",
+              [
+                "A",
+                3,
+                10
+              ],
+              true
+            ],
+            [
+              "sell",
+              [
+                "A",
+                4,
+                10
+              ],
+              false
+            ],
+            [
+              "shares",
+              [
+                "A"
+              ],
+              3
+            ],
+            [
+              "cash",
+              [],
+              70
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "After the first purchase in the example, what does the account hold?",
+        "Trace buying 2 shares at 60 with 100 in cash. At which moment do you know it has to be refused, and what has changed by then?",
+        "There's a method called `cash` and you also want to remember the cash. Can both use the same name? And how do you look up a stock you've never owned?"
+      ],
+      "followups": [
+        "How would you add a fee to every order?",
+        "How would you test that a refused order really changes nothing?"
+      ],
+      "related": [
+        {
+          "title": "LeetCode 2043: Simple Bank System",
+          "url": "https://leetcode.com/problems/simple-bank-system/"
+        }
+      ]
+    },
+    {
+      "id": "special-and-inherit",
+      "type": "lesson",
+      "title": "Special methods, and building on another class",
+      "minutes": 8,
+      "blocks": [
+        {
+          "md": "### Methods that Python calls for you\n\nNames with two underscores on each side have a special meaning. You write them, and Python calls them:\n\n| You write | Python calls |\n|---|---|\n| `print(x)` or `str(x)` | `x.__str__()` |\n| `len(x)` | `x.__len__()` |\n| `item in x` | `x.__contains__(item)` |\n| `x == y` | `x.__eq__(y)` |\n| `x + y` | `x.__add__(y)` |\n\n```python\nclass Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n\n    def __len__(self):\n        return len(self.songs)\n\nlen(Playlist([\"Blue\", \"Rain\"]))     # 2\n```\n\n### One class built on another\n\nOften two kinds of thing are nearly the same. A class can **inherit** from another. It gets all its methods, and only says what is different:\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def sound(self):\n        return \"...\"\n\n    def introduce(self):\n        return f\"{self.name} says {self.sound()}\"\n\nclass Dog(Animal):\n    def sound(self):\n        return \"woof\"\n\nclass Puppy(Dog):\n    def sound(self):\n        return super().sound() + \"!\"\n```"
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "Puppy(\"Rex\").introduce(): where does each method come from?",
+            "values": [
+              "Puppy",
+              "Dog",
+              "Animal"
+            ],
+            "frames": [
+              {
+                "active": [
+                  0
+                ],
+                "caption": "Look for introduce, starting at Puppy. It is not there.",
+                "vars": {
+                  "looking for": "introduce"
+                }
+              },
+              {
+                "active": [
+                  1,
+                  2
+                ],
+                "caption": "It is not in Dog either, but Animal has it.",
+                "vars": {
+                  "looking for": "introduce",
+                  "found in": "Animal"
+                }
+              },
+              {
+                "active": [
+                  0
+                ],
+                "caption": "introduce calls self.sound(). self is still a Puppy, so the search starts at Puppy again. Found.",
+                "vars": {
+                  "looking for": "sound",
+                  "found in": "Puppy"
+                }
+              },
+              {
+                "active": [
+                  1
+                ],
+                "caption": "super().sound() asks the next class up, which is Dog: \"woof\". Puppy adds the \"!\".",
+                "vars": {
+                  "result": "Rex says woof!"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "md": "`introduce` was written once and works for every animal, including ones nobody has thought of yet. The code that calls `sound()` doesn't need to know which kind it has.\n\nUse inheritance when one thing really **is a** kind of the other. A puppy is a dog. An account isn't a kind of list, even if it has one inside."
+        }
+      ]
+    },
+    {
+      "id": "watch-inheritance",
+      "type": "resources",
+      "title": "Watch: inheritance",
+      "minutes": 20,
+      "items": [
+        {
+          "kind": "video",
+          "title": "OOP 4: Inheritance",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=RSl87lqOXDE",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "The same idea with a longer example."
+        }
+      ]
+    },
+    {
+      "id": "quiz-special",
+      "type": "quiz",
+      "title": "Quick check: special methods and inheritance",
+      "minutes": 4,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "class A:\n    def __str__(self):\n        return 'Hi'\n\nprint(A())",
+          "options": [
+            "`Hi`",
+            "An error",
+            "Something like `<__main__.A object at 0x...>`"
+          ],
+          "answer": 0,
+          "explain": "`print` calls `__str__`."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print?",
+          "code": "class A:\n    def value(self):\n        return 1\n\nclass B(A):\n    def value(self):\n        return super().value() + 2\n\nprint(B().value())",
+          "options": [
+            "`1`",
+            "`2`",
+            "`3`"
+          ],
+          "answer": 2,
+          "explain": "`B` has its own `value`, which asks `A` for 1 and adds 2."
+        },
+        {
+          "id": "q3",
+          "prompt": "What does this print?",
+          "code": "class A:\n    def name(self):\n        return 'base'\n    def show(self):\n        return self.name()\n\nclass B(A):\n    def name(self):\n        return 'child'\n\nprint(B().show())",
+          "options": [
+            "`base`",
+            "`child`"
+          ],
+          "answer": 1,
+          "explain": "`self` is a `B`, so `self.name()` finds the one in `B`, even though the call is written in `A`."
+        }
+      ]
+    },
+    {
+      "id": "basket-that-behaves",
+      "type": "code",
+      "title": "A basket that behaves like a list",
+      "minutes": 12,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Write a class `Basket` that works with Python's own tools. A new one is empty.\n\n- `add(stock, shares)` adds shares of a stock and returns nothing.\n- `__len__` returns how many **different** stocks there are.\n- `__contains__(stock)` returns `True` if the stock is in the basket.\n- `__str__` returns text like `\"AXQ x10, BRZ x5\"`, in the order the stocks were first added. For an empty basket, return `\"empty\"`.\n\nThe tests call these methods by name. Once they work, so do `len(basket)`, `\"AXQ\" in basket` and `print(basket)`.",
+      "examples": [
+        {
+          "input": "add(\"AXQ\", 10), add(\"BRZ\", 5),\nlen(basket), str(basket)",
+          "output": "None, None, 2, \"AXQ x10, BRZ x5\"",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Shares are whole numbers above 0",
+        "Adding a stock again adds to its shares"
+      ],
+      "starter": "class Basket:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, stock: str, shares: int) -> None:\n        raise NotImplementedError\n\n    def __len__(self) -> int:\n        raise NotImplementedError\n\n    def __contains__(self, stock: str) -> bool:\n        raise NotImplementedError\n\n    def __str__(self) -> str:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "Basket"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two stocks",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                "AXQ",
+                10
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                "BRZ",
+                5
+              ],
+              null
+            ],
+            [
+              "__len__",
+              [],
+              2
+            ],
+            [
+              "__str__",
+              [],
+              "AXQ x10, BRZ x5"
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "empty",
+          "init": [],
+          "calls": [
+            [
+              "__len__",
+              [],
+              0
+            ],
+            [
+              "__contains__",
+              [
+                "A"
+              ],
+              false
+            ],
+            [
+              "__str__",
+              [],
+              "empty"
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "the same stock twice",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                "A",
+                1
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                "A",
+                2
+              ],
+              null
+            ],
+            [
+              "__len__",
+              [],
+              1
+            ],
+            [
+              "__str__",
+              [],
+              "A x3"
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "looking inside",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                "B",
+                1
+              ],
+              null
+            ],
+            [
+              "__contains__",
+              [
+                "B"
+              ],
+              true
+            ],
+            [
+              "__contains__",
+              [
+                "A"
+              ],
+              false
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "order is kept",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                "Z",
+                1
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                "A",
+                1
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                "Z",
+                1
+              ],
+              null
+            ],
+            [
+              "__str__",
+              [],
+              "Z x2, A x1"
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What should the basket remember, so that adding AXQ twice gives one entry?",
+        "Trace adding Z, A and Z again. What does the text look like after each one?",
+        "Three of these methods only report on something you already store. What could you store so that each of them is one short line?"
+      ],
+      "followups": [
+        "`if basket:` is now `False` for an empty basket. Which of your methods is behind that?"
+      ],
+      "related": []
+    },
+    {
+      "id": "three-kinds-of-fee",
+      "type": "code",
+      "title": "Three venues, three kinds of fee",
+      "minutes": 20,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Every venue, meaning a place to trade, charges a **fee** for each order, but they work it out differently. All amounts are in cents.\n\n- `\"flat\"`: always 500.\n- `\"per share\"`: 2 for each share.\n- `\"capped\"`: the same as per share, but never more than 1000.\n\nWrite a class for each kind, all with a method `fee(shares)`. Then write `total_fees(orders)`. Each order is a kind and a number of shares. Return the sum of all the fees.\n\nThe tests only call `total_fees`. An `if` for every kind would pass too, but try it with classes, so that `total_fees` doesn't need to know how any fee is worked out.",
+      "examples": [
+        {
+          "input": "orders = [(\"flat\", 10), (\"per share\", 100), (\"capped\", 9000)]",
+          "output": "1700",
+          "note": "500 + 200 + 1000"
+        }
+      ],
+      "constraints": [
+        "Only these three kinds appear",
+        "`orders` may be empty"
+      ],
+      "starter": "class FlatVenue:\n    def fee(self, shares: int) -> int:\n        raise NotImplementedError\n\n\n# Write the other two classes here.\n\n\ndef total_fees(orders: list[tuple[str, int]]) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "total_fees"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one of each",
+          "args_py": "[[('flat', 10), ('per share', 100), ('capped', 9000)]]",
+          "sample": true,
+          "expected": 1700
+        },
+        {
+          "name": "no orders",
+          "args_py": "[[]]",
+          "sample": true,
+          "expected": 0
+        },
+        {
+          "name": "capped, but small",
+          "args_py": "[[('capped', 100)]]",
+          "sample": false,
+          "expected": 200
+        },
+        {
+          "name": "exactly at the cap",
+          "args_py": "[[('capped', 500)]]",
+          "sample": false,
+          "expected": 1000
+        },
+        {
+          "name": "per share has no cap",
+          "args_py": "[[('per share', 9000)]]",
+          "sample": false,
+          "expected": 18000
+        },
+        {
+          "name": "flat does not care about size",
+          "args_py": "[[('flat', 1), ('flat', 100000)]]",
+          "sample": false,
+          "expected": 1000
+        }
+      ],
+      "hints": [
+        "What does an order for 9,000 shares cost at each of the three venues?",
+        "Trace [(capped, 100)]. How much of the work is the same as for per share?",
+        "`total_fees` gets a word such as \"flat\" and needs an object. What could connect the two?"
+      ],
+      "followups": [
+        "A fourth venue opens. How many places in your code have to change?"
+      ],
+      "related": []
+    },
+    {
+      "id": "order-speed-limit",
+      "type": "code",
+      "title": "A speed limit on orders",
+      "minutes": 30,
+      "difficulty": "hard",
+      "optional": true,
+      "prompt": "Exchanges don't like being flooded, so they limit how many orders you can send. If you go over, they block you. It's better to stop yourself first.\n\nWrite a class `SpeedLimit`, made with `limit` and `seconds`. It allows at most `limit` orders in any stretch of `seconds` seconds.\n\n`allow(time)` is called whenever the desk wants to send an order. Return `True` if the order may go out now, and `False` if it has to be refused. An order at second `t` counts for seconds `t` up to `t + seconds - 1`, and is forgotten from `t + seconds`. **Refused orders don't count.**\n\nOnce it passes, your class can run on the Desk, where the times are in milliseconds.",
+      "examples": [
+        {
+          "input": "SpeedLimit(2, 10), allow(1), allow(4), allow(5), allow(11)",
+          "output": "True, True, False, True",
+          "note": "At second 11, the order from second 1 is forgotten."
+        }
+      ],
+      "constraints": [
+        "Times never go backwards, but can repeat",
+        "`limit` and `seconds` are at least 1"
+      ],
+      "starter": "class SpeedLimit:\n    def __init__(self, limit: int, seconds: int):\n        raise NotImplementedError\n\n    def allow(self, time: int) -> bool:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "SpeedLimit"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [
+            2,
+            10
+          ],
+          "calls": [
+            [
+              "allow",
+              [
+                1
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                4
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                5
+              ],
+              false
+            ],
+            [
+              "allow",
+              [
+                11
+              ],
+              true
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "one at a time",
+          "init": [
+            1,
+            3
+          ],
+          "calls": [
+            [
+              "allow",
+              [
+                0
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                2
+              ],
+              false
+            ],
+            [
+              "allow",
+              [
+                3
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                5
+              ],
+              false
+            ],
+            [
+              "allow",
+              [
+                6
+              ],
+              true
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "all in the same second",
+          "init": [
+            2,
+            1
+          ],
+          "calls": [
+            [
+              "allow",
+              [
+                7
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                7
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                7
+              ],
+              false
+            ],
+            [
+              "allow",
+              [
+                8
+              ],
+              true
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "refused ones do not count",
+          "init": [
+            1,
+            5
+          ],
+          "calls": [
+            [
+              "allow",
+              [
+                0
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                1
+              ],
+              false
+            ],
+            [
+              "allow",
+              [
+                4
+              ],
+              false
+            ],
+            [
+              "allow",
+              [
+                5
+              ],
+              true
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "a long quiet spell",
+          "init": [
+            2,
+            10
+          ],
+          "calls": [
+            [
+              "allow",
+              [
+                1
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                2
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                500
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                501
+              ],
+              true
+            ],
+            [
+              "allow",
+              [
+                502
+              ],
+              false
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, which orders still count at second 5? And at second 11?",
+        "Trace SpeedLimit(1, 5) with orders at 0, 1, 4 and 5. What do you remember after each one?",
+        "Which old orders can you forget, and when? In what order does that happen?"
+      ],
+      "followups": [
+        "How much does your object remember, at most?",
+        "How would you say how long the desk has to wait?"
+      ],
+      "related": [
+        {
+          "title": "LeetCode 359: Logger Rate Limiter (needs Premium)",
+          "url": "https://leetcode.com/problems/logger-rate-limiter/"
+        }
+      ],
+      "speed": {
+        "title": "50,000 orders inside one long limit",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "all allowed",
+            "init": [
+              50000,
+              1000000
+            ],
+            "calls_py": "[['allow', [i], True] for i in range(50000)]",
+            "sample": false
+          }
+        ]
+      },
+      "desk": "limiter",
+      "stage": "production"
+    }
+  ],
+  "variations": [
+    {
+      "id": "price-card",
+      "type": "code",
+      "title": "A price card",
+      "minutes": 9,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "A shop in the market shows two prices for each stock: the **bid**, which it pays you if you sell, and the **ask**, which you pay if you buy.\n\nWrite a class `PriceCard`. It is made with a stock, a bid and an ask, such as `PriceCard(\"AXQ\", 2550, 2560)`.\n\n- `gap()` returns the ask minus the bid.\n- `cost(shares)` returns what you pay to buy that many shares.\n- `summary()` returns text like `\"AXQ 2550 / 2560\"`.",
+      "examples": [
+        {
+          "input": "PriceCard(\"AXQ\", 2550, 2560), then gap(), cost(10), summary()",
+          "output": "10, 25600, 'AXQ 2550 / 2560'",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Prices and shares are whole numbers"
+      ],
+      "starter": "class PriceCard:\n    def __init__(self, stock: str, bid: int, ask: int):\n        raise NotImplementedError\n\n    def gap(self) -> int:\n        raise NotImplementedError\n\n    def cost(self, shares: int) -> int:\n        raise NotImplementedError\n\n    def summary(self) -> str:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "PriceCard"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [
+            "AXQ",
+            2550,
+            2560
+          ],
+          "calls": [
+            [
+              "gap",
+              [],
+              10
+            ],
+            [
+              "cost",
+              [
+                10
+              ],
+              25600
+            ],
+            [
+              "summary",
+              [],
+              "AXQ 2550 / 2560"
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "another stock",
+          "init": [
+            "BRZ",
+            7,
+            9
+          ],
+          "calls": [
+            [
+              "summary",
+              [],
+              "BRZ 7 / 9"
+            ],
+            [
+              "gap",
+              [],
+              2
+            ],
+            [
+              "cost",
+              [
+                1
+              ],
+              9
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "no gap",
+          "init": [
+            "CDL",
+            100,
+            100
+          ],
+          "calls": [
+            [
+              "gap",
+              [],
+              0
+            ],
+            [
+              "cost",
+              [
+                0
+              ],
+              0
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which three things does every card have to remember?",
+        "Work out cost(10) for the example by hand. Which of the two prices did you use?",
+        "The values arrive once, when the card is made. Where do you put them so that the other methods can use them later?"
+      ],
+      "followups": [
+        "How would you stop someone from making a card with a bid above the ask?"
+      ],
+      "related": [],
+      "of": "trade-ticket",
+      "stage": "interview"
+    },
+    {
+      "id": "day-range",
+      "type": "code",
+      "title": "High and low of the day",
+      "minutes": 12,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Write a class `DayRange` that follows one stock through the day. It's made without any arguments.\n\n- `add(price)` records a price, and returns `True` if it is a **new high or a new low**, and `False` otherwise. The first price of the day is both.\n- `high()` returns the highest price so far.\n- `low()` returns the lowest.\n\nBefore the first price, `high()` and `low()` return `None`.",
+      "examples": [
+        {
+          "input": "add(50), add(53), add(51), high(), low()",
+          "output": "True, True, False, 53, 50",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Prices are whole numbers, and can be 0 or below"
+      ],
+      "starter": "class DayRange:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, price: int) -> bool:\n        raise NotImplementedError\n\n    def high(self) -> int | None:\n        raise NotImplementedError\n\n    def low(self) -> int | None:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "DayRange"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                50
+              ],
+              true
+            ],
+            [
+              "add",
+              [
+                53
+              ],
+              true
+            ],
+            [
+              "add",
+              [
+                51
+              ],
+              false
+            ],
+            [
+              "high",
+              [],
+              53
+            ],
+            [
+              "low",
+              [],
+              50
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "nothing yet",
+          "init": [],
+          "calls": [
+            [
+              "high",
+              [],
+              null
+            ],
+            [
+              "low",
+              [],
+              null
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "the same price again",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                5
+              ],
+              true
+            ],
+            [
+              "add",
+              [
+                5
+              ],
+              false
+            ],
+            [
+              "high",
+              [],
+              5
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "below 0",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                -3
+              ],
+              true
+            ],
+            [
+              "high",
+              [],
+              -3
+            ],
+            [
+              "add",
+              [
+                -9
+              ],
+              true
+            ],
+            [
+              "low",
+              [],
+              -9
+            ],
+            [
+              "high",
+              [],
+              -3
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "a price of 0",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                0
+              ],
+              true
+            ],
+            [
+              "add",
+              [
+                4
+              ],
+              true
+            ],
+            [
+              "low",
+              [],
+              0
+            ],
+            [
+              "add",
+              [
+                0
+              ],
+              false
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "After 50 and 53, what does the object need to remember to answer for 51?",
+        "Trace a first price of -3. What are the high and the low afterwards?",
+        "What should the high and low be before any price has come, and how does `add` notice that?"
+      ],
+      "followups": [
+        "Would keeping a list of all the prices also work? What would it cost?"
+      ],
+      "related": [],
+      "of": "position-that-adds-up",
+      "stage": "interview"
+    },
+    {
+      "id": "orders-you-can-cancel",
+      "type": "code",
+      "title": "Orders you can cancel",
+      "minutes": 22,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Your firm limits how many shares may be waiting in open orders at the same time.\n\nWrite a class `OpenOrders`, made with that `limit`.\n\n- `place(order_id, shares)` opens an order. If the ID is already open, or the total would go above the limit, it changes nothing. Return `True` if the order was opened, and `False` if not.\n- `cancel(order_id)` closes the order and returns how many shares it had. If it isn't open, return `0`.\n- `waiting()` returns the total number of shares in open orders.",
+      "examples": [
+        {
+          "input": "OpenOrders(100), then place(\"A\", 60), place(\"B\", 50), cancel(\"A\"), place(\"B\", 50), waiting()",
+          "output": "True, False, 60, True, 50",
+          "note": "B fits only once A is gone."
+        }
+      ],
+      "constraints": [
+        "Shares are whole numbers above 0",
+        "After an order is cancelled, its ID can be used again"
+      ],
+      "starter": "class OpenOrders:\n    def __init__(self, limit: int):\n        raise NotImplementedError\n\n    def place(self, order_id: str, shares: int) -> bool:\n        raise NotImplementedError\n\n    def cancel(self, order_id: str) -> int:\n        raise NotImplementedError\n\n    def waiting(self) -> int:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "OpenOrders"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "room after a cancel",
+          "init": [
+            100
+          ],
+          "calls": [
+            [
+              "place",
+              [
+                "A",
+                60
+              ],
+              true
+            ],
+            [
+              "place",
+              [
+                "B",
+                50
+              ],
+              false
+            ],
+            [
+              "cancel",
+              [
+                "A"
+              ],
+              60
+            ],
+            [
+              "place",
+              [
+                "B",
+                50
+              ],
+              true
+            ],
+            [
+              "waiting",
+              [],
+              50
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "exactly at the limit",
+          "init": [
+            10
+          ],
+          "calls": [
+            [
+              "place",
+              [
+                "A",
+                4
+              ],
+              true
+            ],
+            [
+              "place",
+              [
+                "B",
+                6
+              ],
+              true
+            ],
+            [
+              "place",
+              [
+                "C",
+                1
+              ],
+              false
+            ],
+            [
+              "waiting",
+              [],
+              10
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "the same ID twice",
+          "init": [
+            100
+          ],
+          "calls": [
+            [
+              "place",
+              [
+                "A",
+                5
+              ],
+              true
+            ],
+            [
+              "place",
+              [
+                "A",
+                7
+              ],
+              false
+            ],
+            [
+              "waiting",
+              [],
+              5
+            ],
+            [
+              "cancel",
+              [
+                "A"
+              ],
+              5
+            ],
+            [
+              "cancel",
+              [
+                "A"
+              ],
+              0
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "cancel nothing",
+          "init": [
+            5
+          ],
+          "calls": [
+            [
+              "cancel",
+              [
+                "Z"
+              ],
+              0
+            ],
+            [
+              "waiting",
+              [],
+              0
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "use an ID again",
+          "init": [
+            9
+          ],
+          "calls": [
+            [
+              "place",
+              [
+                "A",
+                9
+              ],
+              true
+            ],
+            [
+              "cancel",
+              [
+                "A"
+              ],
+              9
+            ],
+            [
+              "place",
+              [
+                "A",
+                3
+              ],
+              true
+            ],
+            [
+              "waiting",
+              [],
+              3
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, why is the first order for B refused?",
+        "Trace placing A twice, then cancelling it twice. What does the object remember after each call?",
+        "When you cancel, you only get an ID. How will you know how many shares that was?"
+      ],
+      "followups": [
+        "How would you make `waiting()` fast if there were a million open orders?"
+      ],
+      "related": [],
+      "of": "careful-account",
+      "stage": "interview"
+    },
+    {
+      "id": "price-history",
+      "type": "code",
+      "title": "A price history you can index",
+      "minutes": 18,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write a class `PriceHistory` that works with Python's own tools. A new one is empty.\n\n- `add(price)` adds a price at the end and returns nothing.\n- `__len__` returns how many prices there are.\n- `__getitem__(position)` returns the price at that position. Negative positions count from the end, as in a list.\n- `__contains__(price)` returns `True` if that price was ever added.\n- `__str__` returns the prices like `\"101 > 103 > 102\"`. For an empty history, return `\"no prices\"`.\n\nThe tests call these methods by name. Once they work, so do `len(history)`, `history[-1]`, `103 in history` and `print(history)`.",
+      "examples": [
+        {
+          "input": "add(101), add(103), __getitem__(-1), __len__(), __str__()",
+          "output": "None, None, 103, 2, '101 > 103'",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Prices are whole numbers",
+        "The tests only ask for positions that exist"
+      ],
+      "starter": "class PriceHistory:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, price: int) -> None:\n        raise NotImplementedError\n\n    def __len__(self) -> int:\n        raise NotImplementedError\n\n    def __getitem__(self, position: int) -> int:\n        raise NotImplementedError\n\n    def __contains__(self, price: int) -> bool:\n        raise NotImplementedError\n\n    def __str__(self) -> str:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "PriceHistory"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two prices",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                101
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                103
+              ],
+              null
+            ],
+            [
+              "__getitem__",
+              [
+                -1
+              ],
+              103
+            ],
+            [
+              "__len__",
+              [],
+              2
+            ],
+            [
+              "__str__",
+              [],
+              "101 > 103"
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "empty",
+          "init": [],
+          "calls": [
+            [
+              "__len__",
+              [],
+              0
+            ],
+            [
+              "__str__",
+              [],
+              "no prices"
+            ],
+            [
+              "__contains__",
+              [
+                5
+              ],
+              false
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "one price",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                7
+              ],
+              null
+            ],
+            [
+              "__str__",
+              [],
+              "7"
+            ],
+            [
+              "__getitem__",
+              [
+                0
+              ],
+              7
+            ],
+            [
+              "__getitem__",
+              [
+                -1
+              ],
+              7
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "looking for a price",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                4
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                9
+              ],
+              null
+            ],
+            [
+              "__contains__",
+              [
+                9
+              ],
+              true
+            ],
+            [
+              "__contains__",
+              [
+                5
+              ],
+              false
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "the same price twice",
+          "init": [],
+          "calls": [
+            [
+              "add",
+              [
+                4
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                4
+              ],
+              null
+            ],
+            [
+              "__len__",
+              [],
+              2
+            ],
+            [
+              "__str__",
+              [],
+              "4 > 4"
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What does Python call when you write history[-1]?",
+        "Write down what `__str__` returns for no prices, one price and two prices.",
+        "Python's own list can already do most of this. What do you have to pass on to it?"
+      ],
+      "followups": [
+        "What does `for price in history` do now? Try it.",
+        "What happens if you ask for a slice, such as `history[1:3]`?"
+      ],
+      "related": [],
+      "of": "basket-that-behaves",
+      "stage": "interview"
+    },
+    {
+      "id": "three-kinds-of-order",
+      "type": "code",
+      "title": "Three kinds of order",
+      "minutes": 22,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "You can ask to buy in different ways. Each kind has its own rule for when it goes through:\n\n- `\"market\"`: buys right away, whatever the price. Its level is 0 and means nothing.\n- `\"limit\"`: buys only if the price is **at or below** its level. You don't want to pay more than that.\n- `\"stop\"`: buys only if the price is **at or above** its level. You want to join in once the price is rising.\n\nWrite a class for each kind, all with a method `ready(price)`. Then write `ready_orders(orders, price)`. Each order is a kind and a level. Return the **positions** of the orders that go through at this price.\n\nThe tests only call `ready_orders`. As with the fees, try it so that `ready_orders` doesn't need to know any of the rules.",
+      "examples": [
+        {
+          "input": "orders = [('limit', 50), ('stop', 55), ('market', 0), ('limit', 60)], price = 52",
+          "output": "[2, 3]",
+          "note": "The market order always goes through, and 52 is below the limit of 60."
+        }
+      ],
+      "constraints": [
+        "Only these three kinds appear",
+        "`orders` may be empty"
+      ],
+      "starter": "def ready_orders(orders: list[tuple[str, int]], price: int) -> list[int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "ready_orders"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "args_py": "[[('limit', 50), ('stop', 55), ('market', 0), ('limit', 60)], 52]",
+          "expected_py": "[2, 3]",
+          "sample": true
+        },
+        {
+          "name": "exactly at the level",
+          "args_py": "[[('limit', 50), ('stop', 50)], 50]",
+          "expected_py": "[0, 1]",
+          "sample": true
+        },
+        {
+          "name": "no orders",
+          "args_py": "[[], 10]",
+          "expected_py": "[]",
+          "sample": false
+        },
+        {
+          "name": "nothing is ready",
+          "args_py": "[[('limit', 5), ('stop', 90)], 40]",
+          "expected_py": "[]",
+          "sample": false
+        },
+        {
+          "name": "several stops",
+          "args_py": "[[('stop', 10), ('stop', 30), ('stop', 20)], 20]",
+          "expected_py": "[0, 2]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "At a price of 52, why does the limit of 60 go through and the limit of 50 not?",
+        "Take a limit and a stop, both at 50. What does each say at 49, 50 and 51?",
+        "If each kind can answer the same question for itself, what is left for `ready_orders` to do?"
+      ],
+      "followups": [
+        "What would you have to change to add a fourth kind?"
+      ],
+      "related": [],
+      "of": "three-kinds-of-fee",
+      "stage": "interview"
+    },
+    {
+      "id": "recent-volume",
+      "type": "code",
+      "title": "Volume in the last few seconds",
+      "minutes": 28,
+      "difficulty": "hard",
+      "optional": false,
+      "prompt": "The desk wants a live number on the screen: how many shares were traded in the last few seconds.\n\nWrite a class `RecentVolume`, made with a number of `seconds`.\n\n- `add(time, shares)` records a trade and returns nothing.\n- `total(time)` returns the shares traded in the last `seconds` seconds, including second `time` itself. With `seconds = 5`, `total(10)` covers the seconds 6 to 10.",
+      "examples": [
+        {
+          "input": "RecentVolume(5), then add(1, 100), add(4, 50), total(5), total(6), total(20)",
+          "output": "None, None, 150, 50, 0",
+          "note": "At second 6, the trade from second 1 has just dropped out."
+        }
+      ],
+      "constraints": [
+        "Times never go backwards from one call to the next, but can repeat",
+        "`seconds` is at least 1"
+      ],
+      "starter": "class RecentVolume:\n    def __init__(self, seconds: int):\n        raise NotImplementedError\n\n    def add(self, time: int, shares: int) -> None:\n        raise NotImplementedError\n\n    def total(self, time: int) -> int:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "RecentVolume"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "init": [
+            5
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                1,
+                100
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                4,
+                50
+              ],
+              null
+            ],
+            [
+              "total",
+              [
+                5
+              ],
+              150
+            ],
+            [
+              "total",
+              [
+                6
+              ],
+              50
+            ],
+            [
+              "total",
+              [
+                20
+              ],
+              0
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "nothing traded",
+          "init": [
+            3
+          ],
+          "calls": [
+            [
+              "total",
+              [
+                9
+              ],
+              0
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "the same second",
+          "init": [
+            2
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                3,
+                10
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                3,
+                20
+              ],
+              null
+            ],
+            [
+              "total",
+              [
+                3
+              ],
+              30
+            ],
+            [
+              "total",
+              [
+                4
+              ],
+              30
+            ],
+            [
+              "total",
+              [
+                5
+              ],
+              0
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "a window of one second",
+          "init": [
+            1
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                7,
+                5
+              ],
+              null
+            ],
+            [
+              "total",
+              [
+                7
+              ],
+              5
+            ],
+            [
+              "total",
+              [
+                8
+              ],
+              0
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "asking twice",
+          "init": [
+            4
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                1,
+                6
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                2,
+                7
+              ],
+              null
+            ],
+            [
+              "total",
+              [
+                5
+              ],
+              7
+            ],
+            [
+              "total",
+              [
+                5
+              ],
+              7
+            ],
+            [
+              "add",
+              [
+                5,
+                1
+              ],
+              null
+            ],
+            [
+              "total",
+              [
+                6
+              ],
+              1
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "At which second does a trade from second 1 stop counting, if the window is 5 seconds long?",
+        "Trace the example. After each call, which trades could still matter later?",
+        "Times never go backwards. So once a trade is too old, can it ever count again?"
+      ],
+      "followups": [
+        "Can `total` answer without adding everything up again?",
+        "What if millions of trades come in between two questions?"
+      ],
+      "related": [
+        {
+          "title": "LeetCode 933: Number of Recent Calls",
+          "url": "https://leetcode.com/problems/number-of-recent-calls/"
+        }
+      ],
+      "of": "order-speed-limit",
+      "stage": "interview"
+    }
+  ],
+  "proof": [
+    "orders-you-can-cancel",
+    "price-history",
+    "recent-volume"
+  ]
+}

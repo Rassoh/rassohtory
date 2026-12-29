@@ -1,0 +1,2061 @@
+{
+ "id": "statistics",
+ "title": "Average, spread and correlation",
+ "goal": "Describe a thousand numbers with two, and find out which ones move together.",
+ "proof": [
+  "how-unusual-is-today",
+  "who-moves-first",
+  "what-the-market-does-not-explain"
+ ],
+ "steps": [
+  {
+   "id": "watch-statistics",
+   "type": "resources",
+   "title": "Watch: spread and correlation",
+   "minutes": 34,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Calculating the Mean, Variance and Standard Deviation",
+     "by": "StatQuest",
+     "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
+     "section": null,
+     "minutes": 14,
+     "optional": false,
+     "why": "What the spread means, with pictures instead of formulas."
+    },
+    {
+     "kind": "video",
+     "title": "Pearson's Correlation, Clearly Explained",
+     "by": "StatQuest",
+     "url": "https://www.youtube.com/watch?v=xZ_z8KWkhXE",
+     "section": null,
+     "minutes": 19,
+     "optional": false,
+     "why": "How to tell whether two things move together, and how sure you can be."
+    },
+    {
+     "kind": "docs",
+     "title": "statistics",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/statistics.html",
+     "section": "Averages and measures of spread",
+     "minutes": null,
+     "optional": true,
+     "why": "Python has all of this built in. Write it yourself first."
+    }
+   ]
+  },
+  {
+   "id": "around-the-middle",
+   "type": "lesson",
+   "title": "Around the middle",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Two shops sell coffee. In the first, a cup costs $4 every day. In the second, it's $1 on some days and $7 on others. On average, both cost $4. But they're not the same.\n\nSo an **average** isn't enough. You also want to know how far the values usually lie away from it.\n\n### The standard deviation\n\nFor each value, take the distance from the average. If you added them up as they are, you'd always get 0, because the ones above and below cancel out. So **square** each distance first. Then take the average of the squares, and at the end the square root:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Distances from the average, 4",
+      "values": [
+       1,
+       7,
+       3,
+       5
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "1 is 3 below the average. 3 squared is 9.",
+        "vars": {
+         "squares": 9
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "7 is 3 above it. That's 9 as well.",
+        "vars": {
+         "squares": 18
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "3 is 1 below. Add 1.",
+        "vars": {
+         "squares": 19
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "5 is 1 above. Add 1.",
+        "vars": {
+         "squares": 20
+        }
+       },
+       {
+        "active": [],
+        "caption": "20 / 4 is 5, and the square root of 5 is about 2.24.",
+        "vars": {
+         "spread": 2.24
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The average of the squares is called the **variance**. Its square root is the **standard deviation**, or simply the spread. It's in the same unit as the values.\n\nBecause of the squares, a single large distance counts more than many small ones.\n\n### n or n - 1?\n\nSome books divide by the number of values, others by one less. The second is meant for a small sample of something larger. In this topic, always divide by the **number of values**, unless the task says otherwise.\n\n### Average or middle value?\n\nNine people earn $50,000, and one earns $5 million. The average is $545,000, which describes nobody. The value in the middle, the **median**, is $50,000. A single wild value hardly changes it."
+    }
+   ]
+  },
+  {
+   "id": "hand-in-hand",
+   "type": "lesson",
+   "title": "Hand in hand",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "On hot days, more ice cream is sold, and more people get sunburnt. The two numbers move together, although one doesn't cause the other.\n\nThe **correlation** says how closely two lists of numbers move together:\n\n| Correlation | Meaning |\n|---|---|\n| near 1 | when one is above its average, so is the other |\n| near 0 | knowing one tells you nothing about the other |\n| near -1 | when one is above its average, the other is below |\n\n### Where it comes from\n\nFor each day, take the distance of both values from their own average, and **multiply** the two. Both above: positive. Both below: positive as well, because minus times minus is plus. One above and one below: negative. The average of these products is called the **covariance**.\n\nIts size depends on the units. In cents, it's much larger than in dollars. So divide it by both standard deviations. What's left is always between -1 and 1.\n\n### What it doesn't say\n\n- It doesn't say **why**. Ice cream doesn't cause sunburn.\n- It only sees straight lines. Two things can depend on each other completely, and still have a correlation of 0.\n- It changes. In a crash, stocks that had nothing to do with each other suddenly all fall together.\n\nAlways compare **returns**, not prices. Two prices that have both risen for years look alike, even if their days have nothing in common."
+    }
+   ]
+  },
+  {
+   "id": "quiz-statistics",
+   "type": "quiz",
+   "title": "Quick check: average and spread",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You add 10 to every value in a list. What happens to the average and to the standard deviation?",
+     "code": null,
+     "options": [
+      "Both go up by 10",
+      "Only the average goes up by 10",
+      "Neither changes"
+     ],
+     "answer": 1,
+     "explain": "All the values move together, so their distances from the average stay the same."
+    },
+    {
+     "id": "q2",
+     "prompt": "You double every value. What happens to the standard deviation?",
+     "code": null,
+     "options": [
+      "It stays the same",
+      "It doubles",
+      "It's four times as large"
+     ],
+     "answer": 1,
+     "explain": "All the distances double. The variance is four times as large, but the square root makes it 2 again."
+    },
+    {
+     "id": "q3",
+     "prompt": "Which one hardly changes if a single wrong price of $1,000,000 slips into your data?",
+     "code": null,
+     "options": [
+      "The average",
+      "The median",
+      "The standard deviation"
+     ],
+     "answer": 1,
+     "explain": "The value in the middle doesn't care how far away the outer ones are."
+    },
+    {
+     "id": "q4",
+     "prompt": "Two stocks have a correlation of 0.9. What follows from that?",
+     "code": null,
+     "options": [
+      "One of them causes the other to move",
+      "When one is above its average, the other usually is, too",
+      "Both rise at the same speed"
+     ],
+     "answer": 1,
+     "explain": "Correlation says nothing about causes, nor about the size of the moves."
+    }
+   ]
+  },
+  {
+   "id": "average-move",
+   "type": "code",
+   "title": "The average move",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "How much does a price usually move from one day to the next? A fall counts as much as a rise, so a move is never negative.\n\nReturn the average move. With fewer than two prices, there's no move, so return `None`.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 9]",
+     "output": "2.5",
+     "note": "The moves are 2 and 3."
+    },
+    {
+     "input": "prices = [10]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def average_move(prices: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_move"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up and down",
+     "args": [
+      [
+       10,
+       12,
+       9
+      ]
+     ],
+     "expected": 2.5,
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       10
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "it never moves",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "only down",
+     "args": [
+      [
+       9,
+       7,
+       4,
+       0
+      ]
+     ],
+     "expected": 3.0,
+     "sample": false
+    },
+    {
+     "name": "decimal numbers",
+     "args": [
+      [
+       1.5,
+       1.25,
+       2.0
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which moves are there in the first example?",
+    "Write the moves of 10, 12 and 9 next to each other. What's their average?",
+    "How many moves are there between five prices?"
+   ],
+   "followups": [
+    "Would you compare a $5 stock and a $500 stock in this way?"
+   ],
+   "related": []
+  },
+  {
+   "id": "standard-deviation-by-hand",
+   "type": "code",
+   "title": "Standard deviation by hand",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return the **standard deviation** of the values: how far they usually lie away from their average. Divide by the number of values.\n\nPlease don't use the module `statistics` this time.",
+   "examples": [
+    {
+     "input": "values = [2, 4, 4, 4, 5, 5, 7, 9]",
+     "output": "2.0",
+     "note": "The average is 5. The squares of the distances add up to 32, and 32 / 8 = 4."
+    },
+    {
+     "input": "values = [3, 3, 3]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one value"
+   ],
+   "starter": "def spread(values: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spread"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two shops",
+     "args": [
+      [
+       2,
+       4,
+       4,
+       4,
+       5,
+       5,
+       7,
+       9
+      ]
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "no spread",
+     "args": [
+      [
+       3,
+       3,
+       3
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "one value",
+     "args": [
+      [
+       8
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "decimal numbers",
+     "args": [
+      [
+       0.01,
+       -0.02,
+       0.015,
+       0.0
+      ]
+     ],
+     "expected": 0.013404756618454512,
+     "sample": false
+    },
+    {
+     "name": "one far away",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       0,
+       10
+      ]
+     ],
+     "expected": 4.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average of the first example?",
+    "Write down the distance of each value from the average, and square it.",
+    "Which three steps come after squaring, and in which order?"
+   ],
+   "followups": [
+    "What changes if you divide by one less than the number of values?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-spread-so-far",
+   "type": "code",
+   "title": "The spread so far",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A new value arrives every second, and the screen always shows the standard deviation of **everything up to now**.\n\nReturn a list with the standard deviation after the first value, after the second, and so on. Divide by the number of values up to then.",
+   "examples": [
+    {
+     "input": "values = [2, 4, 4, 2]",
+     "output": "[0.0, 1.0, 0.9428, 1.0]",
+     "note": "2 alone has no spread. 2 and 4 lie 1 away from their average."
+    },
+    {
+     "input": "values = [5]",
+     "output": "[0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def spreads(values: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spreads"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four values",
+     "args": [
+      [
+       2,
+       4,
+       4,
+       2
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0,
+      0.9428090415820634,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one value",
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": [
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no values",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       3,
+       3,
+       3
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one far away",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       101
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0,
+      43.30127018922193
+     ],
+     "sample": false
+    },
+    {
+     "name": "large numbers, close together",
+     "args": [
+      [
+       1000001,
+       1000002,
+       1000003
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.5,
+      0.816496580927726
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which values does the third result of the first example depend on?",
+    "For 2, 4, 4 and 2, write down the average after each value.",
+    "When a new value arrives, which old results could you use again, so that you don't need all the old values?"
+   ],
+   "followups": [
+    "What if only the last 100 values should count?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand values",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[5] * 100_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm6K@k7|1OTuq0yw9S)4zrww#TNcGbBlpBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSF=v^_v~xFG')))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "do-these-move-together",
+   "type": "code",
+   "title": "Do these move together?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have the returns of two stocks for the same days. Return their **correlation**, a number between -1 and 1.\n\nIf one of the two never changes, there's no answer. Return `None` then.",
+   "examples": [
+    {
+     "input": "first = [1, 2, 3], second = [1, 3, 4]",
+     "output": "0.982",
+     "note": null
+    },
+    {
+     "input": "first = [1, 2, 3], second = [5, 5, 5]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists have the same length, and at least one value"
+   ],
+   "starter": "def correlation(first: list[float], second: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "correlation"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nearly together",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       3,
+       4
+      ]
+     ],
+     "expected": 0.9819805060619656,
+     "sample": true
+    },
+    {
+     "name": "one never changes",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "exactly together",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       10,
+       20,
+       30
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "exactly opposite",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "nothing to do with each other",
+     "args": [
+      [
+       1,
+       -1,
+       1,
+       -1
+      ],
+      [
+       1,
+       1,
+       -1,
+       -1
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "decimal numbers",
+     "args": [
+      [
+       0.01,
+       -0.02,
+       0.03,
+       0.0
+      ],
+      [
+       0.02,
+       -0.01,
+       0.01,
+       0.01
+      ]
+     ],
+     "expected": 0.6999132392733557,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which days of the first example are both above their average?",
+    "For each day of the first example, write down both distances from the average, and multiply them.",
+    "The sum of the products gets larger if you count in cents. What do you have to divide by so that the unit doesn't matter?"
+   ],
+   "followups": [
+    "Two stocks have a correlation of 0. Can you still learn something about one from the other?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-best-line",
+   "type": "code",
+   "title": "The best line",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "When the whole market goes up by 1%, by how much does your stock usually go up? To find out, draw all the days as points, and put a straight line through them.\n\nThe line is `y = slope * x + start`. The best one is the one for which the **squares** of all the distances between the points and the line, measured straight up or down, have the smallest sum. It always goes through the point whose `x` and `y` are the two averages. Its slope is the covariance of `x` and `y` divided by the variance of `x`.\n\nReturn `[slope, start]`.",
+   "examples": [
+    {
+     "input": "xs = [1, 2, 3], ys = [5, 7, 9]",
+     "output": "[2.0, 3.0]",
+     "note": "y is always 2 * x + 3."
+    },
+    {
+     "input": "xs = [0, 1, 2], ys = [0, 2, 1]",
+     "output": "[0.5, 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The values of `xs` aren't all the same"
+   ],
+   "starter": "def best_line(xs: list[float], ys: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_line"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "points on a line",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       5,
+       7,
+       9
+      ]
+     ],
+     "expected": [
+      2.0,
+      3.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "not quite on a line",
+     "args": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "flat",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": [
+      0.0,
+      4.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "downhill",
+     "args": [
+      [
+       0,
+       2,
+       4
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      -0.5,
+      3.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "two points",
+     "args": [
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "returns",
+     "args": [
+      [
+       0.01,
+       -0.02,
+       0.03,
+       0.0
+      ],
+      [
+       0.02,
+       -0.03,
+       0.05,
+       0.01
+      ]
+     ],
+     "expected": [
+      1.5769230769230769,
+      0.004615384615384617
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, how much does y change when x goes up by 1?",
+    "Write down the distances of all the x and all the y from their averages.",
+    "If you know the slope, and one point through which the line goes, how do you get the start?"
+   ],
+   "followups": [
+    "A single wrong point can move the line a lot. Why?"
+   ],
+   "related": []
+  },
+  {
+   "id": "together-lately",
+   "type": "code",
+   "title": "Together lately",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A correlation can change. So you want to know for every day how closely two stocks have moved together **lately**.\n\nThe two lists hold the daily moves in cents. For every window of `size` days in a row, return the correlation of the two stocks. If one of them doesn't change within a window, its result is `None`.",
+   "examples": [
+    {
+     "input": "first = [1, 2, 3, 1, 5], second = [1, 3, 4, 0, -5], size = 3",
+     "output": "[0.982, 0.9608, -0.5544]",
+     "note": null
+    },
+    {
+     "input": "first = [1, 1, 2], second = [3, 4, 5], size = 2",
+     "output": "[None, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 2"
+   ],
+   "starter": "def correlations(first: list[int], second: list[int], size: int) -> list[float | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "correlations"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three windows",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       1,
+       5
+      ],
+      [
+       1,
+       3,
+       4,
+       0,
+       -5
+      ],
+      3
+     ],
+     "expected": [
+      0.9819805060619656,
+      0.9607689228305226,
+      -0.5544159532159296
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stands still",
+     "args": [
+      [
+       1,
+       1,
+       2
+      ],
+      [
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one window",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      -1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "too few days",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "large numbers",
+     "args": [
+      [
+       100001,
+       100002,
+       100003,
+       100001
+      ],
+      [
+       5,
+       6,
+       7,
+       7
+      ],
+      3
+     ],
+     "expected": [
+      1.0,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many windows of 3 days are there in the first example?",
+    "For the first two windows, write down everything you need for the correlation. What's the same in both?",
+    "From one window to the next, one day leaves and one arrives. Which sums do they change?"
+   ],
+   "followups": [
+    "Whole numbers make this safe. What could go wrong with decimal numbers?"
+   ],
+   "related": [],
+   "stage": "production",
+   "speed": {
+    "title": "A hundred thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 101 - 50 for i in range(100_000)], [(i * 104729) % 101 % 89 - 44 for i in range(100_000)], 5_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rmOi*4Yru?5gpQa}*!|EVQN|82Z0KT8gf7S4LHSkMy584gG1-{oIr&OLW&_pDo2S^xaU&seQxl-~C}`;7ZLILeys)_F(och29@vd%cWu2wVpKDutdYi8Qp_ZaW{XWy|(YkT%te+SQMGgIzW_O0)e`<zj4tNX6K@4M0-x9&E}=;N05t~74%Wz76DcmJMj+5H&3mQvq6^;=sWpXDahclnjI=V+(qf9+lV>^a6L?X<+Te+S#jPRp~2JLY{8)$6V`n;*3%(*GY^d1_{<R?6<}ypy)<X`g=TNzCu^$=dF_)pBNgSDN)ndfVrTb-mG#L|;}pnWKFv8Ef>+I`>}L?YsX>H4{=BeUARORCZeuR8LO7?6;h0QoL9GocZm)%v<yGGyl6(#z*UY&fCB2@3wcUXYG+qeAUxe$|3>X)X;dB%26b5vm_&V|97h?i6kj?(w?c_4J3JWoG0X3dU?}QlkAb;o{Fen^_`r?n7gJhzf{+jCr>t2O8M$E@yt?gJE`ft-sQ($spX8d{OX-^oTRBfJ5Bz7pG<|7nnGLqWToH1brWluKL<PC)sw(y#*v8I-|=OtmV{*5a=$u#$}A<e64`wVEm=-bdp~#Lj(4Xyk7O--Oi9+&|BkP;I$KW=YklRL>dy_XJ-6+=@1K)(lc$=SHNN`Eg{~vjeseSTH)+b`j(eV)Qr}Irv-5Z4v~!Do2Yat6rqy~1^37h#=_IGm5u{k&m~v|OsqvabkKaVCmffZB^4xPI-{q;}sn8^=ri;9LN{`BU^jys>`o^?-l00jsY&q&L)4M(=Git8t_^;^alg`}p@|9VtuI2jmlv?ijSN%DU9R41;@cRuQOJuKUi`n&G^GM~*XLLQK@y(k1khYUKPCDZ6`!#2s=9M;)&AlBdSMjH#)HTvP-<p_hq%Kdo$~ynmQj+czb?RdNo%AjJDYvnoj<o-lx;f=sq2zbHgZ(*#l6#WC{+@h#{73@p{u**_Ncv7oMswoxTYu+Lr1n!RPg{8tknUQtiGBMyf2mGDJ7=2S_`aTet~{0q`uK8^Zju^Li+oa2zej7CJ=d)C=T`m>ruMRQNu{MQ-kN%@&gluZmA4<Prw+1irn~*UdwFuSy+-npJN%vV)1OviFMG|mP_n0VqQsOpvflS-dc;ao80oC#_n_AE!OR9yFE_FN4n8gKIh2!E+Hauyxwki!lS8Vty+@KvC;W4t$-j?W3hn;%#F|8Xy)(u9?6IXAuQz?E{<M@7WZKF6J}A#uy7lq1lle7|Q+vKXIp&%(eP2&?&8Nf?NBKUSPd3MC>uI-tZ6<AOKOHpR<*)VMbyA+~X$tLr6*+&tn(3gKJURQOMGVA148%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{48%YT#6S$hKn%n{jQ=IZfBp|3CWFN')))"
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-middle-price",
+   "type": "code",
+   "title": "The middle price",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "One wrong price can ruin an average. The **median** is the value in the middle, if you sort all of them by size. If there are two in the middle, it's the average of these two.\n\nReturn the median. Don't change the list.",
+   "examples": [
+    {
+     "input": "values = [10, 11, 9000, 9, 10.5]",
+     "output": "10.5",
+     "note": "Sorted: 9, 10, 10.5, 11, 9000."
+    },
+    {
+     "input": "values = [4, 1, 3, 10]",
+     "output": "3.5",
+     "note": "Sorted: 1, 3, 4, 10. The average of 3 and 4."
+    }
+   ],
+   "constraints": [
+    "At least one value"
+   ],
+   "starter": "def middle(values: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "middle"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one wild price",
+     "args": [
+      [
+       10,
+       11,
+       9000,
+       9,
+       10.5
+      ]
+     ],
+     "expected": 10.5,
+     "sample": true
+    },
+    {
+     "name": "two in the middle",
+     "args": [
+      [
+       4,
+       1,
+       3,
+       10
+      ]
+     ],
+     "expected": 3.5,
+     "sample": true
+    },
+    {
+     "name": "one value",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "two values",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 1.5,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -5,
+       0,
+       -1
+      ]
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "many equal ones",
+     "args": [
+      [
+       3,
+       3,
+       3,
+       1,
+       9,
+       3
+      ]
+     ],
+     "expected": 3.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which value has as many values below it as above it?",
+    "Sort the four numbers of the second example. Which are in the middle?",
+    "What's the difference between a list with an even and with an odd number of values?"
+   ],
+   "followups": [
+    "How would you keep the median up to date while new prices arrive?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 295: Find Median from Data Stream",
+     "url": "https://leetcode.com/problems/find-median-from-data-stream/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "average-move",
+   "stage": "interview"
+  },
+  {
+   "id": "how-unusual-is-today",
+   "type": "code",
+   "title": "How unusual is today?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A move of $3 is nothing special for one stock, and a sensation for another. It depends on what's usual.\n\nThe last value is today's, and the others are from the days before. Return how many standard deviations today lies away from the average of the **days before**. Below the average, the result is negative.\n\nReturn `None` if there are no days before, or if they were all the same.",
+   "examples": [
+    {
+     "input": "values = [1, 3, 1, 3, 6]",
+     "output": "4.0",
+     "note": "Before today, the average is 2 and the standard deviation 1. Today is 4 above."
+    },
+    {
+     "input": "values = [2, 2, 2, 5]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def unusual(values: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unusual"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a large move",
+     "args": [
+      [
+       1,
+       3,
+       1,
+       3,
+       6
+      ]
+     ],
+     "expected": 4.0,
+     "sample": true
+    },
+    {
+     "name": "always the same before",
+     "args": [
+      [
+       2,
+       2,
+       2,
+       5
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "only today",
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "below the average",
+     "args": [
+      [
+       10,
+       20,
+       5
+      ]
+     ],
+     "expected": -2.0,
+     "sample": false
+    },
+    {
+     "name": "right on the average",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       2
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "decimal numbers",
+     "args": [
+      [
+       0.5,
+       0.25,
+       0.75,
+       0.5,
+       1.0
+      ]
+     ],
+     "expected": 2.82842712474619,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which values say what's usual, and which one do you compare with them?",
+    "For the first example, write down the average and the standard deviation of the first four values.",
+    "If today is 4 above the average, and the standard deviation is 1, what's the answer?"
+   ],
+   "followups": [
+    "Why shouldn't today be part of the average?"
+   ],
+   "related": [],
+   "of": "standard-deviation-by-hand",
+   "stage": "interview"
+  },
+  {
+   "id": "put-the-piles-together",
+   "type": "code",
+   "title": "Put the piles together",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several computers have each looked at a part of the trades. Each one only reports three numbers: how many values it had, their average, and their standard deviation (divided by the number of values). The values themselves are gone.\n\nReturn the same three numbers for **all the values together**, as a list `[count, average, standard deviation]`.",
+   "examples": [
+    {
+     "input": "piles = [[2, 5, 1], [2, 5, 3]]",
+     "output": "[4, 5.0, 2.2361]",
+     "note": null
+    },
+    {
+     "input": "piles = [[4, 2.5, 1.5]]",
+     "output": "[4, 2.5, 1.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every pile has at least one value"
+   ],
+   "starter": "def together(piles: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "together"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the same average",
+     "args": [
+      [
+       [
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        5,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      4,
+      5.0,
+      2.23606797749979
+     ],
+     "sample": true
+    },
+    {
+     "name": "one pile",
+     "args": [
+      [
+       [
+        4,
+        2.5,
+        1.5
+       ]
+      ]
+     ],
+     "expected": [
+      4,
+      2.5,
+      1.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "single values",
+     "args": [
+      [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        1,
+        4,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      3.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "different sizes",
+     "args": [
+      [
+       [
+        3,
+        10,
+        0
+       ],
+       [
+        1,
+        2,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      4,
+      8.0,
+      3.4641016151377544
+     ],
+     "sample": false
+    },
+    {
+     "name": "three piles",
+     "args": [
+      [
+       [
+        10,
+        1,
+        2
+       ],
+       [
+        20,
+        4,
+        1
+       ],
+       [
+        5,
+        -3,
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      35,
+      2.142857142857143,
+      2.8057884773431936
+     ],
+     "sample": false
+    },
+    {
+     "name": "two far apart",
+     "args": [
+      [
+       [
+        100,
+        0,
+        1
+       ],
+       [
+        100,
+        50,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      200,
+      25.0,
+      25.019992006393608
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Can you work out the sum of all the values of a pile from its three numbers?",
+    "Two piles have a standard deviation of 0. When isn't the standard deviation of both together 0?",
+    "The standard deviation comes from an average of squares. Which totals could you add up over all the piles?"
+   ],
+   "followups": [
+    "Why is this useful if you have a billion trades?"
+   ],
+   "related": [],
+   "of": "the-spread-so-far",
+   "stage": "interview"
+  },
+  {
+   "id": "who-moves-first",
+   "type": "code",
+   "title": "Who moves first?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two stocks often move together, but one of them is always a little late. You have the moves of both for the same seconds.\n\nWith a **delay** of `d`, you compare the first stock at each second with the second stock `d` seconds later. At the ends, some seconds are left without a partner, and those are ignored.\n\nReturn the delay from 0 to `longest` with the highest correlation. If there are several, take the smallest one.",
+   "examples": [
+    {
+     "input": "first = [1, 5, 2, 8, 3], second = [4, 1, 5, 2, 8], longest = 2",
+     "output": "1",
+     "note": "1, 5, 2, 8 comes one second later in the second list."
+    },
+    {
+     "input": "first = [1, 5, 2, 8], second = [1, 5, 2, 8], longest = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Even with the longest delay, at least two seconds are left",
+    "No part that you compare is always the same"
+   ],
+   "starter": "def best_delay(first: list[float], second: list[float], longest: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_delay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one second late",
+     "args": [
+      [
+       1,
+       5,
+       2,
+       8,
+       3
+      ],
+      [
+       4,
+       1,
+       5,
+       2,
+       8
+      ],
+      2
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no delay",
+     "args": [
+      [
+       1,
+       5,
+       2,
+       8
+      ],
+      [
+       1,
+       5,
+       2,
+       8
+      ],
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "two seconds",
+     "args": [
+      [
+       3,
+       -1,
+       4,
+       -1,
+       5,
+       -9,
+       2,
+       6
+      ],
+      [
+       0,
+       2,
+       3,
+       -1,
+       4,
+       -1,
+       5,
+       -9
+      ],
+      4
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "nothing else to try",
+     "args": [
+      [
+       1,
+       2,
+       4
+      ],
+      [
+       4,
+       2,
+       1
+      ],
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "not perfect",
+     "args": [
+      [
+       5,
+       1,
+       -3,
+       2,
+       7,
+       -4,
+       0,
+       3,
+       -6
+      ],
+      [
+       0,
+       9,
+       3,
+       -5,
+       5,
+       13,
+       -7,
+       1,
+       6
+      ],
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, where does the 5 of the first stock turn up in the second one?",
+    "Write the lists of the first example below each other, once as they are, and once shifted by 1.",
+    "Which part of each list do you have to leave out for a delay of 2?"
+   ],
+   "followups": [
+    "You've tried 1,000 delays, and one has a correlation of 0.3. Are you impressed?"
+   ],
+   "related": [],
+   "of": "do-these-move-together",
+   "stage": "interview"
+  },
+  {
+   "id": "what-the-market-does-not-explain",
+   "type": "code",
+   "title": "What the market doesn't explain",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A stock rises by 3%. Is that good news about the company, or did the whole market rise?\n\nFind the best line `stock = slope * market + start` through all the days, as in \"The best line\". Return for each day how much the stock was **above** the line. Below it, the number is negative.",
+   "examples": [
+    {
+     "input": "market = [0, 1, 2], stock = [0, 2, 1]",
+     "output": "[-0.5, 1.0, -0.5]",
+     "note": "The line is y = 0.5 * x + 0.5."
+    },
+    {
+     "input": "market = [1, 2, 3], stock = [2, 4, 6]",
+     "output": "[0.0, 0.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The values of `market` aren't all the same"
+   ],
+   "starter": "def left_over(market: list[float], stock: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "left_over"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one day stands out",
+     "args": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      -0.5,
+      1.0,
+      -0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "all on the line",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       4,
+       6
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "the market says nothing",
+     "args": [
+      [
+       -1,
+       0,
+       1
+      ],
+      [
+       1,
+       -2,
+       1
+      ]
+     ],
+     "expected": [
+      1.0,
+      -2.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "returns",
+     "args": [
+      [
+       0.01,
+       -0.02,
+       0.03,
+       0.0
+      ],
+      [
+       0.02,
+       -0.03,
+       0.05,
+       0.01
+      ]
+     ],
+     "expected": [
+      -0.000384615384615386,
+      -0.003076923076923078,
+      -0.0019230769230769162,
+      0.0053846153846153835
+     ],
+     "sample": false
+    },
+    {
+     "name": "it moves the other way",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       4,
+       3,
+       2,
+       2
+      ]
+     ],
+     "expected": [
+      0.20000000000000018,
+      -0.10000000000000009,
+      -0.3999999999999999,
+      0.2999999999999998
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the line say for each day of the first example?",
+    "Write down for each day of the first example what the line expects, and what really happened.",
+    "Which two lists do you subtract at the end, and in which order?"
+   ],
+   "followups": [
+    "What would you do if a stock is far above its line today?"
+   ],
+   "related": [],
+   "of": "the-best-line",
+   "stage": "interview"
+  },
+  {
+   "id": "without-the-wild-days",
+   "type": "code",
+   "title": "Without the wild days",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to know how a stock behaves on an ordinary day. A few wild days are in the way.\n\nWork out the average and the standard deviation (divided by the number of values). Throw out every value that's **more than** `limit` standard deviations away from the average. Now both have changed, so do it all again with what's left. Go on until nothing is thrown out any more.\n\nReturn the values that are left, in their old order. Don't change the list you were given.",
+   "examples": [
+    {
+     "input": "values = [1, 2, 1, 2, 1, 2, 30, 1000], limit = 2",
+     "output": "[1, 2, 1, 2, 1, 2]",
+     "note": "With the 1000, the 30 doesn't stand out. Without it, it does."
+    },
+    {
+     "input": "values = [1, 2, 3], limit = 2",
+     "output": "[1, 2, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 1"
+   ],
+   "starter": "def usual_days(values: list[float], limit: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "usual_days"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rounds",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       30,
+       1000
+      ],
+      2
+     ],
+     "expected": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing is thrown out",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "no values",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one value",
+     "args": [
+      [
+       5
+      ],
+      1
+     ],
+     "expected": [
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       4,
+       4,
+       4
+      ],
+      1
+     ],
+     "expected": [
+      4,
+      4,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "a strict limit",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      1.2
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "on both sides",
+     "args": [
+      [
+       -500,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       500
+      ],
+      2
+     ],
+     "expected": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which value stands out at once in the first example?",
+    "After the 1000 is gone, what are the average and the standard deviation? Is there another one that stands out now?",
+    "How do you know that you've finished?"
+   ],
+   "followups": [
+    "Is it a good idea to leave out the wild days if you want to know your risk?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "together-lately",
+   "stage": "interview"
+  },
+  {
+   "id": "the-first-digit",
+   "type": "code",
+   "title": "The first digit",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In real bills, far more amounts begin with a 1 than with a 9. The share of amounts that begin with the digit `d` is about\n\n```\nlog10(1 + 1 / d)\n```\n\nwhich is 30% for a 1, and under 5% for a 9. People who make up numbers don't know that, so this has uncovered a lot of fraud.\n\nFor each digit from 1 to 9, compare its share in the list with the expected one. Return the **largest** difference, without its sign. Leave out amounts of 0, and return `None` if nothing is left.",
+   "examples": [
+    {
+     "input": "amounts = [120, 19, 300]",
+     "output": "0.3656",
+     "note": "Two of three begin with a 1. That's 0.667 instead of 0.301."
+    },
+    {
+     "input": "amounts = [0, 0]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No amount is negative"
+   ],
+   "starter": "def digit_gap(amounts: list[int]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "digit_gap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three bills",
+     "args": [
+      [
+       120,
+       19,
+       300
+      ]
+     ],
+     "expected": 0.36563667100268543,
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "doubling",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       8,
+       16,
+       32,
+       64,
+       128,
+       256,
+       512,
+       1024,
+       2048
+      ]
+     ],
+     "expected": 0.07390874094431876,
+     "sample": false
+    },
+    {
+     "name": "invented",
+     "args": [
+      [
+       500,
+       510,
+       620,
+       777,
+       890,
+       990
+      ]
+     ],
+     "expected": 0.3010299956639812,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which first digits are in the example, and which share does each one have?",
+    "What about the digits that don't come up at all? Do they have a difference too?",
+    "How do you get from a number to its first digit?"
+   ],
+   "followups": [
+    "Why is it no proof? Which honest numbers don't follow this rule?"
+   ],
+   "related": [],
+   "of": "standard-deviation-by-hand",
+   "stage": "interview"
+  }
+ ]
+}

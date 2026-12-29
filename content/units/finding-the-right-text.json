@@ -1,0 +1,2142 @@
+{
+ "id": "finding-the-right-text",
+ "title": "Finding the right text",
+ "goal": "Build a search over documents, and measure how good it is.",
+ "proof": [
+  "rare-words-count-more",
+  "one-for-each-document",
+  "how-far-down"
+ ],
+ "steps": [
+  {
+   "id": "watch-search",
+   "type": "resources",
+   "title": "Watch: finding the right text",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "What is Retrieval-Augmented Generation (RAG)?",
+     "by": "IBM Technology",
+     "url": "https://www.youtube.com/watch?v=T-D1OfcDW1M",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "Why a model needs a search in the first place."
+    },
+    {
+     "kind": "video",
+     "title": "What is BM25?",
+     "by": "Standarity",
+     "url": "https://www.youtube.com/watch?v=q9ethe8uzPA",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "The classic search by words."
+    },
+    {
+     "kind": "article",
+     "title": "Contextual Retrieval",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "section": null,
+     "minutes": 10,
+     "optional": true,
+     "why": "How several kinds of search work together, with numbers that show how much each step brings."
+    }
+   ]
+  },
+  {
+   "id": "search-first",
+   "type": "lesson",
+   "title": "The model can't read everything",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A company has 20,000 pages of reports. You ask: \"How much did AXQ earn in 2024?\" The model has never seen these pages, and they wouldn't all fit into one question.\n\nSo you do it in two steps:\n\n1. **Search** for the few pieces of text that could hold the answer\n2. Give them to the model, along with the question\n\nThis is called **RAG**, for retrieval-augmented generation. Retrieval is just another word for finding and fetching. This topic is about the first step, and the next one is about the second.\n\n### Cut the texts into pieces\n\nYou don't search for whole reports, but for pieces of perhaps a few hundred words. They're called **chunks**. Small ones are easy to find, but they lose their surroundings. Large ones hold more, but the important sentence gets lost in them. Often they overlap a little, so that no sentence is cut in half.\n\n### Two ways to search\n\n**By words.** Which piece holds the words of the question? This is fast, and unbeatable for names and numbers such as `AXQ-2024-Q3`. But it finds nothing if the text says \"profit\" and you asked about \"earnings\".\n\n**By meaning.** A special model turns each text into a list of numbers, called an **embedding**. You can imagine it as an arrow. Texts with a similar meaning point in a similar direction, even if they don't share a single word.\n\nMany systems do both, and then put the two lists together."
+    }
+   ]
+  },
+  {
+   "id": "arrows",
+   "type": "lesson",
+   "title": "Arrows that mean something",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Real embeddings often have hundreds or thousands of numbers. Two are enough to see the idea. Say that the first number stands for \"is about money\", and the second one for \"is about the weather\"."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Similarity to the question [4, 1]",
+      "values": [
+       1.0,
+       0.98,
+       0.47,
+       0.24
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The question: \"How much did they earn?\" It's mostly about money.",
+        "vars": {
+         "arrow": "[4, 1]"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "\"The profit was $5m.\" The numbers are larger, but the direction is nearly the same.",
+        "vars": {
+         "arrow": "[8, 4]",
+         "similar": 0.98
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "\"Rain hurt the harvest, and the prices rose.\" A bit of both.",
+        "vars": {
+         "arrow": "[1, 4]",
+         "similar": 0.47
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "\"It will rain tomorrow.\" This one points up.",
+        "vars": {
+         "arrow": "[0, 5]",
+         "similar": 0.24
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The usual measure is the **cosine** of the angle between two arrows: 1 means the same direction, and 0 means that they have nothing in common.\n\n### How good is your search?\n\nTake some questions for which you know the right pieces, and look at the first `k` results:\n\n- **Recall at k**: how many of the right pieces are among them?\n- **Precision at k**: how many of these results are right?\n- **Reciprocal rank**: how far up is the first right one?\n\nRecall is the one to look at first. A useless piece costs a few tokens. A missing one makes a right answer impossible.\n\nYou'll be asked for these words in interviews. And \"I'd measure the search on its own first\" is a very good sentence there."
+    }
+   ]
+  },
+  {
+   "id": "quiz-search",
+   "type": "quiz",
+   "title": "Quick check: search",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You're looking for the order number `K-48213`. Which search is better?",
+     "code": null,
+     "options": [
+      "By words",
+      "By meaning"
+     ],
+     "answer": 0,
+     "explain": "A number has no meaning that an embedding could know."
+    },
+    {
+     "id": "q2",
+     "prompt": "The text says \"profit\", and the question says \"earnings\". Which search is better?",
+     "code": null,
+     "options": [
+      "By words",
+      "By meaning"
+     ],
+     "answer": 1,
+     "explain": "There's no word in common."
+    },
+    {
+     "id": "q3",
+     "prompt": "Four pieces hold the answer. Three of them are among your first ten results. What's the recall at 10?",
+     "code": null,
+     "options": [
+      "0.3",
+      "0.75",
+      "0.4"
+     ],
+     "answer": 1,
+     "explain": "3 of the 4 right ones. The precision would be 0.3."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "a, b = [3, 0], [0, 5]\nprint(sum(x * y for x, y in zip(a, b)))",
+     "options": [
+      "0",
+      "25",
+      "1"
+     ],
+     "answer": 0,
+     "explain": "The arrows stand at a right angle, so they have nothing in common."
+    },
+    {
+     "id": "q5",
+     "prompt": "Why do pieces often overlap?",
+     "code": null,
+     "options": [
+      "To save space",
+      "So that a thought at the border isn't cut in half"
+     ],
+     "answer": 1,
+     "explain": "They need a little more space for it."
+    }
+   ]
+  },
+  {
+   "id": "cut-it-up",
+   "type": "code",
+   "title": "Cut it up",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Cut a text into pieces of `size` words. Each piece begins with the last `overlap` words of the piece before.\n\nThe last piece may be shorter. But don't add a piece that holds only words from the one before: as soon as a piece reaches the end of the text, you're done.\n\nWords are separated by spaces or new lines. In the pieces, join them with one space.",
+   "examples": [
+    {
+     "input": "text = 'the price of oil rose again this week', size = 4, overlap = 1",
+     "output": "['the price of oil', 'oil rose again this', 'this week']",
+     "note": null
+    },
+    {
+     "input": "text = 'one two three four five', size = 3, overlap = 1",
+     "output": "['one two three', 'three four five']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`overlap` is smaller than `size`"
+   ],
+   "starter": "def pieces(text: str, size: int, overlap: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pieces"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small overlap",
+     "args": [
+      "the price of oil rose again this week",
+      4,
+      1
+     ],
+     "expected": [
+      "the price of oil",
+      "oil rose again this",
+      "this week"
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      "one two three four five",
+      3,
+      1
+     ],
+     "expected": [
+      "one two three",
+      "three four five"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no overlap",
+     "args": [
+      "a b c d e",
+      2,
+      0
+     ],
+     "expected": [
+      "a b",
+      "c d",
+      "e"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a short text",
+     "args": [
+      "hello  there\nyou",
+      10,
+      5
+     ],
+     "expected": [
+      "hello there you"
+     ],
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      3,
+      1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a large overlap",
+     "args": [
+      "a b c d e",
+      3,
+      2
+     ],
+     "expected": [
+      "a b c",
+      "b c d",
+      "c d e"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which word is in both pieces of the example?",
+    "At which word does the next piece begin?",
+    "How do you notice that a piece has already reached the end?"
+   ],
+   "followups": [
+    "Would you rather cut at the end of a sentence? What would be harder then?"
+   ],
+   "related": []
+  },
+  {
+   "id": "words-in-common",
+   "type": "code",
+   "title": "Words in common",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The simplest search there is: a text fits better if it has more words in common with the question.\n\nA word is a row of letters `a` to `z` and digits. Capital letters don't matter, and each word counts only once, even if it comes up several times.\n\nReturn the places of the best texts, the best one first, and at most `most` of them. If two have equally many, the earlier one goes first. Leave out texts that have nothing in common with the question.",
+   "examples": [
+    {
+     "input": "question = 'The price of gas?', texts = ['The price of oil fell.', 'Oil and gas: the price of gas rose.', 'The weather was good.', 'Gas is cheap.'], most = 2",
+     "output": "[1, 0]",
+     "note": "The second text has all four words. The first one has three."
+    },
+    {
+     "input": "question = 'bonds', texts = ['The price of oil fell.', 'Oil and gas: the price of gas rose.', 'The weather was good.', 'Gas is cheap.'], most = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def search(question: str, texts: list[str], most: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "search"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "oil and gas",
+     "args": [
+      "The price of gas?",
+      [
+       "The price of oil fell.",
+       "Oil and gas: the price of gas rose.",
+       "The weather was good.",
+       "Gas is cheap."
+      ],
+      2
+     ],
+     "expected": [
+      1,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      "bonds",
+      [
+       "The price of oil fell.",
+       "Oil and gas: the price of gas rose.",
+       "The weather was good.",
+       "Gas is cheap."
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "it counts only once",
+     "args": [
+      "gas",
+      [
+       "gas gas gas and oil",
+       "gas"
+      ],
+      5
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "no texts",
+     "args": [
+      "gas",
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "numbers",
+     "args": [
+      "AXQ-2024",
+      [
+       "axq 2023",
+       "AXQ in 2024"
+      ],
+      1
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many words does each text share with the question in the example?",
+    "Which common word doesn't help much here?",
+    "In which order should two texts with the same number come?"
+   ],
+   "followups": [
+    "The question has the word \"the\" in it. How could you make it count less?"
+   ],
+   "related": []
+  },
+  {
+   "id": "close-in-meaning",
+   "type": "code",
+   "title": "Close in meaning",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now search by meaning. A special model has already turned the question and all the texts into lists of numbers. Two of them, `a` and `b`, are compared like this:\n\n```\nsum of a[i] * b[i]\n------------------------\nlength of a * length of b\n```\n\nThe length is the square root of the sum of all the squares. If one of the lengths is 0, take 0 for the result.\n\nReturn the places of the most similar vectors, the best one first, and at most `most` of them. If two are equally similar, up to 9 decimals, the earlier one goes first.",
+   "examples": [
+    {
+     "input": "question = [4, 1], vectors = [[1, 4], [8, 4], [0, 5]], most = 2",
+     "output": "[1, 0]",
+     "note": null
+    },
+    {
+     "input": "question = [1, 1], vectors = [[100, 0], [0.1, 0.1], [5, 4]], most = 3",
+     "output": "[1, 2, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def nearest(question: list[float], vectors: list[list[float]], most: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nearest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from the lesson",
+     "args": [
+      [
+       4,
+       1
+      ],
+      [
+       [
+        1,
+        4
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        0,
+        5
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      1,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "the length doesn't matter",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       [
+        100,
+        0
+       ],
+       [
+        0.1,
+        0.1
+       ],
+       [
+        5,
+        4
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      1,
+      2,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       [
+        2,
+        0
+       ],
+       [
+        7,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "the opposite",
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      1,
+      2,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Work out the result for the first two vectors of the example by hand.",
+    "Why isn't it enough to multiply and add?",
+    "How do you get from the similarities back to the places?"
+   ],
+   "followups": [
+    "With 10 million texts, how could you avoid comparing all of them?"
+   ],
+   "related": []
+  },
+  {
+   "id": "two-searches-one-list",
+   "type": "code",
+   "title": "Two searches, one list",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've searched by words and by meaning, and now you have two lists. How do you make one out of them? Their points can't be compared: one search gives values from 0 to 1, and the other one gives 17.3.\n\nSo only look at the **places**. In each list, a text gets `1 / (60 + place)` points. The first place is 1. Add up the points from all the lists.\n\nReturn all the texts, the one with the most points first. If two are equal, up to 12 decimals, sort them by name.",
+   "examples": [
+    {
+     "input": "rankings = [['a', 'b', 'c'], ['c', 'd', 'a']]",
+     "output": "['a', 'c', 'b', 'd']",
+     "note": null
+    },
+    {
+     "input": "rankings = [['x', 'y']]",
+     "output": "['x', 'y']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fused(rankings: list[list[str]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fused"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two searches",
+     "args": [
+      [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       [
+        "c",
+        "d",
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "c",
+      "b",
+      "d"
+     ],
+     "sample": true
+    },
+    {
+     "name": "one list",
+     "args": [
+      [
+       [
+        "x",
+        "y"
+       ]
+      ]
+     ],
+     "expected": [
+      "x",
+      "y"
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one has found it",
+     "args": [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "c",
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      "b",
+      "a",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        "b",
+        "a"
+       ],
+       [
+        "a",
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [
+       [],
+       []
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three lists",
+     "args": [
+      [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       [
+        "b",
+        "c",
+        "a"
+       ],
+       [
+        "b",
+        "a",
+        "c"
+       ]
+      ]
+     ],
+     "expected": [
+      "b",
+      "a",
+      "c"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many points does `a` get from each list in the example?",
+    "What if a text is only in one of the lists?",
+    "Why might it be good that the first place isn't worth much more than the second?"
+   ],
+   "followups": [
+    "One of the two searches is much better than the other. How would you change the formula?"
+   ],
+   "related": []
+  },
+  {
+   "id": "did-it-find-them",
+   "type": "code",
+   "title": "Did it find them?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "For a test question, you know which texts hold the answer: `right`. The search has returned the list `found`, the best one first.\n\nLook only at the first `k` results, and return two numbers:\n\n- **recall**: the share of the right texts that are among them. If there are no right ones, it's 1.\n- **precision**: the share of these results that are right. If there are no results, it's 0. If there are fewer than `k`, divide by the number that you have.",
+   "examples": [
+    {
+     "input": "found = ['a', 'x', 'b', 'y', 'c', 'd'], right = ['a', 'b', 'c', 'd'], k = 5",
+     "output": "[0.75, 0.6]",
+     "note": null
+    },
+    {
+     "input": "found = ['x', 'a'], right = ['a'], k = 1",
+     "output": "[0.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def at_k(found: list[str], right: list[str], k: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "at_k"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four",
+     "args": [
+      [
+       "a",
+       "x",
+       "b",
+       "y",
+       "c",
+       "d"
+      ],
+      [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      5
+     ],
+     "expected": [
+      0.75,
+      0.6
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first one only",
+     "args": [
+      [
+       "x",
+       "a"
+      ],
+      [
+       "a"
+      ],
+      1
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "too few results",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      10
+     ],
+     "expected": [
+      0.6666666666666666,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing found",
+     "args": [
+      [],
+      [
+       "a"
+      ],
+      5
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing to find",
+     "args": [
+      [
+       "a"
+      ],
+      [],
+      3
+     ],
+     "expected": [
+      1.0,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the first five results in the example are right?",
+    "For which of the two numbers does it matter how many right texts there are altogether?",
+    "What happens to both numbers if you make `k` larger?"
+   ],
+   "followups": [
+    "Would you rather give the model 5 pieces or 50? What does that do to both numbers?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-search-engine",
+   "type": "code",
+   "title": "A search engine",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Up to now, every search read all the texts. With a million of them, that takes far too long. Build a search engine that knows for each word where it is.\n\n- `add(name, text)` stores a text. If the name is already there, the new text replaces the old one.\n- `remove(name)` deletes a text, and returns whether it was there\n- `search(question)` returns the names of all texts that hold **every** word of the question, in alphabetical order. A question without any words finds nothing.\n\nA word is a row of letters `a` to `z` and digits, without looking at capitals.\n\nA search shouldn't have to look at texts that hold none of its words.",
+   "examples": [
+    {
+     "input": "add('r1', 'Oil prices rose.')\nadd('r2', 'Gas prices fell.')\nsearch('prices')\nsearch('gas prices')\nremove('r2')\nsearch('prices')",
+     "output": "None, None, ['r1', 'r2'], ['r2'], True, ['r1']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class SearchEngine:\n    def add(self, name: str, text: str) -> None:\n        raise NotImplementedError\n\n    def remove(self, name: str) -> bool:\n        raise NotImplementedError\n\n    def search(self, question: str) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "SearchEngine"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "add and search",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "r1",
+        "Oil prices rose."
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "r2",
+        "Gas prices fell."
+       ],
+       null
+      ],
+      [
+       "search",
+       [
+        "prices"
+       ],
+       [
+        "r1",
+        "r2"
+       ]
+      ],
+      [
+       "search",
+       [
+        "gas prices"
+       ],
+       [
+        "r2"
+       ]
+      ],
+      [
+       "remove",
+       [
+        "r2"
+       ],
+       true
+      ],
+      [
+       "search",
+       [
+        "prices"
+       ],
+       [
+        "r1"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "replace a text",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "a",
+        "old news"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "a",
+        "new things"
+       ],
+       null
+      ],
+      [
+       "search",
+       [
+        "old"
+       ],
+       []
+      ],
+      [
+       "search",
+       [
+        "new"
+       ],
+       [
+        "a"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [],
+     "calls": [
+      [
+       "search",
+       [
+        "x"
+       ],
+       []
+      ],
+      [
+       "remove",
+       [
+        "a"
+       ],
+       false
+      ],
+      [
+       "search",
+       [
+        "?"
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "order and capitals",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "z",
+        "AXQ up"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "b",
+        "axq down"
+       ],
+       null
+      ],
+      [
+       "search",
+       [
+        "Axq!"
+       ],
+       [
+        "b",
+        "z"
+       ]
+      ],
+      [
+       "search",
+       [
+        "axq sideways"
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "remove and add again",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "a",
+        "one two"
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        "a"
+       ],
+       true
+      ],
+      [
+       "remove",
+       [
+        "a"
+       ],
+       false
+      ],
+      [
+       "add",
+       [
+        "a",
+        "two three"
+       ],
+       null
+      ],
+      [
+       "search",
+       [
+        "two"
+       ],
+       [
+        "a"
+       ]
+      ],
+      [
+       "search",
+       [
+        "one"
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which texts hold `prices` in the example, and which ones hold both words of the second question?",
+    "What would you look up, if you want to go from a word straight to the texts?",
+    "When a text is removed, how do you know which words it had?"
+   ],
+   "followups": [
+    "How would you also support a search for the beginning of a word?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "keep-the-heading",
+   "type": "code",
+   "title": "Keep the heading",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "\"It rose by 12%.\" What rose? In the report, the heading above says it. But once the text is cut up, the heading is gone.\n\nA main heading begins with `# `, and a smaller one with `## `. Put the current headings in front of every other line:\n\n```\nAXQ 2025 > Revenue: It rose by 12%.\n```\n\nIf there's only one of the two, take that one alone. Without any heading, the line stays as it is. A new main heading also ends the smaller one from before. Leave out empty lines.",
+   "examples": [
+    {
+     "input": "lines = ['# AXQ 2025', 'A good year.', '## Revenue', 'It rose by 12%.']",
+     "output": "['AXQ 2025: A good year.', 'AXQ 2025 > Revenue: It rose by 12%.']",
+     "note": null
+    },
+    {
+     "input": "lines = ['# AXQ', '## Costs', 'They fell.', '# BRZ', 'A bad year.']",
+     "output": "['AXQ > Costs: They fell.', 'BRZ: A bad year.']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def with_headings(lines: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_headings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a report",
+     "args": [
+      [
+       "# AXQ 2025",
+       "A good year.",
+       "## Revenue",
+       "It rose by 12%."
+      ]
+     ],
+     "expected": [
+      "AXQ 2025: A good year.",
+      "AXQ 2025 > Revenue: It rose by 12%."
+     ],
+     "sample": true
+    },
+    {
+     "name": "two reports",
+     "args": [
+      [
+       "# AXQ",
+       "## Costs",
+       "They fell.",
+       "# BRZ",
+       "A bad year."
+      ]
+     ],
+     "expected": [
+      "AXQ > Costs: They fell.",
+      "BRZ: A bad year."
+     ],
+     "sample": true
+    },
+    {
+     "name": "no heading",
+     "args": [
+      [
+       "Hello.",
+       "",
+       "Bye."
+      ]
+     ],
+     "expected": [
+      "Hello.",
+      "Bye."
+     ],
+     "sample": false
+    },
+    {
+     "name": "only a small one",
+     "args": [
+      [
+       "## Risks",
+       "Many."
+      ]
+     ],
+     "expected": [
+      "Risks: Many."
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two small ones",
+     "args": [
+      [
+       "# A",
+       "## b",
+       "x",
+       "## c",
+       "y",
+       " "
+      ]
+     ],
+     "expected": [
+      "A > b: x",
+      "A > c: y"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which headings belong to each line of the example?",
+    "What happens to `Costs` when the report about BRZ begins?",
+    "What do you have to remember while you walk through the lines?"
+   ],
+   "followups": [
+    "Some systems let a model write a sentence about the surroundings of each piece. When is that worth the money?"
+   ],
+   "related": [],
+   "of": "cut-it-up",
+   "stage": "interview"
+  },
+  {
+   "id": "rare-words-count-more",
+   "type": "code",
+   "title": "Rare words count more",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Nearly every text has a `the` in it, but only a few have `AXQ`. The formula **BM25** takes care of that, and it's still used in many search engines.\n\nA word is a row of letters `a` to `z` and digits, without looking at capitals. For each **different** word of the question:\n\n```\nweight = log(1 + (n - h + 0.5) / (h + 0.5))\n```\n\n`n` is the number of texts, `h` is how many of them hold the word, and `log` is the one from `math`. Each text that holds the word gets these points:\n\n```\nlength = 0.25 + 0.75 * words / average\nweight * often * 2.2\n    / (often + 1.2 * length)\n```\n\n`often` is how often the word comes up in this text, `words` is how many words the text has, and `average` is the average of that over all the texts.\n\nReturn the total for each text.",
+   "examples": [
+    {
+     "input": "question = 'the gas', texts = ['the oil', 'the gas', 'the end']",
+     "output": "[0.1335, 1.1144, 0.1335]",
+     "note": null
+    },
+    {
+     "input": "question = 'gas', texts = ['gas gas gas', 'gas and oil', 'oil']",
+     "output": "[0.696, 0.4208, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one text, and each one has at least one word"
+   ],
+   "starter": "def bm25(question: str, texts: list[str]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bm25"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one rare word",
+     "args": [
+      "the gas",
+      [
+       "the oil",
+       "the gas",
+       "the end"
+      ]
+     ],
+     "expected": [
+      0.13353139262452257,
+      1.114360645636249,
+      0.13353139262452257
+     ],
+     "sample": true
+    },
+    {
+     "name": "several times",
+     "args": [
+      "gas",
+      [
+       "gas gas gas",
+       "gas and oil",
+       "oil"
+      ]
+     ],
+     "expected": [
+      0.6959669125369546,
+      0.42081720292932145,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "bonds",
+      [
+       "gas",
+       "oil"
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a long text",
+     "args": [
+      "gas",
+      [
+       "gas",
+       "gas and a lot of other things here"
+      ]
+     ],
+     "expected": [
+      0.2674049499644668,
+      0.13831290515403455
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice in the question",
+     "args": [
+      "gas gas",
+      [
+       "gas",
+       "oil"
+      ]
+     ],
+     "expected": [
+      0.6931471805599453,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In how many texts of the example is `the`, and in how many is `gas`?",
+    "Which numbers can you work out once, before you look at a single text?",
+    "What do you do if a word isn't in a text at all?"
+   ],
+   "followups": [
+    "What would happen to the points if a text repeated the word \"gas\" a thousand times?"
+   ],
+   "related": [],
+   "of": "words-in-common",
+   "stage": "interview"
+  },
+  {
+   "id": "not-the-same-thing-twice",
+   "type": "code",
+   "title": "Not the same thing twice",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The three best results are the same press release from three newspapers. That's a waste of space. You'd like good results that are also **different** from each other.\n\n`relevance[i]` says how well text `i` fits the question, and `similar[i][j]` how similar two texts are. Choose one text after the other. In each round, every text that's left gets these points:\n\n```\nweight * relevance[i]\n  - (1 - weight) * repeated\n```\n\n`repeated` is the highest similarity to any text that you've already chosen, or 0 in the first round. Take the one with the most points. If several are equal, up to 9 decimals, take the earliest.\n\nReturn the places of the chosen texts in the order in which you chose them, at most `most`.",
+   "examples": [
+    {
+     "input": "relevance = [0.9, 0.89, 0.6, 0.5], similar = [[1, 0.95, 0.1, 0.2], [0.95, 1, 0.1, 0.2], [0.1, 0.1, 1, 0.3], [0.2, 0.2, 0.3, 1]], weight = 0.5, most = 3",
+     "output": "[0, 2, 3]",
+     "note": null
+    },
+    {
+     "input": "relevance = [0.9, 0.89, 0.6, 0.5], similar = [[1, 0.95, 0.1, 0.2], [0.95, 1, 0.1, 0.2], [0.1, 0.1, 1, 0.3], [0.2, 0.2, 0.3, 1]], weight = 1.0, most = 3",
+     "output": "[0, 1, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def varied(relevance: list[float], similar: list[list[float]], weight: float, most: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "varied"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are the same",
+     "args": [
+      [
+       0.9,
+       0.89,
+       0.6,
+       0.5
+      ],
+      [
+       [
+        1,
+        0.95,
+        0.1,
+        0.2
+       ],
+       [
+        0.95,
+        1,
+        0.1,
+        0.2
+       ],
+       [
+        0.1,
+        0.1,
+        1,
+        0.3
+       ],
+       [
+        0.2,
+        0.2,
+        0.3,
+        1
+       ]
+      ],
+      0.5,
+      3
+     ],
+     "expected": [
+      0,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "only relevance",
+     "args": [
+      [
+       0.9,
+       0.89,
+       0.6,
+       0.5
+      ],
+      [
+       [
+        1,
+        0.95,
+        0.1,
+        0.2
+       ],
+       [
+        0.95,
+        1,
+        0.1,
+        0.2
+       ],
+       [
+        0.1,
+        0.1,
+        1,
+        0.3
+       ],
+       [
+        0.2,
+        0.2,
+        0.3,
+        1
+       ]
+      ],
+      1.0,
+      3
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "more than there are",
+     "args": [
+      [
+       0.5,
+       0.4
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      0.5,
+      9
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      [],
+      0.5,
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       0.5,
+       0.5,
+       0.5
+      ],
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ],
+      0.5,
+      3
+     ],
+     "expected": [
+      0,
+      2,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which text is chosen first in the example?",
+    "How many points do the others have in the second round?",
+    "What changes for the texts that are left after each choice?"
+   ],
+   "followups": [
+    "How would you find a good value for `weight`?"
+   ],
+   "related": [],
+   "of": "close-in-meaning",
+   "stage": "interview"
+  },
+  {
+   "id": "one-for-each-document",
+   "type": "code",
+   "title": "One for each document",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A search returns pieces, but you want to show documents. Each hit is `[document, number of the piece, points]`.\n\nReturn at most `most` documents, each only once, as `[document, number of its best piece]`. The best piece is the one with the most points, and if two are equal, the one that comes first in the list.\n\nSort the documents by the points of their best piece, highest first. If two are equal, sort them by name.",
+   "examples": [
+    {
+     "input": "hits = [['axq', 4, 9.1], ['axq', 2, 8.7], ['brz', 1, 8.0], ['axq', 7, 7.5], ['clm', 3, 2.0]], most = 2",
+     "output": "[['axq', 4], ['brz', 1]]",
+     "note": null
+    },
+    {
+     "input": "hits = [['a', 1, 1.0], ['b', 1, 5.0], ['a', 2, 7.0]], most = 5",
+     "output": "[['a', 2], ['b', 1]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def documents(hits: list[list], most: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "documents"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three pieces of one report",
+     "args": [
+      [
+       [
+        "axq",
+        4,
+        9.1
+       ],
+       [
+        "axq",
+        2,
+        8.7
+       ],
+       [
+        "brz",
+        1,
+        8.0
+       ],
+       [
+        "axq",
+        7,
+        7.5
+       ],
+       [
+        "clm",
+        3,
+        2.0
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       "axq",
+       4
+      ],
+      [
+       "brz",
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "not sorted",
+     "args": [
+      [
+       [
+        "a",
+        1,
+        1.0
+       ],
+       [
+        "b",
+        1,
+        5.0
+       ],
+       [
+        "a",
+        2,
+        7.0
+       ]
+      ],
+      5
+     ],
+     "expected": [
+      [
+       "a",
+       2
+      ],
+      [
+       "b",
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        "b",
+        1,
+        3.0
+       ],
+       [
+        "a",
+        1,
+        3.0
+       ],
+       [
+        "a",
+        2,
+        3.0
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       "a",
+       1
+      ],
+      [
+       "b",
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no hits",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which piece stands for `axq` in the example?",
+    "What do you remember for each document while you go through the hits?",
+    "What decides if two documents have the same points?"
+   ],
+   "followups": [
+    "When would you want to give the model two pieces of the same document?"
+   ],
+   "related": [],
+   "of": "two-searches-one-list",
+   "stage": "interview"
+  },
+  {
+   "id": "how-far-down",
+   "type": "code",
+   "title": "How far down?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "For many questions, one good text is enough. Then what matters is how far down you have to go to find it.\n\nEach entry in `searches` is `[found, right]`: the list of results, best first, and the list of the right texts. For each one, look for the **first** right text in `found`. If it's at place 1, it counts 1, at place 2 it counts 1/2, at place 3 it counts 1/3, and so on. If there's none, it counts 0.\n\nReturn two numbers: the average of these, and the share of the searches with at least one right text. In books, the first one is called **MRR**. Without any searches, return `[0, 0]`.",
+   "examples": [
+    {
+     "input": "searches = [[['a', 'b'], ['a']], [['x', 'y', 'c'], ['c', 'd']], [['x'], ['z']]]",
+     "output": "[0.4444, 0.6667]",
+     "note": null
+    },
+    {
+     "input": "searches = [[['a', 'b', 'c'], ['a', 'b', 'c']]]",
+     "output": "[1.0, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_hits(searches: list[list]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_hits"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three questions",
+     "args": [
+      [
+       [
+        [
+         "a",
+         "b"
+        ],
+        [
+         "a"
+        ]
+       ],
+       [
+        [
+         "x",
+         "y",
+         "c"
+        ],
+        [
+         "c",
+         "d"
+        ]
+       ],
+       [
+        [
+         "x"
+        ],
+        [
+         "z"
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0.4444444444444444,
+      0.6666666666666666
+     ],
+     "sample": true
+    },
+    {
+     "name": "only the first counts",
+     "args": [
+      [
+       [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "a",
+         "b",
+         "c"
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      1.0,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no searches",
+     "args": [
+      []
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing found",
+     "args": [
+      [
+       [
+        [],
+        [
+         "a"
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "second place",
+     "args": [
+      [
+       [
+        [
+         "x",
+         "a"
+        ],
+        [
+         "a"
+        ]
+       ],
+       [
+        [
+         "y",
+         "b"
+        ],
+        [
+         "b"
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0.5,
+      1.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each question of the example count?",
+    "Do further right texts change anything after the first one?",
+    "What do you divide by in the end?"
+   ],
+   "followups": [
+    "A search gets 0.5 here. Does that mean that the right text is usually in second place?"
+   ],
+   "related": [],
+   "of": "did-it-find-them",
+   "stage": "interview"
+  },
+  {
+   "id": "only-look-nearby",
+   "type": "code",
+   "title": "Only look nearby",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A search by meaning has to compare the question with every vector. To avoid that, databases sort the vectors into groups first. Each group has a **centre**.\n\n1. Put each vector into the group of the centre that's nearest to it. If two are equally near, take the earlier centre.\n2. Find the `open_groups` centres that are nearest to the **question**, and again the earlier one if they're equally near\n3. Compare the question only with the vectors in these groups. Return the places of the `most` nearest, nearest first, and the earlier one if two are equally near.\n\nFor the distance, add up the squares of the differences: `[1, 2]` and `[4, 6]` have a distance of 9 + 16 = 25.",
+   "examples": [
+    {
+     "input": "centres = [[0, 0], [10, 10]], vectors = [[1, 1], [9, 9], [0, 2], [6, 6]], question = [2, 2], open_groups = 1, most = 2",
+     "output": "[0, 2]",
+     "note": null
+    },
+    {
+     "input": "centres = [[0, 0], [10, 0]], vectors = [[1, 0], [5.5, 0], [9, 0]], question = [4.9, 0], open_groups = 1, most = 1",
+     "output": "[0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one centre"
+   ],
+   "starter": "def near(centres: list[list[float]], vectors: list[list[float]], question: list[float], open_groups: int, most: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "near"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two groups",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        10
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ],
+       [
+        9,
+        9
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        6,
+        6
+       ]
+      ],
+      [
+       2,
+       2
+      ],
+      1,
+      2
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "it misses the best one",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        5.5,
+        0
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      [
+       4.9,
+       0
+      ],
+      1,
+      1
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all groups open",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        5.5,
+        0
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      [
+       4.9,
+       0
+      ],
+      2,
+      1
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty group",
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        50,
+        50
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       49,
+       49
+      ],
+      1,
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no vectors",
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      [],
+      [
+       1
+      ],
+      1,
+      1
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Into which group does each vector of the example go?",
+    "Which groups do you open for the question?",
+    "In the second example, the best vector isn't found. Why?"
+   ],
+   "followups": [
+    "How would you choose the number of groups, and how many of them to open?"
+   ],
+   "related": [],
+   "of": "a-search-engine",
+   "stage": "interview"
+  }
+ ]
+}

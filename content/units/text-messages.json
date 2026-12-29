@@ -1,0 +1,934 @@
+{
+ "id": "text-messages",
+ "title": "Reading market messages",
+ "goal": "Turn lines of text into clean data that you can work with.",
+ "proof": [
+  "read-settings",
+  "unpack-the-moves"
+ ],
+ "steps": [
+  {
+   "id": "watch-text",
+   "type": "resources",
+   "title": "Watch or skip: strings",
+   "minutes": 21,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Strings: Working with Textual Data",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=k9TUPpGqYTo",
+     "section": null,
+     "minutes": 21,
+     "optional": false,
+     "why": "Indexing, common string methods and f-strings."
+    },
+    {
+     "kind": "docs",
+     "title": "String Methods",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/stdtypes.html#string-methods",
+     "section": "String Methods",
+     "minutes": null,
+     "optional": true,
+     "why": "Every method a string has. Look things up here."
+    }
+   ]
+  },
+  {
+   "id": "take-text-apart",
+   "type": "lesson",
+   "title": "Take it apart, clean it, convert it",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Data often arrives as plain text. You nearly always do the same three things with it: **split** it, **clean** the parts, and **convert** them.\n\nSomeone sends you a shopping list: `\"milk: 2, Eggs : 12,bread:1\"`.\n\n```python\nfor part in text.split(\",\"):          # 'milk: 2'   ' Eggs : 12'   'bread:1'\n    name, count = part.split(\":\")     # ' Eggs '    ' 12'\n    name = name.strip().lower()       # 'eggs'\n    count = int(count)                # 12\n```\n\n`int` doesn't mind spaces around a number. `strip` takes them off both ends of a text.\n\n### The tools\n\n| | |\n|---|---|\n| `\"a,b,,c\".split(\",\")` | `['a', 'b', '', 'c']`: an empty part stays |\n| `\"  a   b \".split()` | `['a', 'b']`: without an argument, any amount of space counts as one |\n| `text.splitlines()` | one string for each line |\n| `\"-\".join([\"a\", \"b\"])` | `'a-b'` |\n| `text.startswith(\"#\")` | `True` or `False` |\n| `\"7\".isdigit()` | is every character a digit? |\n| `f\"{7:02d}\"` | `'07'`: at least two digits |\n\n### Strings never change\n\n`text.strip()` doesn't change `text`. It gives you a **new** string, and you have to keep it: `text = text.strip()`.\n\nFor the same reason, don't build a long text with `+=` in a loop. Collect the parts in a list, and `join` them at the end."
+    }
+   ]
+  },
+  {
+   "id": "quiz-text",
+   "type": "quiz",
+   "title": "Quick check: text",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(len(\"a,b,,c\".split(\",\")))",
+     "options": [
+      "`4`",
+      "`3`",
+      "`2`"
+     ],
+     "answer": 0,
+     "explain": "There is an empty part between the two commas, and it counts."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "text = \"hello\"\ntext.upper()\nprint(text)",
+     "options": [
+      "`HELLO`",
+      "`hello`",
+      "`Hello`"
+     ],
+     "answer": 1,
+     "explain": "`upper` returned a new string, but nobody kept it."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print(\"3\" + \"3\")",
+     "options": [
+      "`33`",
+      "`6`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "Both are still text, so `+` puts them side by side. You need `int` first."
+    }
+   ]
+  },
+  {
+   "id": "read-a-quote",
+   "type": "code",
+   "title": "Read one quote",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **quote** says at which price you can sell a stock right now, the **bid**, and at which price you can buy it, the **ask**. It arrives as text, such as `\"AXQ 2550 2560\"`.\n\nWrite `read_quote(text)`. Return a tuple with the name as text, and the bid and the ask as whole numbers.",
+   "examples": [
+    {
+     "input": "text = 'AXQ 2550 2560'",
+     "output": "('AXQ', 2550, 2560)",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The three parts are always there, with one or more spaces between them. There may be spaces at both ends too"
+   ],
+   "starter": "def read_quote(text: str) -> tuple[str, int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_quote"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a normal quote",
+     "args_py": "['AXQ 2550 2560']",
+     "expected_py": "('AXQ', 2550, 2560)",
+     "sample": true
+    },
+    {
+     "name": "extra spaces",
+     "args_py": "['  BRZ   7 9 ']",
+     "expected_py": "('BRZ', 7, 9)",
+     "sample": true
+    },
+    {
+     "name": "a long name",
+     "args_py": "['QUANTUM 100 100']",
+     "expected_py": "('QUANTUM', 100, 100)",
+     "sample": false
+    },
+    {
+     "name": "a price of 0",
+     "args_py": "['X 0 1']",
+     "expected_py": "('X', 0, 1)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three parts of the example, as text?",
+    "Take '  BRZ   7 9 ' apart. Do you get any empty parts?",
+    "Two of the three parts have to become something else. Which ones?"
+   ],
+   "followups": [
+    "What should happen if a part is missing?"
+   ],
+   "related": []
+  },
+  {
+   "id": "which-side",
+   "type": "code",
+   "title": "Which side is it?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every order is either a **buy** or a **sell**. Unfortunately, each broker writes it differently: `\"BUY\"`, `\" b \"`, `\"Sell\"`, `\"S\"`.\n\nWrite `side(text)`. Return `\"buy\"` for `buy` or `b`, and `\"sell\"` for `sell` or `s`. Capital letters and spaces around the word don't matter. For anything else, return `None`.",
+   "examples": [
+    {
+     "input": "text = ' B '",
+     "output": "'buy'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`text` may be empty"
+   ],
+   "starter": "def side(text: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "side"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one letter with spaces",
+     "args": [
+      " B "
+     ],
+     "expected": "buy",
+     "sample": true
+    },
+    {
+     "name": "something else",
+     "args": [
+      "bought"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a whole word",
+     "args": [
+      "SELL"
+     ],
+     "expected": "sell",
+     "sample": false
+    },
+    {
+     "name": "mixed letters",
+     "args": [
+      "sElL\n"
+     ],
+     "expected": "sell",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      "   "
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "small s",
+     "args": [
+      "s"
+     ],
+     "expected": "sell",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do ' B ' and 'b' have in common once they're cleaned up?",
+    "Clean ' B ', 'SELL' and 'bought' by hand. Which ones do you recognise?",
+    "Clean first, and compare after that. How many different words are left to compare with?"
+   ],
+   "followups": [
+    "How would you add a third side, such as \"short\", without another `if`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "read-the-feed",
+   "type": "code",
+   "title": "Read a whole feed",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **feed** is the stream of messages a market sends out. You have saved one as text, with one trade in each line: the second, the stock and the price in dollars, with commas in between.\n\nWrite `read_feed(text)`. Return a list of tuples `(second, stock, cents)`. Skip empty lines, and lines that begin with `#`, which are only notes.\n\nPrices always have exactly two digits after the point. Watch out: `float(\"1.15\") * 100` is not 115.",
+   "examples": [
+    {
+     "input": "text = '1,AXQ,25.50\\n# lunch\\n\\n7, BRZ, 1.15'",
+     "output": "[(1, 'AXQ', 2550), (7, 'BRZ', 115)]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There may be spaces around any part",
+    "`text` may be empty"
+   ],
+   "starter": "def read_feed(text: str) -> list[tuple[int, str, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_feed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a note and an empty line",
+     "args_py": "['1,AXQ,25.50\\n# lunch\\n\\n7, BRZ, 1.15']",
+     "expected_py": "[(1, 'AXQ', 2550), (7, 'BRZ', 115)]",
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "args_py": "['']",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "only notes",
+     "args_py": "['# a\\n#b\\n']",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "cents are exact",
+     "args_py": "['1,A,0.29\\n2,A,8.20\\n3,A,1.10']",
+     "expected_py": "[(1, 'A', 29), (2, 'A', 820), (3, 'A', 110)]",
+     "sample": false
+    },
+    {
+     "name": "spaces around everything",
+     "args_py": "['  4 , CDL , 0.05 \\n   \\n']",
+     "expected_py": "[(4, 'CDL', 5)]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines of the example aren't trades?",
+    "Turn '1.15' into 115 by hand, using only the text. What do you do with the point?",
+    "For each line there are two questions: should I skip it, and how do I take it apart? Which comes first?"
+   ],
+   "followups": [
+    "How would you handle a price like \"25.5\" or \"25\"?"
+   ],
+   "related": []
+  },
+  {
+   "id": "pack-the-moves",
+   "type": "code",
+   "title": "Pack the moves",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A recording of the market uses one letter for each move: `U` for up and `D` for down. Long rows of the same letter waste space.\n\nWrite `pack(moves)`. Replace every row of equal letters with the letter and the length of the row. `\"UUUD\"` becomes `\"U3D1\"`.",
+   "examples": [
+    {
+     "input": "moves = 'UUUDDU'",
+     "output": "'U3D2U1'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Only capital letters appear, and there can be others than U and D",
+    "`moves` may be empty"
+   ],
+   "starter": "def pack(moves: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pack"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three rows",
+     "args": [
+      "UUUDDU"
+     ],
+     "expected": "U3D2U1",
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": true
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "D"
+     ],
+     "expected": "D1",
+     "sample": false
+    },
+    {
+     "name": "two digits",
+     "args": [
+      "UUUUUUUUUUUU"
+     ],
+     "expected": "U12",
+     "sample": false
+    },
+    {
+     "name": "always changing",
+     "args": [
+      "UDU"
+     ],
+     "expected": "U1D1U1",
+     "sample": false
+    },
+    {
+     "name": "a row at the end",
+     "args": [
+      "UDDD"
+     ],
+     "expected": "U1D3",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When do you know that a row is over?",
+    "Trace 'UDDD'. What have you written down when the last letter has been read?",
+    "The last row has no different letter after it. How does it get written?"
+   ],
+   "followups": [
+    "When would packing make the text longer?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 443: String Compression",
+     "url": "https://leetcode.com/problems/string-compression/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "write-a-quote",
+   "type": "code",
+   "title": "Write one quote",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now the other way round, for people to read. Write `write_quote(name, bid, ask)`. The prices are in cents. Return text with the prices in dollars, always with two digits after the point, like `\"AXQ 25.50 / 25.60\"`.\n\nWork with whole numbers all the way, so that no cent gets lost.",
+   "examples": [
+    {
+     "input": "name = 'AXQ', bid = 2550, ask = 2560",
+     "output": "'AXQ 25.50 / 25.60'",
+     "note": null
+    },
+    {
+     "input": "name = 'BRZ', bid = 5, ask = 107",
+     "output": "'BRZ 0.05 / 1.07'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices are whole numbers, 0 or more"
+   ],
+   "starter": "def write_quote(name: str, bid: int, ask: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "write_quote"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two prices",
+     "args": [
+      "AXQ",
+      2550,
+      2560
+     ],
+     "expected": "AXQ 25.50 / 25.60",
+     "sample": true
+    },
+    {
+     "name": "small prices",
+     "args": [
+      "BRZ",
+      5,
+      107
+     ],
+     "expected": "BRZ 0.05 / 1.07",
+     "sample": true
+    },
+    {
+     "name": "zero",
+     "args": [
+      "CDL",
+      0,
+      100
+     ],
+     "expected": "CDL 0.00 / 1.00",
+     "sample": false
+    },
+    {
+     "name": "very large prices",
+     "args_py": "['BIG', 12345678901234567801, 12345678901234567802]",
+     "expected_py": "'BIG 123456789012345678.01 / 123456789012345678.02'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many dollars are 107 cents, and how many cents are left?",
+    "Write 5 cents as dollars by hand. Which digit is easy to forget?",
+    "The same job has to be done twice. Where could you put it, so that you write it once?"
+   ],
+   "followups": [
+    "How would you show thousands as \"1,234.50\"?"
+   ],
+   "related": [],
+   "of": "read-a-quote",
+   "stage": "interview"
+  },
+  {
+   "id": "clean-name",
+   "type": "code",
+   "title": "Clean up a stock's name",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "People type the short code of a stock in many ways: `\"a-xq\"`, `\" AXQ.\"`, `\"$axq\"`.\n\nWrite `clean_name(text)`. Return only the letters and digits, in capitals and in the same order. If nothing is left, return `None`.",
+   "examples": [
+    {
+     "input": "text = ' $a-xq.'",
+     "output": "'AXQ'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The text holds only ordinary English letters, digits, spaces and signs"
+   ],
+   "starter": "def clean_name(text: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "clean_name"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "signs everywhere",
+     "args": [
+      " $a-xq."
+     ],
+     "expected": "AXQ",
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      "--- "
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "already clean",
+     "args": [
+      "BRZ"
+     ],
+     "expected": "BRZ",
+     "sample": false
+    },
+    {
+     "name": "with a digit",
+     "args": [
+      "cq x2"
+     ],
+     "expected": "CQX2",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which characters of ' $a-xq.' should stay?",
+    "Go through '$axq' one character at a time. What do you ask about each?",
+    "Does it matter whether you make capitals first or last?"
+   ],
+   "followups": [
+    "How would you allow a point in the middle, as in \"BRK.A\"?"
+   ],
+   "related": [],
+   "of": "which-side",
+   "stage": "interview"
+  },
+  {
+   "id": "read-settings",
+   "type": "code",
+   "title": "Read the settings",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A strategy keeps its settings in one line of text: `\"window = 20; Limit=3\"`.\n\nWrite `read_settings(text)`. The settings are separated by `;`, and in each, the name and the whole number by `=`. Return a dictionary from each name, in **small letters**, to its number. If a name appears twice, the **last** one counts. Skip parts with nothing in them.",
+   "examples": [
+    {
+     "input": "text = 'window = 20; Limit=3;'",
+     "output": "{'window': 20, 'limit': 3}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There may be spaces around any part",
+    "Numbers can be below 0",
+    "`text` may be empty"
+   ],
+   "starter": "def read_settings(text: str) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_settings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two settings",
+     "args": [
+      "window = 20; Limit=3;"
+     ],
+     "expected": {
+      "window": 20,
+      "limit": 3
+     },
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "twice",
+     "args": [
+      "a=1;A=2"
+     ],
+     "expected": {
+      "a": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      " floor = -5 "
+     ],
+     "expected": {
+      "floor": -5
+     },
+     "sample": false
+    },
+    {
+     "name": "gaps",
+     "args": [
+      ";; x=1 ; ;"
+     ],
+     "expected": {
+      "x": 1
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many parts does 'window = 20; Limit=3;' have if you cut it at each ';'?",
+    "Take ' Limit=3' apart, and clean both sides.",
+    "Which parts must be skipped before you look for the '='?"
+   ],
+   "followups": [
+    "How would you allow text as a value as well?"
+   ],
+   "related": [],
+   "of": "read-the-feed",
+   "stage": "interview"
+  },
+  {
+   "id": "unpack-the-moves",
+   "type": "code",
+   "title": "Unpack the moves",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now undo it. Write `unpack(packed)`. Each letter is followed by a number that says how often it was repeated. `\"U3D1\"` becomes `\"UUUD\"`.",
+   "examples": [
+    {
+     "input": "packed = 'U3D12'",
+     "output": "'UUUDDDDDDDDDDDD'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Only capital letters and digits appear, beginning with a letter",
+    "Numbers can have several digits, and can be 0",
+    "`packed` may be empty"
+   ],
+   "starter": "def unpack(packed: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unpack"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two digits",
+     "args": [
+      "U3D12"
+     ],
+     "expected": "UUUDDDDDDDDDDDD",
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": true
+    },
+    {
+     "name": "one of each",
+     "args": [
+      "U1D1"
+     ],
+     "expected": "UD",
+     "sample": false
+    },
+    {
+     "name": "zero times",
+     "args": [
+      "A0B2"
+     ],
+     "expected": "BB",
+     "sample": false
+    },
+    {
+     "name": "a round number",
+     "args": [
+      "X10Y1"
+     ],
+     "expected": "XXXXXXXXXXY",
+     "sample": false
+    },
+    {
+     "name": "the same letter twice",
+     "args": [
+      "U2U1"
+     ],
+     "expected": "UUU",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In 'U3D12', when do you know that the number after D is complete?",
+    "Trace 'X10Y1'. What do you know after each character?",
+    "How do you turn a 1 and then a 0 into 10?"
+   ],
+   "followups": [
+    "What should happen to a letter without a number?"
+   ],
+   "related": [],
+   "of": "pack-the-moves",
+   "stage": "interview"
+  },
+  {
+   "id": "the-name-of-the-column",
+   "type": "code",
+   "title": "The name of the column",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A spreadsheet names its columns A, B, C, and so on up to Z. Then it goes on with AA, AB, and after AZ comes BA. After ZZ comes AAA.\n\nReturn the name of the column with this number. The first one, A, has the number 1.",
+   "examples": [
+    {
+     "input": "number = 28",
+     "output": "'AB'",
+     "note": null
+    },
+    {
+     "input": "number = 26",
+     "output": "'Z'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def column_name(number: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "column_name"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two letters",
+     "args": [
+      28
+     ],
+     "expected": "AB",
+     "sample": true
+    },
+    {
+     "name": "the last single letter",
+     "args": [
+      26
+     ],
+     "expected": "Z",
+     "sample": true
+    },
+    {
+     "name": "the first",
+     "args": [
+      1
+     ],
+     "expected": "A",
+     "sample": false
+    },
+    {
+     "name": "the last with A",
+     "args": [
+      52
+     ],
+     "expected": "AZ",
+     "sample": false
+    },
+    {
+     "name": "after ZZ",
+     "args": [
+      703
+     ],
+     "expected": "AAA",
+     "sample": false
+    },
+    {
+     "name": "further on",
+     "args": [
+      2024
+     ],
+     "expected": "BYV",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the names of the columns 26, 27 and 28?",
+    "How does the last letter change when you go from one column to the next?",
+    "Which letter would stand for a zero? What does that mean when you divide?"
+   ],
+   "followups": [
+    "And from the name back to the number?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 168: Excel Sheet Column Title",
+     "url": "https://leetcode.com/problems/excel-sheet-column-title/"
+    }
+   ],
+   "of": "pack-the-moves",
+   "stage": "interview"
+  },
+  {
+   "id": "which-version-is-newer",
+   "type": "code",
+   "title": "Which version is newer?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The versions of a program have names such as `1.9.2`. The number furthest to the left matters most. A missing number counts as 0, so `2` and `2.0` are the same version.\n\nReturn the newer one of the two, just as it was written. If they're the same version, return `None`.",
+   "examples": [
+    {
+     "input": "first = '1.10', second = '1.9.5'",
+     "output": "'1.10'",
+     "note": null
+    },
+    {
+     "input": "first = '2', second = '2.0'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def newer(first: str, second: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "newer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten is more than nine",
+     "args": [
+      "1.10",
+      "1.9.5"
+     ],
+     "expected": "1.10",
+     "sample": true
+    },
+    {
+     "name": "the same",
+     "args": [
+      "2",
+      "2.0"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the second one",
+     "args": [
+      "1.2",
+      "1.2.1"
+     ],
+     "expected": "1.2.1",
+     "sample": false
+    },
+    {
+     "name": "zeros in front",
+     "args": [
+      "1.01",
+      "1.001"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "far to the left",
+     "args": [
+      "3",
+      "2.99.99"
+     ],
+     "expected": "3",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is 1.10 newer than 1.9.5?",
+    "What does Python say to `'10' > '9'`, and why?",
+    "What do you compare a number with if the other version has already ended?"
+   ],
+   "followups": [
+    "And if there are versions such as `2.0-beta`, which come before `2.0`?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 165: Compare Version Numbers",
+     "url": "https://leetcode.com/problems/compare-version-numbers/"
+    }
+   ],
+   "of": "which-side",
+   "stage": "interview"
+  }
+ ]
+}

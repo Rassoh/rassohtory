@@ -1,0 +1,1658 @@
+{
+ "id": "answers-you-can-use",
+ "title": "Answers your code can use",
+ "goal": "Get clean data out of a model, and repair it when it is not.",
+ "proof": [
+  "how-much-is-that",
+  "fill-in-the-gaps",
+  "ask-three-times"
+ ],
+ "steps": [
+  {
+   "id": "watch-answers",
+   "type": "resources",
+   "title": "Watch: getting data out of a model",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "EP26: Structured Output in AI (JSON Schema / Constrained Decoding) Explained with Real Examples.",
+     "by": "H Learning Fun",
+     "url": "https://www.youtube.com/watch?v=xoUkqquIIYc",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "What a schema is good for, in four minutes."
+    },
+    {
+     "kind": "video",
+     "title": "Structured Output with Claude Explained: Tool Use & JSON Schemas Made Simple (Whiteboard)",
+     "by": "theAI Dev",
+     "url": "https://www.youtube.com/watch?v=kZ8dgN0s7kU",
+     "section": null,
+     "minutes": 5,
+     "optional": true,
+     "why": "The same idea with one real provider."
+    }
+   ]
+  },
+  {
+   "id": "from-text-to-data",
+   "type": "lesson",
+   "title": "From a text to data",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A person writes to your desk: \"Hi, could you get me 200 AXQ, but not above 52?\" Your program needs this:\n\n```\n{\"side\": \"buy\", \"stock\": \"AXQ\",\n \"shares\": 200, \"limit\": 52}\n```\n\nTurning messy text into clean data is one of the most common uses of language models in real companies. It needs no agent at all: one call, one answer. But your program can't do anything with an answer that's nearly right.\n\n### Three ways, from weak to strong\n\n1. **Ask nicely.** \"Answer only with JSON.\" Usually works, but now and then there's a friendly sentence in front of it\n2. **Give it a tool.** The answer is the input of a call, as you did with `finish`\n3. **Let the provider enforce the schema.** Many offer this as **structured outputs**. While the model writes, only those tokens are allowed that still fit the schema\n\n### Why you still have to check\n\nEven with the third way, only the **form** is right. The schema can say that `shares` is a whole number. It can't say whether the person wrote 200 or 2,000. And if the answer was cut off at the limit, or the model refused, you don't get a complete answer at all.\n\nSo the rule is the same as for any data from outside: check it at the door, before the rest of your program sees it."
+    }
+   ]
+  },
+  {
+   "id": "check-and-repair",
+   "type": "lesson",
+   "title": "Check, repair, ask again",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "What do you do with an answer that doesn't fit? Follow one from top to bottom."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What happens to an answer",
+      "values": [
+       "answer",
+       "read",
+       "check",
+       "ask again",
+       "use"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The model answers. There are some words around the JSON.",
+        "vars": {
+         "text": "Sure! {\"shares\": \"200\"}"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Take out the part that's JSON.",
+        "vars": {
+         "found": "{\"shares\": \"200\"}"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Check it against the schema. The number is in quotes.",
+        "vars": {
+         "problem": "shares must be an integer"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Show the model its answer and the problem. It tries again.",
+        "vars": {
+         "text": "{\"shares\": 200}"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Now it fits. Only this version gets into your program.",
+        "vars": {
+         "shares": 200
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Repair or ask again?\n\n- **Repair** what's only a matter of form, and has just one meaning: words around it, a comma too many\n- **Ask again** if something is missing or wrong. A second call costs money and time, but the model knows the text, and your code doesn't\n- **Give up** after two or three tries, and show it to a person\n\nNever repair by guessing. If a number is missing in an order, 0 is not a good default.\n\n### Unfinished answers\n\nIf you show an answer while it's being written, you have to work with half of a JSON text, such as `{\"stock\": \"AX`. Many apps do this so that a form fills up in front of your eyes. The last problem of this topic is about that."
+    }
+   ]
+  },
+  {
+   "id": "quiz-answers",
+   "type": "quiz",
+   "title": "Quick check: clean data",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The provider guarantees that the answer fits your schema. What can still be wrong?",
+     "code": null,
+     "options": [
+      "Nothing",
+      "The values themselves",
+      "The brackets"
+     ],
+     "answer": 1,
+     "explain": "A wrong number is still a number."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import json\ntry:\n    print(json.loads('Sure! {\"shares\": 200}')['shares'])\nexcept ValueError:\n    print('An error')",
+     "options": [
+      "200",
+      "An error",
+      "{\"shares\": 200}"
+     ],
+     "answer": 1,
+     "explain": "`json.loads` wants JSON and nothing else."
+    },
+    {
+     "id": "q3",
+     "prompt": "An order has no number of shares. What's the best reaction?",
+     "code": null,
+     "options": [
+      "Take 0",
+      "Take 100, like last time",
+      "Ask, the model or the person"
+     ],
+     "answer": 2,
+     "explain": "Any number that you make up is a different order."
+    },
+    {
+     "id": "q4",
+     "prompt": "Why do you show the model its wrong answer when you ask again?",
+     "code": null,
+     "options": [
+      "It has forgotten it",
+      "To make it feel bad"
+     ],
+     "answer": 0,
+     "explain": "It only knows what's in the messages."
+    }
+   ]
+  },
+  {
+   "id": "json-in-the-text",
+   "type": "code",
+   "title": "JSON in the text",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You asked for JSON, and got this: `Sure! Here it is: {\"shares\": 200} Anything else?`\n\nFind the first place in the text where a complete JSON object begins, and return this object as a dictionary. There may be other curly brackets before it that aren't JSON. If there's no object at all, return `None`.",
+   "examples": [
+    {
+     "input": "text = 'Sure! Here it is: {\"shares\": 200} Anything else?'",
+     "output": "{'shares': 200}",
+     "note": null
+    },
+    {
+     "input": "text = 'As shown {below}, I get {\"a\": {\"b\": 1}}.'",
+     "output": "{'a': {'b': 1}}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def find_json(text: str) -> dict | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_json"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "some friendly words",
+     "args": [
+      "Sure! Here it is: {\"shares\": 200} Anything else?"
+     ],
+     "expected": {
+      "shares": 200
+     },
+     "sample": true
+    },
+    {
+     "name": "other brackets first",
+     "args": [
+      "As shown {below}, I get {\"a\": {\"b\": 1}}."
+     ],
+     "expected": {
+      "a": {
+       "b": 1
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "no object",
+     "args": [
+      "I am sorry, I can not help with that."
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "only JSON",
+     "args": [
+      "{\"stock\": \"AXQ\", \"note\": \"a } in a text\"}"
+     ],
+     "expected": {
+      "stock": "AXQ",
+      "note": "a } in a text"
+     },
+     "sample": false
+    },
+    {
+     "name": "never finished",
+     "args": [
+      "{\"shares\": 20"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "in a code block",
+     "args": [
+      "```json\n{\n  \"ok\": true\n}\n```"
+     ],
+     "expected": {
+      "ok": true
+     },
+     "sample": false
+    },
+    {
+     "name": "two objects",
+     "args": [
+      "{\"a\": 1} or {\"a\": 2}"
+     ],
+     "expected": {
+      "a": 1
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does the object in the example begin, and where does it end?",
+    "What happens if you try to read JSON at a place where there's none?",
+    "How can you find the end without counting the brackets yourself?"
+   ],
+   "followups": [
+    "Two objects are in the text. When is the last one the better choice?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-of-these",
+   "type": "code",
+   "title": "One of these",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every message to your desk has to go to the right place: `buy`, `sell`, `question` or `complaint`. The model should answer with one of these words, but it doesn't always do only that.\n\n1. Remove spaces around the answer, then the signs `.`, `!`, `\"` and `'` around it, and ignore capital letters. If that's one of the options, return it.\n2. Otherwise, look for the options as **whole words** in the text. If exactly one of them comes up, return it.\n3. Otherwise, return `'unknown'`.\n\nThe options are single words in small letters.",
+   "examples": [
+    {
+     "input": "text = 'Buy.', options = ['buy', 'sell', 'question']",
+     "output": "'buy'",
+     "note": null
+    },
+    {
+     "input": "text = 'This is a question about fees.', options = ['buy', 'sell', 'question']",
+     "output": "'question'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def choose(text: str, options: list[str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "choose"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a capital and a point",
+     "args": [
+      "Buy.",
+      [
+       "buy",
+       "sell",
+       "question"
+      ]
+     ],
+     "expected": "buy",
+     "sample": true
+    },
+    {
+     "name": "in a sentence",
+     "args": [
+      "This is a question about fees.",
+      [
+       "buy",
+       "sell",
+       "question"
+      ]
+     ],
+     "expected": "question",
+     "sample": true
+    },
+    {
+     "name": "two of them",
+     "args": [
+      "A question, or maybe a complaint?",
+      [
+       "question",
+       "complaint"
+      ]
+     ],
+     "expected": "unknown",
+     "sample": false
+    },
+    {
+     "name": "part of a word",
+     "args": [
+      "The seller is unhappy.",
+      [
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": "unknown",
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "",
+      [
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": "unknown",
+     "sample": false
+    },
+    {
+     "name": "twice the same",
+     "args": [
+      "Sell! I say sell!",
+      [
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": "sell",
+     "sample": false
+    },
+    {
+     "name": "in quotes",
+     "args": [
+      "\"sell\"",
+      [
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": "sell",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's left of the first example once you've cleaned it up?",
+    "Why isn't `sell` in the word `seller` what you're looking for?",
+    "What should happen if two options are in the text?"
+   ],
+   "followups": [
+    "What would you do with all the messages that end up as `unknown`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "is-it-right",
+   "type": "code",
+   "title": "Is it right?",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Real answers have objects in lists, in other objects. Check them completely. A schema has a `type`:\n\n- `string`, `integer` or `number`. `True` and `False` are none of them. A whole number is also a `number`\n- `array`: a list. `items` is the schema for each entry\n- `object`: a dictionary. `properties` has a schema for each entry, and `required` lists the ones that must be there\n\nThere may also be an `enum`, a list of the only allowed values.\n\nReturn a list of messages. Each one begins with the **path** to the place, such as `answer.orders[1].shares`:\n\n- `<path> must be of type integer`. Then don't look any further inside\n- `<path> is not allowed`, if it isn't in the `enum`\n- `<path> is missing`\n\nGo through the `properties` in their order. Ignore entries that the schema doesn't know.",
+   "examples": [
+    {
+     "input": "schema = {'type': 'object', 'properties': {'person': {'type': 'string'}, 'orders': {'type': 'array', 'items': {'type': 'object', 'properties': {'stock': {'type': 'string'}, 'side': {'type': 'string', 'enum': ['buy', 'sell']}, 'shares': {'type': 'integer'}}, 'required': ['stock', 'side', 'shares']}}}, 'required': ['person', 'orders']}, value = {'person': 'Kim', 'orders': [{'stock': 'AXQ', 'side': 'buy', 'shares': 10}, {'stock': 'BRZ', 'side': 'hold', 'shares': '5'}]}",
+     "output": "['answer.orders[1].side is not allowed', 'answer.orders[1].shares must be of type integer']",
+     "note": "`hold` isn't in the list of allowed values, and `5` is a text."
+    },
+    {
+     "input": "schema = {'type': 'object', 'properties': {'person': {'type': 'string'}, 'orders': {'type': 'array', 'items': {'type': 'object', 'properties': {'stock': {'type': 'string'}, 'side': {'type': 'string', 'enum': ['buy', 'sell']}, 'shares': {'type': 'integer'}}, 'required': ['stock', 'side', 'shares']}}}, 'required': ['person', 'orders']}, value = {'person': 'Kim', 'orders': []}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Your function may call itself, with a longer `path`"
+   ],
+   "starter": "def errors(schema: dict, value, path: str = 'answer') -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "errors"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "deep inside",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "person": {
+         "type": "string"
+        },
+        "orders": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "stock": {
+            "type": "string"
+           },
+           "side": {
+            "type": "string",
+            "enum": [
+             "buy",
+             "sell"
+            ]
+           },
+           "shares": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "stock",
+           "side",
+           "shares"
+          ]
+         }
+        }
+       },
+       "required": [
+        "person",
+        "orders"
+       ]
+      },
+      {
+       "person": "Kim",
+       "orders": [
+        {
+         "stock": "AXQ",
+         "side": "buy",
+         "shares": 10
+        },
+        {
+         "stock": "BRZ",
+         "side": "hold",
+         "shares": "5"
+        }
+       ]
+      }
+     ],
+     "expected": [
+      "answer.orders[1].side is not allowed",
+      "answer.orders[1].shares must be of type integer"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "person": {
+         "type": "string"
+        },
+        "orders": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "stock": {
+            "type": "string"
+           },
+           "side": {
+            "type": "string",
+            "enum": [
+             "buy",
+             "sell"
+            ]
+           },
+           "shares": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "stock",
+           "side",
+           "shares"
+          ]
+         }
+        }
+       },
+       "required": [
+        "person",
+        "orders"
+       ]
+      },
+      {
+       "person": "Kim",
+       "orders": []
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "not even an object",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "person": {
+         "type": "string"
+        },
+        "orders": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "stock": {
+            "type": "string"
+           },
+           "side": {
+            "type": "string",
+            "enum": [
+             "buy",
+             "sell"
+            ]
+           },
+           "shares": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "stock",
+           "side",
+           "shares"
+          ]
+         }
+        }
+       },
+       "required": [
+        "person",
+        "orders"
+       ]
+      },
+      "Sorry!"
+     ],
+     "expected": [
+      "answer must be of type object"
+     ],
+     "sample": false
+    },
+    {
+     "name": "missing entries",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "person": {
+         "type": "string"
+        },
+        "orders": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "stock": {
+            "type": "string"
+           },
+           "side": {
+            "type": "string",
+            "enum": [
+             "buy",
+             "sell"
+            ]
+           },
+           "shares": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "stock",
+           "side",
+           "shares"
+          ]
+         }
+        }
+       },
+       "required": [
+        "person",
+        "orders"
+       ]
+      },
+      {
+       "orders": [
+        {
+         "side": "sell"
+        }
+       ]
+      }
+     ],
+     "expected": [
+      "answer.person is missing",
+      "answer.orders[0].stock is missing",
+      "answer.orders[0].shares is missing"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a list of numbers",
+     "args": [
+      {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      },
+      [
+       1,
+       2.5,
+       true,
+       "3"
+      ]
+     ],
+     "expected": [
+      "answer[2] must be of type number",
+      "answer[3] must be of type number"
+     ],
+     "sample": false
+    },
+    {
+     "name": "one allowed value",
+     "args": [
+      {
+       "type": "integer",
+       "enum": [
+        1,
+        2
+       ]
+      },
+      3
+     ],
+     "expected": [
+      "answer is not allowed"
+     ],
+     "sample": false
+    },
+    {
+     "name": "unknown entries",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "side": {
+         "type": "string",
+         "enum": [
+          "buy",
+          "sell"
+         ]
+        },
+        "shares": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "stock",
+        "side",
+        "shares"
+       ]
+      },
+      {
+       "stock": "AXQ",
+       "side": "buy",
+       "shares": 1,
+       "mood": "good"
+      }
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two mistakes are in the example, and where exactly?",
+    "For an entry in a list, what do you have to check? How is that different from what you do with the whole answer?",
+    "How does the path grow when you go one level deeper?"
+   ],
+   "followups": [
+    "How would you add a rule that `shares` must be greater than 0?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ask-again",
+   "type": "code",
+   "title": "Ask again",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`check(text)` looks at an answer. It returns an empty text if everything is fine, and otherwise a short description of the problem.\n\nSend the question as a message with the role `user`. `model(messages)` returns a dictionary with the answer under `text`. If the check finds a problem, add two messages and ask again:\n\n1. The answer, with the role `assistant`\n2. `That is not right: ` and then the problem, with the role `user`\n\nEvery message is a dictionary with a `role` and a `text`. Return the first answer that's fine. If there's none after `most` calls of the model, return `None`.\n\nIn the tests, a small function stands in for the model. It gives fixed replies, so you need no account.",
+   "examples": [
+    {
+     "input": "model: 1. 'Two hundred'\n       2. '200'\ncheck: only digits, most = 3",
+     "output": "'200'",
+     "note": null
+    },
+    {
+     "input": "model: 1. 'many'\n       2. 'lots'\ncheck: only digits, most = 2",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def ask_until_right(model, question: str, check, most: int) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ask_until_right"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second one fits",
+     "args_py": "[scripted({'text': 'Two hundred'}, {'text': '200'}), 'How many shares?', (lambda f: (setattr(f,'__name__','check'), setattr(f,'__qualname__','check'), f)[2])(lambda text: '' if text.strip().isdigit() else 'only digits, please'), 3]",
+     "expected": "200",
+     "sample": true
+    },
+    {
+     "name": "it never fits",
+     "args_py": "[scripted({'text': 'many'}, {'text': 'lots'}), 'How many shares?', (lambda f: (setattr(f,'__name__','check'), setattr(f,'__qualname__','check'), f)[2])(lambda text: '' if text.strip().isdigit() else 'only digits, please'), 2]",
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args_py": "[scripted({'text': '5'}), 'How many?', (lambda f: (setattr(f,'__name__','check'), setattr(f,'__qualname__','check'), f)[2])(lambda text: '' if text.strip().isdigit() else 'only digits, please'), 1]",
+     "expected": "5",
+     "sample": false
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[scripted({'text': 'hm'}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages)}), 'How many?', (lambda f: (setattr(f,'__name__','check'), setattr(f,'__qualname__','check'), f)[2])(lambda text: '' if '|' in text else 'no line'), 2]",
+     "expected": "user: How many? | assistant: hm | user: That is not right: no line",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages does the model get with the second call in the example?",
+    "Why does the model need to see its own answer?",
+    "What do you return when all the tries are used up?"
+   ],
+   "followups": [
+    "Which problems would you never send back to the model, but show to a person?"
+   ],
+   "related": []
+  },
+  {
+   "id": "before-it-is-finished",
+   "type": "code",
+   "title": "Before it's finished",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A long answer is still being written, but you'd like to show the first entries of the form already. You have the beginning of a JSON text, cut off at any place:\n\n```\n{\"stock\": \"AXQ\", \"sha\n```\n\nMake the best of it. Cut off **as few letters as possible** at the end, so that you get correct JSON once you've closed the open text and all open brackets. Return the value. If that isn't possible at all, return `None`.\n\nIn the example, `\"sha` would be a name without a value, so it has to go: `{\"stock\": \"AXQ\"}`.",
+   "examples": [
+    {
+     "input": "text = '{\"stock\": \"AXQ\", \"sha'",
+     "output": "{'stock': 'AXQ'}",
+     "note": null
+    },
+    {
+     "input": "text = '{\"stock\": \"AX'",
+     "output": "{'stock': 'AX'}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The text is the beginning of correct JSON, or not JSON at all"
+   ],
+   "starter": "def so_far(text: str):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "so_far"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a name without a value",
+     "args": [
+      "{\"stock\": \"AXQ\", \"sha"
+     ],
+     "expected": {
+      "stock": "AXQ"
+     },
+     "sample": true
+    },
+    {
+     "name": "a text is open",
+     "args": [
+      "{\"stock\": \"AX"
+     ],
+     "expected": {
+      "stock": "AX"
+     },
+     "sample": true
+    },
+    {
+     "name": "finished",
+     "args": [
+      "[1, 2]"
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      ""
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a list of objects",
+     "args": [
+      "[{\"a\": 1}, {\"a\": 2, \"b\": [3, "
+     ],
+     "expected": [
+      {
+       "a": 1
+      },
+      {
+       "a": 2,
+       "b": [
+        3
+       ]
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "a word is cut off",
+     "args": [
+      "{\"ok\": tr"
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "an escape is cut off",
+     "args": [
+      "[\"he said \\"
+     ],
+     "expected": [
+      "he said "
+     ],
+     "sample": false
+    },
+    {
+     "name": "brackets in a text",
+     "args": [
+      "{\"t\": \"}]\", \"u\": \"x"
+     ],
+     "expected": {
+      "t": "}]",
+      "u": "x"
+     },
+     "sample": false
+    },
+    {
+     "name": "only words",
+     "args": [
+      "Sure"
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the text look like after you've closed everything that's open? Why isn't that enough in the example?",
+    "In which order do several brackets have to be closed?",
+    "How do you know whether you're inside a text when a bracket comes?"
+   ],
+   "followups": [
+    "A number may be cut off too: `12` could become `125`. How would you show that to the person?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "between-the-tags",
+   "type": "code",
+   "title": "Between the tags",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Another common way: you ask the model to put its result between two tags. So it can think in plain text first, and you still find the answer.\n\n```\nLet me see. 200 * 52 is 10,400.\n<answer>10400</answer>\n```\n\nReturn the text between the **last** closing tag and the last opening tag before it, without spaces and new lines around it. If there's no such pair, return `None`.",
+   "examples": [
+    {
+     "input": "text = 'Let me see. 200 * 52 is 10,400.\\n<answer>10400</answer>', tag = 'answer'",
+     "output": "'10400'",
+     "note": null
+    },
+    {
+     "input": "text = '<answer>5</answer> No, wait. <answer> 6 </answer> Done.', tag = 'answer'",
+     "output": "'6'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def tagged(text: str, tag: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tagged"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an answer",
+     "args": [
+      "Let me see. 200 * 52 is 10,400.\n<answer>10400</answer>",
+      "answer"
+     ],
+     "expected": "10400",
+     "sample": true
+    },
+    {
+     "name": "it changed its mind",
+     "args": [
+      "<answer>5</answer> No, wait. <answer> 6 </answer> Done.",
+      "answer"
+     ],
+     "expected": "6",
+     "sample": true
+    },
+    {
+     "name": "another tag",
+     "args": [
+      "<note>x</note>",
+      "answer"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "cut off",
+     "args": [
+      "<answer>10",
+      "answer"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "mentioned before",
+     "args": [
+      "I will write <answer> soon. <answer>yes</answer>",
+      "answer"
+     ],
+     "expected": "yes",
+     "sample": false
+    },
+    {
+     "name": "several lines",
+     "args": [
+      "<list>\nAXQ\nBRZ\n</list>",
+      "list"
+     ],
+     "expected": "AXQ\nBRZ",
+     "sample": false
+    },
+    {
+     "name": "closing first",
+     "args": [
+      "</answer>5<answer>",
+      "answer"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      "<answer></answer>",
+      "answer"
+     ],
+     "expected": "",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the result in the second example, and why not the first number?",
+    "From which end of the text would you begin to look?",
+    "What can be missing, so that there's no answer?"
+   ],
+   "followups": [
+    "Why might it help the model to write down its thoughts before the answer?"
+   ],
+   "related": [],
+   "of": "json-in-the-text",
+   "stage": "interview"
+  },
+  {
+   "id": "how-much-is-that",
+   "type": "code",
+   "title": "How much is that?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "People write amounts in many ways: `$1,250.50`, `3k`, `about 1.2m`, `2 b`. Return the first amount in the text in **cents**, as a whole number.\n\n- A number has digits, perhaps with commas between them, and perhaps a point with more digits\n- Right after it, or after one space, there may be a letter: `k` for thousand, `m` for million, `b` for billion, small or capital. It only counts if no other letter follows, so `5 months` is just 5\n\nIf there's a part of a cent left, leave it out. If there's no number, return `None`.",
+   "examples": [
+    {
+     "input": "text = 'The budget is about $1.2m.'",
+     "output": "120000000",
+     "note": "1,200,000 dollars."
+    },
+    {
+     "input": "text = '$1,250.50'",
+     "output": "125050",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cents(text: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cents"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a million and more",
+     "args": [
+      "The budget is about $1.2m."
+     ],
+     "expected": 120000000,
+     "sample": true
+    },
+    {
+     "name": "with cents",
+     "args": [
+      "$1,250.50"
+     ],
+     "expected": 125050,
+     "sample": true
+    },
+    {
+     "name": "not a million",
+     "args": [
+      "in 5 months"
+     ],
+     "expected": 500,
+     "sample": false
+    },
+    {
+     "name": "no number",
+     "args": [
+      "a lot"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "exactly",
+     "args": [
+      "1.15"
+     ],
+     "expected": 115,
+     "sample": false
+    },
+    {
+     "name": "a small letter",
+     "args": [
+      "3K shares"
+     ],
+     "expected": 300000,
+     "sample": false
+    },
+    {
+     "name": "with a space",
+     "args": [
+      "2 b for the bank"
+     ],
+     "expected": 200000000000,
+     "sample": false
+    },
+    {
+     "name": "the first one",
+     "args": [
+      "10 or 20"
+     ],
+     "expected": 1000,
+     "sample": false
+    },
+    {
+     "name": "part of a cent",
+     "args": [
+      "0.019"
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many cents are 1.2 million dollars?",
+    "How do you tell `5 m` from `5 months`?",
+    "`1.15 * 100` isn't exactly 115 in Python. What could you use instead?"
+   ],
+   "followups": [
+    "Somebody writes `1.250,50`, as in many countries in Europe. What would your function do?"
+   ],
+   "related": [],
+   "of": "one-of-these",
+   "stage": "interview"
+  },
+  {
+   "id": "fill-in-the-gaps",
+   "type": "code",
+   "title": "Fill in the gaps",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some entries may be missing, because there's a sensible default for them, such as the currency. The schema knows it: `{\"type\": \"string\", \"default\": \"USD\"}`.\n\nReturn a **new** version of `value`:\n\n- For an `object`, go through its `properties` in order. If the entry is there, take it. If it's missing and has a `default`, take that. Otherwise leave it out. Entries that the schema doesn't know are left out as well.\n- For an `array`, do the same with each entry, using the schema in `items`\n- Everything else stays as it is\n\nThis goes for all levels: entries that are there may have gaps inside. A `default` itself is taken as it is.",
+   "examples": [
+    {
+     "input": "schema = {'type': 'object', 'properties': {'stock': {'type': 'string'}, 'currency': {'type': 'string', 'default': 'USD'}, 'tags': {'type': 'array', 'items': {'type': 'string'}, 'default': []}}}, value = {'stock': 'AXQ'}",
+     "output": "{'stock': 'AXQ', 'currency': 'USD', 'tags': []}",
+     "note": null
+    },
+    {
+     "input": "schema = {'type': 'array', 'items': {'type': 'object', 'properties': {'stock': {'type': 'string'}, 'currency': {'type': 'string', 'default': 'USD'}, 'tags': {'type': 'array', 'items': {'type': 'string'}, 'default': []}}}}, value = [{'currency': 'AUD'}, {'tags': ['new']}]",
+     "output": "[{'currency': 'AUD', 'tags': []}, {'currency': 'USD', 'tags': ['new']}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def completed(schema: dict, value):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "completed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two gaps",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "currency": {
+         "type": "string",
+         "default": "USD"
+        },
+        "tags": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "default": []
+        }
+       }
+      },
+      {
+       "stock": "AXQ"
+      }
+     ],
+     "expected": {
+      "stock": "AXQ",
+      "currency": "USD",
+      "tags": []
+     },
+     "sample": true
+    },
+    {
+     "name": "in a list",
+     "args": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "stock": {
+          "type": "string"
+         },
+         "currency": {
+          "type": "string",
+          "default": "USD"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "default": []
+         }
+        }
+       }
+      },
+      [
+       {
+        "currency": "AUD"
+       },
+       {
+        "tags": [
+         "new"
+        ]
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "currency": "AUD",
+       "tags": []
+      },
+      {
+       "currency": "USD",
+       "tags": [
+        "new"
+       ]
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "unknown entries",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "currency": {
+         "type": "string",
+         "default": "USD"
+        },
+        "tags": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "default": []
+        }
+       }
+      },
+      {
+       "mood": "good",
+       "tags": [
+        "a"
+       ]
+      }
+     ],
+     "expected": {
+      "currency": "USD",
+      "tags": [
+       "a"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "an object inside",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "order": {
+         "type": "object",
+         "properties": {
+          "stock": {
+           "type": "string"
+          },
+          "currency": {
+           "type": "string",
+           "default": "USD"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "default": []
+          }
+         }
+        },
+        "fee": {
+         "type": "object",
+         "properties": {
+          "rate": {
+           "type": "number",
+           "default": 0.1
+          }
+         }
+        }
+       }
+      },
+      {
+       "order": {},
+       "fee": {}
+      }
+     ],
+     "expected": {
+      "order": {
+       "currency": "USD",
+       "tags": []
+      },
+      "fee": {
+       "rate": 0.1
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "a missing object",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "fee": {
+         "type": "object",
+         "properties": {
+          "rate": {
+           "type": "number",
+           "default": 0.1
+          }
+         }
+        }
+       }
+      },
+      {}
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "a plain value",
+     "args": [
+      {
+       "type": "integer"
+      },
+      5
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "there, but empty",
+     "args": [
+      {
+       "type": "object",
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "currency": {
+         "type": "string",
+         "default": "USD"
+        },
+        "tags": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "default": []
+        }
+       }
+      },
+      {
+       "currency": "",
+       "stock": null
+      }
+     ],
+     "expected": {
+      "stock": null,
+      "currency": "",
+      "tags": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which entries does the result of the example have?",
+    "For an entry that's there, is it enough to copy it?",
+    "Is it better to walk through the value or through the schema?"
+   ],
+   "followups": [
+    "For which entries of an order would a default be dangerous?"
+   ],
+   "related": [],
+   "of": "is-it-right",
+   "stage": "interview"
+  },
+  {
+   "id": "ask-three-times",
+   "type": "code",
+   "title": "Ask three times",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "If a question has only one right answer, you can ask several times, and see what comes up most often. Mistakes are often different each time, but the right answer is always the same.\n\nAsk the question `times` times. Each time, it's a **new** conversation with only this one message with the role `user`. Two answers count as the same if they're equal without spaces around them, without a point at the end, and in small letters.\n\nReturn `[most frequent answer, its share]`, with the answer in this cleaned form. If two are equally frequent, take the one that came up first.",
+   "examples": [
+    {
+     "input": "model: 1. 'Buy.', 2. 'sell', 3. 'buy'\ntimes = 3",
+     "output": "['buy', 0.6667]",
+     "note": null
+    },
+    {
+     "input": "model: 1. '5', 2. '6'\ntimes = 2",
+     "output": "['5', 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`times` is at least 1"
+   ],
+   "starter": "def vote(model, question: str, times: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "vote"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two against one",
+     "args_py": "[scripted({'text': 'Buy.'}, {'text': 'sell'}, {'text': 'buy'}), 'Buy or sell?', 3]",
+     "expected": [
+      "buy",
+      0.6666666666666666
+     ],
+     "sample": true
+    },
+    {
+     "name": "all different",
+     "args_py": "[scripted({'text': '5'}, {'text': '6'}), 'How many?', 2]",
+     "expected": [
+      "5",
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "only once",
+     "args_py": "[scripted({'text': ' Yes '}), 'Is it?', 1]",
+     "expected": [
+      "yes",
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "always a new chat",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': f'{len(messages)} message'}), 'Hi', 4]",
+     "expected": [
+      "1 message",
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "the later one wins",
+     "args_py": "[scripted({'text': 'a'}, {'text': 'b'}, {'text': 'b'}, {'text': 'a'}, {'text': 'b'}), 'Hi', 5]",
+     "expected": [
+      "b",
+      0.6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three answers of the example in their cleaned form?",
+    "Why shouldn't the model see its earlier answers?",
+    "What decides if two answers are equally frequent?"
+   ],
+   "followups": [
+    "A share of 0.4 is a warning. What could your program do then?"
+   ],
+   "related": [],
+   "of": "ask-again",
+   "stage": "interview"
+  },
+  {
+   "id": "almost-json",
+   "type": "code",
+   "title": "Almost JSON",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Models often write JSON as people do in their programs: with a comma after the last entry, and with comments. Python's `json` refuses both.\n\n```\n{\"stock\": \"AXQ\",  // the big one\n \"shares\": 200,}\n```\n\nReturn the text without these two things:\n\n- **Comments**: from `//` to the end of the line. The new line itself stays.\n- **Extra commas**: a comma with nothing after it but spaces, new lines and comments, and then `}` or `]`\n\nEverything else stays exactly as it is, also the spaces. And nothing **inside a text in quotes** may change, even if it looks like a comment. In such a text, `\\\"` is a quote that doesn't end it.",
+   "examples": [
+    {
+     "input": "text = '{\"stock\": \"AXQ\",  // the big one\\n \"shares\": 200,}'",
+     "output": "'{\"stock\": \"AXQ\",  \\n \"shares\": 200}'",
+     "note": null
+    },
+    {
+     "input": "text = '{\"url\": \"https://axq.com\", \"t\": \",}\"}'",
+     "output": "'{\"url\": \"https://axq.com\", \"t\": \",}\"}'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every text in quotes is finished"
+   ],
+   "starter": "def cleaned(text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cleaned"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both",
+     "args": [
+      "{\"stock\": \"AXQ\",  // the big one\n \"shares\": 200,}"
+     ],
+     "expected": "{\"stock\": \"AXQ\",  \n \"shares\": 200}",
+     "sample": true
+    },
+    {
+     "name": "inside a text",
+     "args": [
+      "{\"url\": \"https://axq.com\", \"t\": \",}\"}"
+     ],
+     "expected": "{\"url\": \"https://axq.com\", \"t\": \",}\"}",
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      "[1, 2]"
+     ],
+     "expected": "[1, 2]",
+     "sample": false
+    },
+    {
+     "name": "a comment after the comma",
+     "args": [
+      "[1, // one\n]"
+     ],
+     "expected": "[1 \n]",
+     "sample": false
+    },
+    {
+     "name": "several levels",
+     "args": [
+      "[[1,], {\"a\": 2, }, ]"
+     ],
+     "expected": "[[1], {\"a\": 2 } ]",
+     "sample": false
+    },
+    {
+     "name": "a quote in a text",
+     "args": [
+      "{\"t\": \"a \\\" // b\",}"
+     ],
+     "expected": "{\"t\": \"a \\\" // b\"}",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "a comment at the end",
+     "args": [
+      "{} // done"
+     ],
+     "expected": "{} ",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which letters disappear in the example?",
+    "The address in the second example has a `//` in it. How do you know that it isn't a comment?",
+    "When you see a comma, can you already tell whether it's one too many?"
+   ],
+   "followups": [
+    "When would you rather ask the model again than clean up its answer?"
+   ],
+   "related": [],
+   "of": "before-it-is-finished",
+   "stage": "interview"
+  }
+ ]
+}

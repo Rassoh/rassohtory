@@ -1,0 +1,2520 @@
+{
+ "id": "stretchy-windows",
+ "title": "Windows that stretch and shrink",
+ "goal": "Grow a window until a rule breaks, then shrink it until the rule holds again.",
+ "steps": [
+  {
+   "id": "watch-stretchy",
+   "type": "resources",
+   "title": "Watch: windows that change size",
+   "minutes": 2,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Sliding Window Technique",
+     "by": "Profound Academy",
+     "url": "https://www.youtube.com/watch?v=dOonV4byDEg",
+     "section": "3:32 - 4:36",
+     "minutes": 2,
+     "optional": false,
+     "why": "The second half of the video from Sliding windows: a window that grows and shrinks. This part stops before the code."
+    }
+   ]
+  },
+  {
+   "id": "when-to-stretch",
+   "type": "lesson",
+   "title": "When to stretch and when to shrink",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "So far your windows had a fixed size. Many questions don't give you one. They give you a **rule**, and ask for the longest or shortest run that obeys it.\n\nHere is one. Parcels come along a conveyor belt in order. A trolley can take a run of neighbouring parcels, up to 10 kg in total. What is the most parcels it can take at once?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Parcel weights in kg, limit 10",
+      "values": [
+       4,
+       3,
+       2,
+       5,
+       1,
+       1
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Start with one parcel. 4 kg is fine.",
+        "vars": {
+         "total": 4,
+         "best": 1
+        },
+        "pointers": {
+         "left": 0,
+         "right": 0
+        },
+        "enter": [
+         0
+        ]
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Stretch to the right. 7 kg is still fine.",
+        "vars": {
+         "total": 7,
+         "best": 2
+        },
+        "pointers": {
+         "left": 0,
+         "right": 1
+        },
+        "enter": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Stretch again. 9 kg, and three parcels is the best so far.",
+        "vars": {
+         "total": 9,
+         "best": 3
+        },
+        "pointers": {
+         "left": 0,
+         "right": 2
+        },
+        "enter": [
+         2
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "Adding the 5 makes 14 kg. The rule is broken.",
+        "vars": {
+         "total": 14,
+         "best": 3
+        },
+        "pointers": {
+         "left": 0,
+         "right": 3
+        },
+        "enter": [
+         3
+        ]
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "Take the 4 off the left. 10 kg, so the rule holds again.",
+        "vars": {
+         "total": 10,
+         "best": 3
+        },
+        "pointers": {
+         "left": 1,
+         "right": 3
+        },
+        "leave": [
+         0
+        ]
+       },
+       {
+        "active": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "caption": "Adding a 1 makes 11 kg. Broken again.",
+        "vars": {
+         "total": 11,
+         "best": 3
+        },
+        "pointers": {
+         "left": 1,
+         "right": 4
+        },
+        "enter": [
+         4
+        ]
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "Take the 3 off the left. 8 kg.",
+        "vars": {
+         "total": 8,
+         "best": 3
+        },
+        "pointers": {
+         "left": 2,
+         "right": 4
+        },
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "The last parcel fits. 9 kg and four parcels, the new best.",
+        "vars": {
+         "total": 9,
+         "best": 4
+        },
+        "pointers": {
+         "left": 2,
+         "right": 5
+        },
+        "enter": [
+         5
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "Two things to notice:\n\n- Both ends only ever move right. Each parcel comes in once and leaves at most once, so the work grows with the number of parcels and not with the number of possible runs.\n- Once a run is too heavy, stretching it further can't help. That is the reason it is safe to shrink.\n\nThe second point depends on the rule. If a parcel could weigh less than nothing, stretching a heavy run might fix it, and this whole idea would fall over. Before you use a window, ask: **if a run breaks the rule, does every longer run break it too?**\n\n### Counting the items in a window\n\nWith `left` and `right` both inside the window, it holds `right - left + 1` items. Forgetting the `+ 1` is a very common bug. Check it on a window with one item."
+    }
+   ]
+  },
+  {
+   "id": "quiz-stretchy",
+   "type": "quiz",
+   "title": "Quick check: stretching and shrinking",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A window starts at index 4 and ends at index 9, and both are included. How many items does it hold?",
+     "code": null,
+     "options": [
+      "5",
+      "6",
+      "9"
+     ],
+     "answer": 1,
+     "explain": "9 - 4 + 1 = 6. You can count them: 4, 5, 6, 7, 8, 9."
+    },
+    {
+     "id": "q2",
+     "prompt": "A list has 1,000 items. The left end and the right end of a window each only move forward. At most, how many moves are there in total?",
+     "code": null,
+     "options": [
+      "About 2,000",
+      "About 1,000,000",
+      "About 500,000"
+     ],
+     "answer": 0,
+     "explain": "Each end crosses the list at most once, so that is 1,000 moves each."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the longest run with a total of at most 10, and some numbers are negative. Why does the method from the lesson stop working?",
+     "code": null,
+     "options": [
+      "Python cannot add negative numbers quickly",
+      "The list has to be sorted first",
+      "A run that is over 10 might come back under 10 if you stretch it"
+     ],
+     "answer": 2,
+     "explain": "With negative numbers, \"too big now\" no longer means \"too big forever\". You might shrink away a run you needed."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "items = [7, 8, 9, 10, 11]\nprint(len(items[1:4]))",
+     "options": [
+      "`3`",
+      "`4`",
+      "`2`"
+     ],
+     "answer": 0,
+     "explain": "The slice includes index 1 and leaves out index 4."
+    }
+   ]
+  },
+  {
+   "id": "is-calm",
+   "type": "code",
+   "title": "Is this stretch calm?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The desk calls a stretch of prices **calm** if its highest and lowest prices are no more than `limit` cents apart.\n\nWrite `is_calm(prices, start, stop, limit)`. Look at the prices from index `start` to index `stop`, **both included**. Return `True` if they are calm and `False` if not.",
+   "examples": [
+    {
+     "input": "prices = [100, 104, 103, 110], start = 0, stop = 2, limit = 4",
+     "output": "True",
+     "note": "The highest is 104 and the lowest is 100."
+    }
+   ],
+   "constraints": [
+    "`start` is never after `stop`, and both are inside the list"
+   ],
+   "starter": "def is_calm(prices: list[int], start: int, stop: int, limit: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_calm"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "just calm enough",
+     "args": [
+      [
+       100,
+       104,
+       103,
+       110
+      ],
+      0,
+      2,
+      4
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "the last price counts",
+     "args": [
+      [
+       100,
+       104,
+       103,
+       110
+      ],
+      0,
+      3,
+      4
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       50,
+       90
+      ],
+      1,
+      1,
+      0
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a fall is a move too",
+     "args": [
+      [
+       90,
+       50
+      ],
+      0,
+      1,
+      39
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "ignores prices outside",
+     "args": [
+      [
+       1,
+       70,
+       71,
+       999
+      ],
+      1,
+      2,
+      1
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which prices are in the stretch? Which is the highest and which is the lowest?",
+    "Trace `[50, 90]` from index 1 to index 1. How many prices are you looking at?",
+    "Is the price at `stop` part of the stretch? Is it part of what your code looks at?"
+   ],
+   "followups": [
+    "If you add one more price to a stretch that is not calm, can it become calm?"
+   ],
+   "related": []
+  },
+  {
+   "id": "time-to-fill",
+   "type": "code",
+   "title": "How long to fill the order?",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **share** is a small piece of a company that you can buy or sell. The **volume** of a minute is how many shares changed hands in it.\n\nYou want to buy `needed` shares. From minute `start` onwards you buy everything that trades, one minute at a time.\n\nWrite `time_to_fill(volumes, start, needed)`. Return how many minutes it takes until you have at least `needed` shares. If the session ends first, return 0.",
+   "examples": [
+    {
+     "input": "volumes = [5, 2, 4, 9], start = 1, needed = 6",
+     "output": "2",
+     "note": "2 + 4 = 6 shares, in two minutes."
+    }
+   ],
+   "constraints": [
+    "`needed` is at least 1",
+    "`volumes` holds whole numbers, 0 or more",
+    "`start` is inside the list"
+   ],
+   "starter": "def time_to_fill(volumes: list[int], start: int, needed: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "time_to_fill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "exactly enough",
+     "args": [
+      [
+       5,
+       2,
+       4,
+       9
+      ],
+      1,
+      6
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "never enough",
+     "args": [
+      [
+       5,
+       2,
+       4
+      ],
+      1,
+      7
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one minute does it",
+     "args": [
+      [
+       5,
+       2,
+       4
+      ],
+      0,
+      5
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a quiet minute still takes a minute",
+     "args": [
+      [
+       3,
+       0,
+       0,
+       3
+      ],
+      0,
+      4
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "from the last minute",
+     "args": [
+      [
+       9,
+       9,
+       1
+      ],
+      2,
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "From minute 1 in the example, how many shares do you have after one minute? After two?",
+    "Trace `[3, 0, 0, 3]` from minute 0 with 4 needed. How many minutes pass?",
+    "What two things do you need to know at any moment to decide whether to stop, and what to return?"
+   ],
+   "followups": [
+    "If you ran this for every possible start, which additions would you be repeating?"
+   ],
+   "related": []
+  },
+  {
+   "id": "busiest-burst",
+   "type": "code",
+   "title": "The busiest burst",
+   "minutes": 15,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **trade** is one sale of shares from a seller to a buyer. Trades often come in bursts. The desk wants to know how bad the worst one was.\n\nYou have the time of each trade in seconds, earliest first. Two trades belong to the same burst if they are **less than** `span` seconds apart. Write `busiest_burst(times, span)`. Return the most trades that fit in one burst, meaning the first and last of them are less than `span` seconds apart.",
+   "examples": [
+    {
+     "input": "times = [1, 2, 3, 8, 9], span = 3",
+     "output": "3",
+     "note": "1, 2 and 3 fit, because 3 - 1 = 2."
+    }
+   ],
+   "constraints": [
+    "`times` is in order, and several trades can share a time",
+    "`times` may be empty",
+    "`span` is at least 1"
+   ],
+   "starter": "def busiest_burst(times: list[int], span: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "busiest_burst"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       8,
+       9
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "exactly span apart does not count",
+     "args": [
+      [
+       0,
+       5,
+       10
+      ],
+      5
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all at once",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ],
+      1
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "the burst is at the end",
+     "args": [
+      [
+       0,
+       10,
+       20,
+       21,
+       22,
+       23
+      ],
+      5
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "everything fits",
+     "args": [
+      [
+       1,
+       3,
+       5
+      ],
+      100
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, could the trade at 8 join a burst that began at 1? How do you know?",
+    "Trace `[0, 5, 10]` with a span of 5. Which pairs can be together?",
+    "When a new trade arrives, some old ones may be too old to share a burst with it. Can one of those ever matter again for a later trade?"
+   ],
+   "followups": [
+    "What would change if the times arrived out of order?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "100,000 trades, half of them in one burst",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000)), 50000]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "counting-inside",
+   "type": "lesson",
+   "title": "Counting what is inside",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Some rules are about **which** items are in the window, not their total. For those you need counts.\n\nA radio station has a playlist by artist. What is the longest run with at most two different artists?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Playlist by artist, at most two different",
+      "values": [
+       "Abe",
+       "Bea",
+       "Abe",
+       "Cal",
+       "Cal"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "One artist.",
+        "vars": {
+         "counts": {
+          "Abe": 1
+         },
+         "best": 1
+        },
+        "pointers": {
+         "left": 0,
+         "right": 0
+        },
+        "enter": [
+         0
+        ]
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Two artists. Still fine.",
+        "vars": {
+         "counts": {
+          "Abe": 1,
+          "Bea": 1
+         },
+         "best": 2
+        },
+        "pointers": {
+         "left": 0,
+         "right": 1
+        },
+        "enter": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Abe again, so there are still two artists.",
+        "vars": {
+         "counts": {
+          "Abe": 2,
+          "Bea": 1
+         },
+         "best": 3
+        },
+        "pointers": {
+         "left": 0,
+         "right": 2
+        },
+        "enter": [
+         2
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "Cal makes three. The rule is broken.",
+        "vars": {
+         "counts": {
+          "Abe": 2,
+          "Bea": 1,
+          "Cal": 1
+         },
+         "best": 3
+        },
+        "pointers": {
+         "left": 0,
+         "right": 3
+        },
+        "enter": [
+         3
+        ]
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "Drop the first Abe. There is another Abe inside, so it is still three artists.",
+        "vars": {
+         "counts": {
+          "Abe": 1,
+          "Bea": 1,
+          "Cal": 1
+         },
+         "best": 3
+        },
+        "pointers": {
+         "left": 1,
+         "right": 3
+        },
+        "leave": [
+         0
+        ]
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Drop Bea. That was the only Bea, so now there are two artists.",
+        "vars": {
+         "counts": {
+          "Abe": 1,
+          "Cal": 1
+         },
+         "best": 3
+        },
+        "pointers": {
+         "left": 2,
+         "right": 3
+        },
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "Cal again. Three songs, which equals the best.",
+        "vars": {
+         "counts": {
+          "Abe": 1,
+          "Cal": 2
+         },
+         "best": 3
+        },
+        "pointers": {
+         "left": 2,
+         "right": 4
+        },
+        "enter": [
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "One new song took two steps to put right. Shrinking may need to happen more than once before the rule holds.\n\n### Zero is not the same as gone\n\nA dictionary keeps a key even when its count reaches 0:\n\n```python\nstock = {\"apples\": 1, \"pears\": 4}\nstock[\"apples\"] -= 1\nstock          # {'apples': 0, 'pears': 4}\nlen(stock)     # 2\ndel stock[\"apples\"]\nlen(stock)     # 1\n```\n\nIf your rule uses the number of different items, decide what happens when a count reaches 0.\n\n### Longest or shortest?\n\n- For the **longest** run, record your answer when the rule holds, after any shrinking.\n- For the **shortest** run that has enough of something, the good moment is while it still has enough, just before you shrink it too far."
+    }
+   ]
+  },
+  {
+   "id": "quiz-counting",
+   "type": "quiz",
+   "title": "Quick check: counts",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "seen = {'x': 1, 'y': 1}\nseen['x'] -= 1\nprint(len(seen))",
+     "options": [
+      "`1`",
+      "`2`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "The key `'x'` is still there with a count of 0."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "from collections import Counter\nprint(Counter('aab')['z'])",
+     "options": [
+      "`0`",
+      "An error",
+      "`None`"
+     ],
+     "answer": 0,
+     "explain": "A `Counter` gives 0 for something it has never seen. A normal dictionary would raise a `KeyError`."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the **shortest** run that has at least 100 shares. Your window has 120. What should you try next?",
+     "code": null,
+     "options": [
+      "Stretch it to the right",
+      "Take something off the left and see if it still has enough",
+      "Stop, because the rule holds"
+     ],
+     "answer": 1,
+     "explain": "It already has enough, so stretching can only make it longer. A shorter one might still do."
+    }
+   ]
+  },
+  {
+   "id": "shortest-fill",
+   "type": "code",
+   "title": "Shortest time to fill an order",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You need `needed` shares, and `volumes` tells you how many changed hands each minute. Suppose you can pick any stretch of neighbouring minutes to buy in. During that stretch you get all the volume.\n\nWrite `shortest_fill(volumes, needed)`. Return the smallest number of minutes that gives you at least `needed` shares. If the whole session isn't enough, return 0.",
+   "examples": [
+    {
+     "input": "volumes = [2, 3, 1, 2, 4, 3], needed = 7",
+     "output": "2",
+     "note": "The last two minutes give 4 + 3 = 7."
+    }
+   ],
+   "constraints": [
+    "`needed` is at least 1",
+    "Volumes are whole numbers, 0 or more",
+    "`volumes` may be empty"
+   ],
+   "starter": "def shortest_fill(volumes: list[int], needed: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortest_fill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       2,
+       3,
+       1,
+       2,
+       4,
+       3
+      ],
+      7
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "not enough all day",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      4
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one big minute",
+     "args": [
+      [
+       1,
+       1,
+       9,
+       1
+      ],
+      8
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "needs every minute",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "no minutes",
+     "args": [
+      [],
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "quiet minutes in the middle",
+     "args": [
+      [
+       5,
+       0,
+       0,
+       5,
+       1
+      ],
+      10
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "best is at the start",
+     "args": [
+      [
+       6,
+       6,
+       1,
+       1,
+       1
+      ],
+      12
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, the first four minutes give 8 shares, which is enough. Is there a shorter stretch inside those four?",
+    "Trace `[6, 6, 1, 1, 1]` with 12 needed. When do you first have enough, and what is the best answer at that point?",
+    "Once you have enough shares, what could you do to improve the answer? How many times in a row might that work?"
+   ],
+   "followups": [
+    "Why does this need volumes to be 0 or more?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 209: Minimum Size Subarray Sum",
+     "url": "https://leetcode.com/problems/minimum-size-subarray-sum/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 minutes, half of them needed",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 100000, 50000]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "longest-no-repeat",
+   "type": "code",
+   "title": "Longest run without a repeat",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **tape** is the running list of trades, in the order they happened. Each stock has a short code called a **ticker**, such as AXQ. This tape shows the ticker for each trade. The desk wants the longest run of neighbouring trades where no stock appears twice.\n\nWrite `longest_no_repeat(tickers)`. Return the length of that run.",
+   "examples": [
+    {
+     "input": "tickers = [\"AXQ\", \"BRZ\", \"AXQ\", \"CVN\", \"BRZ\"]",
+     "output": "3",
+     "note": "AXQ, CVN, BRZ at the end. BRZ, AXQ, CVN works too."
+    }
+   ],
+   "constraints": [
+    "`tickers` may be empty"
+   ],
+   "starter": "def longest_no_repeat(tickers: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_no_repeat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       "AXQ",
+       "BRZ",
+       "AXQ",
+       "CVN",
+       "BRZ"
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       "AXQ",
+       "AXQ",
+       "AXQ",
+       "AXQ"
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "all different",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "repeat side by side",
+     "args": [
+      [
+       "A",
+       "B",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "an old repeat",
+     "args": [
+      [
+       "A",
+       "B",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "long run after a repeat",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "C",
+       "D",
+       "E"
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what goes wrong when you reach the second AXQ? Where could a run that includes it start?",
+    "Trace `[\"A\", \"B\", \"B\", \"A\"]`. When you reach the last A, is the first A still in your run?",
+    "What do you need to know about the stocks in the current run to tell straight away whether the next one is a repeat?"
+   ],
+   "followups": [
+    "How would you change it to allow each stock at most twice?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 3: Longest Substring Without Repeating Characters",
+     "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+    },
+    {
+     "title": "Video: Longest Substring Without Repeating Characters, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=wiGpQwVHdE0"
+    }
+   ],
+   "speed": {
+    "title": "20,000 different stocks",
+    "time_limit_s": 1,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[str(i) for i in range(20000)]]",
+      "expected_py": "20000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "cover-every-stock",
+   "type": "code",
+   "title": "Smallest run that covers every stock",
+   "minutes": 40,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "You own shares in a few different stocks. You want the shortest piece of the tape (the running list of trades) that shows a trade in every one of them.\n\nWrite `shortest_cover(tickers, wanted)`. Return the length of the shortest run of neighbouring trades that includes every stock in `wanted` at least once. Return 0 if no run does.",
+   "examples": [
+    {
+     "input": "tickers = [\"A\", \"B\", \"D\", \"A\", \"C\", \"B\"], wanted = [\"A\", \"B\", \"C\"]",
+     "output": "3",
+     "note": "The last three trades are A, C and B."
+    }
+   ],
+   "constraints": [
+    "`wanted` has at least one stock and no repeats",
+    "`tickers` may hold stocks you do not want"
+   ],
+   "starter": "def shortest_cover(tickers: list[str], wanted: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortest_cover"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       "A",
+       "B",
+       "D",
+       "A",
+       "C",
+       "B"
+      ],
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "one is missing",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "C"
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "only one wanted",
+     "args": [
+      [
+       "B",
+       "A",
+       "A"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "unwanted stocks in between",
+     "args": [
+      [
+       "A",
+       "D",
+       "D",
+       "B"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "repeats at the start",
+     "args": [
+      [
+       "A",
+       "A",
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      [
+       "A"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "best is in the middle",
+     "args": [
+      [
+       "A",
+       "D",
+       "B",
+       "A",
+       "D",
+       "D",
+       "B"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how many of the first five trades do you need before you've seen A, B and C?",
+    "Trace `[\"A\", \"A\", \"A\", \"B\"]` with A and B wanted. When the B arrives, which trades can you do without?",
+    "How can you tell that every wanted stock is present without checking them all again after each step?"
+   ],
+   "followups": [
+    "How would you change it if you needed two trades in A and one in B?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 76: Minimum Window Substring",
+     "url": "https://leetcode.com/problems/minimum-window-substring/"
+    }
+   ]
+  },
+  {
+   "id": "longest-calm",
+   "type": "code",
+   "title": "Longest calm stretch",
+   "minutes": 45,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Find the longest quiet period. A stretch is **calm** if its highest and lowest prices are no more than `limit` cents apart.\n\nWrite `longest_calm(prices, limit)`. Return the number of prices in the longest calm stretch.\n\nThe correctness tests are small. The speed trial is the hard part.",
+   "examples": [
+    {
+     "input": "prices = [100, 102, 101, 107, 108], limit = 2",
+     "output": "3",
+     "note": "100, 102 and 101."
+    }
+   ],
+   "constraints": [
+    "`limit` is 0 or more",
+    "`prices` may be empty"
+   ],
+   "starter": "def longest_calm(prices: list[int], limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_calm"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       100,
+       102,
+       101,
+       107,
+       108
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no movement allowed",
+     "args": [
+      [
+       5,
+       5,
+       6,
+       6,
+       6
+      ],
+      0
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       9
+      ],
+      0
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all calm",
+     "args": [
+      [
+       1,
+       3,
+       2
+      ],
+      10
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a slow climb",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "one spike splits it",
+     "args": [
+      [
+       5,
+       5,
+       50,
+       5,
+       5,
+       5
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "drop the old high",
+     "args": [
+      [
+       9,
+       6,
+       5,
+       4,
+       3
+      ],
+      3
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why can't 107 join the first three prices? Could it be in a calm stretch with 101?",
+    "Trace `[9, 6, 5, 4, 3]` with a limit of 3. Which price has to go first, and what is the highest price once it has gone?",
+    "When the highest price leaves your stretch, how do you find the new highest? What could you have remembered about the prices that came after it?"
+   ],
+   "followups": [
+    "You met a rolling high before. What is different when the window can change size?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1438: Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit",
+     "url": "https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/"
+    }
+   ],
+   "speed": {
+    "title": "50,000 prices that fall by a cent each time",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(50000, 0, -1)), 25000]",
+      "expected_py": "25001",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "where-calm-ends",
+   "type": "code",
+   "title": "Where does the calm end?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A stretch of prices is **calm** if its highest and lowest prices are no more than `limit` cents apart.\n\nWrite `calm_until(prices, start, limit)`. Begin at index `start` and go to the right. Return the index of the last price for which the whole stretch from `start` is still calm.",
+   "examples": [
+    {
+     "input": "prices = [100, 103, 99, 101, 104], start = 0, limit = 4",
+     "output": "3",
+     "note": "With the 104, the highest and the lowest would be 5 apart."
+    }
+   ],
+   "constraints": [
+    "`start` is inside the list, and `limit` is 0 or more"
+   ],
+   "starter": "def calm_until(prices: list[int], start: int, limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calm_until"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "until the 101",
+     "args": [
+      [
+       100,
+       103,
+       99,
+       101,
+       104
+      ],
+      0,
+      4
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "ends at once",
+     "args": [
+      [
+       5,
+       9
+      ],
+      0,
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "calm to the end",
+     "args": [
+      [
+       5,
+       6,
+       5,
+       6
+      ],
+      1,
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "start at the last one",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      2,
+      0
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "a slow climb",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      0,
+      2
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "no movement allowed",
+     "args": [
+      [
+       7,
+       7,
+       8,
+       7
+      ],
+      0,
+      0
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what are the highest and the lowest price when you get to the 101?",
+    "Go through [1, 2, 3, 4, 5] with a limit of 2. Is it enough to compare each price with the one before?",
+    "Which two numbers describe everything you've seen so far?"
+   ],
+   "followups": [
+    "What if you had to answer this for every start?"
+   ],
+   "related": [],
+   "of": "is-calm",
+   "stage": "interview"
+  },
+  {
+   "id": "how-far-back",
+   "type": "code",
+   "title": "How far back do you have to go?",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The **volume** of a minute is how many shares changed hands in it. Somebody asks: \"How long did the last 1,000 shares take?\"\n\nWrite `minutes_back(volumes, shares)`. Go backwards from the end of the list. Return how many minutes you need until their volumes add up to at least `shares`. If the whole list isn't enough, return `None`.",
+   "examples": [
+    {
+     "input": "volumes = [9, 4, 0, 3, 2], shares = 6",
+     "output": "4",
+     "note": "2 + 3 + 0 + 4"
+    }
+   ],
+   "constraints": [
+    "`shares` is at least 1",
+    "`volumes` may be empty"
+   ],
+   "starter": "def minutes_back(volumes: list[int], shares: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "minutes_back"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four minutes",
+     "args": [
+      [
+       9,
+       4,
+       0,
+       3,
+       2
+      ],
+      6
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "not enough",
+     "args": [
+      [
+       1,
+       2
+      ],
+      4
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the last minute is enough",
+     "args": [
+      [
+       1,
+       2,
+       8
+      ],
+      8
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all of it",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      6
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "no minutes",
+     "args": [
+      [],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which minute do you look at first?",
+    "Go through the example from the back, and write down the total after every minute.",
+    "When do you stop? And what does it mean if you get to the front without stopping?"
+   ],
+   "followups": [
+    "How would you keep the answer up to date while new minutes arrive?"
+   ],
+   "related": [],
+   "of": "time-to-fill",
+   "stage": "interview"
+  },
+  {
+   "id": "pairs-close-together",
+   "type": "code",
+   "title": "Trades that come close together",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two trades that come shortly after each other often belong together.\n\n`times` holds the time of each trade in seconds, earliest first. Write `close_pairs(times, span)`. Return the number of **pairs** of trades that are less than `span` seconds apart.",
+   "examples": [
+    {
+     "input": "times = [1, 2, 3, 8, 9], span = 3",
+     "output": "4",
+     "note": "1 and 2, 1 and 3, 2 and 3, 8 and 9"
+    }
+   ],
+   "constraints": [
+    "`times` is in order, and several trades can share a time",
+    "`times` may be empty, and `span` is at least 1"
+   ],
+   "starter": "def close_pairs(times: list[int], span: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "close_pairs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two groups",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       8,
+       9
+      ],
+      3
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "too far apart",
+     "args": [
+      [
+       1,
+       5,
+       9
+      ],
+      4
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all at the same time",
+     "args": [
+      [
+       7,
+       7,
+       7,
+       7
+      ],
+      1
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "just inside",
+     "args": [
+      [
+       1,
+       5
+      ],
+      5
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a chain",
+     "args": [
+      [
+       1,
+       3,
+       5,
+       7
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When the trade at second 3 arrives, with which earlier trades does it make a pair?",
+    "For each trade in the example, write down how many earlier ones are close enough. What do these numbers add up to?",
+    "From one trade to the next, how does the earliest one that's still close enough move?"
+   ],
+   "followups": [
+    "Why does the first loop never have to go back?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200,000 trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(200000)),50001]",
+      "expected_py": "50000*200000-50000*50001//2",
+      "sample": false
+     }
+    ]
+   },
+   "of": "busiest-burst",
+   "stage": "interview"
+  },
+  {
+   "id": "quiet-stretches",
+   "type": "code",
+   "title": "How many quiet stretches?",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every minute has a volume of at least 1. A stretch of neighbouring minutes is **quiet** if its total volume is below `limit`.\n\nWrite `quiet_stretches(volumes, limit)`. Return how many quiet stretches there are. A single minute is a stretch too, and stretches may overlap.",
+   "examples": [
+    {
+     "input": "volumes = [2, 1, 3], limit = 5",
+     "output": "5",
+     "note": "2, 1, 3, 2 + 1 and 1 + 3"
+    }
+   ],
+   "constraints": [
+    "Every volume is at least 1, and so is `limit`",
+    "`volumes` may be empty"
+   ],
+   "starter": "def quiet_stretches(volumes: list[int], limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "quiet_stretches"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five",
+     "args": [
+      [
+       2,
+       1,
+       3
+      ],
+      5
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "all too loud",
+     "args": [
+      [
+       5,
+       6
+      ],
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no minutes",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      10
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "a loud one in the middle",
+     "args": [
+      [
+       1,
+       9,
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "exactly the limit is too much",
+     "args": [
+      [
+       2,
+       2
+      ],
+      4
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which quiet stretches **end** at the 3 in the example?",
+    "For every minute, write down how many quiet stretches end there.",
+    "If the longest quiet stretch that ends here has 4 minutes, how many quiet stretches end here in total?"
+   ],
+   "followups": [
+    "What goes wrong if volumes can be below 0?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 713: Subarray Product Less Than K (the same idea)",
+     "url": "https://leetcode.com/problems/subarray-product-less-than-k/"
+    }
+   ],
+   "speed": {
+    "title": "200,000 minutes",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1]*200000,50001]",
+      "expected_py": "50000*200000-50000*49999//2",
+      "sample": false
+     }
+    ]
+   },
+   "of": "shortest-fill",
+   "stage": "interview"
+  },
+  {
+   "id": "only-a-few-stocks",
+   "type": "code",
+   "title": "Only a few different stocks",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `longest_run(tickers, most)`. Return the length of the longest run of neighbouring trades with **at most `most` different** stocks in it.",
+   "examples": [
+    {
+     "input": "tickers = ['A', 'B', 'A', 'C', 'C', 'A', 'B'], most = 2",
+     "output": "4",
+     "note": "A, C, C, A"
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1",
+    "`tickers` may be empty"
+   ],
+   "starter": "def longest_run(tickers: list[str], most: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "C",
+       "C",
+       "A",
+       "B"
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "enough for all",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ],
+      5
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "C",
+       "C",
+       "D",
+       "C"
+      ],
+      2
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "all different",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      2
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why can't the run A, B, A go on with the C?",
+    "Go through the example. When a third stock comes in, which trades have to leave at the front, and until when?",
+    "It isn't enough to know **which** stocks are in the run. What do you also have to know about each one, to notice that it's gone?"
+   ],
+   "followups": [
+    "How would you count the runs with **exactly** `most` stocks?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 904: Fruit Into Baskets",
+     "url": "https://leetcode.com/problems/fruit-into-baskets/"
+    },
+    {
+     "title": "Video: Fruit into Baskets, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=yYtaV0G3mWQ"
+    }
+   ],
+   "speed": {
+    "title": "100,000 trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[['A','B']*50000,2]",
+      "expected_py": "100000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "longest-no-repeat",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-mix",
+   "type": "code",
+   "title": "The same mix in any order",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody always sends the same set of orders, but shuffles them each time. You want to find them on the tape.\n\nWrite `find_mix(tape, mix)`. Return the first index at which a run of neighbouring trades begins that holds **exactly** the tickers in `mix`, in any order. If there's none, return `None`. A ticker can be in `mix` several times. Then it must be in the run just as often.",
+   "examples": [
+    {
+     "input": "tape = ['B', 'A', 'C', 'A', 'B'], mix = ['A', 'A', 'C']",
+     "output": "1",
+     "note": "A, C, A"
+    }
+   ],
+   "constraints": [
+    "`mix` has at least one ticker",
+    "`tape` may be empty, or shorter than `mix`"
+   ],
+   "starter": "def find_mix(tape: list[str], mix: list[str]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_mix"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "twice an A",
+     "args": [
+      [
+       "B",
+       "A",
+       "C",
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "A",
+       "C"
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "nowhere",
+     "args": [
+      [
+       "A",
+       "B",
+       "A"
+      ],
+      [
+       "A",
+       "A"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the tape is too short",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "at the start",
+     "args": [
+      [
+       "B",
+       "A",
+       "A"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "at the very end",
+     "args": [
+      [
+       "C",
+       "C",
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "an extra one in between",
+     "args": [
+      [
+       "A",
+       "X",
+       "B"
+      ],
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the numbers have to fit",
+     "args": [
+      [
+       "A",
+       "A",
+       "B",
+       "B"
+      ],
+      [
+       "A",
+       "B",
+       "B"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long is the run you're looking for? Can it be longer or shorter?",
+    "Go along the tape in the example, always with three trades. Write down how often each ticker is in there.",
+    "When you move on by one trade, only two tickers change. Which ones? Do you have to count the others again?"
+   ],
+   "followups": [
+    "How would you return all the places?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 567: Permutation in String",
+     "url": "https://leetcode.com/problems/permutation-in-string/"
+    },
+    {
+     "title": "Video: Permutation in String, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=UbyhOgBN834"
+    }
+   ],
+   "speed": {
+    "title": "100,000 trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[['A']*100000+['B'],['A']*20000+['B']]",
+      "expected_py": "80000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "cover-every-stock",
+   "stage": "interview"
+  },
+  {
+   "id": "with-a-few-corrections",
+   "type": "code",
+   "title": "With a few corrections",
+   "minutes": 36,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A sensor should show the same letter all the time, but some readings are wrong. You may correct **at most `fixes`** of them.\n\nWrite `longest_same(readings, fixes)`. `readings` is a text of capital letters. Return the length of the longest run in which all the letters are the same after your corrections.",
+   "examples": [
+    {
+     "input": "readings = 'AABABBA', fixes = 1",
+     "output": "4",
+     "note": "AABA becomes AAAA."
+    }
+   ],
+   "constraints": [
+    "`fixes` is 0 or more",
+    "`readings` may be empty"
+   ],
+   "starter": "def longest_same(readings: str, fixes: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_same"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one correction",
+     "args": [
+      "AABABBA",
+      1
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "no corrections",
+     "args": [
+      "ABBBC",
+      0
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "enough for everything",
+     "args": [
+      "ABCD",
+      9
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "all different",
+     "args": [
+      "ABCDE",
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "another letter wins later",
+     "args": [
+      "AABBBCB",
+      1
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the run AABA, which letter would you keep, and how many corrections does that need?",
+    "For a few runs in the example, write down their length and how often the most common letter is in them.",
+    "How do you see from those two numbers whether a run can be corrected?"
+   ],
+   "followups": [
+    "Does the number of the most common letter ever have to get smaller?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 424: Longest Repeating Character Replacement",
+     "url": "https://leetcode.com/problems/longest-repeating-character-replacement/"
+    },
+    {
+     "title": "Video: Longest Repeating Character Replacement, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=gqXU1UyA8pk"
+    }
+   ],
+   "speed": {
+    "title": "100,000 readings",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "['AB'*50000,20000]",
+      "expected_py": "40001",
+      "sample": false
+     }
+    ]
+   },
+   "of": "longest-calm",
+   "stage": "interview"
+  },
+  {
+   "id": "exactly-so-many-stocks",
+   "type": "code",
+   "title": "Exactly so many stocks",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The tape shows which stock was traded, one after the other. Return how many runs of neighbouring trades hold **exactly** `count` different stocks. Runs may overlap, and a single trade is a run too.",
+   "examples": [
+    {
+     "input": "tape = ['A', 'B', 'A', 'C'], count = 2",
+     "output": "4",
+     "note": "A B, B A, A C, and A B A."
+    },
+    {
+     "input": "tape = ['A', 'A'], count = 1",
+     "output": "3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1"
+   ],
+   "starter": "def exact_runs(tape: list[str], count: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exact_runs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "C"
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args": [
+      [
+       "A",
+       "A"
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "too many",
+     "args": [
+      [
+       "A"
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      [],
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      [
+       "a",
+       "b",
+       "a",
+       "c",
+       "a",
+       "d"
+      ],
+      3
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which runs of the example hold exactly two stocks?",
+    "If a run holds exactly two, can a longer one from the same start also hold exactly two?",
+    "Counting runs with **at most** so many is much easier. Does that help you?"
+   ],
+   "followups": [
+    "Where else can you turn \"exactly\" into two easier questions?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 992: Subarrays with K Different Integers",
+     "url": "https://leetcode.com/problems/subarrays-with-k-different-integers/"
+    }
+   ],
+   "speed": {
+    "title": "A long tape",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[str(i * i % 7 % 5) for i in range(20_000)], 4]",
+      "expected": 199924293,
+      "sample": false
+     }
+    ]
+   },
+   "of": "longest-no-repeat",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "only-a-few-stocks",
+  "the-same-mix"
+ ]
+}

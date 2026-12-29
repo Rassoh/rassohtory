@@ -1,0 +1,2075 @@
+{
+ "id": "version-control",
+ "title": "How Git works",
+ "goal": "Snapshots, branches and merges, built in small pieces.",
+ "proof": [
+  "it-only-has-a-new-name",
+  "ahead-and-behind",
+  "apply-the-patch"
+ ],
+ "steps": [
+  {
+   "id": "watch-git",
+   "type": "resources",
+   "title": "Watch: what Git really does",
+   "minutes": 13,
+   "items": [
+    {
+     "kind": "video",
+     "title": "How Git Works: Explained in 4 Minutes",
+     "by": "ByteByteGo",
+     "url": "https://www.youtube.com/watch?v=e9lnsKot_SQ",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "The four places where a change can be."
+    },
+    {
+     "kind": "video",
+     "title": "Inside the Hidden Git Folder",
+     "by": "Computerphile",
+     "url": "https://www.youtube.com/watch?v=bSA91XTzeuA",
+     "section": null,
+     "minutes": 9,
+     "optional": false,
+     "why": "A look into the .git folder. You'll recognise it in the problems."
+    },
+    {
+     "kind": "article",
+     "title": "Git Internals",
+     "by": "Pro Git book",
+     "url": "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "The best book about Git, free to read."
+    }
+   ]
+  },
+  {
+   "id": "a-chain-of-photos",
+   "type": "lesson",
+   "title": "A chain of photos",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "You write a program, and yesterday it still worked. What did you change? If you've copied the folder every evening, with names like `game_final_2_really_final`, you could compare. **Git** does this for you, only properly.\n\n### A commit is a photo\n\nA **commit** is a photo of the whole project, with a note on it: who, when, why. And it has an arrow to the photo **before** it, its **parent**. So all the commits form a chain, back to the very first one.\n\n### A branch is a sticky note\n\nPeople imagine a branch as a second copy of everything. It's much less: a **branch** is only a note with a name, stuck to one commit. If you add a commit, the note moves on to it. That's why making a branch takes no time at all.\n\n### The name is the content\n\nEach photo gets a name such as `9fceb02d...`. It isn't random. It's a **fingerprint** of everything that's in it, worked out by a hash function. If a single letter were different, the name would be too. So nobody can secretly change the past.\n\n### What you need every day\n\n| Command | What it does |\n|---|---|\n| `git status` | shows what has changed |\n| `git add file` | puts the file into the next photo |\n| `git commit -m \"why\"` | takes the photo |\n| `git switch -c name` | makes a new branch, and goes there |\n| `git merge name` | brings another branch in |\n| `git pull`, `git push` | exchanges commits with the server |\n\nInterviews rarely ask for the commands. But they like to ask what a merge does, and how you'd find the commit that broke something."
+    }
+   ]
+  },
+  {
+   "id": "three-versions",
+   "type": "lesson",
+   "title": "Two cooks, one recipe",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Two cooks take the same recipe home, and each improves it. The next day, they want **one** recipe again. One says 3 eggs, the other says 2. Who's right?\n\nWith only two versions, you can't tell. You need the **original**. If it said 2 eggs, the first cook has changed it on purpose, and the other simply left it alone. So 3 it is."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Four lines: the original, yours, theirs",
+      "values": [
+       "flour",
+       "eggs",
+       "sugar",
+       "salt"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Flour: nobody has changed it. It stays.",
+        "vars": {
+         "result": "as it was"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Eggs: only you have changed them. Yours wins.",
+        "vars": {
+         "result": "yours"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Sugar: only they have changed it. Theirs wins.",
+        "vars": {
+         "result": "theirs"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Salt: both have changed it, and differently. That's a conflict, and a person has to decide.",
+        "vars": {
+         "result": "conflict"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "That's called a **three-way merge**. The original is the commit at which the two branches parted, their latest **common ancestor**.\n\n### Find the broken commit\n\nThere are 1,000 commits since the last version that worked. You could try them all. Or you try the one in the middle: does it still work there? Then the mistake came later. With ten tries, you've found it. Git can do this for you, and it's called `git bisect`. You know the idea from the topic about binary search.\n\n### Good habits\n\n- Make small commits, each with one purpose\n- Write into the note **why** you did it. What you did can be seen anyway\n- Never put passwords or keys into a commit. They stay in the history for ever"
+    }
+   ]
+  },
+  {
+   "id": "quiz-git",
+   "type": "quiz",
+   "title": "Quick check: photos and notes",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What is a branch?",
+     "code": null,
+     "options": [
+      "A copy of all the files",
+      "A name that points at one commit"
+     ],
+     "answer": 1,
+     "explain": "That's why it costs nothing to make one."
+    },
+    {
+     "id": "q2",
+     "prompt": "You change one letter in an old commit. What happens to the names of the commits after it?",
+     "code": null,
+     "options": [
+      "They all change",
+      "They stay the same"
+     ],
+     "answer": 0,
+     "explain": "Each commit contains the name of its parent. So the change runs through the whole chain."
+    },
+    {
+     "id": "q3",
+     "prompt": "Only they have changed a line, and you haven't. What does the merge do?",
+     "code": null,
+     "options": [
+      "It takes theirs",
+      "It reports a conflict"
+     ],
+     "answer": 0,
+     "explain": "There's a conflict only if both have changed it differently."
+    },
+    {
+     "id": "q4",
+     "prompt": "There are 500 commits, and one of them broke the program. How many do you have to try at most?",
+     "code": null,
+     "options": [
+      "About 9",
+      "About 250",
+      "499"
+     ],
+     "answer": 0,
+     "explain": "Each try halves what's left."
+    },
+    {
+     "id": "q5",
+     "prompt": "You've committed a password, and deleted it in the next commit. Is it safe again?",
+     "code": null,
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "answer": 1,
+     "explain": "It's still in the history. The password has to be changed."
+    }
+   ]
+  },
+  {
+   "id": "what-did-it-look-like",
+   "type": "code",
+   "title": "What did it look like?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each commit has a name, and holds two things: its `parent`, which is the name of the commit before it, or `None` for the very first one, and its `changes`. They say which file got which new text. `None` instead of a text means that the file was deleted.\n\nReturn all the files with their texts, as they were right after the commit called `name`.",
+   "examples": [
+    {
+     "input": "commits = {'c1': {'parent': None, 'changes': {'a.py': 'one', 'b.py': 'two'}}, 'c2': {'parent': 'c1', 'changes': {'a.py': 'ONE'}}}, name = 'c2'",
+     "output": "{'a.py': 'ONE', 'b.py': 'two'}",
+     "note": "The second commit only changes `a.py`. `b.py` is still there from the first one."
+    },
+    {
+     "input": "commits = {'c1': {'parent': None, 'changes': {'a.py': 'one', 'b.py': 'two'}}, 'c2': {'parent': 'c1', 'changes': {'a.py': 'ONE'}}, 'c3': {'parent': 'c2', 'changes': {'b.py': None, 'c.py': 'new'}}, 'x1': {'parent': 'c1', 'changes': {'b.py': 'TWO'}}}, name = 'c1'",
+     "output": "{'a.py': 'one', 'b.py': 'two'}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def files_at(commits: dict, name: str) -> dict[str, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "files_at"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second commit",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       }
+      },
+      "c2"
+     ],
+     "expected": {
+      "a.py": "ONE",
+      "b.py": "two"
+     },
+     "sample": true
+    },
+    {
+     "name": "the first commit",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "c1"
+     ],
+     "expected": {
+      "a.py": "one",
+      "b.py": "two"
+     },
+     "sample": true
+    },
+    {
+     "name": "a deleted file",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "c3"
+     ],
+     "expected": {
+      "a.py": "ONE",
+      "c.py": "new"
+     },
+     "sample": false
+    },
+    {
+     "name": "another branch",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "x1"
+     ],
+     "expected": {
+      "a.py": "one",
+      "b.py": "TWO"
+     },
+     "sample": false
+    },
+    {
+     "name": "deleted and made again",
+     "args": [
+      {
+       "1": {
+        "parent": null,
+        "changes": {
+         "f": "x"
+        }
+       },
+       "2": {
+        "parent": "1",
+        "changes": {
+         "f": null
+        }
+       },
+       "3": {
+        "parent": "2",
+        "changes": {
+         "f": "y"
+        }
+       }
+      },
+      "3"
+     ],
+     "expected": {
+      "f": "y"
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which commits play a part in the example, and in which order did they happen?",
+    "A file was changed several times. Which text counts?",
+    "You can only go from a commit to its parent. What does that mean for the order?"
+   ],
+   "followups": [
+    "How could you answer quickly for the 10,000th commit?"
+   ],
+   "related": []
+  },
+  {
+   "id": "what-has-changed",
+   "type": "code",
+   "title": "What has changed?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`before` and `after` hold the files of a project with their texts, at two moments.\n\nReturn a dictionary with three lists of file names, each in alphabetical order:\n\n- `added`: only there afterwards\n- `removed`: only there before\n- `changed`: there both times, but with another text",
+   "examples": [
+    {
+     "input": "before = {'a': '1', 'b': '2', 'c': '3'}, after = {'a': '1', 'b': '9', 'd': '4'}",
+     "output": "{'added': ['d'], 'removed': ['c'], 'changed': ['b']}",
+     "note": null
+    },
+    {
+     "input": "before = {'a': '1'}, after = {'a': '1'}",
+     "output": "{'added': [], 'removed': [], 'changed': []}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def status(before: dict[str, str], after: dict[str, str]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "status"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of each",
+     "args": [
+      {
+       "a": "1",
+       "b": "2",
+       "c": "3"
+      },
+      {
+       "a": "1",
+       "b": "9",
+       "d": "4"
+      }
+     ],
+     "expected": {
+      "added": [
+       "d"
+      ],
+      "removed": [
+       "c"
+      ],
+      "changed": [
+       "b"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing changed",
+     "args": [
+      {
+       "a": "1"
+      },
+      {
+       "a": "1"
+      }
+     ],
+     "expected": {
+      "added": [],
+      "removed": [],
+      "changed": []
+     },
+     "sample": true
+    },
+    {
+     "name": "everything is new",
+     "args": [
+      {},
+      {
+       "b": "1",
+       "a": "2"
+      }
+     ],
+     "expected": {
+      "added": [
+       "a",
+       "b"
+      ],
+      "removed": [],
+      "changed": []
+     },
+     "sample": false
+    },
+    {
+     "name": "everything is gone",
+     "args": [
+      {
+       "x": "1"
+      },
+      {}
+     ],
+     "expected": {
+      "added": [],
+      "removed": [
+       "x"
+      ],
+      "changed": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What has happened to each file of the example?",
+    "Which files do you have to look at to find the removed ones?",
+    "Which files need a look at their text?"
+   ],
+   "followups": [
+    "How does Git find out without reading all the texts each time?"
+   ],
+   "related": []
+  },
+  {
+   "id": "where-did-they-part",
+   "type": "code",
+   "title": "Where did they part?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`parents` says for each commit which ones came directly before it. Most have one parent, the very first one has none, and a merge has two.\n\nTwo branches end at the commits `first` and `second`. Return the latest commit that belongs to the history of both: the one from which you can't go forward to another commit that both have in common. A commit belongs to its own history. If they've nothing in common, return `None`.\n\nIn the tests, there's never more than one such commit.",
+   "examples": [
+    {
+     "input": "parents = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'x1': ['c2'], 'x2': ['x1'], 'm': ['c3', 'x1']}, first = 'c3', second = 'x2'",
+     "output": "'c2'",
+     "note": "Both go back to c2. c1 is common too, but it's older."
+    },
+    {
+     "input": "parents = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'x1': ['c2'], 'x2': ['x1'], 'm': ['c3', 'x1']}, first = 'c2', second = 'x2'",
+     "output": "'c2'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def common(parents: dict[str, list[str]], first: str, second: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "common"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two branches",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "c3",
+      "x2"
+     ],
+     "expected": "c2",
+     "sample": true
+    },
+    {
+     "name": "one hasn't moved",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "c2",
+      "x2"
+     ],
+     "expected": "c2",
+     "sample": true
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      {
+       "a": [],
+       "b": []
+      },
+      "a",
+      "b"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "after a merge",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "m",
+      "x2"
+     ],
+     "expected": "x1",
+     "sample": false
+    },
+    {
+     "name": "the same",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "m",
+      "m"
+     ],
+     "expected": "m",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which commits belong to the history of c3, and which to that of x2?",
+    "If several are in both, which one is the latest?",
+    "Can you simply count the steps back? What about merges?"
+   ],
+   "followups": [
+    "Two branches have merged each other in turns. Why can there be two answers then?"
+   ],
+   "related": []
+  },
+  {
+   "id": "bring-them-together",
+   "type": "code",
+   "title": "Bring them together",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You and a colleague have both started from the same files, `base`. You've made `ours` from them, and your colleague has made `theirs`. Each holds file names and texts. Now bring the two together, file by file:\n\n- If only one side has changed, added or deleted a file, take what this side did\n- If both did exactly the same, take that\n- If both did something different, it's a **conflict**\n\nReturn a dictionary with `files`, all the finished files without the conflicts, and `conflicts`, their names in alphabetical order.",
+   "examples": [
+    {
+     "input": "base = {'a': '1', 'b': '1', 'c': '1'}, ours = {'a': '2', 'b': '1', 'c': '2'}, theirs = {'a': '1', 'b': '3', 'c': '3'}",
+     "output": "{'files': {'a': '2', 'b': '3'}, 'conflicts': ['c']}",
+     "note": "You've changed a, and they've changed b. Both have changed c."
+    },
+    {
+     "input": "base = {}, ours = {}, theirs = {}",
+     "output": "{'files': {}, 'conflicts': []}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def merge(base: dict[str, str], ours: dict[str, str], theirs: dict[str, str]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one conflict",
+     "args": [
+      {
+       "a": "1",
+       "b": "1",
+       "c": "1"
+      },
+      {
+       "a": "2",
+       "b": "1",
+       "c": "2"
+      },
+      {
+       "a": "1",
+       "b": "3",
+       "c": "3"
+      }
+     ],
+     "expected": {
+      "files": {
+       "a": "2",
+       "b": "3"
+      },
+      "conflicts": [
+       "c"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      {},
+      {},
+      {}
+     ],
+     "expected": {
+      "files": {},
+      "conflicts": []
+     },
+     "sample": true
+    },
+    {
+     "name": "deleted by one",
+     "args": [
+      {
+       "a": "1",
+       "b": "1"
+      },
+      {
+       "b": "1"
+      },
+      {
+       "a": "1",
+       "b": "1"
+      }
+     ],
+     "expected": {
+      "files": {
+       "b": "1"
+      },
+      "conflicts": []
+     },
+     "sample": false
+    },
+    {
+     "name": "deleted and changed",
+     "args": [
+      {
+       "a": "1"
+      },
+      {},
+      {
+       "a": "2"
+      }
+     ],
+     "expected": {
+      "files": {},
+      "conflicts": [
+       "a"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "both the same",
+     "args": [
+      {
+       "a": "1"
+      },
+      {
+       "a": "2",
+       "n": "x"
+      },
+      {
+       "a": "2",
+       "n": "x"
+      }
+     ],
+     "expected": {
+      "files": {
+       "a": "2",
+       "n": "x"
+      },
+      "conflicts": []
+     },
+     "sample": false
+    },
+    {
+     "name": "both added something else",
+     "args": [
+      {},
+      {
+       "n": "x"
+      },
+      {
+       "n": "y"
+      }
+     ],
+     "expected": {
+      "files": {},
+      "conflicts": [
+       "n"
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who has changed a, b and c in the example?",
+    "Why isn't it enough to compare ours with theirs?",
+    "How do you treat a file that doesn't exist in one of the versions?"
+   ],
+   "followups": [
+    "A merge without any conflict can still break the program. How?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-smallest-difference",
+   "type": "code",
+   "title": "The smallest difference",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Git shows a change as a list of removed and added lines. A changed line counts as one removed and one added. There are many ways to get from one file to the other, and it shows the shortest.\n\nReturn `[removed, added]` for the shortest way: how many lines have to be removed from `old`, and how many added, to get `new`? The lines that stay keep their order.",
+   "examples": [
+    {
+     "input": "old = ['a', 'b', 'c'], new = ['a', 'x', 'c', 'd']",
+     "output": "[1, 2]",
+     "note": "b goes, x and d come."
+    },
+    {
+     "input": "old = ['a'], new = ['a']",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def difference(old: list[str], new: list[str]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "difference"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one changed, one new",
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      [
+       "a",
+       "x",
+       "c",
+       "d"
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing changed",
+     "args": [
+      [
+       "a"
+      ],
+      [
+       "a"
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a new file",
+     "args": [
+      [],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "swapped",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "expected": [
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "b",
+       "a"
+      ],
+      [
+       "c",
+       "b",
+       "a",
+       "b",
+       "a",
+       "c"
+      ]
+     ],
+     "expected": [
+      3,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines stay in the example?",
+    "If you know how many lines stay, how do you get both numbers?",
+    "Look at the first line of each file. Which possibilities are there?"
+   ],
+   "followups": [
+    "How would you print the lines with + and - in front?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1143: Longest Common Subsequence",
+     "url": "https://leetcode.com/problems/longest-common-subsequence/"
+    }
+   ]
+  },
+  {
+   "id": "named-by-its-content",
+   "type": "code",
+   "title": "Named by its content",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Git stores every text under its fingerprint. So the same text is only stored once, even if it appears in a thousand commits.\n\nWrite a class `Store`.\n\n- `save(text)`: stores the text, and returns its name: the **first 8 characters** of its SHA-1 fingerprint. You get the whole fingerprint like this:\n\n```python\nfrom hashlib import sha1\nsha1(text.encode()).hexdigest()\n```\n\n- `load(name)`: returns the text with this name, or `None`\n- `size()`: returns how many characters are stored altogether. The same text only counts once",
+   "examples": [
+    {
+     "input": "save('hello')\nsave('hello')\nsize()\nload('aaf4c61d')\nload('00000000')",
+     "output": "'aaf4c61d', 'aaf4c61d', 5, 'hello', None",
+     "note": "\"hello\" is stored once, with 5 characters."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Store:\n    def __init__(self):\n        raise NotImplementedError\n\n    def save(self, text: str) -> str:\n        raise NotImplementedError\n\n    def load(self, name: str) -> str | None:\n        raise NotImplementedError\n\n    def size(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Store"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the same text twice",
+     "init": [],
+     "calls": [
+      [
+       "save",
+       [
+        "hello"
+       ],
+       "aaf4c61d"
+      ],
+      [
+       "save",
+       [
+        "hello"
+       ],
+       "aaf4c61d"
+      ],
+      [
+       "size",
+       [],
+       5
+      ],
+      [
+       "load",
+       [
+        "aaf4c61d"
+       ],
+       "hello"
+      ],
+      [
+       "load",
+       [
+        "00000000"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "init": [],
+     "calls": [
+      [
+       "size",
+       [],
+       0
+      ],
+      [
+       "load",
+       [
+        "x"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an empty text",
+     "init": [],
+     "calls": [
+      [
+       "save",
+       [
+        ""
+       ],
+       "da39a3ee"
+      ],
+      [
+       "size",
+       [],
+       0
+      ],
+      [
+       "load",
+       [
+        "da39a3ee"
+       ],
+       ""
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two texts",
+     "init": [],
+     "calls": [
+      [
+       "save",
+       [
+        "a"
+       ],
+       "86f7e437"
+      ],
+      [
+       "save",
+       [
+        "bcd"
+       ],
+       "924f6166"
+      ],
+      [
+       "size",
+       [],
+       4
+      ],
+      [
+       "save",
+       [
+        "a"
+       ],
+       "86f7e437"
+      ],
+      [
+       "size",
+       [],
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the second `save` of the example return, and what does it add?",
+    "What has to be the key, and what the value?",
+    "If somebody secretly changed a stored text, how could you notice?"
+   ],
+   "followups": [
+    "Git uses the whole fingerprint. What goes wrong if you only take 2 characters?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "who-touched-this-file",
+   "type": "code",
+   "title": "Who touched this file?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each commit has a name, a `parent` (the name of the commit before it, or `None`), and `changes`, a dictionary from file names to new texts. `None` as the text means that the file was deleted.\n\nBegin at the commit `name`, and go back to the first one. Return the names of all the commits on this way that have changed this `file`, the newest one first. Deleting counts as a change.",
+   "examples": [
+    {
+     "input": "commits = {'c1': {'parent': None, 'changes': {'a.py': 'one', 'b.py': 'two'}}, 'c2': {'parent': 'c1', 'changes': {'a.py': 'ONE'}}, 'c3': {'parent': 'c2', 'changes': {'b.py': None, 'c.py': 'new'}}, 'x1': {'parent': 'c1', 'changes': {'b.py': 'TWO'}}}, name = 'c3', file = 'a.py'",
+     "output": "['c2', 'c1']",
+     "note": null
+    },
+    {
+     "input": "commits = {'c1': {'parent': None, 'changes': {'a.py': 'one', 'b.py': 'two'}}, 'c2': {'parent': 'c1', 'changes': {'a.py': 'ONE'}}, 'c3': {'parent': 'c2', 'changes': {'b.py': None, 'c.py': 'new'}}, 'x1': {'parent': 'c1', 'changes': {'b.py': 'TWO'}}}, name = 'c3', file = 'b.py'",
+     "output": "['c3', 'c1']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def history(commits: dict, name: str, file: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "history"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two changes",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "c3",
+      "a.py"
+     ],
+     "expected": [
+      "c2",
+      "c1"
+     ],
+     "sample": true
+    },
+    {
+     "name": "deleted",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "c3",
+      "b.py"
+     ],
+     "expected": [
+      "c3",
+      "c1"
+     ],
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "c2",
+      "z.py"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "another branch",
+     "args": [
+      {
+       "c1": {
+        "parent": null,
+        "changes": {
+         "a.py": "one",
+         "b.py": "two"
+        }
+       },
+       "c2": {
+        "parent": "c1",
+        "changes": {
+         "a.py": "ONE"
+        }
+       },
+       "c3": {
+        "parent": "c2",
+        "changes": {
+         "b.py": null,
+         "c.py": "new"
+        }
+       },
+       "x1": {
+        "parent": "c1",
+        "changes": {
+         "b.py": "TWO"
+        }
+       }
+      },
+      "x1",
+      "b.py"
+     ],
+     "expected": [
+      "x1",
+      "c1"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which commits lie on the way in the example?",
+    "When do you stop?",
+    "What about the commit x1? Is it on the way from c3?"
+   ],
+   "followups": [
+    "How would you find out for each **line** who has written it?"
+   ],
+   "related": [],
+   "of": "what-did-it-look-like",
+   "stage": "interview"
+  },
+  {
+   "id": "it-only-has-a-new-name",
+   "type": "code",
+   "title": "It only has a new name",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If somebody renames a file, it looks as if one had been deleted, and another added. But the text is the same.\n\nFind the renamed files, and return them as `[old, new]`. A file that's only in `before` belongs together with one that's only in `after`, if both have the same text. Go through the old names in alphabetical order, and give each one the first new name in the alphabet that fits and hasn't been given away yet.",
+   "examples": [
+    {
+     "input": "before = {'a': 'hi', 'b': 'yo'}, after = {'c': 'hi', 'b': 'yo'}",
+     "output": "[['a', 'c']]",
+     "note": null
+    },
+    {
+     "input": "before = {'a': '1'}, after = {'b': '2'}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def renamed(before: dict[str, str], after: dict[str, str]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "renamed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one renamed",
+     "args": [
+      {
+       "a": "hi",
+       "b": "yo"
+      },
+      {
+       "c": "hi",
+       "b": "yo"
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       "c"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      {
+       "a": "1"
+      },
+      {
+       "b": "2"
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "two with the same text",
+     "args": [
+      {
+       "a": "x",
+       "b": "x"
+      },
+      {
+       "d": "x",
+       "c": "x",
+       "e": "x"
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       "c"
+      ],
+      [
+       "b",
+       "d"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a copy is no new name",
+     "args": [
+      {
+       "a": "x"
+      },
+      {
+       "a": "x",
+       "b": "x"
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "fewer new ones",
+     "args": [
+      {
+       "a": "x",
+       "b": "x"
+      },
+      {
+       "c": "x"
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       "c"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which file was renamed in the example, and why isn't b on the list?",
+    "Which files can't have been renamed at all?",
+    "What do you do when several fit?"
+   ],
+   "followups": [
+    "Git also notices when a file was renamed **and** changed a little. How might that work?"
+   ],
+   "related": [],
+   "of": "what-has-changed",
+   "stage": "interview"
+  },
+  {
+   "id": "ahead-and-behind",
+   "type": "code",
+   "title": "Ahead and behind",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Git often tells you: \"Your branch is 2 commits ahead and 1 commit behind.\" \n\n`parents` says for each commit which ones came directly before it. Your branch ends at the commit `ours`, and the other one at `theirs`.\n\nReturn `[ahead, behind]`: how many commits belong only to the history of yours, and how many only to theirs. A commit belongs to its own history.",
+   "examples": [
+    {
+     "input": "parents = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'x1': ['c2'], 'x2': ['x1'], 'm': ['c3', 'x1']}, ours = 'x2', theirs = 'c3'",
+     "output": "[2, 1]",
+     "note": null
+    },
+    {
+     "input": "parents = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'x1': ['c2'], 'x2': ['x1'], 'm': ['c3', 'x1']}, ours = 'c1', theirs = 'c3'",
+     "output": "[0, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ahead_behind(parents: dict[str, list[str]], ours: str, theirs: str) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ahead_behind"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two and one",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "x2",
+      "c3"
+     ],
+     "expected": [
+      2,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "only behind",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "c1",
+      "c3"
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "c3",
+      "c3"
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "after a merge",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      "m",
+      "x2"
+     ],
+     "expected": [
+      2,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      {
+       "a": [],
+       "b": [
+        "a"
+       ],
+       "c": []
+      },
+      "b",
+      "c"
+     ],
+     "expected": [
+      2,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which commits are only in yours in the example?",
+    "A merge has two parents. Which of them do you follow?",
+    "How do you avoid counting a commit twice?"
+   ],
+   "followups": [
+    "When can Git bring your branch up to date without making a merge?"
+   ],
+   "related": [],
+   "of": "where-did-they-part",
+   "stage": "interview"
+  },
+  {
+   "id": "line-by-line",
+   "type": "code",
+   "title": "Line by line",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now look inside a file. There are three versions of it with equally many lines: the original `base`, `ours` and `theirs`. Nobody has added or removed a line, only changed some.\n\nReturn the finished lines. For each one, take the change of the side that has made one. If both have changed the same line in different ways, return `None` for the whole file.",
+   "examples": [
+    {
+     "input": "base = ['flour', '2 eggs', 'sugar'], ours = ['flour', '3 eggs', 'sugar'], theirs = ['flour', '2 eggs', 'honey']",
+     "output": "['flour', '3 eggs', 'honey']",
+     "note": null
+    },
+    {
+     "input": "base = ['a'], ours = ['b'], theirs = ['c']",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def merge_lines(base: list[str], ours: list[str], theirs: list[str]) -> list[str] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge_lines"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two changes",
+     "args": [
+      [
+       "flour",
+       "2 eggs",
+       "sugar"
+      ],
+      [
+       "flour",
+       "3 eggs",
+       "sugar"
+      ],
+      [
+       "flour",
+       "2 eggs",
+       "honey"
+      ]
+     ],
+     "expected": [
+      "flour",
+      "3 eggs",
+      "honey"
+     ],
+     "sample": true
+    },
+    {
+     "name": "a conflict",
+     "args": [
+      [
+       "a"
+      ],
+      [
+       "b"
+      ],
+      [
+       "c"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "an empty file",
+     "args": [
+      [],
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same change",
+     "args": [
+      [
+       "a",
+       "x"
+      ],
+      [
+       "b",
+       "x"
+      ],
+      [
+       "b",
+       "x"
+      ]
+     ],
+     "expected": [
+      "b",
+      "x"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who has changed which line in the example?",
+    "What does the original tell you that the other two don't?",
+    "What if both have made the same change?"
+   ],
+   "followups": [
+    "How does it work if lines can also be added?"
+   ],
+   "related": [],
+   "of": "bring-them-together",
+   "stage": "interview"
+  },
+  {
+   "id": "apply-the-patch",
+   "type": "code",
+   "title": "Apply the patch",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody sends you a **patch**. It describes how to get from an old file to a new one. Each entry is `[sign, line]`:\n\n- `\" \"`: this line stays\n- `\"-\"`: this line is removed\n- `\"+\"`: this line is added here\n\nThe patch covers the whole old file from top to bottom. Return the new file. If the patch doesn't fit, because a line that stays or goes isn't exactly the next one in the old file, or because lines are left over, return `None`.",
+   "examples": [
+    {
+     "input": "old = ['a', 'b', 'c'], patch = [[' ', 'a'], ['-', 'b'], ['+', 'x'], [' ', 'c']]",
+     "output": "['a', 'x', 'c']",
+     "note": null
+    },
+    {
+     "input": "old = ['a'], patch = [['-', 'b']]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def apply(old: list[str], patch: list[list[str]]) -> list[str] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "apply"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one line changed",
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      [
+       [
+        " ",
+        "a"
+       ],
+       [
+        "-",
+        "b"
+       ],
+       [
+        "+",
+        "x"
+       ],
+       [
+        " ",
+        "c"
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "x",
+      "c"
+     ],
+     "sample": true
+    },
+    {
+     "name": "it doesn't fit",
+     "args": [
+      [
+       "a"
+      ],
+      [
+       [
+        "-",
+        "b"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "an empty file",
+     "args": [
+      [],
+      [
+       [
+        "+",
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a line left over",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       [
+        " ",
+        "a"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "too many lines",
+     "args": [
+      [
+       "a"
+      ],
+      [
+       [
+        " ",
+        "a"
+       ],
+       [
+        " ",
+        "b"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "nothing at all",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which line of the old file does each entry of the patch belong to?",
+    "Which entries move you on in the old file?",
+    "What has to be true at the end?"
+   ],
+   "followups": [
+    "How would you undo a patch?"
+   ],
+   "related": [],
+   "of": "the-smallest-difference",
+   "stage": "interview"
+  },
+  {
+   "id": "what-can-be-thrown-away",
+   "type": "code",
+   "title": "What can be thrown away?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`parents` says for each commit which ones came directly before it. `branches` holds the names of the commits at which a branch ends.\n\nIf a branch is deleted, some commits can't be reached from anywhere any more. Now and then, Git throws those away. Return their names in alphabetical order.",
+   "examples": [
+    {
+     "input": "parents = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'x1': ['c2'], 'x2': ['x1'], 'm': ['c3', 'x1']}, branches = ['c3']",
+     "output": "['m', 'x1', 'x2']",
+     "note": null
+    },
+    {
+     "input": "parents = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'x1': ['c2'], 'x2': ['x1'], 'm': ['c3', 'x1']}, branches = ['m', 'x2']",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def useless(parents: dict[str, list[str]], branches: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "useless"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a deleted branch",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      [
+       "c3"
+      ]
+     ],
+     "expected": [
+      "m",
+      "x1",
+      "x2"
+     ],
+     "sample": true
+    },
+    {
+     "name": "everything is needed",
+     "args": [
+      {
+       "c1": [],
+       "c2": [
+        "c1"
+       ],
+       "c3": [
+        "c2"
+       ],
+       "x1": [
+        "c2"
+       ],
+       "x2": [
+        "x1"
+       ],
+       "m": [
+        "c3",
+        "x1"
+       ]
+      },
+      [
+       "m",
+       "x2"
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no branches",
+     "args": [
+      {
+       "a": [],
+       "b": [
+        "a"
+       ]
+      },
+      []
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no commits",
+     "args": [
+      {},
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which commits does c3 still need in the example?",
+    "From where do you start, and in which direction do you go?",
+    "What do you do with a commit that you reach by two ways?"
+   ],
+   "followups": [
+    "Python cleans up its memory in a similar way. What are the branches there?"
+   ],
+   "related": [],
+   "of": "named-by-its-content",
+   "stage": "interview"
+  }
+ ]
+}

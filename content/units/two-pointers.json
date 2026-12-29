@@ -1,0 +1,2488 @@
+{
+ "id": "two-pointers",
+ "title": "Two pointers",
+ "goal": "Look at two places at once, and know why you can forget an item when you move on.",
+ "steps": [
+  {
+   "id": "watch-two-pointers",
+   "type": "resources",
+   "title": "Watch: two pointers",
+   "minutes": 3,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Two Pointers in 7 minutes",
+     "by": "AlgoMasterIO",
+     "url": "https://www.youtube.com/watch?v=QzZ7nmouLTI",
+     "section": "0:00 - 2:48",
+     "minutes": 3,
+     "optional": false,
+     "why": "The main patterns, with pictures. This part stops before the worked problems."
+    }
+   ]
+  },
+  {
+   "id": "from-both-ends",
+   "type": "lesson",
+   "title": "Closing in from both ends",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A **pointer** here is just a variable that holds a position in a list. With two of them, you can look at two places at once and move each one when it suits you.\n\nKayaks hold at most two people and 130 kg. The group has lined up from lightest to heaviest. How few kayaks do they need?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Weights in kg, lightest first, limit 130",
+      "values": [
+       40,
+       50,
+       65,
+       80,
+       95
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         4
+        ],
+        "caption": "Look at both ends. 40 + 95 = 135, which is too heavy.",
+        "vars": {
+         "kayaks": 0
+        },
+        "pointers": {
+         "left": 0,
+         "right": 4
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "95 cannot go with 40, so 95 cannot go with anyone. They paddle alone, and the right pointer moves in.",
+        "vars": {
+         "kayaks": 1
+        },
+        "pointers": {
+         "left": 0,
+         "right": 3
+        },
+        "leave": [
+         4
+        ]
+       },
+       {
+        "active": [
+         0,
+         3
+        ],
+        "caption": "40 + 80 = 120. They share, and both pointers move in.",
+        "vars": {
+         "kayaks": 2
+        },
+        "pointers": {
+         "left": 1,
+         "right": 2
+        },
+        "leave": [
+         0,
+         3
+        ]
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "50 + 65 = 115. They share, and everyone has a seat.",
+        "vars": {
+         "kayaks": 3
+        },
+        "pointers": {
+         "left": 2,
+         "right": 1
+        },
+        "leave": [
+         1,
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "The second step is the clever part. One comparison settled 95 for good. We never tried 95 with 50, 65 or 80, because if the lightest person is too heavy a partner, everyone else is too.\n\nThat only works because the line is **sorted**. Whenever you move a pointer, you should be able to finish this sentence: \"I can forget this item because...\"\n\n### Where to stop\n\n- `while left < right` stops when they meet, so the item in the middle is never paired with itself.\n- `while left <= right` also visits a last item standing alone.\n\nWork out which you need by trying a list with three items and one with four."
+    }
+   ]
+  },
+  {
+   "id": "quiz-two-pointers",
+   "type": "quiz",
+   "title": "Quick check: moving pointers",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "left, right, steps = 0, 4, 0\nwhile left < right:\n    steps += 1\n    left += 1\n    right -= 1\nprint(steps)",
+     "options": [
+      "`2`",
+      "`3`",
+      "`5`"
+     ],
+     "answer": 0,
+     "explain": "The pairs are 0 with 4 and 1 with 3. Then both are at 2 and the loop stops."
+    },
+    {
+     "id": "q2",
+     "prompt": "A sorted list has 5 at the left pointer and 9 at the right. You need two numbers that add to 20. What can you forget?",
+     "code": null,
+     "options": [
+      "The 9",
+      "The 5",
+      "Neither"
+     ],
+     "answer": 1,
+     "explain": "9 is the biggest left and 5 + 9 is still too small, so 5 can never reach 20."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why did the kayak method need the group in order of weight?",
+     "code": null,
+     "options": [
+      "So the pointers do not cross",
+      "So that one failed pairing tells you about all the others",
+      "Python cannot index an unsorted list"
+     ],
+     "answer": 1,
+     "explain": "If 95 fails with the lightest person, sorting guarantees that it fails with everyone."
+    }
+   ]
+  },
+  {
+   "id": "pairs-balance",
+   "type": "code",
+   "title": "Do the outside pairs balance?",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "An **order book** lists how many shares people are waiting to trade at each price. You have those numbers, in price order.\n\nWrite `pairs_balance(sizes)`. Pair the first number with the last, the second with the second last, and so on. Return `True` if every pair adds up to the same total. If one number is left in the middle, ignore it.",
+   "examples": [
+    {
+     "input": "sizes = [1, 4, 9, 2, 5]",
+     "output": "True",
+     "note": "1 + 5 and 4 + 2 are both 6. The 9 is in the middle."
+    }
+   ],
+   "constraints": [
+    "With no pairs, return `True`",
+    "Leave `sizes` unchanged"
+   ],
+   "starter": "def pairs_balance(sizes: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pairs_balance"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "odd length",
+     "args": [
+      [
+       1,
+       4,
+       9,
+       2,
+       5
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "one pair is different",
+     "args": [
+      [
+       1,
+       4,
+       9,
+       3,
+       5
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "even length",
+     "args": [
+      [
+       3,
+       8,
+       2,
+       7
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "the middle two differ",
+     "args": [
+      [
+       3,
+       8,
+       8,
+       1,
+       2,
+       7
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "one number",
+     "args": [
+      [
+       3
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "no numbers",
+     "args": [
+      []
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "one pair",
+     "args": [
+      [
+       4,
+       9
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which number is paired with the 4? What are their two positions?",
+    "Trace `[3, 8, 2, 7]`. Which pairs do you add up, and when do you stop?",
+    "What total should every pair match? Where do you get it from, and what if there isn't one?"
+   ],
+   "followups": [
+    "How many pairs does a list of 1,000 numbers have?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "outside-in",
+   "type": "code",
+   "title": "Pair from the outside in",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `outside_in(names)`. Pair the first name with the last, the second with the second last, and so on. Return the pairs as a list of tuples. If one name is left in the middle, leave it out.",
+   "examples": [
+    {
+     "input": "names = [\"A\", \"B\", \"C\", \"D\", \"E\"]",
+     "output": "[(\"A\", \"E\"), (\"B\", \"D\")]",
+     "note": "C is alone in the middle."
+    }
+   ],
+   "constraints": [
+    "`names` may be empty",
+    "Leave `names` unchanged"
+   ],
+   "starter": "def outside_in(names: list[str]) -> list[tuple[str, str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "outside_in"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "odd number",
+     "args_py": "[['A', 'B', 'C', 'D', 'E']]",
+     "sample": true,
+     "expected_py": "[('A', 'E'), ('B', 'D')]"
+    },
+    {
+     "name": "even number",
+     "args_py": "[['A', 'B', 'C', 'D']]",
+     "sample": true,
+     "expected_py": "[('A', 'D'), ('B', 'C')]"
+    },
+    {
+     "name": "one name",
+     "args": [
+      [
+       "A"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nobody",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two names",
+     "args_py": "[['A', 'B']]",
+     "sample": false,
+     "expected_py": "[('A', 'B')]"
+    }
+   ],
+   "hints": [
+    "Who does B pair with in the example? What are their two positions?",
+    "Trace a list of four names. Where are your two positions when you should stop?",
+    "What is true about the two positions once every pair has been made?"
+   ],
+   "followups": [
+    "Can you say how many pairs there will be from the length alone?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "price-levels",
+   "type": "code",
+   "title": "Each price once",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The prices traded today are sorted from low to high, with many repeats. Write `price_levels(prices)`. Return a new list with each price once, still in order.\n\nUse the fact that the list is sorted, and don't use a set or a dictionary.",
+   "examples": [
+    {
+     "input": "prices = [10, 10, 11, 13, 13, 13]",
+     "output": "[10, 11, 13]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` is sorted and may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def price_levels(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "price_levels"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "some repeats",
+     "args": [
+      [
+       10,
+       10,
+       11,
+       13,
+       13,
+       13
+      ]
+     ],
+     "expected": [
+      10,
+      11,
+      13
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       7,
+       7,
+       7
+      ]
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "no repeats",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "repeats at the end",
+     "args": [
+      [
+       1,
+       2,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You are looking at the second 10. How can you tell that you've already kept a 10?",
+    "Trace `[7, 7, 7]`. What do you compare the very first 7 with?",
+    "In a sorted list, where are all the copies of the same price?"
+   ],
+   "followups": [
+    "Could you do it inside the same list, without making a new one? You would need to remember where the next keeper goes."
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "pair-up",
+   "type": "code",
+   "title": "Pair up a target price",
+   "minutes": 20,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to buy one share in each of two stocks and spend exactly `target` cents.\n\n`prices` is sorted from low to high. Write `pair_up(prices, target)`. Return the two positions as a tuple `(low, high)`, with the smaller position first. Return `None` if no two different positions add up to `target`. There is never more than one answer.\n\nAim to go through the list only once, and store nothing except a few numbers.",
+   "examples": [
+    {
+     "input": "prices = [3, 8, 12, 20, 31], target = 28",
+     "output": "(1, 3)",
+     "note": "8 + 20 = 28."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "You can't use the same position twice"
+   ],
+   "starter": "def pair_up(prices: list[int], target: int) -> tuple[int, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pair_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "[[3, 8, 12, 20, 31], 28]",
+     "expected_py": "(1, 3)",
+     "sample": true
+    },
+    {
+     "name": "no such pair",
+     "args": [
+      [
+       3,
+       8,
+       12
+      ],
+      16
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the two ends",
+     "args_py": "[[1, 5, 9], 10]",
+     "expected_py": "(0, 2)",
+     "sample": false
+    },
+    {
+     "name": "neighbours",
+     "args_py": "[[1, 5, 9], 14]",
+     "expected_py": "(1, 2)",
+     "sample": false
+    },
+    {
+     "name": "not the same one twice",
+     "args": [
+      [
+       4,
+       7,
+       20
+      ],
+      8
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "two equal prices",
+     "args_py": "[[2, 6, 6], 12]",
+     "expected_py": "(1, 2)",
+     "sample": false
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       5
+      ],
+      5
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, 3 + 31 is 34, which is too much. Which of those two prices can you rule out for good?",
+    "Trace `[1, 5, 9]` with a target of 14. What do you rule out first, and why?",
+    "After each sum, how do you decide which position to move?"
+   ],
+   "followups": [
+    "You could also do this with a dictionary. What would each version cost in memory?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 167: Two Sum II - Input Array Is Sorted",
+     "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 prices, with the answer at the top",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000)), 199997]",
+      "expected_py": "(99998, 99999)",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "two-lists",
+   "type": "lesson",
+   "title": "One pointer in each list",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Two pointers don't have to share a list. Two school classes are each lined up in alphabetical order, and the teacher wants one combined line.\n\nThe row below shows both classes, with a gap between them."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Two sorted classes",
+      "values": [
+       "Ana",
+       "Dev",
+       "Zoe",
+       "|",
+       "Ben",
+       "Cy"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         4
+        ],
+        "caption": "The first person in the combined line must be at the front of one of the classes. Nobody else could be first.",
+        "vars": {
+         "line": []
+        },
+        "pointers": {
+         "a": 0,
+         "b": 4
+        }
+       },
+       {
+        "active": [
+         1,
+         4
+        ],
+        "caption": "Ana comes before Ben. Ana goes, and only pointer a moves.",
+        "vars": {
+         "line": [
+          "Ana"
+         ]
+        },
+        "pointers": {
+         "a": 1,
+         "b": 4
+        },
+        "leave": [
+         0
+        ]
+       },
+       {
+        "active": [
+         1,
+         5
+        ],
+        "caption": "Now it is Dev against Ben. Ben goes, and only pointer b moves.",
+        "vars": {
+         "line": [
+          "Ana",
+          "Ben"
+         ]
+        },
+        "pointers": {
+         "a": 1,
+         "b": 5
+        },
+        "leave": [
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "You only ever compare two people. That is far less work than putting everyone in one crowd and sorting it from scratch.\n\nTwo questions are left for you:\n\n- What happens when one class has nobody left?\n- If both classes have an Ana at the front, who goes first? For trades that happen at the same time, the answer matters, so the problem has to tell you the rule.\n\n### Both pointers going the same way\n\nSometimes both pointers move in the same direction, at different speeds. One reads every item and the other marks how far you've got with something else. Your stretchy windows worked like that."
+    }
+   ]
+  },
+  {
+   "id": "quiz-merging",
+   "type": "quiz",
+   "title": "Quick check: two lists",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You merge a sorted list of 300 with a sorted list of 200. About how many comparisons do you need at most?",
+     "code": null,
+     "options": [
+      "About 500",
+      "About 60,000",
+      "About 100"
+     ],
+     "answer": 0,
+     "explain": "Each comparison places one item for good, so you need fewer than 500."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "items = [1, 2, 3]\nprint(items[5:])",
+     "options": [
+      "`[]`",
+      "An error",
+      "`[3]`"
+     ],
+     "answer": 0,
+     "explain": "A slice that starts past the end is empty. `items[5]` on its own would raise an `IndexError`."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print((9, 'z') < (10, 'a'))",
+     "options": [
+      "`True`",
+      "`False`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "Tuples compare their first items, and only look at the second if the first are equal. 9 is less than 10."
+    }
+   ]
+  },
+  {
+   "id": "merge-tapes",
+   "type": "code",
+   "title": "Merge two trade tapes",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An **exchange** is a marketplace where shares are bought and sold. A **tape** is its running list of trades. Two exchanges each send you their tape in time order, and you want a single one.\n\nEach trade is a `(time, price)` tuple. Write `merge_tapes(first, second)`. Return one list with all the trades in time order. If two trades have the same time, the one from `first` goes first, and trades from the same exchange keep their order.\n\nDon't sort. Use the order you already have.",
+   "examples": [
+    {
+     "input": "first = [(1, 100), (4, 102)]\nsecond = [(2, 101), (4, 99)]",
+     "output": "[(1, 100), (2, 101), (4, 102), (4, 99)]",
+     "note": "At time 4 the trade from `first` goes first, even though its price is higher."
+    }
+   ],
+   "constraints": [
+    "Either list may be empty",
+    "Leave both lists unchanged"
+   ],
+   "starter": "def merge_tapes(first: list[tuple[int, int]], second: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge_tapes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "[[(1, 100), (4, 102)], [(2, 101), (4, 99)]]",
+     "sample": true,
+     "expected_py": "[(1, 100), (2, 101), (4, 102), (4, 99)]"
+    },
+    {
+     "name": "one is empty",
+     "args_py": "[[], [(3, 50)]]",
+     "sample": true,
+     "expected_py": "[(3, 50)]"
+    },
+    {
+     "name": "both empty",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one finishes early",
+     "args_py": "[[(1, 10)], [(2, 11), (3, 12), (4, 13)]]",
+     "sample": false,
+     "expected_py": "[(1, 10), (2, 11), (3, 12), (4, 13)]"
+    },
+    {
+     "name": "second starts first",
+     "args_py": "[[(5, 10), (6, 11)], [(1, 9)]]",
+     "sample": false,
+     "expected_py": "[(1, 9), (5, 10), (6, 11)]"
+    },
+    {
+     "name": "ties on both sides",
+     "args_py": "[[(1, 5), (1, 4)], [(1, 3), (1, 6)]]",
+     "sample": false,
+     "expected_py": "[(1, 5), (1, 4), (1, 3), (1, 6)]"
+    }
+   ],
+   "hints": [
+    "In the example, which two trades could possibly be first on the combined tape?",
+    "Trace `first = [(1, 10)]` with `second = [(2, 11), (3, 12)]`. What is left over once `first` runs out?",
+    "What decides which tape you take from next? What exactly do you compare when the times are equal?"
+   ],
+   "followups": [
+    "What would you do with ten exchanges instead of two?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 88: Merge Sorted Array",
+     "url": "https://leetcode.com/problems/merge-sorted-array/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "best-basket",
+   "type": "code",
+   "title": "Best three-way basket",
+   "minutes": 35,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **basket** is a group of stocks bought together. You have a budget and want one share in each of three different stocks, spending as much of the budget as you can.\n\nWrite `best_basket(prices, budget)`. Return the highest total of three prices at different positions that is not more than `budget`. If no three fit, return `None`.",
+   "examples": [
+    {
+     "input": "prices = [8, 3, 12, 5, 20], budget = 24",
+     "output": "23",
+     "note": "8 + 3 + 12 = 23. Swapping the 3 for the 5 gives 25, which is over budget."
+    }
+   ],
+   "constraints": [
+    "Prices are whole numbers above 0, in any order",
+    "There may be fewer than three prices",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def best_basket(prices: list[int], budget: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_basket"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       8,
+       3,
+       12,
+       5,
+       20
+      ],
+      24
+     ],
+     "expected": 23,
+     "sample": true
+    },
+    {
+     "name": "too dear",
+     "args": [
+      [
+       5,
+       6,
+       7
+      ],
+      17
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "exactly the budget",
+     "args": [
+      [
+       5,
+       6,
+       7
+      ],
+      18
+     ],
+     "expected": 18,
+     "sample": false
+    },
+    {
+     "name": "only two stocks",
+     "args": [
+      [
+       1,
+       2
+      ],
+      100
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "equal prices",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ],
+      13
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "budget to spare",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       10
+      ],
+      100
+     ],
+     "expected": 15,
+     "sample": false
+    },
+    {
+     "name": "best uses the middle ones",
+     "args": [
+      [
+       1,
+       9,
+       10,
+       11,
+       50
+      ],
+      32
+     ],
+     "expected": 30,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, suppose the 3 is already in your basket. What question is left about the other four stocks?",
+    "Trace `[1, 2, 3, 10]` with a budget of 100. Is it ever useful to swap in a cheaper stock?",
+    "If a basket is over budget, which of its stocks would you change? What if it is under? What would make that choice easy to find?"
+   ],
+   "followups": [
+    "Roughly how many baskets of three are there with 1,000 stocks? How many did your code look at?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 16: 3Sum Closest",
+     "url": "https://leetcode.com/problems/3sum-closest/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "2,000 stocks and a huge budget",
+    "time_limit_s": 4,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(1, 2001)), 10**9]",
+      "expected_py": "5997",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "underwater",
+   "type": "code",
+   "title": "Days spent underwater",
+   "minutes": 45,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "A price is **underwater** when there was a higher price before it and there is a higher price after it. It fell into a dip, and the market climbed back out.\n\nHow deep it is depends on the lower side of the dip. Take the highest price before that day and the highest price after it. The depth is the **smaller** of those two, minus the day's price. If that is not above 0, the depth is 0.\n\nWrite `underwater(prices)`. Return the total depth over all days.\n\nThe correctness tests are small. The speed trial is the hard part.",
+   "examples": [
+    {
+     "input": "prices = [5, 2, 3, 6]",
+     "output": "5",
+     "note": "Day 2 is 5 - 2 = 3 deep and day 3 is 5 - 3 = 2 deep."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "Prices are whole numbers, 0 or more"
+   ],
+   "starter": "def underwater(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "underwater"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one dip",
+     "args": [
+      [
+       5,
+       2,
+       3,
+       6
+      ]
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "never recovers",
+     "args": [
+      [
+       5,
+       4,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "recovers only part way",
+     "args": [
+      [
+       9,
+       1,
+       4
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "two dips",
+     "args": [
+      [
+       4,
+       1,
+       4,
+       2,
+       3
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "a peak in the middle",
+     "args": [
+      [
+       1,
+       5,
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a small bump inside a dip",
+     "args": [
+      [
+       6,
+       0,
+       2,
+       0,
+       5
+      ]
+     ],
+     "expected": 13,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In `[9, 1, 4]`, how deep is the 1? Which of its two sides decides?",
+    "Trace `[6, 0, 2, 0, 5]`. Write down the highest price before each day, and the highest after it.",
+    "If you already know there is a price of 6 on the left, and the highest price seen from the right is 5, which one decides the depth on the right-hand side? Do you need to know anything about the days in between?"
+   ],
+   "followups": [
+    "How much memory does your version use? Can it be done with only a few numbers?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 42: Trapping Rain Water",
+     "url": "https://leetcode.com/problems/trapping-rain-water/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 days in one long dip",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[10] + [0] * 99998 + [10]]",
+      "expected_py": "999980",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "one-mistake",
+   "type": "code",
+   "title": "Almost the same both ways",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A list of sizes is a **mirror** if it reads the same from both ends, like `[5, 2, 5]`. You suspect that one extra number slipped in.\n\nWrite `nearly_mirror(sizes)`. Return `True` if the list is a mirror, or would be one after removing **at most one** number.",
+   "examples": [
+    {
+     "input": "sizes = [5, 2, 9, 5]",
+     "output": "True",
+     "note": "Take out the 2 or the 9."
+    }
+   ],
+   "constraints": [
+    "`sizes` may be empty, and an empty list is a mirror",
+    "Leave `sizes` unchanged"
+   ],
+   "starter": "def nearly_mirror(sizes: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nearly_mirror"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one too many",
+     "args": [
+      [
+       5,
+       2,
+       9,
+       5
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "two too many",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "already a mirror",
+     "args": [
+      [
+       4,
+       7,
+       7,
+       4
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      []
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "the extra one is at the front",
+     "args": [
+      [
+       8,
+       1,
+       2,
+       1
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "the choice matters",
+     "args": [
+      [
+       1,
+       2,
+       2,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "two mistakes",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       3,
+       1,
+       9,
+       4
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Compare both ends of the example, then move in. Where is the first pair that doesn't match?",
+    "Trace [1, 2, 2, 3, 2, 1]. When a pair doesn't match, which two numbers could be the extra one?",
+    "Once you have used up your one removal, what must be true of everything in between?"
+   ],
+   "followups": [
+    "What would change if you could remove two?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 680: Valid Palindrome II",
+     "url": "https://leetcode.com/problems/valid-palindrome-ii/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "100,000 sizes",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 50000 + [2] + [1] * 49999]",
+      "expected_py": "True",
+      "sample": false
+     }
+    ]
+   },
+   "of": "pairs-balance",
+   "stage": "interview"
+  },
+  {
+   "id": "riffle",
+   "type": "code",
+   "title": "Shuffle the two halves",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The first half of a list holds buyers, and the second half holds the same number of sellers.\n\nWrite `mix_halves(names)`. Return a new list that takes turns: the first buyer, the first seller, the second buyer, the second seller, and so on.",
+   "examples": [
+    {
+     "input": "names = ['A', 'B', 'x', 'y']",
+     "output": "['A', 'x', 'B', 'y']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The number of names is always even, and can be 0",
+    "Leave `names` unchanged"
+   ],
+   "starter": "def mix_halves(names: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mix_halves"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of each",
+     "args": [
+      [
+       "A",
+       "B",
+       "x",
+       "y"
+      ]
+     ],
+     "expected": [
+      "A",
+      "x",
+      "B",
+      "y"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one of each",
+     "args": [
+      [
+       "A",
+       "x"
+      ]
+     ],
+     "expected": [
+      "A",
+      "x"
+     ],
+     "sample": false
+    },
+    {
+     "name": "three of each",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "x",
+       "y",
+       "z"
+      ]
+     ],
+     "expected": [
+      "A",
+      "x",
+      "B",
+      "y",
+      "C",
+      "z"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In a list of six names, at which position does the first seller stand?",
+    "Write down the two positions you read in each round for ['A', 'B', 'C', 'x', 'y', 'z'].",
+    "Both markers move the same way this time. How far apart are they?"
+   ],
+   "followups": [
+    "How would you undo the shuffle?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1470: Shuffle the Array",
+     "url": "https://leetcode.com/problems/shuffle-the-array/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "outside-in",
+   "stage": "interview"
+  },
+  {
+   "id": "at-most-twice",
+   "type": "code",
+   "title": "Each price at most twice",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The prices are sorted from low to high. One copy of each price is too few for the chart, but more than two make it unreadable.\n\nWrite `at_most_twice(prices)`. Return a new list in which every price appears **at most twice**, still in order. Use the fact that the list is sorted, and don't count with a dictionary.",
+   "examples": [
+    {
+     "input": "prices = [5, 5, 5, 6, 7, 7]",
+     "output": "[5, 5, 6, 7, 7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def at_most_twice(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "at_most_twice"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three the same",
+     "args": [
+      [
+       5,
+       5,
+       5,
+       6,
+       7,
+       7
+      ]
+     ],
+     "expected": [
+      5,
+      5,
+      6,
+      7,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing to leave out",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": [
+      4,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "two are fine",
+     "args": [
+      [
+       1,
+       1,
+       2,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the third 5 in the example, how can you tell that it is one too many?",
+    "Trace [4, 4, 4, 4, 4]. What does your new list hold after each price?",
+    "You only need to compare the price with one item of what you've kept so far. Which one?"
+   ],
+   "followups": [
+    "How would you allow up to `k` copies?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 80: Remove Duplicates from Sorted Array II",
+     "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "price-levels",
+   "stage": "interview"
+  },
+  {
+   "id": "within-budget",
+   "type": "code",
+   "title": "How many pairs can you afford?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want one share in each of two different stocks, and can spend at most `budget`.\n\n`prices` is sorted from low to high. Write `affordable_pairs(prices, budget)`. Return **how many** different pairs cost `budget` or less together.",
+   "examples": [
+    {
+     "input": "prices = [1, 3, 4, 8], budget = 7",
+     "output": "3",
+     "note": "1 + 3, 1 + 4 and 3 + 4"
+    }
+   ],
+   "constraints": [
+    "Two stocks with the same price are still two different stocks"
+   ],
+   "starter": "def affordable_pairs(prices: list[int], budget: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "affordable_pairs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       1,
+       3,
+       4,
+       8
+      ],
+      7
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "everything is too dear",
+     "args": [
+      [
+       5,
+       6
+      ],
+      10
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       1
+      ],
+      100
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them fit",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "exactly the budget",
+     "args": [
+      [
+       2,
+       5,
+       9
+      ],
+      11
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The cheapest stock and the 4 fit together. What does that tell you about the cheapest and everything between them?",
+    "Trace the example with one marker at each end. After each comparison, how many pairs have you settled?",
+    "If the two you point at are too dear together, which of them can never be part of a pair again?"
+   ],
+   "followups": [
+    "Why is counting several pairs at once safe here?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 stocks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 20000, 2]",
+      "expected_py": "199990000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "pair-up",
+   "stage": "interview"
+  },
+  {
+   "id": "both-desks-saw",
+   "type": "code",
+   "title": "What both desks saw",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two desks each have a list of trade IDs, sorted from low to high. You trust a trade only if both desks saw it.\n\nWrite `seen_by_both(first, second)`. Return the IDs that are in both lists, from low to high, each **once**. The lists can be huge, so don't build sets. Use the order you already have.",
+   "examples": [
+    {
+     "input": "first = [1, 3, 3, 6], second = [3, 3, 4, 6]",
+     "output": "[3, 6]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "An ID may be repeated within a list",
+    "Either list may be empty"
+   ],
+   "starter": "def seen_by_both(first: list[int], second: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "seen_by_both"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "repeated IDs",
+     "args": [
+      [
+       1,
+       3,
+       3,
+       6
+      ],
+      [
+       3,
+       3,
+       4,
+       6
+      ]
+     ],
+     "expected": [
+      3,
+      6
+     ],
+     "sample": true
+    },
+    {
+     "name": "one is empty",
+     "args": [
+      [
+       1,
+       2
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      [
+       1,
+       3,
+       5
+      ],
+      [
+       2,
+       4,
+       6
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same lists",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is much longer",
+     "args": [
+      [
+       7
+      ],
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "repeated in one only",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       2
+      ]
+     ],
+     "expected": [
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The two lists begin with 1 and 3. Can the other desk still have seen the 1?",
+    "Trace the example with one marker in each list. Which marker moves, and when do both move?",
+    "What can you say about the smaller of the two IDs you're looking at? And how do you avoid adding an ID twice?"
+   ],
+   "followups": [
+    "How would you find what only one of the desks saw?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 349: Intersection of Two Arrays",
+     "url": "https://leetcode.com/problems/intersection-of-two-arrays/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "merge-tapes",
+   "stage": "interview"
+  },
+  {
+   "id": "baskets-to-zero",
+   "type": "code",
+   "title": "Baskets that cancel out",
+   "minutes": 35,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each trade has a profit or a loss. The risk team looks for groups of three that hide a loss by adding up to exactly 0.\n\nWrite `zero_baskets(results)`. Return every different set of three numbers, from three different positions, that adds up to 0. Write each one as a tuple from low to high, and put the tuples in sorted order. The same three numbers appear only once, however often they can be found.",
+   "examples": [
+    {
+     "input": "results = [-1, 0, 1, 2, -1, -4]",
+     "output": "[(-1, -1, 2), (-1, 0, 1)]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`results` may be empty",
+    "Leave `results` unchanged"
+   ],
+   "starter": "def zero_baskets(results: list[int]) -> list[tuple[int, int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "zero_baskets"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "[[-1, 0, 1, 2, -1, -4]]",
+     "expected_py": "[(-1, -1, 2), (-1, 0, 1)]",
+     "sample": true
+    },
+    {
+     "name": "too few numbers",
+     "args_py": "[[0, 0]]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "many zeros",
+     "args_py": "[[0, 0, 0, 0]]",
+     "expected_py": "[(0, 0, 0)]",
+     "sample": false
+    },
+    {
+     "name": "no numbers",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "all above zero",
+     "args_py": "[[1, 2, 3]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "repeats on every side",
+     "args_py": "[[-2, -2, 0, 0, 2, 2]]",
+     "expected_py": "[(-2, 0, 2)]",
+     "sample": false
+    },
+    {
+     "name": "two answers for one start",
+     "args_py": "[[-4, 1, 3, 2, 2]]",
+     "expected_py": "[(-4, 1, 3), (-4, 2, 2)]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the smallest of the three is -1, what do the other two have to add up to?",
+    "Sort the example. Hold the first -1, and put a marker at each end of the rest. How do they move?",
+    "Where can the same three numbers turn up twice, and what could you skip to prevent it?"
+   ],
+   "followups": [
+    "How would you count them instead of listing them?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 15: 3Sum",
+     "url": "https://leetcode.com/problems/3sum/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "800 numbers above 0",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(1, 801))]",
+      "expected_py": "[]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "best-basket",
+   "stage": "interview"
+  },
+  {
+   "id": "widest-deal",
+   "type": "code",
+   "title": "The largest deal between two sellers",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Sellers stand in a line. To make a deal, you pick two of them, and both have to sell the **same** number of shares, so the smaller one sets the limit. The further apart they stand, the better the deal: its value is that number **times the distance** between them.\n\nWrite `best_deal(sizes)`. Return the highest value of any pair, or 0 if there are fewer than two sellers.",
+   "examples": [
+    {
+     "input": "sizes = [1, 8, 6, 2, 5, 4, 8, 3, 7]",
+     "output": "49",
+     "note": "The 8 at position 1 and the 7 at position 8: 7 shares times a distance of 7."
+    }
+   ],
+   "constraints": [
+    "Sizes are 0 or more"
+   ],
+   "starter": "def best_deal(sizes: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_deal"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       1,
+       8,
+       6,
+       2,
+       5,
+       4,
+       8,
+       3,
+       7
+      ]
+     ],
+     "expected": 49,
+     "sample": true
+    },
+    {
+     "name": "two sellers",
+     "args": [
+      [
+       4,
+       9
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "one seller",
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "nobody",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "neighbours are best",
+     "args": [
+      [
+       1,
+       50,
+       60,
+       1
+      ]
+     ],
+     "expected": 50,
+     "sample": false
+    },
+    {
+     "name": "someone has nothing",
+     "args": [
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the ends are best",
+     "args": [
+      [
+       5,
+       1,
+       1,
+       1,
+       5
+      ]
+     ],
+     "expected": 20,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the first and the last seller in the example, which of the two limits the deal?",
+    "Trace [1, 50, 60, 1] with a marker at each end. If you keep the smaller one and move the other, can the deal get better?",
+    "Every step makes the distance shorter. So which of the two sellers is worth replacing?"
+   ],
+   "followups": [
+    "Can you explain why you never miss the best pair?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 11: Container With Most Water",
+     "url": "https://leetcode.com/problems/container-with-most-water/"
+    }
+   ],
+   "speed": {
+    "title": "20,000 sellers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 20000]",
+      "expected_py": "19999",
+      "sample": false
+     }
+    ]
+   },
+   "of": "underwater",
+   "stage": "interview"
+  },
+  {
+   "id": "closest-to-the-target",
+   "type": "code",
+   "title": "Closest to the target",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy one share in each of two different stocks, and spend about `target`. It's fine to spend a little more or less.\n\n`prices` is sorted from low to high, and has at least two prices. Return the total of two of them that's closest to `target`. If two totals are equally close, return the smaller one.",
+   "examples": [
+    {
+     "input": "prices = [2, 5, 9, 14], target = 12",
+     "output": "11",
+     "note": "2 + 9 = 11 is only 1 away."
+    },
+    {
+     "input": "prices = [1, 2, 3], target = 5",
+     "output": "5",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def closest_sum(prices: list[int], target: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "closest_sum"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nearly",
+     "args": [
+      [
+       2,
+       5,
+       9,
+       14
+      ],
+      12
+     ],
+     "expected": 11,
+     "sample": true
+    },
+    {
+     "name": "exactly",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      5
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "two equally close",
+     "args": [
+      [
+       1,
+       3,
+       5
+      ],
+      7
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "far too little",
+     "args": [
+      [
+       1,
+       2
+      ],
+      100
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "the same price twice",
+     "args": [
+      [
+       4,
+       4
+      ],
+      3
+     ],
+     "expected": 8,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which totals can you make in the example, and which one is closest to 12?",
+    "If a total is too small, which of the two prices would you change?",
+    "What do you have to remember, if there's no perfect pair?"
+   ],
+   "followups": [
+    "And the closest total of three prices?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 16: 3Sum Closest",
+     "url": "https://leetcode.com/problems/3sum-closest/"
+    }
+   ],
+   "speed": {
+    "title": "Ten thousand prices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i * i for i in range(10_000)], 77_777_777]",
+      "expected": 77777780,
+      "sample": false
+     }
+    ]
+   },
+   "of": "pair-up",
+   "stage": "interview"
+  },
+  {
+   "id": "three-that-hold-together",
+   "type": "code",
+   "title": "Three that hold together",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have sticks of different lengths. Three of them make a triangle if the two shorter ones together are **longer** than the longest one.\n\nReturn how many different groups of three sticks make a triangle. Two sticks of the same length are still two different sticks.",
+   "examples": [
+    {
+     "input": "lengths = [2, 2, 3, 4]",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "lengths = [1, 2, 3]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def triangles(lengths: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "triangles"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three groups",
+     "args": [
+      [
+       2,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "too few sticks",
+     "args": [
+      [
+       5,
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       2,
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "with zeros",
+     "args": [
+      [
+       0,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which groups of three are there in the example, and which one fails?",
+    "If you know the longest of the three, what do you still have to check?",
+    "If one pair is long enough, which other pairs must be long enough too?"
+   ],
+   "followups": [
+    "Why does it help so much to put them in order first?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 611: Valid Triangle Number",
+     "url": "https://leetcode.com/problems/valid-triangle-number/"
+    }
+   ],
+   "speed": {
+    "title": "Nine hundred sticks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 1009 + 1 for i in range(900)]]",
+      "expected": 60640383,
+      "sample": false
+     }
+    ]
+   },
+   "of": "best-basket",
+   "stage": "interview"
+  },
+  {
+   "id": "all-the-water",
+   "type": "code",
+   "title": "All the water",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "`heights` describes walls that stand side by side. Each one is 1 wide. It rains, and the water stays in all the dips between the walls. At the two ends, it runs off.\n\nReturn how much water stays altogether.",
+   "examples": [
+    {
+     "input": "heights = [3, 0, 2, 1, 4, 1, 2]",
+     "output": "7",
+     "note": "3 + 1 + 2 in the first dip, and 1 in the second one."
+    },
+    {
+     "input": "heights = []",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def water(heights: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "water"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two dips",
+     "args": [
+      [
+       3,
+       0,
+       2,
+       1,
+       4,
+       1,
+       2
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "no walls",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "a slope",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one bowl",
+     "args": [
+      [
+       5,
+       0,
+       5
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a hill",
+     "args": [
+      [
+       1,
+       3,
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "steps",
+     "args": [
+      [
+       4,
+       2,
+       0,
+       3,
+       2,
+       5
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How high does the water stand at each place in the example?",
+    "What decides how high it can stand at a single place?",
+    "Which of the two sides matters, if one is higher than the other?"
+   ],
+   "followups": [
+    "And if it rains on a whole landscape, with rows and columns?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 42: Trapping Rain Water",
+     "url": "https://leetcode.com/problems/trapping-rain-water/"
+    }
+   ],
+   "of": "underwater",
+   "stage": "interview"
+  },
+  {
+   "id": "zeros-to-the-end",
+   "type": "code",
+   "title": "Zeros to the end",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "When an order is cancelled, its size becomes 0. Now and then, somebody tidies up the list.\n\nReturn the sizes with all the zeros at the end. The others keep their order. Can you do it in the list itself, without a second one?",
+   "examples": [
+    {
+     "input": "sizes = [0, 5, 0, 3, 8]",
+     "output": "[5, 3, 8, 0, 0]",
+     "note": null
+    },
+    {
+     "input": "sizes = [1, 2]",
+     "output": "[1, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def zeros_last(sizes: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "zeros_last"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two cancelled",
+     "args": [
+      [
+       0,
+       5,
+       0,
+       3,
+       8
+      ]
+     ],
+     "expected": [
+      5,
+      3,
+      8,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "only zeros",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one at the front",
+     "args": [
+      [
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does the 5 go in the example, and where the 3?",
+    "If you read from left to right, what do you have to know when you find a number that isn't 0?",
+    "What's in the places between the one where you write and the one where you read?"
+   ],
+   "followups": [
+    "How few writes can you manage?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 283: Move Zeroes",
+     "url": "https://leetcode.com/problems/move-zeroes/"
+    }
+   ],
+   "of": "price-levels",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "within-budget",
+  "both-desks-saw"
+ ]
+}

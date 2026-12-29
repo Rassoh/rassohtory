@@ -1,0 +1,2045 @@
+{
+ "id": "queues-and-deques",
+ "title": "Queues and deques",
+ "goal": "Serve whoever came first, and keep a line in which only those with a chance are still waiting.",
+ "proof": [
+  "cancel-while-waiting",
+  "collect-on-the-way"
+ ],
+ "steps": [
+  {
+   "id": "watch-queues",
+   "type": "resources",
+   "title": "Watch: first in, first out",
+   "minutes": 2,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Queue Data Structure Explained",
+     "by": "PatternStack",
+     "url": "https://www.youtube.com/watch?v=3QfStFHsljY",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "A line of people, drawn. It takes less than two minutes."
+    },
+    {
+     "kind": "docs",
+     "title": "collections.deque",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/collections.html#deque-objects",
+     "section": "deque objects",
+     "minutes": null,
+     "optional": true,
+     "why": "Everything a deque can do."
+    }
+   ]
+  },
+  {
+   "id": "both-ends",
+   "type": "lesson",
+   "title": "The one who came first",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A stack hands you the **newest** thing. A **queue** hands you the oldest: whoever came first is served first, like at a bakery.\n\nA list can do that, but badly. `line.pop(0)` takes out the first item, and then every other item has to move up one place. With a million in the line, that's a million moves to serve a single person.\n\nA **deque** (say \"deck\") is built for both ends. Nothing has to move:\n\n```python\nfrom collections import deque\n\nline = deque([\"Ivy\", \"Kai\"])\nline.append(\"Lea\")          # join at the back\nline.popleft()              # 'Ivy' leaves from the front\nline[0]                     # 'Kai' is next, and stays in the line\n```\n\n| What you do | `deque` | `list` |\n|---|---|---|\n| Add or remove at the back | `O(1)` | `O(1)` |\n| Add or remove at the front | `O(1)` | `O(n)` |\n| Look at something in the middle | `O(n)` | `O(1)` |\n\n`popleft` on an empty deque raises an `IndexError`, so check first. `if line:` is enough.\n\n### Going back to the end\n\nThree children share a slide. Whoever comes down goes to the back of the line, until they have had all their rides."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Ivy wants 1 ride, Kai 2 and Lea 1",
+      "values": [
+       "Ivy",
+       "Kai",
+       "Lea",
+       "Kai"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Ivy is first, has one ride and goes home.",
+        "vars": {
+         "line": [
+          "Kai 2",
+          "Lea 1"
+         ]
+        },
+        "leave": [
+         0
+        ]
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Kai has the first of two rides, and goes to the back.",
+        "vars": {
+         "line": [
+          "Lea 1",
+          "Kai 1"
+         ]
+        },
+        "enter": [
+         3
+        ]
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Lea has a ride and goes home.",
+        "vars": {
+         "line": [
+          "Kai 1"
+         ]
+        },
+        "leave": [
+         2
+        ]
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Kai has the second ride. The line is empty.",
+        "vars": {
+         "line": []
+        },
+        "leave": [
+         3
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "Nobody had to know in advance how many rounds there would be. The line itself remembers who still has something to come."
+    }
+   ]
+  },
+  {
+   "id": "quiz-queues",
+   "type": "quiz",
+   "title": "Quick check: queues",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "from collections import deque\nd = deque([1, 2, 3])\nprint(d.popleft(), d.pop())",
+     "options": [
+      "`1 3`",
+      "`3 1`",
+      "`1 2`"
+     ],
+     "answer": 0,
+     "explain": "`popleft` takes the 1 from the front, and `pop` the 3 from the back."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "from collections import deque\nd = deque([1, 2])\nd.appendleft(3)\nprint(list(d))",
+     "options": [
+      "`[3, 1, 2]`",
+      "`[1, 2, 3]`",
+      "`[2, 1, 3]`"
+     ],
+     "answer": 0,
+     "explain": "`appendleft` puts the 3 in front of everything."
+    },
+    {
+     "id": "q3",
+     "prompt": "A line has 100,000 people. You serve them all with `line.pop(0)` on a list. Why is that slow?",
+     "code": null,
+     "options": [
+      "Each `pop(0)` moves everybody else up one place",
+      "A list can only hold 65,536 items",
+      "`pop(0)` sorts the list first"
+     ],
+     "answer": 0,
+     "explain": "That adds up to about 5 billion moves. A deque needs 100,000 steps."
+    }
+   ]
+  },
+  {
+   "id": "serve-the-queue",
+   "type": "code",
+   "title": "Serve the queue",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You get a list of events, in the order they happen. Every event is either a name, who then joins the back of the queue, or the text `\"next\"`, which serves whoever is at the front.\n\nWrite `serve(events)`. Return the names in the order they were served. If the queue is empty at a `\"next\"`, nothing happens.",
+   "examples": [
+    {
+     "input": "events = ['Ivy', 'Kai', 'next', 'Lea', 'next']",
+     "output": "['Ivy', 'Kai']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Nobody is called `next`",
+    "`events` may be empty"
+   ],
+   "starter": "def serve(events: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "serve"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are served",
+     "args": [
+      [
+       "Ivy",
+       "Kai",
+       "next",
+       "Lea",
+       "next"
+      ]
+     ],
+     "expected": [
+      "Ivy",
+      "Kai"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody is there yet",
+     "args": [
+      [
+       "next",
+       "Ivy",
+       "next",
+       "next"
+      ]
+     ],
+     "expected": [
+      "Ivy"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no events",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nobody is served",
+     "args": [
+      [
+       "Ivy",
+       "Kai"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same name twice",
+     "args": [
+      [
+       "Ivy",
+       "Ivy",
+       "next",
+       "Kai",
+       "next",
+       "next"
+      ]
+     ],
+     "expected": [
+      "Ivy",
+      "Ivy",
+      "Kai"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, who is waiting when the second `next` comes?",
+    "Go through the example and write down the queue after every event.",
+    "What do you need to check before you serve somebody?"
+   ],
+   "followups": [
+    "How would you return who is still waiting at the end?"
+   ],
+   "related": []
+  },
+  {
+   "id": "everyone-gets-a-turn",
+   "type": "code",
+   "title": "Everyone gets a turn",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Several traders want to buy at the same time, and the exchange treats them all fairly. It goes round and round: each trader gets at most `chunk` shares per turn. Whoever still needs more goes to the back of the queue.\n\nWrite `finishing_order(orders, chunk)`. `orders` is a list of `[name, shares]` pairs. Return the names in the order in which their orders are **completely filled**.",
+   "examples": [
+    {
+     "input": "orders = [[\"A\", 5], [\"B\", 2], [\"C\", 4]], chunk = 2",
+     "output": "['B', 'C', 'A']",
+     "note": "A needs three turns, B one and C two."
+    }
+   ],
+   "constraints": [
+    "Every order has at least 1 share, and `chunk` is at least 1",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def finishing_order(orders: list[list], chunk: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "finishing_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three traders",
+     "args": [
+      [
+       [
+        "A",
+        5
+       ],
+       [
+        "B",
+        2
+       ],
+       [
+        "C",
+        4
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      "B",
+      "C",
+      "A"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all in one turn",
+     "args": [
+      [
+       [
+        "A",
+        3
+       ],
+       [
+        "B",
+        1
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "alone",
+     "args": [
+      [
+       [
+        "A",
+        9
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly full",
+     "args": [
+      [
+       [
+        "A",
+        4
+       ],
+       [
+        "B",
+        4
+       ],
+       [
+        "C",
+        2
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      "C",
+      "A",
+      "B"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After its first turn, how many shares does A still need, and where does it stand?",
+    "Write down the queue after every turn, with the shares still needed.",
+    "When a turn is over, there are two possibilities. What are they?"
+   ],
+   "followups": [
+    "How would you also return after how many turns each one was done?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "200,000 traders",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i,2] for i in range(200000)],1]",
+      "expected_py": "list(range(200000))",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "orders-that-expire",
+   "type": "code",
+   "title": "Orders that expire",
+   "minutes": 18,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "An order waits until somebody wants it, but not forever. After `life` seconds, it's no longer valid.\n\nWrite a class `ExpiringOrders`, made with `life`.\n\n- `add(name, time)` puts an order at the back, and returns nothing.\n- `take(time)` returns the name of the **oldest order that is still valid**, and removes it. If there is none, it returns `None`.\n\nAn order added at second 10 with a `life` of 5 is still valid at second 15, but not at 16. The time never goes backwards from one call to the next.",
+   "examples": [
+    {
+     "input": "life = 5\nadd(\"A\", 0)\nadd(\"B\", 4)\ntake(7)\ntake(7)",
+     "output": "None, None, 'B', None",
+     "note": "A was valid until second 5."
+    }
+   ],
+   "constraints": [
+    "`life` is at least 1, and times are whole numbers"
+   ],
+   "starter": "class ExpiringOrders:\n    def __init__(self, life: int):\n        raise NotImplementedError\n\n    def add(self, name: str, time: int) -> None:\n        raise NotImplementedError\n\n    def take(self, time: int) -> str | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "ExpiringOrders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one has expired",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        "A",
+        0
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B",
+        4
+       ],
+       null
+      ],
+      [
+       "take",
+       [
+        7
+       ],
+       "B"
+      ],
+      [
+       "take",
+       [
+        7
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "valid until the last second",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        "A",
+        10
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B",
+        10
+       ],
+       null
+      ],
+      [
+       "take",
+       [
+        15
+       ],
+       "A"
+      ],
+      [
+       "take",
+       [
+        16
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "take",
+       [
+        0
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "oldest first",
+     "init": [
+      100
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B",
+        2
+       ],
+       null
+      ],
+      [
+       "take",
+       [
+        3
+       ],
+       "A"
+      ],
+      [
+       "add",
+       [
+        "C",
+        4
+       ],
+       null
+      ],
+      [
+       "take",
+       [
+        5
+       ],
+       "B"
+      ],
+      [
+       "take",
+       [
+        6
+       ],
+       "C"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "many expire at once",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B",
+        2
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "C",
+        3
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "D",
+        9
+       ],
+       null
+      ],
+      [
+       "take",
+       [
+        10
+       ],
+       "D"
+      ],
+      [
+       "take",
+       [
+        10
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At second 7, why can A no longer be taken?",
+    "Trace the example. What is in the queue before and after each `take`?",
+    "If the oldest order is still valid, what do you know about all the others?"
+   ],
+   "followups": [
+    "What would change if every order had its own life?"
+   ],
+   "related": []
+  },
+  {
+   "id": "no-chance",
+   "type": "lesson",
+   "title": "Who still has a chance?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A school prints one line every day: the **youngest** pupil among the last three to arrive. Going through all three every day works. With the last 10,000, it would be slow.\n\nThink about who still matters. A 9-year-old arrives after an 11-year-old. The older one will leave the last three first, and until then, the younger one is always ahead. So the 11-year-old will **never** be in the line again. Forget them right away."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Ages in order of arrival. Who is the youngest of the last three?",
+      "values": [
+       8,
+       11,
+       9,
+       12,
+       10
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "8 arrives.",
+        "vars": {
+         "still in the running": [
+          8
+         ],
+         "youngest": 8
+        },
+        "enter": [
+         0
+        ]
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "11 arrives. Once 8 is gone, 11 may have a turn.",
+        "vars": {
+         "still in the running": [
+          8,
+          11
+         ],
+         "youngest": 8
+        },
+        "enter": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "9 arrives, and 11 has no chance any more.",
+        "vars": {
+         "still in the running": [
+          8,
+          9
+         ],
+         "youngest": 8
+        },
+        "enter": [
+         2
+        ],
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "12 arrives. 8 is no longer among the last three, so it leaves at the front.",
+        "vars": {
+         "still in the running": [
+          9,
+          12
+         ],
+         "youngest": 9
+        },
+        "enter": [
+         3
+        ],
+        "leave": [
+         0
+        ]
+       },
+       {
+        "active": [
+         2,
+         4
+        ],
+        "caption": "10 arrives. 12 has no chance and leaves at the back.",
+        "vars": {
+         "still in the running": [
+          9,
+          10
+         ],
+         "youngest": 9
+        },
+        "enter": [
+         4
+        ],
+        "leave": [
+         3
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "So people leave at **both ends**:\n\n- at the **front**, because they're too old news,\n- at the **back**, because someone better has just arrived.\n\nWhat's left is always in order, and the answer is at the front. Store the position and not only the value, so that you can tell when someone is out of date.\n\nEvery pupil joins once and leaves at most once. So the whole thing costs `O(n)`, no matter how long the stretch is."
+    }
+   ]
+  },
+  {
+   "id": "quiz-no-chance",
+   "type": "quiz",
+   "title": "Quick check: who still has a chance?",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The line holds `[9, 10]`, and we want the youngest. A pupil aged 7 arrives. What is in the line now?",
+     "code": null,
+     "options": [
+      "`[7]`",
+      "`[9, 10, 7]`",
+      "`[7, 9, 10]`"
+     ],
+     "answer": 0,
+     "explain": "9 and 10 came earlier and are older, so they will never be the youngest again."
+    },
+    {
+     "id": "q2",
+     "prompt": "Now we want the **oldest** of the last three. The line holds `[12, 9]`, and an 11-year-old arrives. What is in the line?",
+     "code": null,
+     "options": [
+      "`[12, 11]`",
+      "`[12, 9, 11]`",
+      "`[11]`"
+     ],
+     "answer": 0,
+     "explain": "9 has no chance any more. 12 still does, until it is out of date."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why is this `O(n)`, even though there is a loop inside a loop?",
+     "code": null,
+     "options": [
+      "Everyone joins once and leaves at most once",
+      "The inner loop only runs for the first item",
+      "A deque is always `O(n)`"
+     ],
+     "answer": 0,
+     "explain": "All the rounds of the inner loop together can remove at most `n` items."
+    }
+   ]
+  },
+  {
+   "id": "best-trade-in-time",
+   "type": "code",
+   "title": "Buy, but sell in time",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You buy a share on one day and sell it on a **later** day, at most `days` days after that. A rule of your desk says that nothing is held for longer.\n\nWrite `best_profit(prices, days)`. Return the best profit from a single trade. If no trade makes money, return 0.",
+   "examples": [
+    {
+     "input": "prices = [3, 9, 5, 12, 6], days = 2",
+     "output": "7",
+     "note": "Buy at 5 and sell at 12. From 3 to 12 would take three days."
+    }
+   ],
+   "constraints": [
+    "`days` is at least 1",
+    "`prices` may be empty"
+   ],
+   "starter": "def best_profit(prices: list[int], days: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_profit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the best one takes too long",
+     "args": [
+      [
+       3,
+       9,
+       5,
+       12,
+       6
+      ],
+      2
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "only falls",
+     "args": [
+      [
+       9,
+       7,
+       4
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "plenty of time",
+     "args": [
+      [
+       3,
+       9,
+       5,
+       12,
+       6
+      ],
+      10
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "the next day only",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       3,
+       9
+      ],
+      1
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "exactly in time",
+     "args": [
+      [
+       1,
+       5,
+       5,
+       8,
+       9
+      ],
+      3
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       5
+      ],
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you sell at 12 in the example, which buying prices are allowed?",
+    "For each day, write down the allowed buying prices and the best one of them.",
+    "From one day to the next, one buying price comes in and one may drop out. Which of the others can still turn out to be the best?"
+   ],
+   "followups": [
+    "How would you return the two days as well?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 239: Sliding Window Maximum (the same idea)",
+     "url": "https://leetcode.com/problems/sliding-window-maximum/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 prices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000)),50000]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "shortest-run-to-target",
+   "type": "code",
+   "title": "The shortest run to a target",
+   "minutes": 42,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You know the profit of every day, and on some days it's **below 0**. How many days in a row did it take, at least, to make `target` or more?\n\nWrite `shortest_run(profits, target)`. Return the length of the shortest run of days in a row whose profits add up to at least `target`. If there is none, return `None`.\n\nBe careful: with losses in between, a run can get worse before it gets better.",
+   "examples": [
+    {
+     "input": "profits = [2, -1, 2], target = 3",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "profits = [4, -9, 5, 2, 6], target = 8",
+     "output": "2",
+     "note": "2 and 6"
+    }
+   ],
+   "constraints": [
+    "`target` is at least 1",
+    "`profits` may be empty"
+   ],
+   "starter": "def shortest_run(profits: list[int], target: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortest_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "all three days",
+     "args": [
+      [
+       2,
+       -1,
+       2
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "two at the end",
+     "args": [
+      [
+       4,
+       -9,
+       5,
+       2,
+       6
+      ],
+      8
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       1,
+       1
+      ],
+      5
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a single day",
+     "args": [
+      [
+       1,
+       -4,
+       7,
+       1
+      ],
+      7
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a loss in between",
+     "args": [
+      [
+       5,
+       -2,
+       5,
+       -20,
+       3,
+       3,
+       1
+      ],
+      8
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a loss right at the start",
+     "args": [
+      [
+       -5,
+       6,
+       -1,
+       4
+      ],
+      9
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "only losses",
+     "args": [
+      [
+       -1,
+       -2
+      ],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How can you find the profit of days 3 to 5 from the running totals?",
+    "Write down the running totals for the second example, beginning with 0. Which two of them belong to the answer?",
+    "For a day on which the run ends, you look for an earlier total that is low enough. If a later total is lower than an earlier one, is the earlier one still useful? And once a start has been used, can it ever give a shorter run?"
+   ],
+   "followups": [
+    "Why does the usual window with two ends fail if there are losses?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 862: Shortest Subarray with Sum at Least K",
+     "url": "https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1]*100000,50000]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "two-doors",
+   "type": "code",
+   "title": "A queue with two doors",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "This queue can be used from both ends. You get a list of steps:\n\n- `[\"back\", name]`: somebody joins at the back.\n- `[\"front\", name]`: somebody joins at the front.\n- `[\"first\"]`: the one at the front leaves.\n- `[\"last\"]`: the one at the back leaves.\n\nWrite `two_doors(steps)`. Return the names of those who left, in that order. For an empty queue, add `None` instead of a name.",
+   "examples": [
+    {
+     "input": "steps = [[\"back\", \"A\"], [\"front\", \"B\"], [\"last\"], [\"last\"], [\"last\"]]",
+     "output": "['A', 'B', None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`steps` may be empty"
+   ],
+   "starter": "def two_doors(steps: list[list[str]]) -> list[str | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "two_doors"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both ends",
+     "args": [
+      [
+       [
+        "back",
+        "A"
+       ],
+       [
+        "front",
+        "B"
+       ],
+       [
+        "last"
+       ],
+       [
+        "last"
+       ],
+       [
+        "last"
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "B",
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "like a normal queue",
+     "args": [
+      [
+       [
+        "back",
+        "A"
+       ],
+       [
+        "back",
+        "B"
+       ],
+       [
+        "first"
+       ],
+       [
+        "first"
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "empty at once",
+     "args": [
+      [
+       [
+        "first"
+       ]
+      ]
+     ],
+     "expected": [
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "mixed",
+     "args": [
+      [
+       [
+        "front",
+        "A"
+       ],
+       [
+        "front",
+        "B"
+       ],
+       [
+        "back",
+        "C"
+       ],
+       [
+        "first"
+       ],
+       [
+        "last"
+       ],
+       [
+        "first"
+       ]
+      ]
+     ],
+     "expected": [
+      "B",
+      "C",
+      "A"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After A joins at the back and B at the front, who stands where?",
+    "Trace the example. What is in the queue before each `last`?",
+    "Which four things does your queue have to do, and at which end does each one happen?"
+   ],
+   "followups": [
+    "Which of these steps would be slow with a list?"
+   ],
+   "related": [],
+   "of": "serve-the-queue",
+   "stage": "interview"
+  },
+  {
+   "id": "last-one-standing",
+   "type": "code",
+   "title": "The last one in the circle",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Children stand in a circle and count. They begin with the first one, and every `step`-th child has to leave. The counting goes on with the one after that.\n\nWrite `last_one(names, step)`. Return the name of the child who is left at the end.",
+   "examples": [
+    {
+     "input": "names = ['A', 'B', 'C', 'D'], step = 3",
+     "output": "'A'",
+     "note": "C leaves first, then B, then D."
+    }
+   ],
+   "constraints": [
+    "There is at least one name",
+    "`step` is at least 1, and may be larger than the circle"
+   ],
+   "starter": "def last_one(names: list[str], step: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "last_one"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "every third",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      3
+     ],
+     "expected": "A",
+     "sample": true
+    },
+    {
+     "name": "every single one",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ],
+      1
+     ],
+     "expected": "C",
+     "sample": true
+    },
+    {
+     "name": "alone",
+     "args": [
+      [
+       "A"
+      ],
+      7
+     ],
+     "expected": "A",
+     "sample": false
+    },
+    {
+     "name": "every second",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      2
+     ],
+     "expected": "C",
+     "sample": false
+    },
+    {
+     "name": "a step larger than the circle",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      5
+     ],
+     "expected": "B",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, who counts 1 after C has left?",
+    "Write the circle as a line that starts with whoever counts next. How does the line change with each count?",
+    "What is the same as moving someone who stays to the far end?"
+   ],
+   "followups": [
+    "For a huge step, how can you avoid going round and round?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1823: Find the Winner of the Circular Game",
+     "url": "https://leetcode.com/problems/find-the-winner-of-the-circular-game/"
+    }
+   ],
+   "of": "everyone-gets-a-turn",
+   "stage": "interview"
+  },
+  {
+   "id": "cancel-while-waiting",
+   "type": "code",
+   "title": "Cancel while waiting",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "People in a queue may change their mind. Write a class `CancelQueue`, made without arguments.\n\n- `add(name)` puts somebody at the back. It returns nothing. The same name is never added twice.\n- `cancel(name)` takes somebody out, wherever they stand. It returns `True`, or `False` if they aren't waiting.\n- `take()` serves the one at the front and returns the name, or `None` if nobody is waiting.\n\nTry to make sure that `cancel` doesn't have to walk through the whole queue.",
+   "examples": [
+    {
+     "input": "add(\"A\")\nadd(\"B\")\ncancel(\"A\")\ncancel(\"A\")\ntake()",
+     "output": "None, None, True, False, 'B'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Up to 1,000 calls"
+   ],
+   "starter": "class CancelQueue:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, name: str) -> None:\n        raise NotImplementedError\n\n    def cancel(self, name: str) -> bool:\n        raise NotImplementedError\n\n    def take(self) -> str | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "CancelQueue"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "cancel the first",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "cancel",
+       [
+        "A"
+       ],
+       false
+      ],
+      [
+       "take",
+       [],
+       "B"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody there",
+     "init": [],
+     "calls": [
+      [
+       "take",
+       [],
+       null
+      ],
+      [
+       "cancel",
+       [
+        "A"
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "cancel in the middle",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        "B"
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       "A"
+      ],
+      [
+       "take",
+       [],
+       "C"
+      ],
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "already served",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       "A"
+      ],
+      [
+       "cancel",
+       [
+        "A"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "everyone cancels",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        "B"
+       ],
+       true
+      ],
+      [
+       "cancel",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       null
+      ],
+      [
+       "add",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       "C"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Does somebody who cancels have to leave the queue at that very moment?",
+    "Trace the example. When does it matter that A has cancelled?",
+    "What could you write down at `cancel`, and look up at `take`?"
+   ],
+   "followups": [
+    "How much memory do cancelled names use, and until when?"
+   ],
+   "related": [],
+   "of": "orders-that-expire",
+   "stage": "interview"
+  },
+  {
+   "id": "collect-on-the-way",
+   "type": "code",
+   "title": "Collect points on the way",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You walk along a row of fields, from the first one to the last. With every step, you move ahead by at least 1 and at most `reach` fields. You collect the points of every field you step on, including the first and the last. Points can be below 0.\n\nWrite `most_points(points, reach)`. Return the largest total possible.",
+   "examples": [
+    {
+     "input": "points = [1, -5, -2, 4, -3, 3], reach = 2",
+     "output": "6",
+     "note": "Step on 1, -2, 4 and 3."
+    }
+   ],
+   "constraints": [
+    "There is at least one field, and `reach` is at least 1"
+   ],
+   "starter": "def most_points(points: list[int], reach: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_points"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "jump over the bad ones",
+     "args": [
+      [
+       1,
+       -5,
+       -2,
+       4,
+       -3,
+       3
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "one field",
+     "args": [
+      [
+       -7
+      ],
+      3
+     ],
+     "expected": -7,
+     "sample": true
+    },
+    {
+     "name": "one at a time",
+     "args": [
+      [
+       1,
+       -5,
+       2
+      ],
+      1
+     ],
+     "expected": -2,
+     "sample": false
+    },
+    {
+     "name": "all good",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "far enough for all",
+     "args": [
+      [
+       5,
+       -1,
+       -1,
+       -1,
+       5
+      ],
+      4
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "all bad",
+     "args": [
+      [
+       -1,
+       -2,
+       -3,
+       -4
+      ],
+      2
+     ],
+     "expected": -7,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which fields could you have come from when you land on the last one?",
+    "For each field, write down the best total with which you can stand there.",
+    "For the next field, only the best of the last few totals matters. Which totals can never be the best again?"
+   ],
+   "followups": [
+    "How would you return the fields you stepped on?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1696: Jump Game VI",
+     "url": "https://leetcode.com/problems/jump-game-vi/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 fields",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1]*100000,50000]",
+      "expected_py": "100000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "best-trade-in-time",
+   "stage": "interview"
+  },
+  {
+   "id": "best-short-run",
+   "type": "code",
+   "title": "The best run of a few days",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Write `best_run(profits, most)`. Return the largest total of a run of days in a row that has **at least 1 and at most `most`** days. Profits can be below 0.",
+   "examples": [
+    {
+     "input": "profits = [3, -1, 4, -9, 6, 1], most = 2",
+     "output": "7",
+     "note": "6 and 1"
+    }
+   ],
+   "constraints": [
+    "There is at least one day, and `most` is at least 1"
+   ],
+   "starter": "def best_run(profits: list[int], most: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       3,
+       -1,
+       4,
+       -9,
+       6,
+       1
+      ],
+      2
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "only losses",
+     "args": [
+      [
+       -5,
+       -2,
+       -9
+      ],
+      2
+     ],
+     "expected": -2,
+     "sample": true
+    },
+    {
+     "name": "one day at most",
+     "args": [
+      [
+       3,
+       -1,
+       4
+      ],
+      1
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      10
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "through a loss",
+     "args": [
+      [
+       5,
+       -1,
+       5,
+       -9
+      ],
+      3
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "one day too many",
+     "args": [
+      [
+       5,
+       -1,
+       5,
+       -9
+      ],
+      2
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which runs can end on the day with the 1?",
+    "Write down the running totals, beginning with 0. For each end, which of the earlier totals are you allowed to use?",
+    "You want the lowest total among the last few. Which of them have no chance any more?"
+   ],
+   "followups": [
+    "What changes if the run needs at least three days?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "100,000 days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1]*100000,50000]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "shortest-run-to-target",
+   "stage": "interview"
+  },
+  {
+   "id": "the-first-without-a-double",
+   "type": "code",
+   "title": "The first without a double",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Names come in one after the other. After each one, you want to know: which is the **earliest** name that has come only once so far?\n\nReturn the answer after each name, or `None` if there's no such name at that moment.",
+   "examples": [
+    {
+     "input": "names = ['A', 'B', 'A', 'C']",
+     "output": "['A', 'A', 'B', 'B']",
+     "note": "A, A, and then B, because A has come twice. It's still B after the C."
+    },
+    {
+     "input": "names = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_single(names: list[str]) -> list[str | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_single"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four names",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "C"
+      ]
+     ],
+     "expected": [
+      "A",
+      "A",
+      "B",
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       "A",
+       "A",
+       "A"
+      ]
+     ],
+     "expected": [
+      "A",
+      null,
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "args": [
+      [
+       "A",
+       "A",
+       "B",
+       "B"
+      ]
+     ],
+     "expected": [
+      "A",
+      null,
+      "B",
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "back to the middle",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "A",
+       "C",
+       "B"
+      ]
+     ],
+     "expected": [
+      "A",
+      "A",
+      "A",
+      "B",
+      "B",
+      null
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the four answers for the example?",
+    "If a name has come twice, can it ever be the answer again?",
+    "In which order do names become the answer?"
+   ],
+   "followups": [
+    "The names come for days. How do you keep your memory small?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 387: First Unique Character in a String",
+     "url": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+    }
+   ],
+   "speed": {
+    "title": "Many doubles",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[str(i // 2) for i in range(40_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-mauD}rpvl33BHG;7iz-M%L#p$Q0!O7mxe&(>wh+~22mWk%R?```cl_uv2XU;pd>{onudKmYaL?>|4re}2sW{8<0_vH$bq{O8C0&yU}Ke*B#y?s4b5cMg2##CMK-=gfBwedpA7j(z9cIOoRw&w0*`b8eh-<D47k+&JgPIXBL^dCtvqZr=Zb&$)Td&2w&^bMu^==iEH!);YJ%xpmI1`@iftx6ZkB&aHE9opbA)+vnUq=k__b&$)g7FLloCb8eq=`<&b7+&SmYId{&vbIzS}?%e+`pL6G&JLlXv=k7Uo&$)Zf-E;1qbN8IP_aCBj?w)h^oco<~zjN+)&i&50-#Pa?=YHqh@BY(!&i&50zjN;IoclZH{?56-bMEh)`#b0U&bhyv4Z3l|@psGdchm8A+wphf@ptR-ck}Ug`|)=J@^^1wy6z2#7xf}v^oxK|FcNkf_HM*pP|tgV+p%{;_HN1EP1(CGdpBn9*6iJ!z1y>w1pMCMChgs(y&JW6tM+cz-tF4EVSBf1@22e){|>n~xOICsZ}0Z)-N3zDxOWrxZsXpK+`E-~&A-O(4Q}Y(E#14Rd$)D(#_rwPy_>std-rbe-tceIdxP7&ccb@i_1?|iyWM*?eD9X;-SoZNzPJ3#{NCW^@7?~r8^Cu9_-+E<ZQ#2Re7Az{X7GLdK5=hwOZaXI-)-T$F?_d%@8<B`9=;pIcZ>Lb{7S>`H20U9+r+p{jN8PxO^n;bxJ``P#JEk2+r)VMT6J%5n;5r=ahn*oiE*14w~29^82nzxFLwTBcW=P&cKmY3Z+HB9$M1Lif_Ix3w~29^7|Ab}_Xf9#ahn*oiE*14w~29^7`KUWn;5r=QT%>;Z*ZF!w~29^7`KUWn;5r=ahn*oiE*14&9B(^2DgcEn;5r=ahn*oiE*14w~29^7`KTr{FZ-jaGMyniE*14w~29^7`KUWn;5r=ahn*+9~$=tw~29^7`KUWn;5r=ahn*oiE*14w~6ubx6Zx6ZDQOe#%*HUCdO@I+$P3tV%#RiZDRcRbBn*X?jKyYiFuotw~2Y1n74^}o0zwWd7GHGiTU`G@7~}xF>e#|HZgA#^ENSW6Z1APZxi!2F@wK4?+tDf^ENSW6Z1APZxi!2G5M>PKYRJR*FSvk4fxZSzkT`Rm%o1b^Y=C}Zxi!2F>e#I_}ly5;5IRD6Z1APZxi!2F>e#|HZgA#^ENS?KmYFyZWHr1F>e#|HZgA#^ENSW6Z1APZxeI)1mfP{HZgA#^ENSW6Z1APZxi!2F>e#|HZhkELGBH16Z1APZxi!2F>e#|HZgA#^ENSW6Z7M9n0tfU#Jo+++r+$0%-h7gP0ZWGyiLs8#QgD55T6Cz4})$K>o&1&6YDmyZWHS^v2GLVHnDCK>+x~ay}@l_-6qy;V%;XzZDQRf)@@?lCf03Y1)qrB8{8(=ZDQRf)@@?lCf03Y-6qy;V%;WI@}b<l!EIvQCf03Y-6qy;V)2<E9}4oRARi0*x!}D4pA7QRAfFBL;oxmz-6qy;V%;XzZDKVaP2L;aCf03Y-6qy;V%;XzZDQRf)@@?lCf4xj=)J*hV%;XzZDQRf)@@?lCf03Y-6qy;Vl5xg-W%K|)@@?lCf03Y-6qy;V%;XzZDQRf*2ibW_Xf9#b(>hXiFKP;w~2L|ShtCFn^?Dr_2Xk|KBvAPRNp4{ZDQXh_HAO{CiZP&-zN5LV&5kA<D>F>gWJTuP3+smzD?}g#J)}J+r++2?Ayc+KCQnuxJ~Ta#J)}J+r++2?Aye?P3+smzD?}p3xj)u+r++2?Aye?P3+smzD?}g#J)}J+r%!uv$!|7P3+smzD?}g#O50lzB1uE6TURzTNA%Fxi{d86TUg&tCQQrzD?}g#J)}J+r++2?BSc6dxP7=zD?}g#J)}J+r++2?Aye?P3+smUcNlKH@Hpg+r++2?Aye?P3+smzD?}g#J)}JkMFPU4Q><rHnDFL`!=y}6Z<x?Zxj1Av2PRm$5&{4hjzb2yG@+i#JNqJ+r+s|oZG~?O`O}rxlNqM*Le2^w~2F`IJb#&n>e?LbDKD~iF2Dcw}}&clX!1%n>e?LbDKD~iF2Dcw~2F`IJb#&n>fjrnfC^_iF2Dcw~2F`IJb#&n>e?LbDKD~iBo)^dT(%>IJb#&n>e?LbDKD~iF2Dcw~2F`IL%kO_Xf9#bDKD~iNp8Fe4)%Y%6z5FcglRJ?6=DI27Ir~7t6PabDKD~iF2Dcw~2F`IJb$je6f9RaGN-{iF2Dcw~2F`IJb#&n>e?LbDKCH->u&p+$PR#;@l?AZQ|S}&TZn{CeCf*+$PSCulM<W|9-)Lo4B`$dz-koiF=#4w~2e3xVMRWo4Ah=gL{M9#Jx@2+r+(1+}p&xP2AhWy-nQP#0{n#?hS4e_cn2F6ZbZ8Zxi=6ac>j%HgRtgHyO0JH@HpQ+r+(1+}p&xP2AhWy-nQP#Jx@2V%Fo{;5Kn@6ZbZ8Zxi=6ac>j%HgRtg_cn2xag%$4+r+(1+}p&xP2AhWy-nQP#Jx@2+r%9vUhWNU6ZbZ8nYLlvhItzXZkV`X<c66Whi>i-7`wSm+}p&xP2AhWy-nQP#Jx@2+r<5t`?)u`P2AhWy-nQP#Jx@2+r+(1+}p&xP23-&N6a4G;iKEc?>6zfP5f>XzuUy`Hu1Yn{B9G!+r;lN{&a6}oA})(ez%F=ZQ^&E_}wOcw~60v;&+?)1ru2J2DgddZQ^&E_}wOcw~60v;&+?)-6npwiC;1Vc5iT-_}wOcw~60v;&+?)-6npwiQjGFcboVXb7=Plw~60v;&+?)-6npwiQjGFcboX#CVsbxUo#4KZ*ZIV-6npwiQjGFcboX#CVsbx-)-V|oA?dWc=rakiQjGFcboX#CVsbx-)-V|oA})(ez%F=G7xxgaGUrsi^wn{(};{CGLOhWA`^*>Bs!CLZ*ZIV-6npwiQjGFcboX#CVsbx-)-V|oA~`0i)1eH4o2Q4{%#Y0w~4>o#NTb=?>6ywoA|p;{M{!09;2D}2Dgd7+r-~(;_o)`cboXTP5j*^{%#Y0w~4=CI`rP)Ht~0x_`6N~-6sBS6MwgfzuUy$ZQ}1X@s|v!-W%K|{%#Y0w~4>o#NTb=?>6ywoA|p;{M{!0iW%8^gWJU4ZQ}1X@pqf}yG{JvCjM>{f47Oh+r(cprh9L2oA|p;{M{!0ZWDjEiND*#-)-XWHt~0x_!}mL?+tDff47Oh+r-~(;_o)`cboXTP5j*^{%#Y0%dqmj!ENI2Ht~0x_`6N~-6sBS6MwgfzuUy$ZQ}1^Ui#jENo_{8nbl@kn`v#vwVBsuV4I0;N4A~WW@y`~ZO68q+jel<$!$lso!xeLo9XSp=Kwi(VSxLO3GP2exc`{p{$q&yk16gy#<>5O<Njli`!Aek=Pt~0|1r${$29jJ<J^DDbN?~W{l`T2A0yp=%yj>yqxIZ{vF<<Sy8jsL{$sNHkJ0WwX1o6w?*3!C`;YPNzjDr>yD;JX$B6eIGv0p;dH*rx{l}R1A9LP+40``D>HXKD1Mb4G_aD>Ve~f$oG4K7y!1o^$-+zpJ|1tCZ$I$oRC?L2CbKidqe*ZD~{m1C{AG6<o41fPI{r$)I_aF1$e=En}E{uTxF$4a`5cnTc;D3yP|1k&t#~}D0li+`hg8zNm5bnY>_#flof6RmbF%bU8MED;g;eX78|1lK)$5i;=PpG0)fvV75xr|;$Fr%1}%xGprGykZWf7lFn5zZ)Qq%+zX@r-&#K0|i}GzuCCjfO@<qoR?~=xBsAN*XDRmPSmYrjgU=X#_Qj8cB_&MpUD!k=5vGgf+?<X^pl<T%)d$*XU~mHVPYwjmAb~qq33N=xl^GN*k$-)<$fjwvpTDZ3H)p8_A94Ms%aPk=^KSgg43?>5cYAe51aR-{@}yI0_sIjs{1Bqr#El=x~HMN*pPU7DtSu#*yRTaULM&A#xrh=V5XlDCePa9xUhKavm_}A#)xy=Y`gq?xJ%ZJm=wa9zf?IbRI<Kg>F%}_>WxVF4{%$qIyxjs9zK?(p|XD!|Oc2&O_`x$j-y;JkZWV?L64d!|goa&O`1z=+49LJn+s#?>zX<!|yx*&qMG$2+zatJP^-A@jMvM!|^;I&qMM&D9^+4JTT8g^E^1u!}B~q&qMS)NYBIcJW$U=^*mV5!}UC1&qMY+XwSp;JaErL_dIyd!}mOZ&qMe;h|k0LJdn>r`8=4<!}&a*&qMk=sL#XtJh0D0`#iYM!}~nI&qMq?$j`(4JkZZW{XE#u!~Hzq&qMw^=+DFcJn+v$|2+85!~eYWl?%EH0eTpq2LgI1pa%nbIG_gvdPtxL1$tPZ2L^g*pa%zfc%TOedZ`?jj%&yN!Q<RTKCT}ZkSoX~<a8Gt^w2>M9`x`*4<PgqLJuPJFhUO`^iV<%CiHMZ4=D7ILJunRutE<k^w2^NF7)t14>0r)Lk}|aFhdVC^iV?&HuP{q4><IYLk~LiutN_#^w2{OKJ@TI4?y$~L=QsrFhmbT^iV_(M)Yt*4@mToL=Q^zutX0`^w2~PPW13Z4^Z?FMGsQ+Fhvhk^iV|)R`hU14_Ne&MGso^utg7C^w32QUi9!q4`B2VMh{~2Fh&n#^vd^z=q}Fa0gWEg=s}Gh*64wa9@^-^jUL|U0gfKx=s}Ji=IDWr9_r}9jvnsl0goQ?=s}Mj_UM6+9{T9Pk6!t9hmUvodWX+<{PTVXcku-epYZSv4<GTMyHKQuMS5VQhempEq=!d(fTV{=dXS`tNqV59he~>|q=!p-z@&#vdeEeYO?u#@hfaF%q=!#>0HudedJv_DQF<Vyhf;blrH4~`K&6LNdQhc@ReE5hhgN!UrH5B~fTf36dXS}uS$d$Qhgy2DrH5O3z@>*=deEhZU3%c9hhBQ{rH5a70H%jvdJv|EVR|5@hhlm#riWvCK&FRedhN?@bQjF@&`b}`^zcj%(DV>Z57P87O%K%cP)!fk^l(iN*z}N158CvwO%L4k&`l5C^zcm&;Penq590JNP7mbtP)-l#^l(lO==6|I59;)=P7mz#+SikOKFRl!d_c(;l>T`_iM#lSlCLQFj1t`iK0V~qgFZd%(*r*}^wWbsJ^a%HKs^N1gFrnD)B{016x4%3Jsi{nLOmqZgF-zl)B{63G}MDbJv`I{L_I{*gG4<{)B{C5RMdk-JzUfSMm=QIgGN1U)B{I7bku`KJ$%#yNIitqgGfD$)B{O9l+=SsJ)G17N<F01gGxQD)B{UBwA6!3z41*=x{H{4kg126dZ4L?ntHIQhnsr9sfV0;(5Z)=df=&to_g@9ho5=?s)wL@5UPivdLXKYqIxi@hogExs)wX{P^yQedSI%Drh0Iyho^dgs)wk0kgA8NdZ4O@s(P@hhpT$Ps)ww4(5g4SU*`jMzF_AQcD`ZfBX<A1V#i&4$IgfB=q}9a;jA9e>LINj)aqfa9@y%ktsdO!;jJFv>LIQk<mzFr9_Z?!t{&{_;jSL=>LITl^y*=+9{B2^uO9sB;jbP5>mjfn1nXh29ti89upSKS;jkVM>mjio6zgHJ9vJJPu^t@j;jtbd>mjlpB<o?a-ujv`-Gya6T-F0-J!IB{W<6}y17|&S)`Mp~eAWYKJ%rYSXg!S918F^!)`Mw1oYn(sJ*3uyYCWvh18Y6B)`M$3yw(G3J;c_7Y(31@18qIj)`M+5+|~nbJ>=GdZawVQ18+U_)`M?7{MG|-Jp|W-a6Jsy193eR*Mo6A9M=PKz4ZlApAhv8Q6CZY6;YoN^&QcF9unm)J|#+bL0u2k^<Z5O*Y$v1583sgT@Ty!z+DgB_269(-}L}q58?G7UJv8-Kwb~!^<Z8P=k<VI59#%wUJvW_z+MmS_26C)@AUv*5ApRNUk~&3Kwl5_^<ZBQ_w|5Z@ADmbx{LjK;ID`NdhoA@|9SwhhX8vJu!jMAAh3r5doZwv1A9QQhXi|2u!jYEV6cY<dvLIa2YZ09hX{L+u!jkIps<Gud$6#F3wyw@hYWkru!jwM;IM}dd+@M_4|@QyhY))Zv4;_RAhCxMdoZzw6MI0hhZK8Iv4<6VV6lf5dvLLb7khxQhZuX1v4<IZps|M<d$6(h`G&KPIQxpT&p7*zvky7@lCw`a|MQkJccHrwvWFpiAhL%ddoZ$xBYQxyha`JYvWF#mV6ulMdvLOcCwqXhhbViHvWF>qpt6T5d$6*HD|^7Qhb(*0vWG2u;IfA<dp|dL&|QGpLzq2?*~6GUkl90-J($_UnLVJ{Lz+FP*~6MWu-QYKJ-FG!n?1nUL!3Rx*~6SY(Ah(sJ=od9oju^$L!Le8*~6Ya@YzG3J^0zfpFIHDL!dnf+QXnd5ZXhbJs8@<p*<klL!vz>+QXtfFxo?-JviFKqdh>{L!>=O+QXzhP})PKJy_bqr9EKUL#91w+QX(jaN0wsJ$Tx~r#*n$L#RE7+QX<lklOqCioVb2`;NX3>HCttPwD%XzK`kqn*Kk}>HD5O59<4(zEA4=roNBr`>MXr>ie#~59{-?K3*;GYJpb^yjtMZ0<RW$wZN+dUM>FIox~&ic(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7SD|)|Ex6OE-p23tBGq(+-u@u6E~Z<+Jx>tx7LOGRk#b?#j6EgE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M_`yC>Kb%LCO_U?vQeclv|`+Bjp|`7fHEE%2iVCl5&}p+oW74<vuAFO1V+Wl~Vuglya%mKU<}^i+iP9Eahe?S4+8D%H>jY*Y#5FmvX_B8>U<_<&G(rOu1#sHB;`Ha?zBVrd&1Ut|^yIxoygIQ|_B`;glPvTsh^=DVI*Ub;`9<?wxY+l$)nqJ>~8xmruEU%Joz3pK<|}8>n1C<qj&BP`QQ5HB|1QauJoAs9Z(mE-IH%xsA$oRPLj4A(b1cTuJ3lDwk5ZmCChL?xk`um7A$tP33MXms7c&%Jo$4r*c7+8>(DUg;xu_THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)EP0e%{uNHW<z^esbE%0iQZuN7mpL_lOS?tGMT<zy>KbQNt-Ou%YbQiA{c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*MY&hi#j0*rb+zh0yH&Z1+f`k!>V8!htkPY)THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNLiQYgb#l+uG&UZnyqty)}1n!L=K%U2#o!@oIrr3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%0iAR|~va;MD@J7I?M5s|8*y@M?iq3%pw3)dH^;c(uT*1zs)iYJpb^yjtMZ0<RW$wZN+dUM=uyfmaK>THw_JuNHW<z^esbE%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i77@oI@zOT1d*)e^6kc(uf<C0;G@YKd1%yjtSb60eqcwZy9>UM=xziC0U!TH@6bua<bV#H%G<E%9oJS4+HF;?)wbmUy+qt0i8o@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3IYK2!TyjtPa3a?gpwZf|vUajzIg;y)QTH)0SuU2@q!mAZtt?+7vS1Y_);nfPSR(Q3-s})|Y@M?uuE4*6a)e5gxc(uZ-6<)3JYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8Uaj$JjaO^DTI1Ckuhw|A#;Y}6t?_D&S8Kdl<JB6k)_AqXt2JJ&@oJ4%YrI<H)f%tXc(ul>HD0apYK>QGyjtVc8n4!PwZ^M8UTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSZP?R~x+A;ME4NHh8tcs|{Xl@M?os8@$@!)dsINc(uW+4PI^VYJ*oByxQQ^2Cp`FwZW?mUTyGdgI628+Thg&uQqtK!K)2kZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vt_@oI}#TfExh)fTU|c(ui=EnaQ$YKvD}yxQW`7O%E=wZ*F~UTyJei&tB`+Tzs~ueNx##j7n|ZSiW0S6jT=;?)+fws^J0t1Vvb!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?Zc~mc(o6&_Tkk&yxNCX`|xTXUhTuHeR#DGulC{9KD^q8SNrg4A71Ult9^L253ly&)jqu1hgbXXY9C(h!>fIGwGXfM;nhC8+J{&B@M<4k?fd^!+o_QRK@bE%m9F0D(qFN)gAS7=3g&pVhgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS9^H1hgW-ewTD-Gc(sRDdw8{nS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wJG|QA)ef(Ac(uc;9bWD5YKK=lyxQT_4zG52wZp3&UhVK|hgUni+Tqm>uXcE~!>b)$?eJ=cS3A7g;nfbWc6hbJs~ukL@M?!wi$B2H{|sk3%h}FxuJdy~r?0|S;j8df_$quAz6xK3ufkX1tMpa+Dt(o{N?)a~(pTxL^i}$*d{w?GUzM-QSLLhnRr#uXRlaIpwXfP&?W^`x`>K7_zG`2!uf|v7tMS$NYJ4@m8efgC##iI3_0{@neYL(?U#+j!SL>_w)%xo5)#t0vSD&vwUwyv%eD(S2^VR38=d0(d=d0(d=d0(d=d0(d=d0(d^VRw4e09D$U!AYcSLdtqm2D5(9=1Jfd)W4{?P1%)wufyG+a9((Y<t-Du<c>n!?uTQ58EELJ#2f}_OR_?+rzepZ4cWXwmocn*!HmPVcWyDhiwnr9=1Jfd)W4{?P1%)wufyG+a9((Y<t-Du<c>n!?uTQ58EELJ#2f}_OR_?+rzepZ4cWXwmocn*!HmPVcWyDhiwnr9=1Jfd)W4{?P1%)wufyG+a9((Y<t-Du<c>n!?uTQ58EELJ#2f}_OR_?+rzepZ4cWXwmocn*!HmPVcWyDhiwnr9=1Jfd)W50?P=T7wx?}R+n%;PZF}1GwC!oz)3&E=PurfhJ#Bm1_O$J3+taqEZBN^twmofo+V-^VY1`Abr)^K$p0+)0d)oH2?P=T7wx?}R+n%;PZF}1GwC!oz)3&E=PurfhJ#Bm1_O$J3+taqEZBN^twmofo+V-^VY1`Abr)^K$p0+)0d)oH2?P=T7wx?}R+n%;PZF}1GwC!oz)3&E=PurfhJ#Bm1_O$J3+taqEZBN^twmofo+V-^VY1`Abr)^K$p0+)0d)oH2?P=T7wx?|`+g`T4Y<t=Evh8Kt%eI$oFWX+Wy=;5g_Ok6|+sn3>Z7<tiw!Lh7+4i#SW!uZPmu)ZGUbek#d)fA~?Pc4`wwG-$+g`T4Y<t=Evh8Kt%eI$oFWX+Wy=;5g_Ok6|+sn3>Z7<tiw!Lh7+4i#SW!uZPmu)ZGUbek#d)fA~?Pc4`wwG-$+g`T4Y<t=Evh8Kt%eI$oFWX+Wy=;5g_Ok6|+sn3>Z7<tiw!Lh7+4i#SW!uZPmu)ZGUbek#d)fA~?Pc4`wwG-$+g`T4Y<t=Ew(V`(+qSoDZ`<Csy={Bj_O|V9+uOFcZExG&w!Lk8+xE8YZQI+nw{36R-nPAMd)xN5?QPrJwzq9>+upXlZF}4Hw(V`(+qSoDZ`<Csy={Bj_O|V9+uOFcZExG&w!Lk8+xE8YZQI+nw{36R-nPAMd)xN5?QPrJwzq9>+upXlZF}4Hw(V`(+qSoDZ`<Csy={Bj_O|V9+uOFcZExG&w!Lk8+xE8YZQI+nw{36R-nPAMd)xN5?QPrJwzq9>+upXlZF}4Hw(V`(+qSoDAKN~*eQf*K_Ob0_+sC$#Z6Dh{wtZ~-*!HpQW825Jk8K~@KDK>q``Gre?PJ@=wvTNe+dj5^Z2Q>uvF&5q$F`4cAKN~*eQf*K_Ob0_+sC$#Z6Dh{wtZ~-*!HpQW825Jk8K~@KDK>q``Gre?PJ@=wvTNe+dj5^Z2Q>uvF&5q$F`4cAKN~*eQf*K_Ob0_+sC$#Z6Dh{wtZ~-*!HpQW825Jk8K~@KDK>q``Gre?PJ@=wvTNe+dj5^Z2Q>uvF&5q$F`4cAKN~*eQf*K_O<P6+t;?QZC~5Iwta2;+V-{WYunehuWeu3zP5dB``Y%k?Q7fDwy$kp+rGAaZTs5xwe4%$*S4>1U)#R6eQo>N_O<P6+t;?QZC~5Iwta2;+V-{WYunehuWeu3zP5dB``Y%k?Q7fDwy$kp+rGAaZTs5xwe4%$*S4>1U)#R6eQo>N_O<P6+t;?QZC~5Iwta2;+V-{WYunehuWeu3zP5dB``Y%k?Q7fDwy$kp+rGAaZTs5xwe4%$*S4>1U)#R6eQo>N_O<P6+t;?QZU1chXWKv9{@M1=wtu$$v+bX4|7`nb+dtd>+4j%2f42Rz?VoM`Z2M>1KimG<_RqF|w*9m1pKbqa`)Auf+y2@1&$fTI{j=?#ZU1chXWKv9{@M1=wtu$$v+bX4|7`nb+dtd>+4j%2f42Rz?VoM`Z2M>1KimG<_RqF|w*9m1pKbqa`)Auf+y2@1&$fTI{j=?#ZU1chXWKv9{@M1=wtu$$v+bX4|7`nb+dtd>+4j%2f42Rz?VoM`Z2M>1KimG<_RqF|w*9m1pKbqa`)Auf+y2@1&$fTI{j=?#ZU1chXWKv9{@M0t+n;TJw*A@mXWO4`f42SE_GjClZGX1?+4g7KpKX7({n_?s+n;TJw*A@mXWO4`f42SE_GjClZGX1?+4g7KpKX7({n_?s+n;TJw*A@mXWO4`f42SE_GjClZGX1?+4g7KpKX7({n_?s+n;TJw*A@mXWO4`f42SE_GjClZGX1?+4g7KpKX7({n_?s+n;TJw*A@mXWO4`f42SE_GjClZGX1?+4g7KpKX7({n_?s+n;TJw*A@mXWO4`f42SE_GjClZGX1?+4g7KpKX7({n_?s+n;TJw*A@mv+ZZw&$gd!Kiht`{cQW$_OtD0+t0S2Z9m(7w*74T+4i&TXWP%VpKU+eezyH=``Pxh?PuH1wx4Z3+kUqFZ2Q^vv+ZZw&$gd!Kiht`{cQW$_OtD0+t0S2Z9m(7w*74T+4i&TXWP%VpKU+eezyH=``Pxh?PuH1wx4Z3+kUqFZ2Q^vv+ZZw&$gd!Kiht`{cQW$_OtD0+t0S2Z9m(7w*74T+4i&TXWP%VpKU+eezyH=``Pxh?PuH1wx4Z3+kUqFZ2Q^vv+ZZw&$jDQLzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol!mm0d%(4~ehHFT+=OATFW=u$(M8oJcbrG_pwbg7|B4P9#JQbU&-y4296hAuU9si8{^U25o3Lzf!5)X=4dE;V$ip-T;2YUol^mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYmen!41~rKT=5b*ZUKO<ij0Qd5_jy42LArY<#gsi{j%U25u5Q<s{$)YPS>E;V(jsY^{=YU)x`mzuiN)TO2_HFc?}OHEyB>QYOWTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQcIUwy42F8mM*n)sijLTU25r4OP5-@)Y7GvF12*2rAsYcYUxr-ms+~i(xsLzwREYaOD$b$=~7FVTDsKIrIs$Wbg89FEnRBqQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6TbJ6p)Yhf8F12;3txIiPYU@&4m)g42)}^*CwRNejOKn|h>rz{n+Pc)%rM51$b*ZgOZCz^XQd^hWy42RCwl1}GsjW+GU25x6N0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBOmpZ!C(WQ<qb#$qtOC4S6=u$_QI=a-+rH(Fjbg83D9bM|^Qb(6My42C7jxKd{siR9BUFzskN0&Of)X}AmE_HONqe~rK>gZBem%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QYyiy1LZWrLHb@b*ZaMU0v$xQdgI{y42OBt}b<TsjEv}UFzymSC_iF)YYY~E_HROt4m#7>grNgm%6&t)upa3b#<w$OI=;+>QeVtwH*`z3<MznbG3k&^KYZiPU0iJ)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zE|>)bpjDFZFz>=Sw|b>iJU7mwLX`^QE3I^?a%4OFdue`BKl9dcM^2rJgVKe5vP4JzwhiQqPxqzSQ%jo-g%$spm^QU+Vc%&zBlsYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>8eeLBsqv-8ml|Jce5vuJ#+MpjYJ92jrN);UUut}*@ukL>T3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|XmeYJI8orPh~PUuu1+^`+LAT3>2?sr9ASms($HeW~@O)|Wb8>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QF$0I$!F1sq>}ImpWhSe5v!L&X+o0>U^p5rOuZ+U+R3R^QG>8sqX^-3lhc')))"
+     }
+    ]
+   },
+   "of": "orders-that-expire",
+   "stage": "interview"
+  }
+ ]
+}

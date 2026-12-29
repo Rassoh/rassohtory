@@ -1,0 +1,2474 @@
+{
+ "id": "profit-and-positions",
+ "title": "Positions and profit",
+ "goal": "Know what you hold, what it's worth, and where the profit came from.",
+ "proof": [
+  "first-in-first-out",
+  "if-you-stopped-now",
+  "the-risk-desk"
+ ],
+ "steps": [
+  {
+   "id": "watch-profit",
+   "type": "resources",
+   "title": "Watch: is it a profit yet?",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "video",
+     "title": "\"Unrealized\" vs. \"Realized\" in Trading Explained",
+     "by": "ClayTrader",
+     "url": "https://www.youtube.com/watch?v=dgXIMU3ly2o",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "The difference between a paper gain and a real one."
+    }
+   ]
+  },
+  {
+   "id": "long-short-flat",
+   "type": "lesson",
+   "title": "Long, short and flat",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A **position** is what you hold at the moment.\n\n- **Long**: you have shares. You win when the price rises.\n- **Flat**: you have nothing.\n- **Short**: you have **less** than nothing. You win when the price falls.\n\nHow can you have less than nothing? You borrow a share from somebody, and sell it. Now you have the money, but you owe a share. Later you buy one and give it back. If it has become cheaper, the difference is yours.\n\nA short position is written with a minus: -100 means that you owe 100 shares. That's handy, because buying is always plus and selling always minus, whatever you held before.\n\n### Why short is more dangerous\n\nA share that you've bought can fall to $0 at worst. So you can't lose more than you paid. But a price can rise without end, and with it what you'd have to pay to give the share back.\n\n### Getting out\n\nSelling what you have, or buying back what you owe, is called **closing** a position. If you have 100 shares and sell 150, two things happen at once: you close your long position, and you open a new short one of 50."
+    }
+   ]
+  },
+  {
+   "id": "paper-and-real",
+   "type": "lesson",
+   "title": "Paper money and real money",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You collect trading cards. You buy one for $10, and another of the same kind for $14. Today, people pay $15 for one. How much have you won?\n\nIf you sell both now, you get $30 for cards that cost $24. So it's $6, but only **if** you sell. Until then, it's an **unrealised** profit: a number on paper that changes every minute.\n\nNow you sell **one** of them for $15. That profit is **realised**. It's yours, whatever the price does next. But how much is it? $5 or $1? It depends on which of the two cards you've sold.\n\n### Two ways to answer\n\n**Average cost.** Both cards cost $12 on average. So you've made $3, and the card that's left has cost you $12.\n\n**First in, first out.** You sell the oldest one first. It cost $10, so you've made $5, and the one that's left has cost $14.\n\nIn the end, when both are sold, the total is the same. Only the moment at which the profit appears is different. Many tax offices prescribe one of these ways.\n\n### Marking to market\n\nEvery evening, a trading firm works out what all its positions are worth at the latest price. That's called **marking to market**. It shows losses at once, even if nobody has sold anything. \"I haven't lost anything until I sell\" is a thought that has ruined many traders."
+    }
+   ]
+  },
+  {
+   "id": "quiz-profit",
+   "type": "quiz",
+   "title": "Quick check: positions",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You have 30 shares and sell 50. What's your position?",
+     "code": null,
+     "options": [
+      "0",
+      "-20",
+      "20"
+     ],
+     "answer": 1,
+     "explain": "30 - 50 = -20. You've closed your long position and opened a short one."
+    },
+    {
+     "id": "q2",
+     "prompt": "You're short 10 shares, and the price rises by $2. What does that mean for you?",
+     "code": null,
+     "options": [
+      "You've won $20",
+      "You've lost $20",
+      "Nothing, until you buy them back"
+     ],
+     "answer": 1,
+     "explain": "You owe the shares, and they've become more expensive. The loss is only on paper so far, but it counts."
+    },
+    {
+     "id": "q3",
+     "prompt": "You have 10 shares at an average cost of $20. You sell 5 of them for $30. What's the average cost of the rest?",
+     "code": null,
+     "options": [
+      "$15",
+      "$20",
+      "$10"
+     ],
+     "answer": 1,
+     "explain": "Selling doesn't change what the others have cost. You've realised a profit of $50."
+    },
+    {
+     "id": "q4",
+     "prompt": "A trader says: \"I've made $500 today, and my shares have lost $800 on paper.\" How was the day?",
+     "code": null,
+     "options": [
+      "Plus $500",
+      "Minus $300",
+      "You can't say"
+     ],
+     "answer": 1,
+     "explain": "Both numbers count. The trader is $300 poorer than yesterday."
+    }
+   ]
+  },
+  {
+   "id": "what-do-you-hold",
+   "type": "code",
+   "title": "What do you hold?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You begin with no shares. Each trade is a pair `[side, shares]`, where `side` is `\"buy\"` or `\"sell\"`.\n\nReturn your position after each trade. If you've sold more than you had, it's negative, because you owe shares.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 100], ['sell', 30], ['sell', 120]]",
+     "output": "[100, 70, -50]",
+     "note": "After the last trade, you owe 50 shares."
+    },
+    {
+     "input": "trades = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def positions(trades: list[list]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "positions"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from long to short",
+     "args": [
+      [
+       [
+        "buy",
+        100
+       ],
+       [
+        "sell",
+        30
+       ],
+       [
+        "sell",
+        120
+       ]
+      ]
+     ],
+     "expected": [
+      100,
+      70,
+      -50
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "back to zero",
+     "args": [
+      [
+       [
+        "sell",
+        5
+       ],
+       [
+        "buy",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      -5,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "only buying",
+     "args": [
+      [
+       [
+        "buy",
+        1
+       ],
+       [
+        "buy",
+        2
+       ],
+       [
+        "buy",
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "several times",
+     "args": [
+      [
+       [
+        "buy",
+        10
+       ],
+       [
+        "sell",
+        20
+       ],
+       [
+        "buy",
+        5
+       ],
+       [
+        "buy",
+        10
+       ],
+       [
+        "sell",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      10,
+      -10,
+      -5,
+      5,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the position before the first trade?",
+    "Write down the position after each trade of the first example.",
+    "What do you have to remember from one trade to the next?"
+   ],
+   "followups": [
+    "What if the trades belong to several stocks?"
+   ],
+   "related": []
+  },
+  {
+   "id": "money-in-the-till",
+   "type": "code",
+   "title": "Money in the till",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You begin with 0 cents. Each trade is `[side, shares, price]`, with `side` as `\"buy\"` or `\"sell\"` and the price in cents. For every share, you also pay a fee of `fee` cents, whether you buy or sell.\n\nReturn how much money you have at the end. It's negative if you've spent more than you've got back.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 10, 100], ['sell', 10, 105]], fee = 1",
+     "output": "30",
+     "note": "-1000 - 10 + 1050 - 10."
+    },
+    {
+     "input": "trades = [], fee = 5",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cash(trades: list[list], fee: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cash"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "there and back",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        100
+       ],
+       [
+        "sell",
+        10,
+        105
+       ]
+      ],
+      1
+     ],
+     "expected": 30,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "only bought",
+     "args": [
+      [
+       [
+        "buy",
+        3,
+        20
+       ]
+      ],
+      0
+     ],
+     "expected": -60,
+     "sample": false
+    },
+    {
+     "name": "sold first",
+     "args": [
+      [
+       [
+        "sell",
+        10,
+        50
+       ],
+       [
+        "buy",
+        5,
+        40
+       ]
+      ],
+      2
+     ],
+     "expected": 270,
+     "sample": false
+    },
+    {
+     "name": "the fees eat it up",
+     "args": [
+      [
+       [
+        "buy",
+        100,
+        10
+       ],
+       [
+        "sell",
+        100,
+        11
+       ]
+      ],
+      1
+     ],
+     "expected": -100,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When you buy, does the money go up or down? And what about the fee?",
+    "Work out both trades of the first example one by one.",
+    "Is the fee for each trade, or for each share?"
+   ],
+   "followups": [
+    "The money is negative. Have you made a loss?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-average-cost",
+   "type": "code",
+   "title": "The average cost",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You buy shares at different prices, and sell some in between. Each trade is `[side, shares, price]`, with `side` as `\"buy\"` or `\"sell\"`. You never sell more than you have.\n\nYou use the **average cost**: every share that you hold has cost the same, namely the average. When you sell, the rest keep their average cost.\n\nReturn `[shares, average]`: how many shares you hold at the end, and what each of them has cost on average. If you hold none, the average is 0.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 100, 10], ['buy', 100, 20], ['sell', 150, 30]]",
+     "output": "[50, 15.0]",
+     "note": "On average, a share has cost 15. The sale doesn't change that."
+    },
+    {
+     "input": "trades = []",
+     "output": "[0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def average_cost(trades: list[list]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_cost"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two purchases and a sale",
+     "args": [
+      [
+       [
+        "buy",
+        100,
+        10
+       ],
+       [
+        "buy",
+        100,
+        20
+       ],
+       [
+        "sell",
+        150,
+        30
+       ]
+      ]
+     ],
+     "expected": [
+      50,
+      15.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all sold",
+     "args": [
+      [
+       [
+        "buy",
+        5,
+        10
+       ],
+       [
+        "sell",
+        5,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "begin from scratch",
+     "args": [
+      [
+       [
+        "buy",
+        5,
+        10
+       ],
+       [
+        "sell",
+        5,
+        20
+       ],
+       [
+        "buy",
+        5,
+        30
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      30.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "buying after a sale",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        10
+       ],
+       [
+        "sell",
+        5,
+        50
+       ],
+       [
+        "buy",
+        5,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      10,
+      15.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        100
+       ],
+       [
+        "buy",
+        30,
+        104
+       ],
+       [
+        "sell",
+        20,
+        90
+       ],
+       [
+        "buy",
+        20,
+        95
+       ],
+       [
+        "sell",
+        5,
+        99
+       ]
+      ]
+     ],
+     "expected": [
+      35,
+      99.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What have the 200 shares cost on average before the sale in the first example?",
+    "Does the price of a sale matter for what the other shares have cost?",
+    "Which two numbers do you need to remember?"
+   ],
+   "followups": [
+    "What changes if the fees belong to the cost as well?"
+   ],
+   "related": []
+  },
+  {
+   "id": "profit-in-the-bank",
+   "type": "code",
+   "title": "Profit in the bank",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return the **realised** profit: what you've really made with the shares that you've **sold**. What you still hold doesn't count.\n\nEach trade is `[side, shares, price]`, with `side` as `\"buy\"` or `\"sell\"`. You never sell more than you have. Use the average cost: at each sale, the shares have cost the average of everything that you held at that moment.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 100, 10], ['buy', 100, 20], ['sell', 50, 18]]",
+     "output": "150.0",
+     "note": "They've cost 15 on average, so each sale brings 3."
+    },
+    {
+     "input": "trades = [['buy', 10, 5]]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def realised(trades: list[list]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "realised"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one sale",
+     "args": [
+      [
+       [
+        "buy",
+        100,
+        10
+       ],
+       [
+        "buy",
+        100,
+        20
+       ],
+       [
+        "sell",
+        50,
+        18
+       ]
+      ]
+     ],
+     "expected": 150.0,
+     "sample": true
+    },
+    {
+     "name": "nothing sold",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        5
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a loss",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        10
+       ],
+       [
+        "sell",
+        10,
+        7
+       ]
+      ]
+     ],
+     "expected": -30.0,
+     "sample": false
+    },
+    {
+     "name": "buying later doesn't change it",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        10
+       ],
+       [
+        "sell",
+        5,
+        20
+       ],
+       [
+        "buy",
+        100,
+        50
+       ]
+      ]
+     ],
+     "expected": 50.0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        100
+       ],
+       [
+        "sell",
+        5,
+        110
+       ],
+       [
+        "buy",
+        5,
+        120
+       ],
+       [
+        "sell",
+        10,
+        130
+       ]
+      ]
+     ],
+     "expected": 250.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What has a share cost on average in the first example?",
+    "How much have you made with each of the 50 shares that you've sold?",
+    "Does the average change when you sell? And when you buy?"
+   ],
+   "followups": [
+    "You stop trading and sell everything. Which simpler calculation gives you the same profit?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-daily-result",
+   "type": "code",
+   "title": "The daily result",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every evening, your shares are **marked to market**: they're worth what the last price of the day says, whether you sell them or not.\n\n`closes` holds the last price of each day. Each trade is `[day, shares, price]`. Days are counted from 0. For a purchase, `shares` is positive, and for a sale, it's negative. The trades are sorted by day. You begin with no money and no shares, and may also owe shares.\n\nReturn for each day how much you've won or lost **on that day**.",
+   "examples": [
+    {
+     "input": "trades = [[0, 10, 100]], closes = [102, 99]",
+     "output": "[20, -30]",
+     "note": "The first evening: 10 shares are worth 2 more than you paid. Then they lose 3 each."
+    },
+    {
+     "input": "trades = [], closes = [5, 6, 7]",
+     "output": "[0, 0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def daily_profit(trades: list[list], closes: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "daily_profit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       [
+        0,
+        10,
+        100
+       ]
+      ],
+      [
+       102,
+       99
+      ]
+     ],
+     "expected": [
+      20,
+      -30
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      [
+       5,
+       6,
+       7
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "sold on the second day",
+     "args": [
+      [
+       [
+        0,
+        10,
+        100
+       ],
+       [
+        1,
+        -10,
+        105
+       ]
+      ],
+      [
+       102,
+       90
+      ]
+     ],
+     "expected": [
+      20,
+      30
+     ],
+     "sample": false
+    },
+    {
+     "name": "short",
+     "args": [
+      [
+       [
+        1,
+        -5,
+        50
+       ]
+      ],
+      [
+       40,
+       48,
+       52
+      ]
+     ],
+     "expected": [
+      0,
+      10,
+      -20
+     ],
+     "sample": false
+    },
+    {
+     "name": "several on one day",
+     "args": [
+      [
+       [
+        0,
+        10,
+        100
+       ],
+       [
+        0,
+        -4,
+        103
+       ],
+       [
+        2,
+        -10,
+        95
+       ]
+      ],
+      [
+       101,
+       104,
+       96,
+       90
+      ]
+     ],
+     "expected": [
+      18,
+      18,
+      -58,
+      24
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are you worth on the first evening of the first example, money and shares together?",
+    "And on the second evening? What's the difference?",
+    "What do you have to remember from one evening to the next?"
+   ],
+   "followups": [
+    "How do you split each day into \"the price moved\" and \"I traded well\"?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-whole-story",
+   "type": "code",
+   "title": "The whole story",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now everything together, with long **and** short positions. Each trade is `[shares, price]`. For a purchase, `shares` is positive, and for a sale, it's negative.\n\nReturn `[position, average, realised]` after all the trades:\n\n- `position`: your shares at the end. It's negative if you owe shares\n- `average`: the average price at which this position was opened, or 0 if you're flat\n- `realised`: the profit from everything that you've closed\n\nA trade that makes your position **larger** changes the average. A trade that makes it **smaller** realises a profit or a loss, and leaves the average alone. A trade can also do both: with 10 shares, selling 15 first closes the 10, and then opens a short position of 5 at the price of this trade.",
+   "examples": [
+    {
+     "input": "trades = [[10, 100], [-15, 110]]",
+     "output": "[-5, 110.0, 100.0]",
+     "note": "The 10 shares make 10 each. The other 5 are short at 110."
+    },
+    {
+     "input": "trades = []",
+     "output": "[0, 0.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def track(trades: list[list[int]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "track"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from long to short",
+     "args": [
+      [
+       [
+        10,
+        100
+       ],
+       [
+        -15,
+        110
+       ]
+      ]
+     ],
+     "expected": [
+      -5,
+      110.0,
+      100.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a short position wins",
+     "args": [
+      [
+       [
+        -10,
+        50
+       ],
+       [
+        4,
+        40
+       ]
+      ]
+     ],
+     "expected": [
+      -6,
+      50.0,
+      40.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "growing short",
+     "args": [
+      [
+       [
+        -10,
+        50
+       ],
+       [
+        -10,
+        60
+       ]
+      ]
+     ],
+     "expected": [
+      -20,
+      55.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "flat again",
+     "args": [
+      [
+       [
+        5,
+        10
+       ],
+       [
+        -5,
+        12
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0.0,
+      10.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "from short to long",
+     "args": [
+      [
+       [
+        -5,
+        20
+       ],
+       [
+        8,
+        22
+       ],
+       [
+        2,
+        30
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      25.2,
+      -10.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a long day",
+     "args": [
+      [
+       [
+        10,
+        100
+       ],
+       [
+        10,
+        110
+       ],
+       [
+        -5,
+        120
+       ],
+       [
+        -25,
+        90
+       ],
+       [
+        -10,
+        80
+       ],
+       [
+        30,
+        85
+       ]
+      ]
+     ],
+     "expected": [
+      10,
+      85.0,
+      -150.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's closed in the first example, and what's opened?",
+    "For the third example: 4 of the 10 shares are bought back. How much is that worth?",
+    "Before each trade, ask: does it have the same direction as my position? What are the three possible cases?"
+   ],
+   "followups": [
+    "How do you check the result with the money alone?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-furthest-from-zero",
+   "type": "code",
+   "title": "As far as it went",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your boss wants to know how large your position has been at its largest today. A short position counts just as much: owing 40 shares is as large as having 40.\n\nYou begin with no shares. Each trade is a pair `[side, shares]`, where `side` is `\"buy\"` or `\"sell\"`. Return the largest size as a positive number, or 0 if there were no trades.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 30], ['sell', 70], ['buy', 20]]",
+     "output": "40",
+     "note": "30, then -40, then -20."
+    },
+    {
+     "input": "trades = []",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def largest_position(trades: list[list]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "largest_position"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "short was larger",
+     "args": [
+      [
+       [
+        "buy",
+        30
+       ],
+       [
+        "sell",
+        70
+       ],
+       [
+        "buy",
+        20
+       ]
+      ]
+     ],
+     "expected": 40,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "long was larger",
+     "args": [
+      [
+       [
+        "buy",
+        30
+       ],
+       [
+        "buy",
+        30
+       ],
+       [
+        "sell",
+        100
+       ]
+      ]
+     ],
+     "expected": 60,
+     "sample": false
+    },
+    {
+     "name": "back and forth",
+     "args": [
+      [
+       [
+        "sell",
+        5
+       ],
+       [
+        "buy",
+        10
+       ],
+       [
+        "sell",
+        10
+       ]
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "one trade",
+     "args": [
+      [
+       [
+        "sell",
+        9
+       ]
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the position after each trade of the first example?",
+    "Which of these is the largest, if minus doesn't matter?",
+    "What do you remember apart from the position itself?"
+   ],
+   "followups": [
+    "Why does a risk manager care about the largest position, and not only the last one?"
+   ],
+   "related": [],
+   "of": "what-do-you-hold",
+   "stage": "interview"
+  },
+  {
+   "id": "if-you-stopped-now",
+   "type": "code",
+   "title": "If you stopped right now",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay right now, and the **ask** the lowest one at which somebody sells.\n\nYou begin with no money and no shares. Each trade is `[side, shares, price]`, with `side` as `\"buy\"` or `\"sell\"`. You stop right now: you sell all the shares that you have, or buy back all those that you owe. You do that at once, at the prices of the moment.\n\nReturn how much money you have after that. There are no fees.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 10, 100], ['sell', 4, 110]], bid = 105, ask = 107",
+     "output": "70",
+     "note": "-1000 + 440, and then 6 shares at 105."
+    },
+    {
+     "input": "trades = [['sell', 10, 100]], bid = 95, ask = 97",
+     "output": "30",
+     "note": "You got 1000, and buy them back for 97 each."
+    }
+   ],
+   "constraints": [
+    "The bid is not above the ask"
+   ],
+   "starter": "def worth(trades: list[list], bid: int, ask: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "worth"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "you still have shares",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        100
+       ],
+       [
+        "sell",
+        4,
+        110
+       ]
+      ],
+      105,
+      107
+     ],
+     "expected": 70,
+     "sample": true
+    },
+    {
+     "name": "you owe shares",
+     "args": [
+      [
+       [
+        "sell",
+        10,
+        100
+       ]
+      ],
+      95,
+      97
+     ],
+     "expected": 30,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      10,
+      11
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "already flat",
+     "args": [
+      [
+       [
+        "buy",
+        5,
+        10
+       ],
+       [
+        "sell",
+        5,
+        9
+       ]
+      ],
+      1,
+      50
+     ],
+     "expected": -5,
+     "sample": false
+    },
+    {
+     "name": "both ways",
+     "args": [
+      [
+       [
+        "buy",
+        5,
+        20
+       ],
+       [
+        "sell",
+        12,
+        22
+       ],
+       [
+        "buy",
+        3,
+        21
+       ]
+      ],
+      20,
+      23
+     ],
+     "expected": 9,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares do you have at the end of the first example? Or do you owe some?",
+    "Which price do you get when you sell at once, and which one do you pay when you buy at once?",
+    "What does your money look like before you close the position?"
+   ],
+   "followups": [
+    "Why is this number a little lower than with the midprice?"
+   ],
+   "related": [],
+   "of": "money-in-the-till",
+   "stage": "interview"
+  },
+  {
+   "id": "pulling-the-average-down",
+   "type": "code",
+   "title": "Pulling the average down",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You hold `held` shares that cost `cost` cents each. Now the price has fallen to `price` cents. If you buy more of them, your average cost falls as well.\n\nReturn the **smallest** number of shares that you have to buy so that your average cost is `goal` cents or lower.",
+   "examples": [
+    {
+     "input": "held = 10, cost = 100, price = 80, goal = 95",
+     "output": "4",
+     "note": "With 4 shares, it's 1320 / 14, about 94.3. With 3, it's about 95.4."
+    },
+    {
+     "input": "held = 10, cost = 100, price = 80, goal = 100",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`price` is below `goal`"
+   ],
+   "starter": "def shares_to_buy(held: int, cost: int, price: int, goal: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares_to_buy"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "almost there",
+     "args": [
+      10,
+      100,
+      80,
+      95
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "already low enough",
+     "args": [
+      10,
+      100,
+      80,
+      100
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      0,
+      100,
+      80,
+      90
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "rounded up",
+     "args": [
+      10,
+      100,
+      70,
+      97
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "close to the price",
+     "args": [
+      100,
+      50,
+      40,
+      41
+     ],
+     "expected": 900,
+     "sample": false
+    },
+    {
+     "name": "a lot",
+     "args": [
+      1000,
+      900,
+      100,
+      101
+     ],
+     "expected": 799000,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average if you have 10 shares at 100 and buy one at 80?",
+    "And after 2, 3 and 4 shares?",
+    "How much too much have you paid so far, compared with the goal? And how much does each new share make up for?"
+   ],
+   "followups": [
+    "Your average cost is lower now. Has your position become better?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A billion shares",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[1_000_000_000, 100, 80, 81]",
+      "expected": 19000000000,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-average-cost",
+   "stage": "interview"
+  },
+  {
+   "id": "first-in-first-out",
+   "type": "code",
+   "title": "First in, first out",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return the **realised** profit: what you've made with the shares that you've **sold**.\n\nThis time, the tax office tells you which shares you've sold: always the **oldest** ones that you still have. Each trade is `[side, shares, price]`, with `side` as `\"buy\"` or `\"sell\"`, in the order in which they happened. You never sell more than you have.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 10, 10], ['buy', 10, 20], ['sell', 15, 30]]",
+     "output": "250",
+     "note": "10 shares make 20 each, and 5 shares make 10 each."
+    },
+    {
+     "input": "trades = [['buy', 10, 5]]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def realised_fifo(trades: list[list]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "realised_fifo"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from two purchases",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        10
+       ],
+       [
+        "buy",
+        10,
+        20
+       ],
+       [
+        "sell",
+        15,
+        30
+       ]
+      ]
+     ],
+     "expected": 250,
+     "sample": true
+    },
+    {
+     "name": "nothing sold",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        5
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two sales",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        10
+       ],
+       [
+        "sell",
+        4,
+        12
+       ],
+       [
+        "sell",
+        6,
+        9
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "buying in between",
+     "args": [
+      [
+       [
+        "buy",
+        5,
+        10
+       ],
+       [
+        "sell",
+        3,
+        20
+       ],
+       [
+        "buy",
+        5,
+        30
+       ],
+       [
+        "sell",
+        4,
+        25
+       ]
+      ]
+     ],
+     "expected": 50,
+     "sample": false
+    },
+    {
+     "name": "many small ones",
+     "args": [
+      [
+       [
+        "buy",
+        1,
+        1
+       ],
+       [
+        "buy",
+        1,
+        2
+       ],
+       [
+        "buy",
+        1,
+        3
+       ],
+       [
+        "buy",
+        1,
+        4
+       ],
+       [
+        "sell",
+        3,
+        10
+       ]
+      ]
+     ],
+     "expected": 24,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which 15 shares are sold in the first example?",
+    "What's left of each purchase after the sale?",
+    "Where do new shares arrive, and from where are they taken?"
+   ],
+   "followups": [
+    "When prices rise, do you pay more or less tax than with the average cost?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand purchases",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[\"buy\", 2, 10 + i % 7] for i in range(100_000)] + [[\"sell\", 1, 12] for _ in range(100_000)]]",
+      "expected": -99994,
+      "sample": false
+     }
+    ]
+   },
+   "of": "profit-in-the-bank",
+   "stage": "interview"
+  },
+  {
+   "id": "who-made-the-money",
+   "type": "code",
+   "title": "Who made the money?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've traded several stocks, and want to know which of them made money. Each trade is `[stock, shares, price]`. For a purchase, `shares` is positive, and for a sale, it's negative. `prices` holds the price of each stock right now.\n\nFor each stock that you've traded, work out the profit: the money from all its trades, plus what its shares are worth now. You may also owe shares.\n\nReturn pairs `[stock, profit]`, with the highest profit first. If two are equal, sort them by name.",
+   "examples": [
+    {
+     "input": "trades = [['AXQ', 10, 100], ['BRZ', 5, 50], ['AXQ', -4, 110]], prices = {'AXQ': 90, 'BRZ': 60}",
+     "output": "[['BRZ', 50], ['AXQ', -20]]",
+     "note": "BRZ has gained 10 on 5 shares. For AXQ: -1000 + 440 + 6 * 90 = -20."
+    },
+    {
+     "input": "trades = [], prices = {'AXQ': 1}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def by_stock(trades: list[list], prices: dict[str, int]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "by_stock"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       [
+        "AXQ",
+        10,
+        100
+       ],
+       [
+        "BRZ",
+        5,
+        50
+       ],
+       [
+        "AXQ",
+        -4,
+        110
+       ]
+      ],
+      {
+       "AXQ": 90,
+       "BRZ": 60
+      }
+     ],
+     "expected": [
+      [
+       "BRZ",
+       50
+      ],
+      [
+       "AXQ",
+       -20
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      {
+       "AXQ": 1
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "equally good",
+     "args": [
+      [
+       [
+        "B",
+        1,
+        10
+       ],
+       [
+        "A",
+        1,
+        10
+       ]
+      ],
+      {
+       "A": 12,
+       "B": 12
+      }
+     ],
+     "expected": [
+      [
+       "A",
+       2
+      ],
+      [
+       "B",
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "short",
+     "args": [
+      [
+       [
+        "A",
+        -10,
+        20
+       ]
+      ],
+      {
+       "A": 15
+      }
+     ],
+     "expected": [
+      [
+       "A",
+       50
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        "A",
+        5,
+        10
+       ],
+       [
+        "B",
+        -5,
+        10
+       ],
+       [
+        "C",
+        1,
+        100
+       ],
+       [
+        "A",
+        -5,
+        12
+       ],
+       [
+        "C",
+        -1,
+        90
+       ]
+      ],
+      {
+       "A": 50,
+       "B": 11,
+       "C": 1
+      }
+     ],
+     "expected": [
+      [
+       "A",
+       10
+      ],
+      [
+       "B",
+       -5
+      ],
+      [
+       "C",
+       -10
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you have to know about each stock?",
+    "AXQ: how much money came in or went out, and how many shares are left?",
+    "What if you look at every trade on its own: how much better or worse was its price than today's?"
+   ],
+   "followups": [
+    "The best stock made $1,000, and the total is only $100. What would you look at next?"
+   ],
+   "related": [],
+   "of": "the-daily-result",
+   "stage": "interview"
+  },
+  {
+   "id": "the-risk-desk",
+   "type": "code",
+   "title": "The risk desk",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The risk desk checks each order **before** it's sent. Each order is `[stock, shares, price]`. For a purchase, `shares` is positive, and for a sale, it's negative. You begin with no shares.\n\nAn order is allowed only if, after it,\n\n- the position in this stock is at most `most_shares`, in either direction\n- and all the positions **together** are worth at most `most_money`. For that, multiply the size of each position, without its sign, by the latest price of its stock, and add everything up\n\nThe latest price is the one from the last order for this stock, even if that order wasn't allowed. Orders that are allowed are always filled completely, and the others change no position.\n\nReturn for each order whether it's allowed.",
+   "examples": [
+    {
+     "input": "orders = [['AXQ', 10, 100], ['AXQ', 5, 100], ['BRZ', 20, 50], ['BRZ', -10, 50]], most_shares = 12, most_money = 1500",
+     "output": "[True, False, False, True]",
+     "note": "The second order would make 15 shares of AXQ, and the third one 20 of BRZ. Only 12 are allowed."
+    },
+    {
+     "input": "orders = [], most_shares = 10, most_money = 10",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def allowed(orders: list[list], most_shares: int, most_money: int) -> list[bool]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "allowed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one after the other",
+     "args": [
+      [
+       [
+        "AXQ",
+        10,
+        100
+       ],
+       [
+        "AXQ",
+        5,
+        100
+       ],
+       [
+        "BRZ",
+        20,
+        50
+       ],
+       [
+        "BRZ",
+        -10,
+        50
+       ]
+      ],
+      12,
+      1500
+     ],
+     "expected": [
+      true,
+      false,
+      false,
+      true
+     ],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      10,
+      10
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "too much money",
+     "args": [
+      [
+       [
+        "A",
+        5,
+        100
+       ]
+      ],
+      10,
+      499
+     ],
+     "expected": [
+      false
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly at the limit",
+     "args": [
+      [
+       [
+        "A",
+        5,
+        100
+       ]
+      ],
+      5,
+      500
+     ],
+     "expected": [
+      true
+     ],
+     "sample": false
+    },
+    {
+     "name": "short counts too",
+     "args": [
+      [
+       [
+        "A",
+        -6,
+        10
+       ],
+       [
+        "A",
+        -5,
+        10
+       ],
+       [
+        "A",
+        10,
+        10
+       ]
+      ],
+      10,
+      1000
+     ],
+     "expected": [
+      true,
+      false,
+      true
+     ],
+     "sample": false
+    },
+    {
+     "name": "the price has changed",
+     "args": [
+      [
+       [
+        "A",
+        5,
+        100
+       ],
+       [
+        "A",
+        9,
+        200
+       ],
+       [
+        "B",
+        1,
+        100
+       ],
+       [
+        "A",
+        -2,
+        100
+       ],
+       [
+        "B",
+        1,
+        100
+       ]
+      ],
+      10,
+      700
+     ],
+     "expected": [
+      true,
+      false,
+      false,
+      true,
+      true
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which positions do you have after each order of the first example?",
+    "Can a sale be forbidden, too? And can a sale make things safer?",
+    "Only one stock changes with each order. Do you have to work out the others again?"
+   ],
+   "followups": [
+    "The position is already too large, because the price has risen. Should an order that makes it smaller be allowed?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Fifty thousand stocks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[\"s%d\" % (i % 50_000), 1, 10 + i % 5] for i in range(100_000)], 5, 10**9]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm6F%1AP2mmlE6M&q3%T5fC;2#?t?a_CuGmdTBwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZQHhO+qP}nwr$(CZF|>$0Qc4B-v')))"
+     }
+    ]
+   },
+   "of": "the-whole-story",
+   "stage": "interview"
+  },
+  {
+   "id": "skill-or-luck",
+   "type": "code",
+   "title": "Skill or luck?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A desk made $800 today. Did it trade well, or did it just hold shares while the price went up? Every serious desk splits its result into these two parts:\n\n- **Trading:** how much better the price of each trade was than the fair price at that moment\n- **Holding:** what the fair price did between the trade and the close\n\nEach trade is `[shares, price, fair]`. Shares are negative if you sold. `fair` is the fair price at the moment of the trade, for example the middle between buyers and sellers. `close` is the price at the end of the day.\n\nReturn `[trading, holding]`.",
+   "examples": [
+    {
+     "input": "trades = [[100, 99, 100], [-100, 103, 102]], close = 105",
+     "output": "[200, 200]",
+     "note": "Both trades were 1 better than fair, for 100 shares each. The shares bought gained 5 each until the close, and the ones sold cost 3 each."
+    },
+    {
+     "input": "trades = [[10, 50, 52]], close = 45",
+     "output": "[20, -70]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def split_result(trades: list[list[int]], close: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split_result"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "bought and sold",
+     "args": [
+      [
+       [
+        100,
+        99,
+        100
+       ],
+       [
+        -100,
+        103,
+        102
+       ]
+      ],
+      105
+     ],
+     "expected": [
+      200,
+      200
+     ],
+     "sample": true
+    },
+    {
+     "name": "good trade, bad luck",
+     "args": [
+      [
+       [
+        10,
+        50,
+        52
+       ]
+      ],
+      45
+     ],
+     "expected": [
+      20,
+      -70
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      100
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "only sold",
+     "args": [
+      [
+       [
+        -5,
+        20,
+        19
+       ]
+      ],
+      25
+     ],
+     "expected": [
+      5,
+      -30
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example: how much better than the fair price was each of the two trades?",
+    "If you've bought and the fair price rises until the close, which part gets the money?",
+    "What do both parts become if you've sold?"
+   ],
+   "followups": [
+    "A desk earns nothing from trading, and a lot from holding. What would you ask its boss?"
+   ],
+   "related": [],
+   "of": "the-daily-result",
+   "stage": "interview"
+  },
+  {
+   "id": "one-becomes-four",
+   "type": "code",
+   "title": "One becomes four",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "When a share becomes very expensive, a company may **split** it: everybody gets, say, 4 shares for each one they had, and each is worth a quarter. Nobody has become richer. But a program that doesn't know about it will think that the price has crashed.\n\n`events` holds what happened, in order: `['buy', shares, price]`, or `['split', times]`, where `times` is how many shares each one turns into.\n\nReturn `[shares, average cost of a share]` at the end. Without any shares, both are 0.",
+   "examples": [
+    {
+     "input": "events = [['buy', 10, 400], ['split', 4], ['buy', 40, 120]]",
+     "output": "[80, 110.0]",
+     "note": "After the split, it's 40 shares for 4,000. Then come 40 more for 4,800."
+    },
+    {
+     "input": "events = []",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def after_splits(events: list[list]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "after_splits"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a split in between",
+     "args": [
+      [
+       [
+        "buy",
+        10,
+        400
+       ],
+       [
+        "split",
+        4
+       ],
+       [
+        "buy",
+        40,
+        120
+       ]
+      ]
+     ],
+     "expected": [
+      80,
+      110.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "two splits",
+     "args": [
+      [
+       [
+        "buy",
+        1,
+        1000
+       ],
+       [
+        "split",
+        2
+       ],
+       [
+        "split",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      10,
+      100.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a split before the first buy",
+     "args": [
+      [
+       [
+        "split",
+        3
+       ],
+       [
+        "buy",
+        2,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      10.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares do you have right after the split in the example? How much have you paid altogether?",
+    "Which of the two changes with a split: the number of shares, or the money you've paid?",
+    "What do you have to remember, so that you can work out the average at any time?"
+   ],
+   "followups": [
+    "Your list of old prices runs over a split. What do you do with the prices before it?"
+   ],
+   "related": [],
+   "of": "the-average-cost",
+   "stage": "interview"
+  },
+  {
+   "id": "when-is-it-yours",
+   "type": "code",
+   "title": "When is it really yours?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "When you sell shares, the money doesn't come at once. It changes hands some days later. In the US, that's one business day, and it used to be five.\n\nEach trade is `[day, amount]`. The amount is positive if you sold, and negative if you bought. The money moves `delay` days after the trade.\n\nYou begin with `start`. Return how much money is in your account at the end of each day, from day 0 to day `days - 1`.",
+   "examples": [
+    {
+     "input": "start = 100, trades = [[0, 50], [1, -30]], delay = 2, days = 5",
+     "output": "[100, 100, 150, 120, 120]",
+     "note": null
+    },
+    {
+     "input": "start = 10, trades = [[0, 5]], delay = 0, days = 2",
+     "output": "[15, 15]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The trades aren't always sorted by day"
+   ],
+   "starter": "def cash_each_day(start: int, trades: list[list[int]], delay: int, days: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cash_each_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days later",
+     "args": [
+      100,
+      [
+       [
+        0,
+        50
+       ],
+       [
+        1,
+        -30
+       ]
+      ],
+      2,
+      5
+     ],
+     "expected": [
+      100,
+      100,
+      150,
+      120,
+      120
+     ],
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      10,
+      [
+       [
+        0,
+        5
+       ]
+      ],
+      0,
+      2
+     ],
+     "expected": [
+      15,
+      15
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      7,
+      [],
+      1,
+      3
+     ],
+     "expected": [
+      7,
+      7,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "after the last day",
+     "args": [
+      0,
+      [
+       [
+        2,
+        9
+       ]
+      ],
+      2,
+      3
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "two on the same day",
+     "args": [
+      0,
+      [
+       [
+        1,
+        4
+       ],
+       [
+        0,
+        -1
+       ],
+       [
+        1,
+        6
+       ]
+      ],
+      1,
+      4
+     ],
+     "expected": [
+      0,
+      -1,
+      9,
+      9
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which day does each of the two payments of the example arrive?",
+    "Which payments arrive on day 3, if the delay is 2?",
+    "How would you sort the payments, so that you can walk through the days?"
+   ],
+   "followups": [
+    "The other side goes broke before the money arrives. What happens then, and who takes care of it?"
+   ],
+   "related": [],
+   "of": "money-in-the-till",
+   "stage": "interview"
+  }
+ ]
+}

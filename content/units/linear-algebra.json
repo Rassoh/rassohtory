@@ -1,0 +1,2246 @@
+{
+ "id": "linear-algebra",
+ "title": "Portfolios as vectors",
+ "goal": "Put a whole portfolio into a few lines, and see where its risk comes from.",
+ "proof": [
+  "every-portfolio-every-day",
+  "who-makes-the-risk",
+  "from-covariance-to-correlation"
+ ],
+ "steps": [
+  {
+   "id": "watch-vectors",
+   "type": "resources",
+   "title": "Watch: vectors and what they're for",
+   "minutes": 24,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Vectors, chapter 1",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "What a vector is, seen in three different ways. The start of a famous series."
+    },
+    {
+     "kind": "video",
+     "title": "Dot products and duality, chapter 9",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=LyGKycYT2v0",
+     "section": null,
+     "minutes": 14,
+     "optional": true,
+     "why": "Beautiful, but goes much deeper than you need here."
+    }
+   ]
+  },
+  {
+   "id": "a-list-is-a-vector",
+   "type": "lesson",
+   "title": "A list is a vector",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Finance is full of lists that belong together: how many shares you have of each stock, what each one costs, how much each one has gained. In mathematics, such a list is called a **vector**.\n\nThe most important thing you can do with two of them: multiply place by place, and add up. You buy 3 apples at $2, 1 bread at $4 and 2 milks at $1.50. What does it all cost?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "3, 1, 2 times 2, 4, 1.50",
+      "values": [
+       "3 * 2",
+       "1 * 4",
+       "2 * 1.5"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Three apples cost $6.",
+        "vars": {
+         "sum": 6
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Plus the bread.",
+        "vars": {
+         "sum": 10
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Plus the milk.",
+        "vars": {
+         "sum": 13
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "This is the **dot product**. You'll meet it everywhere: the value of a portfolio, the return of a mix, an average with weights.\n\n### A table is a matrix\n\nIf you have a whole table of numbers, such as the prices of many goods in many shops, it's called a **matrix**. A shopping list times this table gives you the total for each shop. It's nothing but a dot product for every column.\n\nTwo tables can be multiplied as well: many shopping lists with many shops. Then you get every list in every shop, as a new table. The rule stays the same: **row times column**.\n\n### By hand or with numpy?\n\nIn numpy, all of this is the sign `@`. Write it with loops first. Then you know what `@` does, and you'll notice when it does something else than you think."
+    }
+   ]
+  },
+  {
+   "id": "not-all-eggs",
+   "type": "lesson",
+   "title": "Not all eggs in one basket",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You own an umbrella shop and an ice cream shop. When it rains, one of them does well, and when it's sunny, the other. Together, they earn nearly the same every day. Your risk is smaller than that of either shop on its own.\n\nThat's called **diversification**. It works because the two don't move together. With two umbrella shops, nothing would be gained.\n\nSo the risk of a mix depends on two things: how much each part moves, and how much they move **together**. For two parts, there's one covariance to look at. For 100 stocks, there are thousands of pairs.\n\n### The covariance matrix\n\nAll the pairs fit in one table. Row `i`, column `j` holds the covariance of stock `i` with stock `j`:\n\n| | umbrellas | ice cream |\n|---|---|---|\n| **umbrellas** | 4 | -3 |\n| **ice cream** | -3 | 9 |\n\n- On the diagonal, each one stands with itself. That's its variance.\n- The table is the same above and below the diagonal, because \"a with b\" is the same as \"b with a\".\n\nWith half of the money in each, the variance is `0.5*0.5*4 + 0.5*0.5*(-3) + 0.5*0.5*(-3) + 0.5*0.5*9`, which is 1.75. The shops on their own have 4 and 9.\n\n### The catch\n\nThese numbers come from the past. In a crisis, many things fall together that had nothing in common before. The table doesn't know that."
+    }
+   ]
+  },
+  {
+   "id": "quiz-vectors",
+   "type": "quiz",
+   "title": "Quick check: vectors and risk",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What's the dot product of `[1, 2, 3]` and `[4, 0, 2]`?",
+     "code": null,
+     "options": [
+      "`[4, 0, 6]`",
+      "10",
+      "12"
+     ],
+     "answer": 1,
+     "explain": "1 * 4 + 2 * 0 + 3 * 2 = 10. The result is a single number."
+    },
+    {
+     "id": "q2",
+     "prompt": "A table has 3 rows and 5 columns. By which table can you multiply it from the right?",
+     "code": null,
+     "options": [
+      "One with 3 rows",
+      "One with 5 rows",
+      "Any table"
+     ],
+     "answer": 1,
+     "explain": "Each row has 5 numbers, so the columns of the other table need 5 numbers as well."
+    },
+    {
+     "id": "q3",
+     "prompt": "Two stocks have the same volatility and a correlation of 1. You put half into each. What happens to the risk?",
+     "code": null,
+     "options": [
+      "It's halved",
+      "It stays the same",
+      "It doubles"
+     ],
+     "answer": 1,
+     "explain": "They always move together, so there's nothing that could cancel out."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "import numpy as np\nprint(np.array([1, 2]) @ np.array([3, 4]))",
+     "options": [
+      "`11`",
+      "`[3, 8]`",
+      "`[[3, 4], [6, 8]]`"
+     ],
+     "answer": 0,
+     "explain": "`@` multiplies place by place and adds up: 1 * 3 + 2 * 4."
+    }
+   ]
+  },
+  {
+   "id": "what-is-it-all-worth",
+   "type": "code",
+   "title": "What is it all worth?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "All the stocks that you own together are your **portfolio**. For each stock, you get the number of shares, and in the second list at the same place its price.\n\nReturn what everything is worth together. If you've sold shares that you didn't have, the number is negative, and so is their value.",
+   "examples": [
+    {
+     "input": "shares = [10, 5, 2], prices = [3, 20, 7.5]",
+     "output": "145.0",
+     "note": "30 + 100 + 15"
+    },
+    {
+     "input": "shares = [10, -5], prices = [10, 30]",
+     "output": "-50",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def portfolio_value(shares: list[float], prices: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "portfolio_value"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       10,
+       5,
+       2
+      ],
+      [
+       3,
+       20,
+       7.5
+      ]
+     ],
+     "expected": 145.0,
+     "sample": true
+    },
+    {
+     "name": "one was sold",
+     "args": [
+      [
+       10,
+       -5
+      ],
+      [
+       10,
+       30
+      ]
+     ],
+     "expected": -50,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       3
+      ],
+      [
+       1.25
+      ]
+     ],
+     "expected": 3.75,
+     "sample": false
+    },
+    {
+     "name": "with zeros",
+     "args": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       100,
+       0.5,
+       3
+      ]
+     ],
+     "expected": 2.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the 10 shares of the first stock worth?",
+    "Write down the value of each stock in the first example.",
+    "How do you make sure that each number of shares meets the right price?"
+   ],
+   "followups": [
+    "How would you get the value for every day of the year?"
+   ],
+   "related": []
+  },
+  {
+   "id": "exposure-to-each-sector",
+   "type": "code",
+   "title": "Exposure to each sector",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **sector** is a part of the economy, such as banks or energy. Many companies belong to several of them.\n\n`weights` holds which part of your money is in each stock. `table` has a row for each stock, with the share of its business in each sector. Return for each sector which part of your money depends on it.",
+   "examples": [
+    {
+     "input": "weights = [0.6, 0.4], table = [[1, 0], [0.25, 0.75]]",
+     "output": "[0.7, 0.3]",
+     "note": "First sector: 0.6 * 1 + 0.4 * 0.25. Second: 0.4 * 0.75."
+    },
+    {
+     "input": "weights = [1], table = [[0.2, 0.3, 0.5]]",
+     "output": "[0.2, 0.3, 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def exposure(weights: list[float], table: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exposure"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks, two sectors",
+     "args": [
+      [
+       0.6,
+       0.4
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0.25,
+        0.75
+       ]
+      ]
+     ],
+     "expected": [
+      0.7,
+      0.30000000000000004
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       1
+      ],
+      [
+       [
+        0.2,
+        0.3,
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      0.2,
+      0.3,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       0.5,
+       0.3,
+       0.2
+      ],
+      [
+       [
+        0.5,
+        0.5
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0.55,
+      0.45
+     ],
+     "sample": false
+    },
+    {
+     "name": "one was sold",
+     "args": [
+      [
+       1.5,
+       -0.5
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0.5,
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      1.25,
+      -0.25
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much of your money depends on the first sector through the first stock? And through the second?",
+    "For the example, write down what each stock adds to each sector.",
+    "To get one number of the answer, do you go along a row of the table, or down a column?"
+   ],
+   "followups": [
+    "Which stocks would you sell to get rid of one sector completely?"
+   ],
+   "related": []
+  },
+  {
+   "id": "everybody-with-everybody",
+   "type": "code",
+   "title": "Everybody with everybody",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`returns` has a row for each day, and in it the return of each stock on this day.\n\nReturn the table with all the **covariances**: row `i`, column `j` holds the covariance of stock `i` and stock `j`. That's the average, over all the days, of the product of their distances from their own averages. Divide by the number of days.",
+   "examples": [
+    {
+     "input": "returns = [[1, 2], [3, 2], [2, 5]]",
+     "output": "[[0.6667, 0.0], [0.0, 2.0]]",
+     "note": null
+    },
+    {
+     "input": "returns = [[1, 2]]",
+     "output": "[[0.0, 0.0], [0.0, 0.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one day and one stock"
+   ],
+   "starter": "def covariances(returns: list[list[float]]) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "covariances"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks, three days",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        2,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.6666666666666666,
+       0.0
+      ],
+      [
+       0.0,
+       2.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly together",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        3,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.6666666666666666,
+       1.3333333333333333
+      ],
+      [
+       1.3333333333333333,
+       2.6666666666666665
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        0.01,
+        0.02,
+        -0.01
+       ],
+       [
+        -0.02,
+        0.0,
+        0.01
+       ],
+       [
+        0.03,
+        0.01,
+        0.0
+       ],
+       [
+        0.0,
+        -0.01,
+        0.02
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.00032500000000000004,
+       9.999999999999999e-05,
+       -9.999999999999999e-05
+      ],
+      [
+       9.999999999999999e-05,
+       0.000125,
+       -0.000125
+      ],
+      [
+       -9.999999999999999e-05,
+       -0.000125,
+       0.000125
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the averages of the two stocks in the first example?",
+    "Write down the distances from the average, one list for each stock.",
+    "How many numbers does the table have for 3 stocks, and how many of them are really different?"
+   ],
+   "followups": [
+    "You have 500 stocks and 250 days. Can you trust all of these numbers?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-risk-of-a-mix",
+   "type": "code",
+   "title": "The risk of a mix",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`weights` holds which part of your money is in each stock, and `table` the covariances of all the stocks.\n\nReturn the volatility of your whole portfolio, which is the root of its variance. For the variance, every pair of stocks counts, in both orders, and each stock also with itself: **weight times weight times covariance**, all added up.",
+   "examples": [
+    {
+     "input": "weights = [0.5, 0.5], table = [[4, -3], [-3, 9]]",
+     "output": "1.3229",
+     "note": "0.25 * 4 - 0.25 * 3 - 0.25 * 3 + 0.25 * 9 = 1.75, and the root of it."
+    },
+    {
+     "input": "weights = [1, 0], table = [[4, -3], [-3, 9]]",
+     "output": "2.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mix_risk(weights: list[float], table: list[list[float]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mix_risk"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "they balance each other",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       [
+        4,
+        -3
+       ],
+       [
+        -3,
+        9
+       ]
+      ]
+     ],
+     "expected": 1.3228756555322954,
+     "sample": true
+    },
+    {
+     "name": "all in one",
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       [
+        4,
+        -3
+       ],
+       [
+        -3,
+        9
+       ]
+      ]
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       1
+      ],
+      [
+       [
+        0.25
+       ]
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "perfectly balanced",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       [
+        1,
+        -1
+       ],
+       [
+        -1,
+        1
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "one was sold",
+     "args": [
+      [
+       1.5,
+       -0.5
+      ],
+      [
+       [
+        4,
+        2
+       ],
+       [
+        2,
+        4
+       ]
+      ]
+     ],
+     "expected": 2.6457513110645907,
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       0.2,
+       0.3,
+       0.5
+      ],
+      [
+       [
+        0.04,
+        0.01,
+        0.0
+       ],
+       [
+        0.01,
+        0.09,
+        0.02
+       ],
+       [
+        0.0,
+        0.02,
+        0.16
+       ]
+      ]
+     ],
+     "expected": 0.23853720883753127,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which four pairs are there for two stocks?",
+    "For the first example, write down what each of the four adds.",
+    "The sum is a variance. What's the last step?"
+   ],
+   "followups": [
+    "The weights of the first example aren't the calmest ones. In which direction would you change them?"
+   ],
+   "related": []
+  },
+  {
+   "id": "find-the-holdings",
+   "type": "code",
+   "title": "Find the holdings",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want your portfolio to react to the world in a certain way: by exactly so much when the market rises, by so much when interest rates rise, and so on.\n\n`table` has a row for each of these influences, and in it how strongly **one share** of each stock reacts to it. `wanted` holds how strongly your whole portfolio should react to each influence. There are as many stocks as influences.\n\nReturn how many shares of each stock you need. They don't have to be whole numbers, and they can be negative.",
+   "examples": [
+    {
+     "input": "table = [[2, 1], [1, 3]], wanted = [8, 9]",
+     "output": "[3.0, 2.0]",
+     "note": "2 * 3 + 1 * 2 = 8, and 1 * 3 + 3 * 2 = 9."
+    },
+    {
+     "input": "table = [[4]], wanted = [10]",
+     "output": "[2.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's always exactly one solution",
+    "Up to 10 stocks"
+   ],
+   "starter": "def holdings(table: list[list[float]], wanted: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "holdings"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       [
+        2,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      [
+       8,
+       9
+      ]
+     ],
+     "expected": [
+      3.0,
+      2.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       [
+        4
+       ]
+      ],
+      [
+       10
+      ]
+     ],
+     "expected": [
+      2.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first place is 0",
+     "args": [
+      [
+       [
+        0,
+        2
+       ],
+       [
+        5,
+        1
+       ]
+      ],
+      [
+       4,
+       7
+      ]
+     ],
+     "expected": [
+      1.0,
+      2.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no reaction at all",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        -1
+       ]
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      -0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        2,
+        1,
+        -1
+       ],
+       [
+        -3,
+        -1,
+        2
+       ],
+       [
+        -2,
+        1,
+        2
+       ]
+      ],
+      [
+       8,
+       -11,
+       -3
+      ]
+     ],
+     "expected": [
+      2.0000000000000004,
+      3.0000000000000004,
+      -0.9999999999999999
+     ],
+     "sample": false
+    },
+    {
+     "name": "four stocks",
+     "args": [
+      [
+       [
+        4,
+        1,
+        0,
+        2
+       ],
+       [
+        1,
+        5,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        3,
+        1
+       ],
+       [
+        2,
+        0,
+        1,
+        6
+       ]
+      ],
+      [
+       7,
+       7,
+       5,
+       9
+      ]
+     ],
+     "expected": [
+      1.0000000000000002,
+      1.0,
+      1.0,
+      0.9999999999999998
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, 2 times the first plus 1 times the second should make 8. Which second rule is there?",
+    "Take away half of the first rule from the second one. Which unknown is gone?",
+    "If you've removed one unknown from all the other rules, what kind of problem is left?"
+   ],
+   "followups": [
+    "What does it mean if two rows of the table are the same?"
+   ],
+   "related": [],
+   "stage": "production"
+  },
+  {
+   "id": "the-main-direction",
+   "type": "code",
+   "title": "The main direction",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "On most days, all stocks rise or fall together: that's \"the market\". You can find this common movement in the covariances, without anybody telling you.\n\nA **direction** is a list with a number for each stock, whose squares add up to 1. If you multiply the table of covariances by a direction, as in \"Exposure to each sector\", you get a new list. Usually, it points somewhere else. But a few special directions only become longer or shorter by a factor.\n\nReturn the special direction with the **largest** factor. If its numbers add up to less than 0, change all the signs.\n\nSomething useful: if you multiply any direction by the table again and again, it turns more and more towards the one you're looking for.",
+   "examples": [
+    {
+     "input": "table = [[2, 1], [1, 2]]",
+     "output": "[0.7071, 0.7071]",
+     "note": "Both numbers are the same, and 0.7071² + 0.7071² = 1. Each round makes it three times as long."
+    },
+    {
+     "input": "table = [[5]]",
+     "output": "[1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "One factor is clearly larger than all the others",
+    "The numbers of the answer don't add up to 0"
+   ],
+   "starter": "def main_direction(table: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "main_direction"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two alike",
+     "args": [
+      [
+       [
+        2,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      0.7071067811865475,
+      0.7071067811865476
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one is much wilder",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "different ones",
+     "args": [
+      [
+       [
+        4,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      0.7882054380161091,
+      0.6154122094026356
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        4,
+        1,
+        1
+       ],
+       [
+        1,
+        3,
+        0
+       ],
+       [
+        1,
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      0.8440296287459853,
+      0.449098785111287,
+      0.2931284138572722
+     ],
+     "sample": false
+    },
+    {
+     "name": "the last one moves against the others",
+     "args": [
+      [
+       [
+        5,
+        2,
+        -1
+       ],
+       [
+        2,
+        4,
+        -1
+       ],
+       [
+        -1,
+        -1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      0.7518854276473458,
+      0.6002754938353815,
+      -0.27264928973363717
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Multiply the first table by [1, 0]. In which direction does the result point?",
+    "Multiply the result by the table again, and once more. How does the ratio of the two numbers change?",
+    "The numbers get larger and larger. What can you do after each round, without changing the direction?"
+   ],
+   "followups": [
+    "What does the second special direction tell you, when the first one is the market?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Power iteration",
+     "url": "https://en.wikipedia.org/wiki/Power_iteration"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-much-is-in-each",
+   "type": "code",
+   "title": "How much is in each?",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "\"Too much in one stock\" is about the share of your money, not about the number of shares.\n\nReturn for each stock which part of the whole value it makes up: its **weight**. All the weights together make 1. If everything together is worth 0, return 0 for each stock.",
+   "examples": [
+    {
+     "input": "shares = [10, 5, 2], prices = [3, 20, 10]",
+     "output": "[0.2, 0.6667, 0.1333]",
+     "note": "$30, $100 and $20 out of $150."
+    },
+    {
+     "input": "shares = [0, 0], prices = [5, 7]",
+     "output": "[0.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No number is negative"
+   ],
+   "starter": "def weights(shares: list[float], prices: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "weights"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       10,
+       5,
+       2
+      ],
+      [
+       3,
+       20,
+       10
+      ]
+     ],
+     "expected": [
+      0.2,
+      0.6666666666666666,
+      0.13333333333333333
+     ],
+     "sample": true
+    },
+    {
+     "name": "worth nothing",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       5,
+       7
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same value",
+     "args": [
+      [
+       1,
+       10,
+       100
+      ],
+      [
+       100,
+       10,
+       1
+      ]
+     ],
+     "expected": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stock of the first example makes up the most, and why isn't it the one with the most shares?",
+    "Write down the value of each stock, and all of them together.",
+    "What do you have to know before you can work out the first weight?"
+   ],
+   "followups": [
+    "Prices change, and so do the weights. What would you have to trade to get back to the old weights?"
+   ],
+   "related": [],
+   "of": "what-is-it-all-worth",
+   "stage": "interview"
+  },
+  {
+   "id": "every-portfolio-every-day",
+   "type": "code",
+   "title": "Every portfolio, every day",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You look after several portfolios at once.\n\n`portfolios` has a row for each portfolio, with the number of shares of each stock. `prices` has a row for each **stock**, with its price on each day.\n\nReturn a table with a row for each portfolio, and in it the value of the portfolio on each day.",
+   "examples": [
+    {
+     "input": "portfolios = [[1, 2], [0, 3]], prices = [[10, 11], [5, 4]]",
+     "output": "[[20, 19], [15, 12]]",
+     "note": "1 * 10 + 2 * 5 = 20 on the first day, and 1 * 11 + 2 * 4 = 19 on the second."
+    },
+    {
+     "input": "portfolios = [[2]], prices = [[7]]",
+     "output": "[[14]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one portfolio, one stock and one day"
+   ],
+   "starter": "def all_values(portfolios: list[list[float]], prices: list[list[float]]) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_values"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two portfolios, two days",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      [
+       [
+        10,
+        11
+       ],
+       [
+        5,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       20,
+       19
+      ],
+      [
+       15,
+       12
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one of each",
+     "args": [
+      [
+       [
+        2
+       ]
+      ],
+      [
+       [
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       14
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one portfolio, three days",
+     "args": [
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        10,
+        20,
+        30
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       11,
+       22,
+       33
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three portfolios",
+     "args": [
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        2,
+        -1,
+        4
+       ]
+      ],
+      [
+       [
+        5,
+        6
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        9,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       5,
+       6
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       39,
+       44
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the first portfolio of the example worth on the first day?",
+    "Write down all four numbers of the example, and next to each which ones you've multiplied.",
+    "For a single number of the answer, which row do you need from one table, and which column from the other?"
+   ],
+   "followups": [
+    "How many multiplications does it take for 1,000 portfolios, 500 stocks and 250 days?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 867: Transpose Matrix",
+     "url": "https://leetcode.com/problems/transpose-matrix/"
+    }
+   ],
+   "of": "exposure-to-each-sector",
+   "stage": "interview"
+  },
+  {
+   "id": "from-covariance-to-correlation",
+   "type": "code",
+   "title": "From covariance to correlation",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A covariance of 6: is that a lot? You can't tell, because it depends on how much the stocks move. A correlation is easier to read.\n\n`table` is a table of covariances. Return the table with the correlations: each covariance, divided by the standard deviations of its two stocks.",
+   "examples": [
+    {
+     "input": "table = [[4, 3], [3, 9]]",
+     "output": "[[1.0, 0.5], [0.5, 1.0]]",
+     "note": "The standard deviations are 2 and 3, so it's 3 / 6."
+    },
+    {
+     "input": "table = [[0.5]]",
+     "output": "[[1.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the variances are above 0"
+   ],
+   "starter": "def correlations(table: list[list[float]]) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "correlations"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       [
+        4,
+        3
+       ],
+       [
+        3,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0,
+       0.5
+      ],
+      [
+       0.5,
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       [
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.9999999999999998
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        25
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        4,
+        -2,
+        1
+       ],
+       [
+        -2,
+        16,
+        4
+       ],
+       [
+        1,
+        4,
+        1.5625
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0,
+       -0.25,
+       0.4
+      ],
+      [
+       -0.25,
+       1.0,
+       0.8
+      ],
+      [
+       0.4,
+       0.8,
+       1.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where in the table do you find how much the first stock moves on its own?",
+    "For the first example, write down the standard deviation of both stocks.",
+    "Which two numbers belong to the place in row i and column j?"
+   ],
+   "followups": [
+    "Can you get back the covariances from the correlations? What else do you need?"
+   ],
+   "related": [],
+   "of": "everybody-with-everybody",
+   "stage": "interview"
+  },
+  {
+   "id": "who-makes-the-risk",
+   "type": "code",
+   "title": "Who makes the risk?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have 60% in a calm stock and 40% in a wild one. Who's responsible for your risk?\n\nThe variance of a portfolio is the sum over all pairs: weight times weight times covariance. Give every stock the pairs in which it comes **first**, also the one with itself. Its part of the risk is the sum of these, divided by the whole variance.\n\nReturn the part of each stock. All of them together make 1.",
+   "examples": [
+    {
+     "input": "weights = [0.6, 0.4], table = [[1, 0], [0, 9]]",
+     "output": "[0.2, 0.8]",
+     "note": "0.36 * 1 = 0.36 and 0.16 * 9 = 1.44. The smaller position makes 80% of the risk."
+    },
+    {
+     "input": "weights = [1], table = [[4]]",
+     "output": "[1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The variance of the portfolio is above 0"
+   ],
+   "starter": "def risk_parts(weights: list[float], table: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "risk_parts"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "calm and wild",
+     "args": [
+      [
+       0.6,
+       0.4
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      0.19999999999999996,
+      0.7999999999999999
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       1
+      ],
+      [
+       [
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "it calms the rest",
+     "args": [
+      [
+       0.8,
+       0.2
+      ],
+      [
+       [
+        4,
+        -3
+       ],
+       [
+        -3,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      1.0612244897959184,
+      -0.0612244897959184
+     ],
+     "sample": false
+    },
+    {
+     "name": "both alike",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       [
+        4,
+        1
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       0.2,
+       0.3,
+       0.5
+      ],
+      [
+       [
+        0.04,
+        0.01,
+        0.0
+       ],
+       [
+        0.01,
+        0.09,
+        0.02
+       ],
+       [
+        0.0,
+        0.02,
+        0.16
+       ]
+      ]
+     ],
+     "expected": [
+      0.03866432337434095,
+      0.2056239015817223,
+      0.7557117750439367
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pairs belong to the first stock in the first example?",
+    "Write down the sum for each stock, and then the whole variance.",
+    "How can a stock that moves a lot have a negative part?"
+   ],
+   "followups": [
+    "How would you choose the weights so that every stock makes the same part of the risk?"
+   ],
+   "related": [],
+   "of": "the-risk-of-a-mix",
+   "stage": "interview"
+  },
+  {
+   "id": "the-calmest-mix",
+   "type": "code",
+   "title": "The calmest mix",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "`table` holds the covariances of several stocks. You're looking for the weights with the **smallest possible variance**. All the weights together have to make 1. They may be negative.\n\nThis helps: at the best mix, it makes no difference for the variance if you move a tiny bit of money from one stock to another. That's the case when, for **every row** of the table, the row times the weights gives the **same** number.",
+   "examples": [
+    {
+     "input": "table = [[1, 0], [0, 4]]",
+     "output": "[0.8, 0.2]",
+     "note": "1 * 0.8 = 4 * 0.2. The variance is 0.8, less than with either stock alone."
+    },
+    {
+     "input": "table = [[3]]",
+     "output": "[1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's always exactly one solution",
+    "Up to 10 stocks"
+   ],
+   "starter": "def calmest_mix(table: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calmest_mix"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nothing in common",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      0.8,
+      0.2
+     ],
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "they balance each other",
+     "args": [
+      [
+       [
+        4,
+        -3
+       ],
+       [
+        -3,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      0.631578947368421,
+      0.3684210526315789
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is sold",
+     "args": [
+      [
+       [
+        1,
+        1.5
+       ],
+       [
+        1.5,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      1.25,
+      -0.25000000000000006
+     ],
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        0.04,
+        0.01,
+        0.0
+       ],
+       [
+        0.01,
+        0.09,
+        0.02
+       ],
+       [
+        0.0,
+        0.02,
+        0.16
+       ]
+      ]
+     ],
+     "expected": [
+      0.6461538461538462,
+      0.20512820512820518,
+      0.14871794871794872
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, which stock should have more money?",
+    "Write down what each row times the weights is, with unknown weights w1 and w2. When are both equal?",
+    "You don't know the number on the right side. Does it matter if you simply take 1, and make the weights add up to 1 afterwards?"
+   ],
+   "followups": [
+    "Real portfolios like this often have wild weights. Why?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Modern portfolio theory",
+     "url": "https://en.wikipedia.org/wiki/Modern_portfolio_theory"
+    }
+   ],
+   "of": "find-the-holdings",
+   "stage": "interview"
+  },
+  {
+   "id": "how-much-does-it-explain",
+   "type": "code",
+   "title": "How much does it explain?",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "How much of all the movement is simply \"the market\"?\n\n`table` holds the covariances of several stocks. Take the special direction with the largest factor, as in \"The main direction\". This factor is the variance along that direction. The variance of all the stocks together is the sum of the numbers on the **diagonal**.\n\nReturn the factor, divided by this sum.",
+   "examples": [
+    {
+     "input": "table = [[2, 1], [1, 2]]",
+     "output": "0.75",
+     "note": "The factor is 3, and the diagonal adds up to 4."
+    },
+    {
+     "input": "table = [[5]]",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "One factor is clearly larger than all the others"
+   ],
+   "starter": "def explained(table: list[list[float]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "explained"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two alike",
+     "args": [
+      [
+       [
+        2,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": 0.75,
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        9
+       ]
+      ]
+     ],
+     "expected": 0.9,
+     "sample": false
+    },
+    {
+     "name": "always together",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        4
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      [
+       [
+        4,
+        1,
+        1
+       ],
+       [
+        1,
+        3,
+        0
+       ],
+       [
+        1,
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": 0.5421539157302019,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "By which factor does the first table make its main direction longer?",
+    "What's the variance of all the stocks together in the first example?",
+    "When the direction no longer changes, what does one more multiplication tell you?"
+   ],
+   "followups": [
+    "On quiet days, it's 30%. In a crisis, it's 80%. What does that mean for your portfolio?"
+   ],
+   "related": [],
+   "of": "the-main-direction",
+   "stage": "interview"
+  },
+  {
+   "id": "can-you-build-it-from-these",
+   "type": "code",
+   "title": "Can you build it from these?",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A bank sells a new product: a basket with certain amounts of several stocks. Can you build the same thing yourself, from products that already exist? Then you know exactly what it's worth.\n\nEach product is a list with the number of shares of every stock in it, and `wanted` is such a list too. You may buy or sell **any** amount of each product, also fractions.\n\nReturn whether some mix gives exactly `wanted`.",
+   "examples": [
+    {
+     "input": "products = [[1, 1, 0], [0, 1, 1]], wanted = [2, 5, 3]",
+     "output": "True",
+     "note": "Twice the first one and three times the second one."
+    },
+    {
+     "input": "products = [[1, 1, 0], [0, 1, 1]], wanted = [1, 0, 0]",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def can_build(products: list[list[int]], wanted: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "can_build"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a mix of two",
+     "args": [
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ],
+      [
+       2,
+       5,
+       3
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "not possible",
+     "args": [
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ],
+      [
+       1,
+       0,
+       0
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "no products",
+     "args": [
+      [],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "two that are the same",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        4
+       ]
+      ],
+      [
+       1,
+       3
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "with selling",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       3,
+       1
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "nothing but one",
+     "args": [
+      [
+       [
+        2,
+        4
+       ]
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many of each product do you need in the example? Which stock tells you at once?",
+    "If you've fixed the amount of the first product, what's still missing from `wanted`?",
+    "If one product is only a mix of the others, does it help you?"
+   ],
+   "followups": [
+    "The mix costs $98, and the bank asks $100 for the same thing. What would you do?"
+   ],
+   "related": [],
+   "of": "find-the-holdings",
+   "stage": "interview"
+  }
+ ]
+}

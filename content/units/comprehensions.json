@@ -1,0 +1,1590 @@
+{
+ "id": "comprehensions",
+ "title": "Short and clear: comprehensions and itertools",
+ "goal": "Say in one line what you want, instead of how to collect it.",
+ "proof": [
+  "who-holds-this-stock",
+  "what-is-still-missing",
+  "every-way-it-could-go"
+ ],
+ "steps": [
+  {
+   "id": "watch-itertools",
+   "type": "resources",
+   "title": "Watch: ready-made loops",
+   "minutes": 15,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Itertools: useful tools for loops",
+     "by": "Tech With Tim",
+     "url": "https://www.youtube.com/watch?v=p8FUoSIyIVY",
+     "section": null,
+     "minutes": 15,
+     "optional": false,
+     "why": "Shows what each tool does. You don't have to remember them all, only that they exist."
+    },
+    {
+     "kind": "docs",
+     "title": "itertools",
+     "by": "Python docs",
+     "url": "https://docs.python.org/3/library/itertools.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "The table at the top shows all of them with one example each."
+    }
+   ]
+  },
+  {
+   "id": "say-what-you-want",
+   "type": "lesson",
+   "title": "Say what you want",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "\"Go to the shelf. Take the first apple. Look whether it's ripe. If it is, put it in the bag. Take the next one...\" Nobody shops like that. You say: \"All the ripe apples, please.\"\n\nA loop describes **how** you collect something. A comprehension says **what** you want:\n\n```python\nripe = []\nfor apple in shelf:\n    if apple > 5:\n        ripe.append(apple * 2)\n\nripe = [apple * 2 for apple in shelf if apple > 5]\n```\n\nRead the second one like this: *this, for each of those, if that's true*.\n\n### Three kinds of brackets\n\n| You write | You get |\n|---|---|\n| `[x for x in ...]` | a list |\n| `{x for x in ...}` | a set |\n| `{k: v for ... in ...}` | a dictionary |\n\nWith round brackets, you get a **stream** that works out each item only when it's needed. `sum(x * x for x in numbers)` doesn't store anything.\n\n### Where does the if go?\n\n- **At the end**, it decides whether an item comes in at all: `[x for x in l if x > 0]`\n- **At the front**, together with an `else`, it decides what's written down: `[x if x > 0 else 0 for x in l]`\n\n### When not?\n\nIf you need three lines to explain it, write a loop. Short isn't the same as clear. And if you only want to **do** something, such as printing, a comprehension is the wrong tool."
+    }
+   ]
+  },
+  {
+   "id": "tools-for-loops",
+   "type": "lesson",
+   "title": "The tool drawer",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Python's drawer has a tool for many loops that you'd otherwise write again and again.\n\n| Tool | What it does |\n|---|---|\n| `zip(a, b)` | walks through both side by side |\n| `enumerate(a)` | gives you the place as well |\n| `Counter(a)` | counts how often each thing appears |\n| `defaultdict(list)` | a dictionary that makes missing lists itself |\n| `product(a, b)` | every item with every item |\n| `combinations(a, 2)` | every choice of two, whatever the order |\n| `groupby(a)` | puts equal neighbours together |\n\nThe last four are easily mixed up. Here's what they do with the same three letters:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What do you get from A, B, C?",
+      "values": [
+       "A",
+       "B",
+       "C"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "combinations of 2: AB, AC, BC. Each choice once: 3."
+       },
+       {
+        "active": [
+         1,
+         0
+        ],
+        "caption": "permutations of 2: AB, AC, BA, BC, CA, CB. Now the order counts: 6."
+       },
+       {
+        "active": [
+         0
+        ],
+        "caption": "product with repeat=2: also AA, BB and CC: 9."
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "groupby on A, A, B, A: two A, one B, one A. The last A isn't next to the others."
+       }
+      ]
+     }
+    },
+    {
+     "md": "### They're streams\n\nAlmost all of these tools return a stream. You can only go through it **once**. If you need it twice, make a list from it.\n\n### Neighbours\n\nA small trick that you'll often need: put a list next to itself, moved by one place.\n\n```python\nprices = [10, 12, 11]\nfor before, now in zip(prices, prices[1:]):\n    print(now - before)     # 2, then -1\n```"
+    }
+   ]
+  },
+  {
+   "id": "quiz-short",
+   "type": "quiz",
+   "title": "Quick check: short and clear",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print([2 * x for x in [1, 2, 3] if x % 2])",
+     "options": [
+      "[1, 3]",
+      "[2, 6]",
+      "[2, 4, 6]"
+     ],
+     "answer": 1,
+     "explain": "Only the odd numbers come in, and each is doubled."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print(list(zip([1, 2], [3, 4, 5])))",
+     "options": [
+      "[(1, 3), (2, 4)]",
+      "[(1, 3), (2, 4), (None, 5)]"
+     ],
+     "answer": 0,
+     "explain": "`zip` stops as soon as one list has ended."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "squares = (x for x in [1, 2, 3])\nprint(sum(squares), sum(squares))",
+     "options": [
+      "6 6",
+      "6 0"
+     ],
+     "answer": 1,
+     "explain": "The stream is used up after the first `sum`."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "print([x + y for x in \"ab\" for y in \"12\"])",
+     "options": [
+      "['a1', 'a2', 'b1', 'b2']",
+      "['a1', 'b1', 'a2', 'b2']"
+     ],
+     "answer": 0,
+     "explain": "The first `for` is the outer loop."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "from itertools import groupby\nprint(len(list(groupby(\"aaba\"))))",
+     "options": [
+      "2",
+      "3"
+     ],
+     "answer": 1,
+     "explain": "The last a isn't next to the first two, so it makes a group of its own."
+    }
+   ]
+  },
+  {
+   "id": "only-the-large-ones",
+   "type": "code",
+   "title": "Only the large ones",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "For each trade, you have a price and a number of shares, at the same place in two lists. The **value** of a trade is one times the other.\n\nReturn the values of all the trades that are worth at least `least`, in the same order.",
+   "examples": [
+    {
+     "input": "prices = [10, 20, 5], shares = [3, 4, 1], least = 30",
+     "output": "[30, 80]",
+     "note": "The values are 30, 80 and 5."
+    },
+    {
+     "input": "prices = [1], shares = [1], least = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def large_trades(prices: list[int], shares: list[int], least: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "large_trades"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       10,
+       20,
+       5
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      30
+     ],
+     "expected": [
+      30,
+      80
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      [],
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all",
+     "args": [
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      0
+     ],
+     "expected": [
+      4,
+      9
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three values in the example?",
+    "How do you walk through two lists at the same time?",
+    "You need the value twice: to compare it, and to keep it. How do you avoid working it out twice?"
+   ],
+   "followups": [
+    "What if the two lists don't have the same length?"
+   ],
+   "related": []
+  },
+  {
+   "id": "every-stock-everywhere",
+   "type": "code",
+   "title": "Every stock everywhere",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to watch every stock at every exchange. Only a few pairs of `[stock, exchange]` don't exist. They're in `closed`.\n\nReturn all the other pairs: first all the exchanges for the first stock, then for the second one, and so on.",
+   "examples": [
+    {
+     "input": "stocks = ['AXQ', 'BRZ'], exchanges = ['one', 'two'], closed = [['AXQ', 'two']]",
+     "output": "[['AXQ', 'one'], ['BRZ', 'one'], ['BRZ', 'two']]",
+     "note": null
+    },
+    {
+     "input": "stocks = ['A'], exchanges = ['x', 'y'], closed = []",
+     "output": "[['A', 'x'], ['A', 'y']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def pairs(stocks: list[str], exchanges: list[str], closed: list[list[str]]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pairs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is missing",
+     "args": [
+      [
+       "AXQ",
+       "BRZ"
+      ],
+      [
+       "one",
+       "two"
+      ],
+      [
+       [
+        "AXQ",
+        "two"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "AXQ",
+       "one"
+      ],
+      [
+       "BRZ",
+       "one"
+      ],
+      [
+       "BRZ",
+       "two"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing closed",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "x",
+       "y"
+      ],
+      []
+     ],
+     "expected": [
+      [
+       "A",
+       "x"
+      ],
+      [
+       "A",
+       "y"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      [],
+      [
+       "x"
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all closed",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "x"
+      ],
+      [
+       [
+        "A",
+        "x"
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a pair that nobody knows",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "x"
+      ],
+      [
+       [
+        "C",
+        "x"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       "x"
+      ],
+      [
+       "B",
+       "x"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which four pairs would there be without the closed one?",
+    "Which of the two lists changes faster?",
+    "How do you check quickly whether a pair is closed?"
+   ],
+   "followups": [
+    "And with three lists: stocks, exchanges and kinds of orders?"
+   ],
+   "related": []
+  },
+  {
+   "id": "side-by-side",
+   "type": "code",
+   "title": "Side by side",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to print the two sides of the market next to each other. Each row holds one price from `bids` and one from `asks`. One side can have more prices than the other. Put `None` into the gaps.\n\nReturn the rows as a list of `[bid, ask]`.",
+   "examples": [
+    {
+     "input": "bids = [100, 99, 98], asks = [101, 102]",
+     "output": "[[100, 101], [99, 102], [98, None]]",
+     "note": null
+    },
+    {
+     "input": "bids = [], asks = [5]",
+     "output": "[[None, 5]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def side_by_side(bids: list[int], asks: list[int]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "side_by_side"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one more bid",
+     "args": [
+      [
+       100,
+       99,
+       98
+      ],
+      [
+       101,
+       102
+      ]
+     ],
+     "expected": [
+      [
+       100,
+       101
+      ],
+      [
+       99,
+       102
+      ],
+      [
+       98,
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one side",
+     "args": [
+      [],
+      [
+       5
+      ]
+     ],
+     "expected": [
+      [
+       null,
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same length",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many rows does the example have?",
+    "What does `zip` do when one list has ended?",
+    "What should stand in the last row on the right?"
+   ],
+   "followups": [
+    "How do you turn the rows back into the two lists?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-same-again-and-again",
+   "type": "code",
+   "title": "The same again and again",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`moves` says for each second whether a price went up, down, or stayed the same. Shorten the list: put equal neighbours together.\n\nReturn a list of `[move, count]`, in the same order.",
+   "examples": [
+    {
+     "input": "moves = ['up', 'up', 'down', 'up']",
+     "output": "[['up', 2], ['down', 1], ['up', 1]]",
+     "note": null
+    },
+    {
+     "input": "moves = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def runs(moves: list[str]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "runs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three runs",
+     "args": [
+      [
+       "up",
+       "up",
+       "down",
+       "up"
+      ]
+     ],
+     "expected": [
+      [
+       "up",
+       2
+      ],
+      [
+       "down",
+       1
+      ],
+      [
+       "up",
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       "x",
+       "x",
+       "x"
+      ]
+     ],
+     "expected": [
+      [
+       "x",
+       3
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "always different",
+     "args": [
+      [
+       "a",
+       "b",
+       "a"
+      ]
+     ],
+     "expected": [
+      [
+       "a",
+       1
+      ],
+      [
+       "b",
+       1
+      ],
+      [
+       "a",
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does up appear twice in the answer for the example?",
+    "What do you have to know about the item before?",
+    "When does a new run begin?"
+   ],
+   "followups": [
+    "How do you find the longest run in one more line?"
+   ],
+   "related": []
+  },
+  {
+   "id": "most-talked-about",
+   "type": "code",
+   "title": "Most talked about",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every time somebody writes about a stock, its name is added to a list.\n\nReturn the `count` names that appear most often, the most frequent one first. If two are equally frequent, the one that comes first in the alphabet goes first. If there are fewer names, return them all.",
+   "examples": [
+    {
+     "input": "names = ['BRZ', 'AXQ', 'CTO', 'AXQ', 'BRZ', 'DLT'], count = 2",
+     "output": "['AXQ', 'BRZ']",
+     "note": null
+    },
+    {
+     "input": "names = [], count = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def most_common(names: list[str], count: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_common"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the best two",
+     "args": [
+      [
+       "BRZ",
+       "AXQ",
+       "CTO",
+       "AXQ",
+       "BRZ",
+       "DLT"
+      ],
+      2
+     ],
+     "expected": [
+      "AXQ",
+      "BRZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "fewer names",
+     "args": [
+      [
+       "A"
+      ],
+      5
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "all equal",
+     "args": [
+      [
+       "c",
+       "b",
+       "a"
+      ],
+      2
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "one clear winner",
+     "args": [
+      [
+       "b",
+       "a",
+       "b"
+      ],
+      1
+     ],
+     "expected": [
+      "b"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often does each name appear in the example?",
+    "Two questions decide the order. Which one is more important?",
+    "How do you sort one thing from high to low, and the other from low to high?"
+   ],
+   "followups": [
+    "If the list has a billion names, and you only want the best ten?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 692: Top K Frequent Words",
+     "url": "https://leetcode.com/problems/top-k-frequent-words/"
+    }
+   ]
+  },
+  {
+   "id": "baskets-in-the-budget",
+   "type": "code",
+   "title": "Baskets in the budget",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy exactly `size` different stocks, one share of each, and spend no more than `budget`.\n\nReturn every possible basket. The names inside each basket are in alphabetical order, and the baskets are too.",
+   "examples": [
+    {
+     "input": "prices = {'CTO': 5, 'AXQ': 3, 'BRZ': 4}, size = 2, budget = 8",
+     "output": "[['AXQ', 'BRZ'], ['AXQ', 'CTO']]",
+     "note": null
+    },
+    {
+     "input": "prices = {'A': 9}, size = 1, budget = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def baskets(prices: dict[str, int], size: int, budget: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "baskets"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      {
+       "CTO": 5,
+       "AXQ": 3,
+       "BRZ": 4
+      },
+      2,
+      8
+     ],
+     "expected": [
+      [
+       "AXQ",
+       "BRZ"
+      ],
+      [
+       "AXQ",
+       "CTO"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "too expensive",
+     "args": [
+      {
+       "A": 9
+      },
+      1,
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "an empty basket",
+     "args": [
+      {
+       "A": 1
+      },
+      0,
+      0
+     ],
+     "expected": [
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "more than there are",
+     "args": [
+      {
+       "A": 1
+      },
+      2,
+      9
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three of four",
+     "args": [
+      {
+       "d": 1,
+       "c": 2,
+       "b": 3,
+       "a": 4
+      },
+      3,
+      8
+     ],
+     "expected": [
+      [
+       "a",
+       "b",
+       "d"
+      ],
+      [
+       "a",
+       "c",
+       "d"
+      ],
+      [
+       "b",
+       "c",
+       "d"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pairs are there in the example, and what do they cost?",
+    "Is a basket with AXQ and BRZ different from one with BRZ and AXQ?",
+    "If you put the names in order at the beginning, what does that save you later?"
+   ],
+   "followups": [
+    "With 50 stocks and baskets of 10, how many are there? What then?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-latest-price-of-each",
+   "type": "code",
+   "title": "The latest price of each",
+   "minutes": 6,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The two lists belong together: at the same place, there's the name of a stock and its price at that moment. They're in order of time.\n\nReturn a dictionary with the latest price of each stock.",
+   "examples": [
+    {
+     "input": "stocks = ['AXQ', 'BRZ', 'AXQ'], prices = [10, 20, 11]",
+     "output": "{'AXQ': 11, 'BRZ': 20}",
+     "note": null
+    },
+    {
+     "input": "stocks = [], prices = []",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def latest(stocks: list[str], prices: list[int]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "latest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of them twice",
+     "args": [
+      [
+       "AXQ",
+       "BRZ",
+       "AXQ"
+      ],
+      [
+       10,
+       20,
+       11
+      ]
+     ],
+     "expected": {
+      "AXQ": 11,
+      "BRZ": 20
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      [],
+      []
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       "AXQ"
+      ],
+      [
+       5
+      ]
+     ],
+     "expected": {
+      "AXQ": 5
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the latest price of AXQ in the example?",
+    "What happens if you write something into a dictionary under a key that's already there?",
+    "How do you get the pairs from the two lists?"
+   ],
+   "followups": [
+    "And the **first** price of each?"
+   ],
+   "related": [],
+   "of": "only-the-large-ones",
+   "stage": "interview"
+  },
+  {
+   "id": "who-holds-this-stock",
+   "type": "code",
+   "title": "Who holds this stock?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`held` says for each trader which stocks they hold. Turn it round: return for each stock who holds it, with the names in alphabetical order.",
+   "examples": [
+    {
+     "input": "held = {'bob': ['AXQ', 'BRZ'], 'ada': ['AXQ']}",
+     "output": "{'AXQ': ['ada', 'bob'], 'BRZ': ['bob']}",
+     "note": null
+    },
+    {
+     "input": "held = {}",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No trader has the same stock twice"
+   ],
+   "starter": "def holders(held: dict[str, list[str]]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "holders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two traders",
+     "args": [
+      {
+       "bob": [
+        "AXQ",
+        "BRZ"
+       ],
+       "ada": [
+        "AXQ"
+       ]
+      }
+     ],
+     "expected": {
+      "AXQ": [
+       "ada",
+       "bob"
+      ],
+      "BRZ": [
+       "bob"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "a trader with nothing",
+     "args": [
+      {
+       "ada": []
+      }
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      {
+       "c": [
+        "X"
+       ],
+       "b": [
+        "X",
+        "Y"
+       ],
+       "a": [
+        "Y",
+        "X"
+       ]
+      }
+     ],
+     "expected": {
+      "Y": [
+       "a",
+       "b"
+      ],
+      "X": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who holds AXQ in the example?",
+    "How many pairs of a trader and a stock are there altogether?",
+    "What do you do when a stock turns up for the first time?"
+   ],
+   "followups": [
+    "How do you check that turning it round twice brings you back?"
+   ],
+   "related": [],
+   "of": "every-stock-everywhere",
+   "stage": "interview"
+  },
+  {
+   "id": "one-long-list",
+   "type": "code",
+   "title": "One long list",
+   "minutes": 6,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`days` is a list of days. Each day is a list of orders, and each order is a list of **fills**, the pieces in which it was carried out.\n\nReturn one flat list with all the fills, in the same order.",
+   "examples": [
+    {
+     "input": "days = [[[5, 3], [2]], [[7]]]",
+     "output": "[5, 3, 2, 7]",
+     "note": null
+    },
+    {
+     "input": "days = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def all_fills(days: list) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_fills"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       [
+        [
+         5,
+         3
+        ],
+        [
+         2
+        ]
+       ],
+       [
+        [
+         7
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      3,
+      2,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "empty ones in between",
+     "args": [
+      [
+       [],
+       [
+        []
+       ],
+       [
+        [
+         1
+        ],
+        [],
+        [
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which order do the numbers come in the example?",
+    "How many levels lie between the outer list and a number?",
+    "If you had to nest loops, which one would be on the outside?"
+   ],
+   "followups": [
+    "And if you don't know how many levels there are?"
+   ],
+   "related": [],
+   "of": "side-by-side",
+   "stage": "interview"
+  },
+  {
+   "id": "from-one-to-the-next",
+   "type": "code",
+   "title": "Where does it turn?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A price turns where it's higher than both of its neighbours, or lower than both of them.\n\nReturn the places at which it turns, counted from 0. The first and the last price never count.",
+   "examples": [
+    {
+     "input": "prices = [1, 3, 2, 2, 5, 4]",
+     "output": "[1, 4]",
+     "note": "3 is above 1 and 2, and 5 is above 2 and 4. The two 2s next to each other don't count."
+    },
+    {
+     "input": "prices = [1, 2]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def turns(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turns"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up, down, up",
+     "args": [
+      [
+       1,
+       3,
+       2,
+       2,
+       5,
+       4
+      ]
+     ],
+     "expected": [
+      1,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "always up",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "zigzag",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "flat",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is place 1 a turn in the example, and place 2 isn't?",
+    "Which three prices do you need for each decision?",
+    "How do you walk through a list so that you always see three neighbours?"
+   ],
+   "followups": [
+    "How would you count a flat top as a turn too?"
+   ],
+   "related": [],
+   "of": "the-same-again-and-again",
+   "stage": "interview"
+  },
+  {
+   "id": "what-is-still-missing",
+   "type": "code",
+   "title": "What is still missing?",
+   "minutes": 10,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A customer wants a basket. Each name in `wanted` stands for one share, and the same name can be there several times. In `have`, you can see which shares you already hold.\n\nReturn a dictionary that says for each stock how many shares are still missing. Leave out stocks of which you have enough.",
+   "examples": [
+    {
+     "input": "wanted = ['A', 'A', 'B', 'C'], have = ['A', 'C', 'C']",
+     "output": "{'A': 1, 'B': 1}",
+     "note": null
+    },
+    {
+     "input": "wanted = ['A'], have = ['A', 'A']",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def missing(wanted: list[str], have: list[str]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "missing"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of each",
+     "args": [
+      [
+       "A",
+       "A",
+       "B",
+       "C"
+      ],
+      [
+       "A",
+       "C",
+       "C"
+      ]
+     ],
+     "expected": {
+      "A": 1,
+      "B": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "everything there",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "A",
+       "A"
+      ]
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "args": [
+      [
+       "A",
+       "A"
+      ],
+      []
+     ],
+     "expected": {
+      "A": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing wanted",
+     "args": [
+      [],
+      [
+       "A"
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares of A are missing in the example?",
+    "What do you have to know about each of the two lists?",
+    "What happens with the shares of which you've too many?"
+   ],
+   "followups": [
+    "And how many do you have too many of each?"
+   ],
+   "related": [],
+   "of": "most-talked-about",
+   "stage": "interview"
+  },
+  {
+   "id": "every-way-it-could-go",
+   "type": "code",
+   "title": "Every way it could go",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In each step, a price makes one of the `moves`. There are `steps` steps.\n\nReturn a list of `[total, ways]`: for each total move that's possible, in how many ways can it happen? Put them in order, from the lowest total to the highest.",
+   "examples": [
+    {
+     "input": "moves = [1, -1], steps = 2",
+     "output": "[[-2, 1], [0, 2], [2, 1]]",
+     "note": "Down and up, or up and down: two ways lead back to 0."
+    },
+    {
+     "input": "moves = [1, -1], steps = 0",
+     "output": "[[0, 1]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the moves are different"
+   ],
+   "starter": "def outcomes(moves: list[int], steps: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "outcomes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps, up or down",
+     "args": [
+      [
+       1,
+       -1
+      ],
+      2
+     ],
+     "expected": [
+      [
+       -2,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      [
+       1,
+       -1
+      ],
+      0
+     ],
+     "expected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one move only",
+     "args": [
+      [
+       3
+      ],
+      4
+     ],
+     "expected": [
+      [
+       12,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three moves",
+     "args": [
+      [
+       -1,
+       0,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      [
+       -3,
+       1
+      ],
+      [
+       -2,
+       3
+      ],
+      [
+       -1,
+       6
+      ],
+      [
+       0,
+       7
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which four ways are there in the example, and where do they end?",
+    "How many ways are there with 10 steps?",
+    "Do you have to tell apart two ways that have led to the same place?"
+   ],
+   "followups": [
+    "From how many steps on do you need a cleverer way?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Two hundred steps",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1, -1, 2], 200]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-mFn36kbIk|W@&)B#?bX`!~Wl-2#OG5Ek=iZ?x7J(ZaeS}4*NI2``p|Nh^$EdTsx{og<T`S1U&&;8GT^5@?lu7CgG%nv=!_s8R(|Lo8G{c+@9_x#WI7rTES%ir&B|NQ5?&+S-`_ixr*{#=%0|NEgl$@Xmfbv)Pj{oVcK(%ZA2ZvOt@o#$Ma>)xJwUC;N5cOLl2J1qBh+}}m-Jo%oRT+4nR&-a9P-eA4X{mLcIT<N=?S6RmPoX<FOi+wwO|BzQYwsqUK>%Q|U=Xa&N+Lp^~`|)hceJ|ttm({XdYu<XhuWcOn-#;x~kNtU$CC{+rx%S^bU3ueuJNNzAuB=<0^!Z-q^5Vz1u6?W{Ut!(z!rwpU{jYVo_q_e~jQe`>qu)PThHV?qd93TT+~YpSalS8iS&h8(b)CmC^4D3YZCTIvm$NA6Hr9O^BTqYgjlAl2?cJxm@-O?o`N+Bbwf%jrD=W0F+qGSJ@;e`HjI8|jw@_CWYMj@|a^%I=<GAizV2r;z*rU&KXZvi&a&F6cbbIA>em`+$)vjD3SIwg3%We1mT=!VN?{sGE@&bA6`@XJaJR@6e<f)J2`;p6o=3mb{TlmRE^T_)+_WSxi!I^~|M}BF0yvUKic#eGfW%<{wy1Di{*T{S3k;il7z3=N>v$x(KvZz_A{O^^8zkIhPUnV>6{+8~vv|~N?EZ)9fd6exq?&G|d-Mha(l?A@<J)7drJLR#qd%LqSpFQ97@5!^ud(Pd+1~~HxvcS1{Zj~>eP5S+qwO;pUzwdP$x2=2S3+03?*)k&=eE!^#6?ek3@olxd;+3Vy#>*$p|MxxIVbA6V?<Z$u-Rzww`!aXViOBZ<-u1}pj~tOJ+hobc&V!!!aqUNrPu6mL+vQ-4EL~PD&vdQX6=%%AlaF%j`@Q_#J0Bvu>B*M8mTZSJW*{drdm!J|>U`(^aPD&^?kgKBuNh+(Gjs0enaf}Iv7djp&o?>kjqK*-xbwA+^SKy|J0B%~`?s+Vwjpbj=kmXKiX+dtT-h<XNsj&TuV-EDha;cvxUyri&yU=`KXB#oj=aP7jSiMFTPYhgi@sT*Csyppl3g*x`JRs>K7V-RL*>h4&s<&4k(al$`NrA3dAR%fTid|}tl6eH23e)m;yw5I<m~4F9@)Tohwqb(%QHVt8f!MT9N}w=4c@ZV7mIhg^!wAN)flk^XMXOC&CD^)wzL^z${t5#`CI34usY|SWgFwnYwkO%kq@4yIj?Km^OV=Oeq+=|9NGWp$OGpiGLdJtu@mTc4Zr*SJcEAaud=H7$&vNBvpJ7*+1!u)JlUJ?=UK5UdnC)3-5Eo2#{XRTSb6%~FivB+vPyrykPn(onccjfS<NHQdogKSEyoq-lEa=w`mEe=^2YPjxaBd}!F>MwcD`>8PWA*l69fGI#_kO6G1^bQOE!u1&%?)A#fNTr{Mf0uk@L@d?M`Eib>8FfZ#mxCi}}FUvc=5iiFWos{`c=D`N+0^zU1NYvg;PUF`Fkl@OZcjZZRL_`xPfNjxDw!J|Vxd*&h7$(M^<Zoo|`Forinf_kQsHd%pM``!I5%Vn|}iZcfK$J#)b0IG2%q@cvG|d3-mQwYd5d_mgjv&5`Z@#Aapvvl=mCe`auJQuDLBdkz1y<Z<%tp8V{d&!3Z@jk{#q-QTC##V@&SE_B(9_Z=U5)wpNjo-Du~BbCtQ+_t}8;{SdAJa&#s_SnVl+;(nFT0UeRJfHQv|Mgqh1zF-V9wS%J<FosBE}xqW{&mk*%jw<D=lMH{+l-T9tMVB4o>$7T%o?0e?#?+sarZgNPYm1mi$gX}F;5sHo6p7EvHXi0Wc6>C$Y+Z6$pKpati+Zr@o-!9q&cAsAv<|{f<0R%flEHdy2Oh9nXQchu)VmE*lC9+r!x^)LW+Gkvt4)J{Srs4e=*#~68N6kA9v2ch<&kk+)SMH;^XCjJXy``>ny>~@@-5)-ue>kYy!QfCnEoeJILB)VK;~6;<aLnz8hwb#5*PgiZ8wRlx&K|G%=vLOup9>x0#KXZ<4R{w=fNLL{dCwu9Kh0g6HZ>qT_t7?8w-hY_P>r-{bEc*KYsp{CrsZPaKkcuv*##I=O20<rdR_u72y!PHx#S*Qia*r*<SS@$SQ@Iea&hn_u)La)-+{oWHr+H2iY@Cnr2dH8;p&<V)uh#jFdC5-}u-$ypZTe!FzN?b7?^$%k;%Mm=qRk$M(7UL~hw<6-iF^3}iRT^nU(^X}rSh3PqS0%E$dZ1!Fv4&ic6V!qn-|Cz7V4vIfIebAUBQE=QtT<~_)X6I*fhVwiJ8^>aPA9c+x$~maZ$PVNE^J(&Y<F=)0G-G_SHTk<dR>G~<(5wv)5{u`G;`{`$qM|ErkfRyHesj^;{UbI&R30Ptoz1noDbYecO2V3KU>QLcB%3)O=&~pG9@v=3n40{bKc~6cQ49OgP$}ju+hO-T&e|W@$koH1H)CKqq2)EIYqPBE)Kjc+9eJ|^YRo})$|DAhJ+`~@0DJD5v)+*K_uI0REng;Q@jN6ldB=Eb(Oq7hfz1|+dx~GpmWl6W)8CM4vAd2%B;^SbFy{9hiljBMZoHa=f#0y7pPGR`AF?n_BCBkOI9s+Q=f$q_LsmXMH&2wX#~I8=%;!13ow8(?<;hQhbMF7h8M20)Rie8bu~=0$KIvSdtk|%_=Ks5U6W-gK=8NZ}c~DPs+nu84e7iiqXrZSuX6*h~;JzGEn&fco{*oP=9TJnj#9KZ!DEXQROYBB2LBzBOpufdy9-0l770Pi>{I&?KaxD)YYaN3S^B*&`<qP?*t52Dz=e<BP2SMzJKixRq?4nZ~;*iGk#~|guWaB=z;mTVllK5MJO?<SoAq^L}M`q}e6(`lpEoIv|wmIr~siak6oqsJs)8A}hah>yV3#bO;D?v=0k-ZVm7E9LyBN+iA{8`hbfPnp%rO5K_J>-`ZJTcWKym9t-(N1CvUm#ZcWHzP;c!a)U?nE}puyV(&r>BXdbK$$L?um0<1Wa*(9ATd2eT1h8cYK7rEc-Th%r3Vo38j;W<v{S>@B`@r!<{75gMC*JJ>|32Cg#MiE|Kgl(Oh1bW6EE}BV>={OXU1;N6CNAFY<)FaB}&D7_6*kE)nCLyNh__a*xO;`>+N&siLEq|MzzV`KSnN&&OOuaydozq#MOwFT8Cw!P5hEc#U{eo?XB_FOmJ2E5`=L!`yQ3-1y;8;#ow3ISfm7eL~5t*V%lZ{KWNTI6$F$6>IE5Y~D}So241@U!gnOd4UHQ$(%2UQnRx65{<!cpHWD)Neg89HxHL>ovoE$wYpgjn={5d56V;TuO9$B?ZOY)e+~n;Y)KwoCuSNhk@I=?Z#~mme~|?nUl0kY${ra~?s%CTlb8-*PM*AhNKU!{w{hAdoaXvtB(^3Py+)C(7=+lZg#7sx3zFB#HDin7y7GnOg8X7m&?@v{w#Vj{zXySY?H)W{HXm#T<2CoO5c$FjC!TG(gCb(uW3O0@krYGn`nw2I88ew5&K`|v&T}XJi0fUuiQ+{P_T-&pX%}Bv+#{!Q9G|0tv#spwX6He}l1tv)jNpIq$!=~wJ1V;(%a*U2%O^z7*8f}%ST37DSe(~c#7Q^2ARjnpGfNR8mJgaUw+L7^)^yoq+{5F(OPkFq;u0+90xQ5H3px0lOAeTio^Kbck`?RfCKSm|%)iOK-)GsK8m=}msdP1OJG0At<19hUc>?Qf9HH9alSBfCRZIl%g-Y<j<lH$(!WfBicEUB!eD-S&TkL53TQ1``@1ikjcFsti?hAr}iH)+0YUMKd?W|Djz$3Qz$$@&}l0?$+TiJ^_S8Gqf`oS@GbIkbi#3xye*sy$Zjw*j4T7r6Q7BsJX6$8i?zM!NDBOHWhUI$7ke7Yb$xm^Bhw(c#4TZI5IM%hn!&+Ph`*HgNcd*r3ZRk-2zJP^%ONRU(|QO01~cNs09z~UdHFlbE8DH6|G0UU%#UjNHdfuA`Wa`xLnk(lIk#S-SS*~Gan6u|lBKvuYt59>&t{J?i15vKcOn+^eZmLQ=)A|~#u>G5;)OUC)f6FBiA-t27vPwxC)2==tXEG>Yz`UFQLG03aNeC0FUa+Aeh#|B)2vSA-);Tz;U=e$rufo!#SrfiFtn>c}03~<F~=fuV74o?uPpS5LsleHuki7Sjt%+tLezd-FGTb7IaIbLOngR^S@j9If7|J<$iEYWq$Ig^u9x4=rjD{a8PX3#m!ch(?Vu8uu+_UN}SOqnetK0TUxEloug3RsV8V$ZN&P9;ATn?3A9aSz}`P_S^Z4`YzHGt1A0#n|SR;&Im|4&Q>?+WuZLXwef%48c+&Hn;}FahG}>yr@uA5|=HReULqnMT;4omx3n4Q(~CnX;*3gDevZGvZ>=`a^4SF1~__=K;)>(1oQFY6y;REr#idA>snZ$9O@y9-KDXcL^AuCL%cm)zG<Er^qg2bHtynNuh$?Ip7un58{RW}5zzZ^8QEPu5wY|66!4if8BV_B+NjxG5<~nwmTfLOjIoVTid_ZpXUXEh^Xp4v@w>QOJmDtd$e#r3Ly~E)kGGft?iL5dmoX|ae+f+zujlca%ExAck>y%;+gjI}Gm-P@G@o+h*K|Y0^R%@Y4yCPq!3mWdpmFyDY7+m;6Azn&*^=%#_u{j+#&p(z^T^pkIaaX9q+nYYZWr>{-Z%W#+sDE%7q_p+w_Kd<x8q^#(DSUq068T_NDgz!Y{lcb&M6JJS@sRqcnc9*xXM#5{v<8?T@2QnFXa8Rwht4RQ+*4*AZ(9q-~G)YZvxUJXOA2TT=Mv4U!*<(`&`<w6Ybt$;9NczD_p>r9CGG_2l)V52tiuQM`8nMW8&8zC;-;q<VW$Wknnizc!7LECNyDCUh$|ue}HZam^3#{jFx5Vj?D%*?)TY%|GD%jKN|Ah!LsL&EUeP#5v=QwN5q7k(%@(7e#qNo-R$5OvsEETq?11mk&|j$T;36fy0yS35zNc9NC#ND7-<<}>{+Z5a7yO(UhQnrYlR_Q;6*5#IP3uWBs<Nm8UIWDWy!|p?P8h0RFb%pE6Csd44GO(_N+J}d%7?Ka~Qv}@z&}iIiA4loRAuT+@o3O3EzjbCC1D?`aRuH4G}&9v`$_*@wEtE5|N15(OQMKizC_8CcA8rkV2+Ukm2~iWkrkZ>qWM8+yC)@?v_UduiA<-_$+FyWL7LkMfH#~fE*SMS^vDG!o~_QN<<QS2di{6l)T`)dv_v`6^wVv8O6~M`Ftvmna#7-i~X)AD9;+(m<tS-p%ry*qbSo3YD>z{E97F?gHq7!?`)-f54EmYvHV>xX96Vf#99hqpfaMGG4Ycepr>_=!)}AHgF|jvaGv;(9%NOs1o@3#PYtE}^l6NwxB*2FiDUz2)njxLTimOFrC%ox%hTH~t^DR+pk2S`Q)XEOD_NDR@CutLpp}jT+x8|z0zOfk#CI=L#wVS;mb>Na{dS*9Oe`&cPZ8vikppxV73={v0uaSOanr>a)d?j9dDBCluQtE^)l(E}j;wJ46$qS2Zfj)6O=d59r4@oCh7e#s3brHn0FWikOK$f}L-f1g(VD=J<SFJ1?jWxf^KJD+Axv`Jmi_XGT~;Z?<&fu(u?tO{-<-4+pN319&yeTygy7h{uf#sEByzNDsO(GG-Cdw}6qnAAt44jXx|&edD_$}dRsfYP`T$0{X`!KYS~m-^IVxGqT0hZ+FLp`5*Zr^PHHxCB%m_GF6~gRm_BdDHnjggg!qYtb(@58`cD%EXa*~oh#cKSa=*mioNWkku`jUh{ugdSpb9Y|l?9R)p9dP(XOqHD>zKemqVQH(__3yQLkSl+_VP)HGsnx-go8B#g#xuszidhf2Qml7ec>XE3m(QJ|yP@7Btn4LKrgn&tz~_WWo-N@*^`%jpY-3ZiR=I^RbJIyyRPU1nCEkG3#qxdjTIuQlpge#Gjxa|@%A>;iwEB%30H$QML<`+f?zz@2sgOF_UyV*_>k*(7OO9m*=8B*tV}i9qzL|jknIKzMLXBr<X5pb@y6$|T&(OB?73Z}n@IB2Rtc;ie#-4~P7f^+%i-$Q2(UNtl*g|x(k3|%m@_Tez8q1Yn>I{Hd8mQuKO*nUxU&)m20*nhJO7^ej8P_A95DGBWeD}O2|8jAE^7s}0!IEtaWn`XbX&l)r`3_lZ;e<FDA>~doRk-0?N*(x?latBba8@5{D(uhl=E=w8e=L1#A5bxEh9C0FtwnrjL*dG6`>-pOH=vN;&w5Cshf-=*u2oe?xG#{+tk9FSIk@b8!%af2xcS)jN&@di*G9i64f%4+S(dVl03io>FgCK-_0<|BgYR1wW4)SwII?2B`-{UA?s8mLagnggF=^osOma4?k=5qto(&NaFyBuPc9K<<)qGKv;yTQCJ8doA`^t%rE;%e8h%RzAsOMpKI0*z!RJ^O!XQ3Z4T~=gkAYV`WL9?oUyl;`Bn6Bn-AbE^}4e@AG4Bu4~Pe@6kP2gk0Av;@bDGwq*d_LBfq9B)jG<=1%B#L|xk|c-QRabk+x(7>ss%jO0-T=uc8mp8D5OFLYBBW**LlWDbca3dR3&`hu(0q_-4wWhuOu%pq_14;ry04>_b==T5B(^a-9~QYaIgkC_h1815a9~-d;<s!lHdT%$I9Fa2)NX}=*iI#v<?$txcim3hysG3yod>P#=FkyCgxRZV_~NsOM6%-^r4|cuH*<sIIDGkgsnK0j^A{T_Mk;@|9GkD6C*@vG2S&A4(SO{n5`)A2Cr%V%-&)BifC`=(fa=foDOCdNk`qZRZV={>jpiT$K{?<&w}Z2_-f<$aC0aO_dX}v=0jil7JU@&<9W#$|xolj{)pCzbB3xFuJqoC9lIYw}dFhEU%U2V$Fj#pS@wlLF{o4jgQK|q-mjIRM22u(X?5^q4o~G#n9#xAQ%+TrqewO$h9-EJxGy4|y8rQ9`y|~&94tKx^4rPSvtQXwyPw-WgN}1Su`ud|j2<0jfMhO>xb;`R=Ap7l<ne29~LIK_f=xFjeM2td(5^Z2xNPyy)oLljP%EvMxr;i8+oVr`D8B8B`gI&KX-K=H1Ir)ke3>5A|iz}xccfmoDT4$SO%awogk-p*#^2_pW#pBjQ*XG;mT#czf6e6hFz>|rL6IvRq#5$}fj8Ynm#pUB<D%_uPW5zTu?-<D}>{d=vD0PdN^Laql7-#apoTxo#F4^BvqbWTG(!b=hLSiQpm7J}tMHS$+?2VYoA;>>n3mFRNJaDdZ;6$p9H`Jk=gRI;0S8^(3kngHmiS{OM-}`}X`zfDU#F_BrU=xzeoQ^nZBnDHFSo>3G3v>P}m^*DaS3tAfzE{{EY%4qr?1K2VHkMMxD^o1SGW$csno#RJi@Zzc8-Tn;+I+g48=NZTj8gBi-&G@V;S!fYP9;3R0RB@|F+LM=og<7?DKbP<P}upa-}T$wFlc#gmsE;ajz<lm1n>Ze=dc~{0M+M0c~3(s6>5Z}!%xT8{E8=K*joD>;FCoF><hVt`mC?lJQci82c?DTyi$(;5QL4hVD*J2C7=DOGCg!E9H)YCQG^vSXDCzO>d?omti(lTpWTIej@F?C^t(tJCJRG|rA$`-Vw6rDE)B$Ng(3S%RY-8B5OJJ^T{g6%#<d_S&OJ_$7et6rb(PNw1z+e!#2~7HS@!^B?FJL37AYni>Je}azRZUlVjys0S#6`$kp)>Y+w%EX$wyK3MAM=#q37aE-f+g-!$a+Ft``P@86(3%a=aZ6T+(d(1muwT11ax$bFSFSaY)C+o00*AN5!t3ut&gs;#bNvK<`C2T1&i|go*Q?0^z8o^7t3q*;|+Jc5!eZ9e9XZZT46;;ikHLsfXQ-mK6)w_Pu1AU)YxwI@FIDxBbu8^K%<eY;W--sgQ6(9?zUzrK07tw1#>q^4xe5;#|Q`_F?}U=qnNSi5vVLky+V+dFGSn`rToOt<GB$^c8V-^BvJ>Q5IU6i49*x6S0QJSyQ}1yIw;Ny^tji5vY|LefrfQu*)O@eA6y@I0V-VLgZSAm(#1?RZ2Y?hwy6+Q52D&l9PX#y}OqV0rx%NtdhE|T+dCmQ_h#1b%p5TOv|3G5}{62x35xO-qU@{>~2`xqY8?%04YTJQ&7DC3cFLJ`n5Zsr@Dw8CW!%bVhUkqAIq;`yB8_31~E^EauhC+5OKpMKU%&$9On4r80M$kNdP0)Jen*hJ;qCc`vv5`RUS-o9`M0C=LCSeNCpn?;;f9m57)f<M5?J`RDRQL!MVs5$Gn9#^2^il9i>JCvp|7LTZ)4@FemUepGN0_{p!DNEdHo_+~Kl|;7X7s2j1l-rRdIQJ^{zM^Tt!C0^Fs0OJYEa*iP6$Z0N$?+dhJK<XkNF#0J8W9cNj-_y^-F0_U%M<D+}JAO<Qi=y51iOL9kP$2m`&VJUomIRC6z^kArqQtk1tGQ%#HsZ=`4sr1%b1>4(QrqTlN5EPy<fsNZrW#4rLH0gC-4q+PhLSn~hn)wpQdEQ3NS%7vmnHiI5-jHA`nxYzdqf76qgn5{wAk>3-ux)~;O=Kz<?^E-C7Dy;wU`x!Oa8GgWkx)o{Vk}}$kjHYQ)sO8jfXOZ#D<k5{Vaq)(WEo$e*Pc#Wmg&h7#ONrol#+kR3Y0^)fYO(kO*um4!KuT-IaW;y%0(OYp8VqH21ObtdR=~0O10sRz%Llv6XWXSM@|eBtnkq%O~@o{QRD<L0tQv)cd1olw0Z3uMnvbkr4AYVBmyM-SP?Bz09iZM0+sG61>Ei!s3S;`><t$7kYTT9t4Z_PZ6aEoz-6zs#V_HHR|Lo`g)$n$W`TDp@u3DPA3aK=zA#ZYG_JK3@A)kA;>V91E^-*Qa&sJcRx_TMUj{ITdr_i=@|4|`C<3H~I+XK!Hyw<#Y+zyO=f&0195U&lH7PhKl>t{;iM$nusWx2Tnw333bemiP4>+b;0-h6sb~DM8-Qhz1ra0Nm<?4Z4+n}%%L=#+%^0rT)U{*`y;q1V(PR=O*E?E>sGyaFF)NffpYPB7Z5W&7eRQn{d0HEZ%sn}rWR~;de*z8#)VGN8#qTsyt92I06Z&o3<;;fy!s|$mk<M{t>#(-|!fH{ACY3v60PZryPAaKUnTg5En#dW;l>DHnbz+!0;N@s^0r}fbsyR8xK4p)C>kzRpSMWUoNFxEgB*C}()JYkG>X!YvrEN`ea>83jUn_`Kw#-)`6VB-)BfCm;UpOe61El2p+3q1<tht4OlKo@;peJlEOjY10u(?jgA$>hh<5|tLX9my?Q8))2~t~_0?=z}mmCBdMb!xkYdzi$dI*g-;D39jhdqF<=G8kEvX4v|m{0HuOaYb6yp&{hu7ni4jjktc-mU|9XG4mMN+6qkwhkHYtu3!+@rE@`3$G{NwxBn009Q6r#PhD7j)iKrf<$^IBWV6H@O(eBwojnX=nrOppYKuMk`L^1(fS1?O_g0lj+t(%aWtAq#_L?8HQdzloVq=(1N;gZoq=N2$I^!7lK&xV%pon_1mg*CFxUy!sZ*+cAsE&TJ<F17cowmQ%IV9tvod?L16(LXVyQV52{kevy~0Z&iwjd0yfFiOmEcqR8SINxb1W``~0N~3}H&C6LANvA_1oKQg>xW|v&?JOYx=UrOO8-n2Sb6XMnzd{9^aVrQ?x|pa(PoiQ`thrr2IN+mg5s2F$7K?N<6f852fZng{1qQet{L3bbjUuXfH>NeqEznuoqH&6XYlelE9D0NJtmKML`4s0k`UsMC_meX#?ffp^2EwyR1&+rqVR%$6H2*077G7Sr$>E3-+`*>`4k|~J+p5?Rlb0iYH^C{UKQGUvsu1M(lntc@0JLfa6+Ktcxa?Vh{H+I!_fJsi!{oEVRua>ppY4<HU?tzngU#~~**F74pM5B6mNOkqb@bh}E~6_98he-HAwN5$SnVsSALPtRvs3+gFF(q+Zwpyl9umepZM#L#Oo#~El@0sMcdx5!<3Ti1;00BbLnf2KrD;rjj@O*+WtVPh*`Ubm?@J<(aE!rBWQAM2V144tp-D;zE)*S%bo}bpwV{=gNCmY`o$MDFsHn(?#S`N4Y|c%QS+RSy>&5tT<9!rF!4}j6*sJZch{)mQKcfa(e5g$OKEL#y`_id-6`A1L+RJ!=ia5Ub>LEixal+hcnTf*^3rH7W(ek95!BOS<NR4|r5Or2X+I46gPY*k4V!rX!tO?^F;m|ta$~6X|<Up|WU9wW^6bEwF?Ww-)^RzA|xGz&d!7ACUm;-fFiaU<(68vB&QQ7+1K%{;sF*8KSxq_|;Z)S1umnP{iK?Oy6QHfp)LEuASR%?|8wkRq?@de+~Urrq3X3VCeLN4mn%Ubko;6Kjm=kS7T0E$`^uiAn#R4>l+o<0wZQi56jxFS5*BSrMZCZie2Qcx+mqC@ze-Zt*#PlM;zCEBvcs#i<1_|oJ-pYJ-+-TZ3123M`EqGCRAX=|8n6BN5vq(Ad8CTJ*lu>#nEYw6JE)=uofya_EO=6Nj^BnNB7t;(Lf+Tw=pc+0I9;mTDi;d{aqy0=<qk@_ZEWp{6hvH<Y(Ve(!$K4?8l)AhUD1K>SU0D_bVQYU8#+`huwqcYlir)6-dE7A0D73Rv?K8S_~m_&NsGTmOlswQLLa+e9uoJ;#I1e6AI*La)6u?ZUW%0t*Q54cb8^K6#0ZpErb`6rAw8h0#&PH^D9m`GbH(vWYZ#~<bXeS@pbmV1r17|kv^MW!(W@qkc>ww=j9m%FuYh7}y!PlNkEw6-I2?RV*-ZMl1IfX8<hi^J;~LaXO2Nkq==%W4V8>A-XXb3e<(5ar+6mHNhtrrPXw>2g=${*l5^Om5NfDQu7=2yAEfWLZQ2`S#8?H<MuYbnBH=mK(E!3-)#S1>}_EHP8LN!O@V}sc}ly_IF{5#_5T*vb@<NO>vgB={>TNAZE7cZLN)|BVv~D7elFB=eQbH@30ocLwsR;VQ^?j!raC2UW=oZC$iSO*!%dwIwKzK=(9<~t9XjSfd@r__cNDw6weF7QabJdJMk~-(gA2d?D%;N4T)V2$vvuujA$(Lu(e1a21223|A8RwcZb<=kB1o-`Lqav&9}BHo^NTjfHuPYakO#ZP<`*AQS5EGw$2+8fs4W!u3sxLW|w{4P^&#%39`X6zV6M5;uYWB3;9B7eHxLrr=1!l5$hoqZ?6qQMQOI?7o;DR=NN4x$$6}M$u?|MB~ydd$D!q4@QeflnjZv|ZL*Tw?GQu6mh6n2+BW6vf6dCcbBCV(1|zWPt1X<{HGxw~2XcPJKgH^D+jJsgV+hv^!0IW4G_4KDAnYpOGw;Rqn=J!iei@zWq1~cn-tZXZQoq7kQg1~T?m`2*zM@8UV$IU60VXIF%lLp2+(gAZc0~~fdYh%#JuA#dzxG-)$U)fpdfBeIYN~6jVB&09fL+zf`wee;8?=v>Iz-%T$yx6AK*$C5f@>S)m8T|Td^9~n2_$54pS?`=)AO(ha+cclW@tY=aH(?}Wm;X-GcIJVT?GYsp=G*~M@6(7Gna+KhujE1*vtURZANzhGL}GgrN%IC(PS7BuTTQyTw9q^%d#458{XOme1tsVv+KM;!NPBApF*1xH5at`ieAFq6l30^Itgnv5%j$uYW8)(!ZkHICq-M$-roF)(!t?1*dm}br+LcEy(R_^sLQwBe+W>OG(=dZ%91`esEHlD>AB#<67fNrebn_?X3Zv!K1M$G-E_$K(m?nU!RdxfaO(XQ4t5NN(uJdToGp{8jGhI8^?^M+>``JT(m%4ih#XXzCA%1%vbOY?$V=9;{Pth34yyHDm}oZf;RT+$(-<afWo}7u+rB5L!s2va6S+Q{M%V-@n_St|LOkF;SN(l%wO|gkU4LssbeWENJ{Cm}GT*kSIud(mhcVZvZ>S&7K5(@48^)e+)HtliFU?0}KSVHo9VP^<P)CBCN?jBLG&@MLY~qLG&$?3}Se@}7o$6NA+?jYW4Jh_Sw$SbyEItkNO2y62R^tK}mkhY#w4=?JLbo5!6cVsg{WnFOQ7ix#jU_xP$8-Mp<(dR;#7+e;-;!9xI$PT;jo*cm%F~$aqrp=@&@=mp8<bq_S5v^+6b1Goe?J4#mIj4|#tKjq-}6%JdP*%}hVEARYz4g=?aDgV60=4#yrHW|%yVnRI`Ahix)0YxFR$6A>9HXfz$9>FIR?jUyGc%0XrB?vt4gj|{Kou?=s+^1zd&fA+;u)pcs`d`1)#3G5^;rR79Got(lPU6vkR_^l-2thNW!b2uvKf3R+a|YMo<5I6kU_K)nRCEnME8$k!;FZAEp;gu}d$pb|~7Fua{1xWNrVT9<H+nE5VbZgsQ_Nm1B3j-$NiSph2N!t;#*odnXcq6e~8sB?39ryt)Zzv$&%o1pKU>J4$ywpAy9`$kzU56IaQ8cWr(Q>MA2c$Q)J18dGlKZa3hD`FvxdY*qZo2R>^DYt4kgLaXC!zF%U(G3yUigW4xbf*Uq^Hl8X~0JwoW?V?=J-O&Dk>1T;L0_y=>N_<tXpiLhTlLNl?ndkAi3S6Tiamd%qK9}|y9OZ76?y`)w49VgqqzKP$C-lia<`p3$3v$A`7E&86H~rSCDg*<e7_t4p@HrGJ5ikS{D<o%=i!!Cd!zF#2-NF((nH~iv#4--KT44It+RHNUA-z7EjNesLDckrFDI+b%st*3}p?k2E){?g@sgXlZ94!Rr&mgH57k<K0+#2kD6|%{-km{=cD9Q6}+H7>YD(vgSX5++x(58zD0=Cd8n>_TOqK_`}1*{poyS8xvmU@rYeoygY(JFkfzU?S;_8e_im)1>54gE|22$j0?EERpLQBySAu0|kyz3=gIAoV&DHy9-Ym7+LG6gZJ~cez{gX*CxfO}k)hKbo*UiuG!Tio*zvp3v0o=O4{BFPzf0OkCN%s~$}J3lEo!0ekb}EHvxurqO`6h-peip!c&VMFEZVpI3mPhUKg{(p!wG3|tGdixA{iRlVxpkRDVV>2^uzq1+N+@<ht&Ea)MeFBr|Mtf)KM>B`1wY3Fy7s;*s{n0OrqU4X2VfZSct18~p4EWtXyS{TN}r&nT^sc(7znA%<6f;w{z+t`0XW3w+8QBjh0lp!`P1a3#4c(lFWzS4o?<F$}>&ZOrmr`(Rwcv}DoM-GGcLqK#8D{o>BXmeJd&rd)}MztT<1>5JD&60Z58#>mc02fNoP0)lki)vQ@mg^tex4G^T7LR6Mh*2vqa^S=Wtz;}(jwzn70j1Kl=5=f(z)bhWFTjo|{@`JjNn9$@ya^oqB&2k!^~9blZS2g*<9jw<7ic&oqs%1P7^HEK9a+kmTXgV&0szb)n;!a)!>@gO7n_2+Cn-+Bv(Wd_vR>6;P+6fJ7do_Vou|NIF#=5wsvuQV0_8U(u5#Ei{d)V{@hWkJtGc$dH<=N`1VvA|b@E-aP;*wrt~ETi>6mSGN154@e-_2oQ`5fRMjH+JyHaz!{ag;Ot!fG!+>g?d#iQ-MuESdC9y}F|xyoHvo4AX|B3@Jxs({$_p7^KwDP^>QxOZmUF;gWe`c6IOX<1-kUDMb(&MGmL6b09!Sy=l9+ubV}Ax=3ySvdj+M=fo2vsxIy`IojJlROR=guJb|7TezN#jm#aUz!nAk)%y<=XTma815+{(3_wgtNN;yf_7&SESC}_kMi>lQU$2ta9PO~x)ebJedQXo7G=&=KYn}cSr!!J@^N~Tvua6DXc8lB<io&qDo&NbyCtvW+Rk8kRqI&;Ed+?a<;s}@%@SI-G@RD2Xxw|3ODmqAnL<pwV`FhmLFa6-5{vmoROFpETFQ`6?W8+{(Z&bSqe4Zy%jiO;_yqK*Z%~E7asUMsxU|`4`$2oIeQ{2!p|A!kX+PJbxU{sx;Az%KNI)*9F&Y=``z9#BaAtN9+O@T%acZylQ2H?mA9^^u^X}RSX%v?c^A(L$@LR`gmV^m1iqyVjl1B2#*8Jy&Z#}sl%oY2AXkDoi$pO+;d(w_}=PN{SrDp)9+t9-5O>UzW0}StZo3$7p<pm(QI=%MIt9{p?&4i@Pn}dxkdoj!u6qRn-tXuY7l)A(Yb`n$M8C7Wcs4<1qN9#een66|D79{I*aa<)Oq0z5(n$IK>HqWL1^>k&0Hn`ja)X7{7%|!3HuZGRqVl@IN0Z_T?DfGoU#d1af6*JD*iqR;#B=?G2IVw6(J|)icUV78D6vO^-(W$kA%nsS!(3Lkj2>RS`bIyuuu=!kbb6SytnlRNz(R-_hl~_ZURZqcu5q$2S*jgolu#K5^C^R5~PQg{J7I5*^kVD;4a4*TWD9vWX;OAsV_P}nfHCfS9<hFmv+*B@-kvla)|Cal?F6m)~goqs>7PKXxW*!zLS&)S36k2Gkz}B{M#M+8=m(KpZO<g|z4r|AeU1jW-yGfq{1iVSlY$BUhAy(LYRiGC=Mau_v@F<VG4djjVr>4@pP4y`E>Ue2E)}7El3D_B~)+;uJj_#Zr9}`KXmw?VzC6k_?mI{y$j#=qd`?h?y;r92Yy>x}i71?g960?u3Yy9bLgazUQK*v!D0B(J+=*Ik=OJ`9YaGRb7{`P*Ga?1K0fHHU6F@3&=TqSs^J+3QE5uHzv3JcQXc9h|Z-r}(3EDIRdrpdguz5enVf2v=?G_Ow<Cm(>|!PrYEJ5f{+1z1pe1xMv80mg90JWl>HCT}WW9(Uo*0s+F9@7t8qo`*Tr^1(OwXnU33v|K8HwGCL#C!wl7iUw)8@g_Om_fkE#_A@%9q5*(#No4PB5L(oAv?27^G6vZ@g@JWUQPJ2M1}y?|+7e}Xa*gfPe)?0oeFeAB-KBa0=t<wAjp{Dfdz59u-j0e5ski8?V>79N3B$K_pAvJ*wL3K>i4dd<#D}Fz*lAg+fO>p&s;bbTd6XY>9&JRfqtK!&zWyOdD2|G*B(e)R6#J~8uioy_`o~pX-#UT*HkST$6e^Sl{4c=@P>qO9=EAAFg%`)HT9LCUt*azN98B<=&Qxl|?b9bFm{(nDK_oQi__n~+x}F-Uj^cGPxqN!{UZD#1R$)_icrZF*^|g`1Qb1pvu)_n|*sSvRpztwi-??cCU17Vm79fl5a8+UQ5-$lqN}L(BL&zIw2J(w@$|os(Rl@+Gck8Ka#JcW(w;`t*>yLJIw90b{j9N~-iwxhDPTAW4C4ExO5FSHFN*G7*L5ErZ^*6FW0dWP2w-=;>jqTwh<uUZ+*v<Gb4~F>FppH8}D)pip@GPTY*(!*0w@<e6NuY{RsCI4Rn~d|_(Ay-%T)IyYK>=@ytq9Lo5oE0r{I!06C9sR!W3@EcaR|3WvQ?Clm?*^Qs&Ja$7_E|*_^|~Rx3*2~jr!rsPP@vxHU{Np9AtT}BGB2y=xBSU0Jt(JXLCS_DlGR;>8g^P$L#3r;jpOfts4!>s#i<6s@;y~6h2w1k_K>~WROEyD(+f13%;SgESEn&skBOl3K=wdS4#S6XAYUq5`?r=jmptcJibe>DnTB_a;=6Rs_!!UI2af08K^ZX+xK@HiGX8S3<P+1YeODY;VEVQM0RQ2h~HbP*GL|jP@KrW8WotD_gcYlY4%ZmDX;en2Ql8r#c%curr`pM1V9tGhR_fu*J$6y9<XaQ`YKm}`%F$6D05a{6aiE20MQUHd^-)E4>O`|L!{T|A?t-hTx}YPG+H!^gEY%P;4f?Bs_OeCx?g+;dQ1vo4;H0l@^1@Zt4`&ti+FX#j)|M7iji!IA=oP{imi=xbQHWIZF~yW0lB+OVpLp4-n6u6fA6(+zuN%(Y+9;pT9^^(sSLmlrG{6ti|SdDY=;7t)`1TXhFzL>fgoC7L%~LUgU@Y$0TfD{*bX|uMzs^PM!i;2RkK>NHiW>**V-x@D>7u!(R-`f$wNR!S|7AWAoo9}IcnU|N;Ao79-}%O^5C3=<*dL0L1zq_i^tanf?o~oD@rT4M)T<a2k5^p`O7Bwi#k!{j;G|SQf%{&XfR4At+3c%L^P++&}h4(A7Jkvj7|}=I?ldUc3?t&+oYcEA15DGF5w9}zG@k*gR`n*`&JcLTbxn-6=g{ow`-rOv<$GE@lq{s(+CnNoz-(-L&vA`UtQ?}K46Qd$P^x=d_%r;BV8PAhel=~8abw-<VIV5QP+j9$RCz&xAu-n85Vt-@43O8tHj$m%Ti(_>MlBbMYKLL)U8CSgCr7APRr5RQ2{Qi&)Z&uPweGRESl=h%1Zxk!wR%@0=)mUR=(~P0>Xl*80~&f@rJAqt+tX_?y7a@7^wR3;YA6fhzoA*LVGihH?rAhRnG=f4L@6a=UAj2^v`GjK-+NFVGO_sx;LN@XIii0*5HkHj?P(qqk=2&(svtHfYIv2g%+Xtvz<)NRz0Yvg_W~$3F>*fn$I${Sp$(<#U*4jeCJjTUn)4;M_8(~dfWA&m?fa%k<&V5imS0QmCnF`_OxfR8U>Rzb!SUz%j_%)@>@6mT0DCFxOLTh$MD?SQpFMJAQ`ilpxt82ubmlyRwi+SHZjIV@Su{r?E|@_yCNwpcMS}Py5n~nRzRdhZ`>WAOz@V*6d)dA9-7$;$1ioV*ev3HbxP^alsiBjP*ouRt?&B!6OFA#K3j;vJJ!;9uT~|fhufg|zls=lRYpY8^2}0)y;82s)XENvYZO}&DPC~%&q-Ihzc8!5)G4tkh84Q6?K}}HAEh7)Cim6={gvW3W50GIx6r&)!xkvXbAn61w<#o8<%mWKbf>oBi$}X>)x;;XrQEOlO1M;ZcRy9D6P<4G*5jO&6;ywL{8~kn_cpr4fTPvKmE&nT*A3r3e_>4?Rm7)v>R20S+*N#QcfBVO??5TmtsF}}w`32$_ill+Lsonkl-6=swdrY76Jj(+5jkH~Q0u@7`LKeZGn6AdswJaFpvwgyfy$@DWdBSjA|BHRHKNNg)Km+;%`B8U3&CVv#A@1<on+fRqbzOJD*!cB*QPea!7;km--v<EsX$%J2D@-`?<OZzYXN2~bpd;sUDvM@lSJ7l?Y&y7TX6(vkJ^bD01EqUwEn2Uot>c$gCw>JVpl&wH5>btoIAQ1e`MN$79AlXD3CM2E<5VP$2ujFG}P>s7I%2R7#cON^H!9xj!L$Wc$V>&LPKQeYS`0#Yas-Uv+bqa91ZAO{Zyftvu%>92AzyB^(i`H1Zm$E(fYM2TaU^V(3#hgUPUKzW2abEn1*V~p28?vTa;_GoJ`ufWS#Y>4#D>}RXl}c7WvnwaaXR8{aGtf&)F6ttTO22YF|^tSX(P!S+Ieec&mq!+pF2c^P^vM4vQ1qmL!}T1Y}Y*>e=|?RhrYKRvAY<b(LLl;7__KxXdLE)z__UfUSJsQ=9R=P3d~t8htfUlT!ejH=W|@jqXyp9U4XL!D|rS6ePA+WXkbf#jG!xKgx;V;rsyN%Eu`Zk3thjnf0<HG(oasHtVve6?*PMb>z)f9<wBeR>OnHxwKw$wLu;+lpgKxHpuiwe<*R6-60~Y&6ZF3?5!DVUdLT*jO!2@GE#rvaT-@!o$uE1SS*=6EwcA`V(;NGGUZ!YR=^s3+>3SAqoY>X#`$Mf;;5_$;Z?j;wuCpw)fmVYubo&b{C0f_`_Yo1C&fi91Yr}6b{_B5jE8Jtb3hu)NvU4;)-3&o4$(dCDKiN~^;@`t@Uz|D+f)-#%p#Z*%&T%%QMd&@Ie<qMi(w5em8etoT^r^$iEekQ9()!Cil`f4b`<<>Q!XEAoLa$MGj+iwuO;Eb>V^P~&Rzj{LT)K87b>bq&R%SqhDryLjJ+NoA9DLmP3ascQlwU!w>a;j?p2gENeMJ?*PEbA$l(vvq`i>(xs(d8dRe((s0HX&y`%#8pA|SO5eRk3!MH0h`xG)+wo*XPKI_wIC3xwF*$B=j?Ay?qvjpX0J&a=3SjJX;;_j>8Z7Li9NZTqqq}U0G=|(M)9tKs7f--KEZb4a(<&wLpog<ohU0s3XAy_6=yRV0))4JBShM#lzgD8G&0^aVM(Qc;7wzp)^78C>-<QDMSq89`I;`lLYSByeBr=?21w>jo)j1sV^20J`JKk+-COfUo-RMA*5Z)M#3V(qtr!0U{l3JZ5<{LP3MT1C(2-2$D@bG1#^UgKQVoX~OrziL-i%~VeVOOg^gWHZY$Ypc8@78#%j%s5AMwQK(TyeFO?H`5+bo!6R{iI9W0&q7tire)`Z86HCk#?<B8G$}!pDbIC?(AgnSZDrG}y?jOh)vrVYsWGMpRRmoe>T2zuG-&Fn>7`DEDpcG9KBqC1oYYd@7kh~A7Qas7mt%N--lhZQ(1diB+LdEg%+WgmXicqXYJq?%Q`98zY71m*op;BK6jbB203ML@b$>oZf)2XV4cFOL<<8*s9q<O_bU;@YWlU=JQl`7NrB%>LY<qzM)H3vfduHAU5?ggaf1%)2`PoB~kCUauvvsr|;O?0MSnRQXK=8BY_1Ee=tti;h<bx#?4v-F;o@BN;z3<XwfX@c?RAd}BSd7$aYgU4w^ZF>UmEtlxK>LTXT6@}uId>wcgjd8>;1g6n-s%9_Us(>-z%Tiu9XhT(%OVu-N6SJLucWiJ*3^j{bSiBvEGfs<s>Ye@S7|TX+h5oTh@<1ltZ<e0#$L_f(T*^)fdtC1Q|+C#CEUPSVIl+<_)$f3RTjX-nzY-d^0L4>hEeB;Ko$8#hd9+LdxTs^mU1z8YD}kba3LopLLJ&|j|2<qIJhTqdCDmYYT8D%&ATWK;A=p|^}kk1x5Y*PSy_N$4;d~FSc^?;^3@`UArOL5g*tu=vwNMgaMw&A=3PVpH6Oa8*S2JjQtOwh-s&h70x~M-(#qyQC|vmNNnG9X+mt{xYn1bd%(H(3AvzFq%83ABr()9Hb`T=_DzkGi!zK!s;z1`QWm|!mc1A7LgSpYbO!aF5)++FqZ&vKyyWuaE-+UGm25ai3xSkFpT-5xK`zpHkv~E+n3Ov_FCoRaiFAdoQv(?Ued-1EnS#)|#lKC<-X-lXR81KRG6+J0?Pib`@h`eo8_>0$9fO0~*@AnFlcO2jKn*I(YHLi|Xx6=m#7TRW2`eofD5i9h`b0Ur?dzUsh2N;dkkTEGL3NYD6#83Z#fV%{NYO{1E0HHJGM(wlvRKO9gdp{Xl1@KCkx~gB@?YuTNwN5%|mBP+Rd;An5CKV7jwX>}hl`3C=>Sw46F_KOeoFO1S1)-Ixy+vZ$)pduq|BgAm3gnU8_yYrR0VVVz|LRUa{BRA5I#oo{-n|>JcW7w2OXe0GMMKL>M6#?nmI`@=|DLwqyf-nNs=W-L7LQtXmpk@6^d+QA4m@E`b*#<<6wcB|=M*GBdrPg&hqUJ3{|d=)0S$pEy{)4MtdbT5I+``ML;-N`%qlYI>S|vR%?Lp?J}{(A`=>2gs*I-4{rGa(j^P!sbXKB>g<RPr#N1{OQ360Tkx<(W8lHDOkF{3L!`+V{p~Q8&K{;2oG(O4(E+D%YXV1y2>sRQi-Te3H5YBZgPpV`cQ>&8T&Q?j4t+l$>dxt!5-T5+nl$L<6NP`QwPr|JEgCI{Cu%Nm!lNkA8^b!~+B|zbU5_>kBqra4Wpfq{UO4RILRH1yAYjOc0gevv02lTGaVXPQLTY{#_9l*9Y90*{v)u~O!yV(#>bRmyVdT&+q*ChD6$=YF1_(}Rn+9!fqSpZRO24`k1`fIW<mc-ST40ceer(2-vN~NEpEO3+PnSXKE(<UB?Mw<qfc7Ssy3dil$0=3MzrjrlHQ4*`N{fY<)*S<>jMY&W(?&vWUs}C%Drlvo;hVBU6F=t3xp_S1Fs#a)cEwXTx4iLCXRw%r-I*4y)l0Zoi)F;TPeBjcYXDz2#I|~>fVxUN8D{3%)0K1B$OJiYJ+d+p`=?uGJMe@3#P-|(~to;BK$n4*nG}On1fv0S+zvcsXO%hU^Jf$L;TIKg<`<KxO$DELImDtj{6!IJ<cO|1BE3dW31r*<2Q^*gC>!P_T@GVtkt2<e$Mr+2@SvnSA_8}2c$V?N1u6^?)1aWu>PTl(=r2;k!tsbv*uCltIIB_ovcD1S8kATXS){gc{knzAoOZD-uRlbuAD5u>2TCA4-5a}UTgAOT^P})dIW0c4c%36V?mQ=o@lLLG~<UQxsAbC=Wt7--m4|wnKbYvT))9T%+At1P|lgib}q^f2L=~yDg`lPIAkWE|AY^$E3M~FjPXQA$^ly=y<eCzZ>3Xg_>%EKwGa~U_mZ#+#If;l>)`hitXT>+$&2#)gZOUs&mrV3wiRP!Ell4J*MR`fuW&w{jezqAiWb0FerTkS~^`9XHSBm#?7#){!!-83r0=k=ZSZK;F}Wm(WSWdlB{p+l#A+-;d*SBu68>l<Zggs#lx($bJDpAD$0iGB}N!0#T8`rS|o>wKp{ix!O4)?d_Y(aDxLx+No?EeR2E6}w-p{3@M$Zgk<NqcmHV|J}n$N90ARQ%IJ6ob4_UKuag_2B-;>g~xjDY!#I@R@fP#rOMGsCD(Rqi*1jWSiF_@CuRY;?;TwQt2J||Giq?Lg?VKQcW@LUnRyOdg#=A`C-v0<uGo|1t*8=K&28SpIcGzONT?QSL{=2WIv5qlDcfmp4@Svjl}p9%Zc{=>-(4M}>2#<8Q!>~;RCh!8>&VF|*twT|W3FDeVw(u=Q9U6j>eVsdTNOqL{5@46$8dWv_n2i`=l4%0?sp5P99h53umTrDQ#&=R5gV{Yx3Jh~j{6wZM^$5E3$}`dNzRJxA|d(^Q`hTvi{I38wHTrpZF5HsL*P`WG`Hv}ai5^JRBSI-U`%=k3sc#NYTpn=g)!m2e&2hoN59un;Y;?ux_PxJ)k;zvAOHY7mWf_dP#Iau%oY-%+^#B4+bcDk^l@MD_N@dzX~9{D0>mXOcsh-l2M}O@P@l>UuM^G|Kv!0zY^@116_z<`qTp;_bM&^(QF|bbLw|r|S5<%tJ$2b*N^nwF*BtJYcB%kPygH7vavPoAT9%sJ1ho7Ok=-h`Tj>Fu??!OM@?^Zv6ztgx>1j)3-td|=W)eYqs>;Z6Om*ev55g$j3V%Cl3I%TjZuEwYHu`jCK_%8v{I<?p^%tWPF@=+Rxq}F4RSOg-iFVDc#3bY{m+vh^?q^j6)M<}ObyJh=kYg656QDaJan_Fas)}6hcPZ`xiPR0N4cYNcN0|-3`u(<c6o=l0)_5h*&rhmS=iitV;wc1W>QaS4xFGryv>|K@`eAKYGnmL%EwFz4?r^o5rYHzJq}fFTNt@oI`?xunVn!KBWpz>MBK}b8I7QFbIe-TV<}@;BYq95d2ZIXHXv?(GTA+)&kiKyrJdMq_b(%2oZJ8XS$gk@{WT1#S85^!(u#`5ieq@SmErqxG#9BO8lOU^!WJ(4BV5aSE0tFuUDgV|MUuSu#TPJ^%^Npgm)g@HF>?hmS1buJSuZ1K-uUZO0D6N#-@*^gRtWgxew&?e5VMVJMSL+Ra49L=9W-`^^9oDv;DJWk{d;dD`8|v8(-;(;zDy)c;wBTBBAtGfmb`KKPkz1paj~uLH{K>R#vqMkn-rjHw30ev5)_p2iVXBs7^XTZutJ7KaIk%;zS=c!xw4O?W?$w#TzeU=)3Gty;8AQ{&gAK_1O9fgG(71g=t@Ot=T<wzX1<I#r7S8N5HH52M_kHIo(A}-v9c}4Rf|6NRNQU8N7%H{777BbiaCekCUW(>jc?5xDl{wTSlx+9+21Vi4IghHaq7=gHw6)Vq&9Y~L&W?F9ZjP9tpi?71`3}ANwAMQvV5u0&GTJpaZ_p8g-EHR_S$v<f_4z76rJM$OZ4fh=xDxDbrUkG}YTXnNZfr5d#0Chj$EPpYNeoL#3ED4?8OolOb0zV!8At<BV1H1eO-X{06iC*|4zIoPu}BAWX4=s>{=LCn)rr|I+`2YI!4&M$AUojA$QiV+v;FjId;B=D?lG}p6UzeD9hkS5^7P(7Qx1ovDIDXS))swgvEMyq$-teB%i9-@RB_V)*vbdF%7QZw$aJj^wnZ3uj{)+XR2vv$ypIfvJ619($kADop1vGtJjSELieb#1)mh;DZ0{b%f{u$hXLDX3_m&<;i)@v&C_{;?aRus(*|>XvbgwRwOW+<h)K%RsWPFKo>)D+@Gzm|?>u<jSg^U3OwXGb6mNx3Ah;Ja<kQu7nbu~~5x{L~7QvcA@zm;^9=h2V<IRrerO&V5lHW3n6qd`|UP7`)i245XR&xi~9b;N0O0@=<wTxbZ;HlFP^*Ya(kYSOuF2W0M@BdqKJWTlkQNknuoa7=7Y&e7<Htqn$dN84z!pqizFQhjLqb2rtbQ>HKFa%srbDR*bvWv-4z04%U-Ylm3MR(a#Q(}y}P#51&wV|03!YUnQjL#eaMI>zMIWt8z@9U<3>$y4G+-Ibkf!n86mRKY}TacO6f`y0`Z%J#ecQR&3r+bBo31GbKekCM<~)=CFfhY<BBo(s)Dz49!3|L(md$qzV}M)u$8aK@8ExK&%AbANS`A9XEAIeQCmdKy;~-pNK&Mp1}YwRzgL*%x}+OWq#D-{pB?5ueRa396$_*+?r`m<HA<mXu1~-Z>F{%N258K;B*Ld0&bi1OnXiDZh4FRh8@H68jv*+4e}oVA`yJ(^(c{%S;Re)hjAr$~~nsb8}m@Mff#Tw%^vD^R+5h2*1YmS@s6doP<h;Qz{0TgDE=(oQ{=>2`VQI-14C$lawyn$NuT3(vqBFR3eVMU2&}<b0g*(3&%@TfF-wKeRL!?v<E?<8ZT91xT;S+3eW$p-f9>e`q9J2xm8#X4|`6xQmgHF?~>bbqs*1qt7b*jtunllhoh2_?9q2>$E3o@A4g|iDxFlKVkx+a?b4wdQ+J|V|MG(hHg$5u*)|+$<z9N}_|WOCB6Q0f7q9-K6`Z=LW5l=Yjdv@B3o>gVjcGqB2WWe4Rp`PLSvo4cf=b)(>Sqi1P#szA)sD_0(YRt*o{D&D$Ay<mwuxvv<WJF<e)F<Uy_~h9bM<0;sSMT|NJt2#r9!w~@OR@QOo%f}r`ol%fXQra?F$0V6^b`gQpzz$#H@ePtfMN;OPh7Y$EsLcBR)U`$<1Yo*&UtvM(c_g6HE#H{A?i8nOOIXT}S7oAM@e`xr;ouueJj36>uRKxeH5LO&nzDxJ7vL*2AQFGgUgwczW85-8%6H;o!BkLR~R)qb%5S8QN@t+-JeJI?8*;DXPYU$3Xs2?6VUari>r*AYsut7kQg%bEXt=;7<M380}~??;I>!Ux7g{>z*<T+1m))RawwkgBdc`s#t8tOJ?41*nG#@SqDhkkE1Q6K06SnRQ^_G_0dS0rpBXSqKzH0%ta|iAE-{w_u4|_QettQORmblp-Fbg9Gs7OhwX@ECq|Mb5k6~d(y0UTfKkK07IJ#8?TEr2#5#)GDuiqCO!4y4VQckHiwY;InK}v(rRtvWdpmU4hx#6B7=PDxK#585?6f%TV8yMavjUMstAe|gklCT&x7xP)PDk`@g0`~?SN;#r{Ntr<a~SJW$nK;-#urt7yLFsSw8nlvT8AUu(V@Zh-&dK^s`_o@pkFHKd49tfwxd)2+8@@LLRV=aC{d!-j*>>3TiZcwUkH=Vy8F(hI@@cHnMch+jQ7@Tx1+f9QG~0rYal(CH=;2mBcVyj)upFu?S_LW^4#~7zBqfrt{<&u`(gm3Gcp{bOID>861m9zZ4Dk1DUsl_N<H*bv9|iLM<r8~fbj8gh5tM#qM2D6<m`0HYLlys0Z&b#X)oT^OasGmwoY^)bQ|prIK5lu>WC?73i-nG((5#{M)u+S0Z7X})RogAG&Dy5&20`?bRXVg1(7STrxB&Tw`+<!{e=|>Wo--6jDtx1bkN>YmQv>j@2I$<<qj+<rSNQdYw8jU=76Fo1W)N2@0EE?`iFZP_Ks3tt5?$qK+ua?D;K;weev8n%%R#)Plu{irgRk6>}<pL%A-Rh!1-izG|M7B>7}4(+Vsqq>3rC&eP+^%WwuFZR&S|R&?Sq#D~~s?EW&N<-|>vQf##TT>l~kQcj{V;&1|2g?2?0Lo*%zlL1iTpizd5#M{$zF)(RR`g$m%T6`6+PXuJrEX0h(-g&1`0SUpuCgaq-DEV{OwWBZU%e6Vv4v2XinnJx;wbUA5fBa$niw&~3Y+}p|D4!P#fy39L%`7Cz!T0Io7f=^UiKrvm>rANyUfYG<D*4)*~r8clO$5!+JM9C7Djdgc_{7lDL<_F9Xy?^U?KAo*lz^jFN0Q*|ZXv)R`kIo+#L`e%U;J;6{_ICuU?AD2+pyQ`nz&gPDbUWmE?dbCdHb6CS6o=DRRB=R1uZ|6djHrq{zs#iEE>ntRCYU)*nNUVL5N1r}xOORMwP6i`cX%WHlxJsNBCrhn$nW%BReI@QF*!jMTuKmo?gHg<JyfTy*5>T|b12F_X6H|7U`3SVEAr>LkMXyJo@-sO%)WydRSN}-N1KRs=~NDfcB6D3k;B@S{Y<u2A1#IOm$9{7Rd6byolDzG4{j@aX@66?_bIa)&bW6N5);+zUTJ4<Q))+S?$4Kb<7f#xNqJ0#kX`a32RSPkGzX*I%Y>St6;&k=7|2=h#j1DG*`r|fd0E{V9ph1cEn+x5jq{qxs$jCj<+a?Yr+XW%1`|oI?$i2IE{^{BeC3X^u*9+XD5j7f*DDRCa^9Y36>(@?B^*0_wc@=~nB0{`vFg6(U#NZ+{~<_KsPt+I3k0jkpjKqVA+Bb>6@oP9y_%Ok8bp^5FgZ;d%$JwqS(Qk1v?Wj(QM%HpZ5=g<GHKj54qmC`SNkQAt~(6?EppZ3rAGB$6|V|+=joJGf+LVM&?V`_rL7O$)z(0bV=rQYwvXgasj>5vdEM#@&8x1>R(zAEtVrbxgw6e^{y46l5;LT`g9iW`vMsI_#|(IIc7*5nL<qL>rpm;-+dffUPR~HN(xRCAH7EC#rd3I;R_=7dN@TTeRFYR?(tB0?QXRVPL$t;IsF)m<ImTm0Se9De!l$~;dUY-s3<glO{dgP4@jYtQP7wxM7U#zr8*FVAxN3acYu7>HTlGuI?RhFWc+F{kz^^%sU|#f?gI5yS>A9#Nr?Te6zH}7OaFSx;A~CH^ddlh`SaY_ntpWEen{{4Pan!zQ2aibVoRleyiV1e`GuSs=NCk^3{@;p9xe*q)p#FOTu$*KUW)D3x#Fa5$vlmSfd~5L=X&$#nqPw^0ZqkpS&nH6a@yQQt6*yDz0NhM{fx9h3r2KnWTj>!4;?Q2bc6XkM8#>h$-0jIfC>V!HZ&jN@*M>4fb*k~I#(X+uH3w@I1?W}~F}_Q(W>Jq$ltpa+Muh-Rx01P^`qHa?E=Q+nncH-9u1<+Jj7z~0O^rr*XosvoEltJsEpb(>Y^_*yA@#KtB&`8$)|l<%ntO5J6<Ru#>nNC~%|z+16CSU>r)>YhqVn3}-%+X<)q^Sl+D@yKt<4hWl<Mn<U$93Tr-TqB^sl!v@N~Yllyk}`X!=%GGqeDhtHZCdn&Kb5L3_>l=*T#5b%`ac*Sp^_jd;^eInkGYYn|Ik5w$zJ#>7BgQI$j0;i;%Dg<dp13w^isop!jDR`hgh9G&f0VZ1gGX!WdjDWiZ;r6_wPph?w0ibSwvssFDG?7X6}In+>L7$RFDIa^!PKz4ebjQ4S-?-If~tFkpdx<uy08Om4o>b#({BO~cd0b)so@?czQh7PE<AkZJ4(Du%fu^ml~s@A0`(C=Y<dT^Ekxm>TYFI$C;Asslt)qd6Tado&0c9Tv7MF&F&1Ou8vz6(B+n?>-UkTCj9iN|MWv{nBZ3%A3bR2r^wYUrjQGkSl8zL%%G<Nb6bjTC%qEkr!Mqi~4u9iaMC*O9u5Dmi~*nZ^N)%Bb^U^Lo4wI-eKmkgLO#r14Cs2|2Dq#icy{_iC0!6Jz@cSZV_M7;k$8y&Sp+2T!+`nAx*zMVyH}61rZi&s4zYDNI(yK?{n4JkIZWJWiV(7~QLQ9#R_7n+>Qr)iU8_M)GtZhbXRcV3ba(A^%O7LDSieHjVLl_=J3f`c_%;Q(T~bDv3uAAA4sBaKSJq=UDc6xiWIhn5s^$;6VSc&c3#UnboQjMq?{(bNQ7>JxqsjAxr57*ZI4g`n+$%?CB0BF88$VWr7Y<Wz9QLK(ox8kut>`VJ^y%*WXsTin3_Grj0s#BQaC=O36@`prY#ZvxtWHEmK@`X^4HEb0+=oYIi$*<V+AjO>XUQc;swCY(*3q$fA?Sk}8+e^WB$r7#d#re9wkGLvy&)jGgzi<qQzg-;FeWOa+9swL`US><pAQf;Nju3h%`#hSh$(YN5f9m)5`Rj_QV~I+*IUbsV~oZFOBe&XUo2@!!P^ky*{wm7<Egri7YlUPq_tVbpYJA-qoVT{<cd>*BZmq-OT@Cu)gJy8QZ_m8)^9smTzJluxxA)lyDf;i>k?cvm0znAe)KVF*N1g1S1PX+n}j5<BQqYw<ZVzpWD~ba#8{XO8WBza=sYb3n1b9I(!KpfX<Mru6@(8fP6we6)G9Wi8~B&NP3|XH}@MOR;d3jx_Sz)lVng^0e5AYfq8E)%W(j&qQccL;E+%a>q{Lz^YerR-=i>schZeLK{Wovy%YyoKPPq1x>`z$oPf4_O;aUS=l#eeDAbdzoxp=kOUu2-?dtH;b+77v~{1Lis$=;m5qaS<Dh~OacY-RfoM}9OC56z5Z&q09b1=0s3{TXdap#~eNKbTC!+*~$RI}-9kizdb*@*rtK_|^RaPAqYwDFQ*|A4Dv8W?LOFh8Dft|(9%63ZhD!bI|Uj<r!<=~)g>sy-_D#TW3TsNugONFW-33R3zVuf{OZdzO#El~r6(EnK)T#%#WXSoilOUX?*2q<v6c6jYJU$ns%txiN}-8KWxe%EQS7zi*MyZ}NNF>=QO_&%JY4U_1Gvj%2uLvBAXb;s<Gjx3$7+4h!dr|ByxvG6J-K?%sCDxtTMgKe_5wmvUoZ|k>!w9X2#RIW&OM`)d$kwGP-T2yv3GKK<y%Gb=ucPxzw&+uF(b?iiMI?;1f99!*G(10+Cnb=qtOHPx_@xD~`5V{pRudmcWTq}H8bT@qTuF+ED@aVK9Y(RpC->2$q^BD%)V%~cz*tT>Ctv=*};B>Q5gF2g~DeKj_RP!oNg<uqJJTH>dLbh(LR((q`GV@m5>D!Q&60}w_?=>C!GLIHJ{S+A#Sa`$P)`g@haoe$&*ETH_ojE#l;Ab@OBUoekDEXZ-)?3h6J9c8sc3g!;B~pJnDoSvDGHN>x#MU{k%6^N~uj84WIZy`r_Y@siD*!u($1QEn{S|w6JcojJF!{3*0Ous4wO!jJSmIcvkGDU<sK2X?OYg4Ts~ebDL4B>#Gh64IY6PeS<UL1=f<QJj*y^p4<b5wuwgPYswWmxIo>X~<2FGlJLAR`qHzr)C&@<a({4P<wzYZ4^fmCP*J~@6iaH$e`M-f${+5y*o&+X35v3GtY?|QcydUoy^ObLsnOm>0aMl|+nAgy~4+wWV6yMA-668Blri=*S!ixIIM5IlhOsFcJ~b%gaVBG{X(61S+1RXfL&3D&kMwyN6>=VS5;xTd`m!QZ`!8o)GTO7&Q32Por}$VI!{&rSeur~6%*V}h4IUhO_6|8AYK25ma8;-F1V_oBjNdTX-ya(<B1_1D6;EAH=Y;4oncAb=#($wb{bdpny-9tA+F_uaGJJAZwz$tmT#dKaB@N#wlqD%z;j={3f7pVhE@{^l9&Ezj#e9G!lnuizk5tyzLJ_R(>(sP|R!HmXqb+wUlhZo(?@j&`7`7|I6LN|76mSFOeKsT9psU8ipbVF$b|^`>OA*-^Yu#NWE$4lb(D9!>z&SzG7*Wz};!5Xzu;$GFc@uxzi><N((y0m^CQ($>$3DURC}Mx+2fJMy>_%olV43eYfm<ufEjWWeXUFTAnRS7eCHI#|nsRwFtZt+#s(_HvXqJidgf!_=;44h_KLYYfodJ%z4PovUP6F@**BJLh2jDsGqzwWM<VH@vB~H|V~1`0+9cam*q1-}XMH>~bXoVPKlIL{Fop1PF?YDxN^jbS~Z~rdlcGeUUA>nmBkd^p$FvFQt)!klIXse7EG2m;Ib0*2~!~K4R0VO~4+1DkmEGj&CMtVTh~MY&iW@^`GfjgaCV6`PH!N8`d9Iw;yx*5UPtIdJw7jGgJW*(?&`j?NH{!t;2h}t34KC{SNNXoL^hEwklNKeVJu#Yx{dUo2O-2VfCm0|6bMBvU9bEo}%75z;9mYQ8!v4`TCxHpF=aZPIM)=jR3FK$K}66Ol_E*KJD5`TLgpeIU#aysT%w$YrI=d`2CVJ|85@}aIV9HN-8TAL88VQs||kC#{H}kUpaKM>i3-Gk{_Mw<+}^eJL}{<L)FmG6uVDu5ba9L?5i?K>sA%<mj1r2*up08jm{elaJfy@YxtkLGUbB7<7GYU3YH}@slK1B#!wWhjDi?T&R$O6PsV;f+q*_4YOg0MUwU?KYD_S)2diQG#>8IL*G5Q#n{Z_91~4|~oZ>HS?D>BFo<lE*J?mj8r@jgy*V2Ryc+pT|{<yDhKt0;!3Px2v+&b}mZ_gv5+`B&Ndkr)@u*a~5*6VQ#*LEJ39`TEYI)cdr9aeF)(!W<VR}q^0=2pJg?}xWiGtKVlRICTsP*u>qHT6?Z@cXl!1zuW5Nk@xslqKpst#elO-ya=Qg-j0fl-or7r<E20M9cN}YKC;*zq&g0MZCw|Ji@Jm#EzdB{jR3fV3gPBWVK2+=yK_hmt&Ry_p67u42`SYz?KXuCZzWHcjJ4`OX*HqJ5aHcEKLf*hkJia6j4mGL-wEns+1rN>J#r!-iqz0lT;+I#aV?Rn|*l`(iVBFEq@?{Bhp2NVCX>j{Y<~dn2g)KX9WI#c6jpdNA^~c%^=&#5?i~yRLtL>P^~1iTLIpk77qyZ`F39mBSh|(4!t|~Uoy4-wou2sIDVaWKMEGw&+qk7V77B6F_g?l>94<kyxSHodbgYF0>^vbr&F9pH4hq8ytB!6Wq_?CAc^L8P~$I*de&Lo*84yq;xjZbd1KTp6!7x50iM=?pUFG=T*%XOu#Hw9oCV$9s*14u;OTviyHLgcJu-Ni(D?g$&|yv0zdubahdJ2T9{At?{vRq-p6C')))"
+     }
+    ]
+   },
+   "of": "baskets-in-the-budget",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,1771 @@
+{
+ "id": "intervals",
+ "title": "Time ranges",
+ "goal": "Work with things that start and stop: find overlaps and gaps, tidy them up, and count what is happening at once.",
+ "steps": [
+  {
+   "id": "watch-ranges",
+   "type": "resources",
+   "title": "Watch: ranges drawn as bars",
+   "minutes": 2,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Overlapping intervals, the first minute",
+     "by": "Algolab",
+     "url": "https://www.youtube.com/watch?v=T5t73Fsv1-s",
+     "section": "0:00 - 0:55",
+     "minutes": 1,
+     "optional": false,
+     "why": "Shows how a list of start and end numbers turns into bars on a line. \"Interval\" is another word for range."
+    }
+   ]
+  },
+  {
+   "id": "what-a-range-is",
+   "type": "lesson",
+   "title": "Things that start and stop",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A meeting, a phone call and a bus trip all have a start and an end. In code, a **range** is just those two numbers:\n\n```python\ncall = (10, 25)      # starts at second 10, ends at second 25\nstart, end = call\nend - start          # 15 seconds long\n```\n\n### Does the end count?\n\nWe'll say a range **includes its start and leaves out its end**, the same as a slice. So `(10, 25)` covers seconds 10, 11, 12 and so on, up to 24.\n\nThat choice keeps the sums easy. The length is `end - start`, with no adding one. And `(10, 25)` followed by `(25, 40)` fit together exactly: second 25 belongs only to the second one.\n\n### Two ranges side by side\n\nMia and Jo both pop out of the office. Mia is out from 2 to 6. When does Jo have to leave for the two of them to miss each other completely?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Seconds 0 to 9. Mia is out from 2 to 6.",
+      "values": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "frames": [
+       {
+        "active": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "Mia is out for seconds 2, 3, 4 and 5. Second 6 is not included.",
+        "vars": {
+         "Mia": "(2, 6)"
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Jo is out from 0 to 2 and gets back exactly as Mia leaves. They never miss the same second.",
+        "vars": {
+         "Mia": "(2, 6)",
+         "Jo": "(0, 2)"
+        }
+       },
+       {
+        "active": [
+         6,
+         7,
+         8
+        ],
+        "caption": "Jo is out from 6 to 9. Mia is already back. No second in common here either.",
+        "vars": {
+         "Mia": "(2, 6)",
+         "Jo": "(6, 9)"
+        }
+       },
+       {
+        "active": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "caption": "Jo is out from 4 to 8. Now there are seconds when both are away.",
+        "vars": {
+         "Mia": "(2, 6)",
+         "Jo": "(4, 8)"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "There are only two ways for ranges to stay apart: one finishes before the other starts, or the other way round. Finishing at the same moment counts as \"before\", because the end isn't included.\n\nThere are many ways for ranges to overlap. One can stick out on the left, or on the right, or sit completely inside. When a check has lots of cases like that, it often helps to describe the opposite and see whether it is shorter."
+    }
+   ]
+  },
+  {
+   "id": "quiz-ranges",
+   "type": "quiz",
+   "title": "Quick check: starts and ends",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "How many seconds are in the range `(30, 45)`?",
+     "code": null,
+     "options": [
+      "14",
+      "15",
+      "16"
+     ],
+     "answer": 1,
+     "explain": "`45 - 30`. The end is left out, so there is nothing to add."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which of these ranges has no second in common with `(5, 9)`?",
+     "code": null,
+     "options": [
+      "`(8, 12)`",
+      "`(6, 7)`",
+      "`(9, 11)`"
+     ],
+     "answer": 2,
+     "explain": "`(5, 9)` stops just before 9, and `(9, 11)` begins at 9."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "start, end = 5, 9\nprint(start <= 9 < end)",
+     "options": [
+      "`True`",
+      "`False`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "Python lets you chain comparisons. 9 is not less than 9."
+    }
+   ]
+  },
+  {
+   "id": "was-the-feed-up",
+   "type": "code",
+   "title": "Was the feed up?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **feed** is the stream of live prices an exchange sends to a desk. Sometimes the connection drops.\n\nYou have a list of ranges when the feed was working. Write `was_up(ranges, time)`. Return `True` if the feed was working at that second, and `False` if it wasn't.",
+   "examples": [
+    {
+     "input": "ranges = [(0, 10), (15, 20)], time = 17",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "ranges = [(0, 10), (15, 20)], time = 10",
+     "output": "False",
+     "note": "The first range stops just before second 10."
+    }
+   ],
+   "constraints": [
+    "`ranges` may be empty",
+    "Times are whole seconds"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef was_up(ranges: list[tuple[int, int]], time: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "was_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "inside the second range",
+     "args_py": "[[(0, 10), (15, 20)], 17]",
+     "sample": true,
+     "expected": true
+    },
+    {
+     "name": "exactly at the end",
+     "args_py": "[[(0, 10), (15, 20)], 10]",
+     "sample": true,
+     "expected": false
+    },
+    {
+     "name": "exactly at the start",
+     "args_py": "[[(0, 10), (15, 20)], 15]",
+     "sample": false,
+     "expected": true
+    },
+    {
+     "name": "in the gap",
+     "args_py": "[[(0, 10), (15, 20)], 12]",
+     "sample": false,
+     "expected": false
+    },
+    {
+     "name": "never up",
+     "args_py": "[[], 5]",
+     "sample": false,
+     "expected": false
+    },
+    {
+     "name": "last second",
+     "args_py": "[[(3, 8)], 7]",
+     "sample": false,
+     "expected": true
+    }
+   ],
+   "hints": [
+    "Is second 10 part of the range (0, 10)?",
+    "Take one range, (15, 20), and try the times 14, 15, 19 and 20. Which ones count?",
+    "You are looking for one range that covers the time. When can you stop looking, and when can you be sure that none does?"
+   ],
+   "followups": [
+    "If the ranges are in order and there are a million of them, do you need to look at every one?"
+   ],
+   "related": []
+  },
+  {
+   "id": "both-desks-open",
+   "type": "code",
+   "title": "Both desks open",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The Sydney desk and the London desk each have opening hours. They can only talk to each other while both are open.\n\nWrite `shared_time(a, b)`. Both are ranges. Return how many seconds they have in common, or `0` if there are none.",
+   "examples": [
+    {
+     "input": "a = (0, 10), b = (6, 14)",
+     "output": "4",
+     "note": "Seconds 6, 7, 8 and 9."
+    },
+    {
+     "input": "a = (0, 5), b = (5, 9)",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each range is at least 1 second long"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef shared_time(a: tuple[int, int], b: tuple[int, int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shared_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "partly shared",
+     "args_py": "[(0, 10), (6, 14)]",
+     "sample": true,
+     "expected": 4
+    },
+    {
+     "name": "only touching",
+     "args_py": "[(0, 5), (5, 9)]",
+     "sample": true,
+     "expected": 0
+    },
+    {
+     "name": "one inside the other",
+     "args_py": "[(0, 20), (5, 8)]",
+     "sample": false,
+     "expected": 3
+    },
+    {
+     "name": "the later one first",
+     "args_py": "[(6, 14), (0, 10)]",
+     "sample": false,
+     "expected": 4
+    },
+    {
+     "name": "far apart",
+     "args_py": "[(0, 3), (50, 60)]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "identical",
+     "args_py": "[(4, 9), (4, 9)]",
+     "sample": false,
+     "expected": 5
+    }
+   ],
+   "hints": [
+    "For (0, 10) and (6, 14), what are the first and last seconds they share? Which range did each number come from?",
+    "Draw (0, 20) and (5, 8). When does the shared part begin, and when does it stop?",
+    "Work out where a shared part would start and where it would end. What do those two numbers look like when nothing is shared?"
+   ],
+   "followups": [
+    "How would you do this for three desks?"
+   ],
+   "related": []
+  },
+  {
+   "id": "total-downtime",
+   "type": "code",
+   "title": "Feed outage: total downtime",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A trading day runs from second `day_start` to second `day_end`. You know when the feed was up. The ranges are in time order, never overlap, and are all inside the day.\n\nWrite `downtime(ranges, day_start, day_end)`. Return how many seconds of the day had no feed.",
+   "examples": [
+    {
+     "input": "ranges = [(0, 10), (15, 20)], day_start = 0, day_end = 30",
+     "output": "15",
+     "note": "Down from 10 to 15, and from 20 to 30."
+    }
+   ],
+   "constraints": [
+    "`ranges` may be empty, which means the feed was down all day"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef downtime(ranges: list[tuple[int, int]], day_start: int, day_end: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "downtime"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two outages",
+     "args_py": "[[(0, 10), (15, 20)], 0, 30]",
+     "sample": true,
+     "expected": 15
+    },
+    {
+     "name": "down all day",
+     "args_py": "[[], 0, 30]",
+     "sample": true,
+     "expected": 30
+    },
+    {
+     "name": "up all day",
+     "args_py": "[[(0, 30)], 0, 30]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "late start",
+     "args_py": "[[(10, 30)], 0, 30]",
+     "sample": false,
+     "expected": 10
+    },
+    {
+     "name": "day does not start at 0",
+     "args_py": "[[(105, 110), (110, 115)], 100, 120]",
+     "sample": false,
+     "expected": 10
+    },
+    {
+     "name": "many short ranges",
+     "args_py": "[[(0, 1), (2, 3), (4, 5)], 0, 6]",
+     "sample": false,
+     "expected": 3
+    }
+   ],
+   "hints": [
+    "In the example, how long was the day, and how long was the feed up?",
+    "Trace a day from 0 to 30 where the feed was up from 10 to 30. Which outage does it have?",
+    "There are two ways to see it: add up the gaps, or start from the whole day. Which has fewer special cases?"
+   ],
+   "followups": [
+    "Would your code still be right if two of the ranges overlapped?"
+   ],
+   "related": []
+  },
+  {
+   "id": "sort-first",
+   "type": "lesson",
+   "title": "Put them in order first",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A pile of ranges in no order is hard to reason about. Any one of them could overlap any other. Sort them by start time and most of that trouble goes away.\n\n```python\nbookings = [(9, 11), (2, 5), (5, 8)]\nsorted(bookings)                          # [(2, 5), (5, 8), (9, 11)]\nsorted(bookings, key=lambda b: b[1])      # by end time instead\n```\n\n`sorted` returns a new list and leaves the old one alone. Tuples are compared by their first item, and by their second item if the first ones match. The `key` is a small function that says what to sort by. `lambda b: b[1]` means \"given `b`, use `b[1]`\".\n\n### One room, many bookings\n\nSomeone hands you a page of bookings for a single meeting room. Is anyone double-booked?\n\nWithout sorting, you'd compare every booking with every other. In order, you only need to look at neighbours:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Bookings sorted by start time",
+      "values": [
+       "(2, 5)",
+       "(5, 8)",
+       "(9, 12)",
+       "(11, 14)"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The first booking ends at 5 and the next starts at 5. No clash.",
+        "vars": {
+         "previous end": 5,
+         "next start": 5
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "Ends at 8, next starts at 9. No clash.",
+        "vars": {
+         "previous end": 8,
+         "next start": 9
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Ends at 12, but the next starts at 11. This room is double-booked.",
+        "vars": {
+         "previous end": 12,
+         "next start": 11
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Why are neighbours enough? If each booking starts after the one before it ended, then it also starts after everything earlier ended. One comparison covers the whole past.\n\nBe careful with that sentence, though. It holds only while there have been no clashes. Once ranges do overlap, the one that started last isn't always the one that ends last. `(0, 100)` starts before `(5, 10)` and is still going long after it.\n\n### What sorting costs\n\nSorting `n` items takes about `n log n` steps. For 100,000 ranges that is under 2 million, while comparing every pair would take about 5 billion."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sorting-ranges",
+   "type": "quiz",
+   "title": "Quick check: ranges in order",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "r = [(4, 6), (1, 9), (2, 3)]\nprint(sorted(r, key=lambda x: x[1]))",
+     "options": [
+      "`[(1, 9), (2, 3), (4, 6)]`",
+      "`[(2, 3), (4, 6), (1, 9)]`",
+      "`[(4, 6), (2, 3), (1, 9)]`"
+     ],
+     "answer": 1,
+     "explain": "The key is the end time, so the order is 3, 6, 9."
+    },
+    {
+     "id": "q2",
+     "prompt": "Ranges are sorted by start: `(0, 100)`, `(5, 10)`, `(20, 30)`. Which of them overlap `(20, 30)`?",
+     "code": null,
+     "options": [
+      "Only `(5, 10)`, its neighbour",
+      "Only `(0, 100)`",
+      "None of them"
+     ],
+     "answer": 1,
+     "explain": "`(5, 10)` had finished by then. `(0, 100)` is still going, even though it is not next to it."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "r = [(3, 4), (1, 2)]\nsorted(r)\nprint(r)",
+     "options": [
+      "`[(3, 4), (1, 2)]`",
+      "`[(1, 2), (3, 4)]`",
+      "`None`"
+     ],
+     "answer": 0,
+     "explain": "`sorted` gives you a new list. The original keeps its order, and here the new list was thrown away."
+    }
+   ]
+  },
+  {
+   "id": "merge-the-halts",
+   "type": "code",
+   "title": "Merge trading halts",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Exchanges sometimes pause trading in a stock. That is a **halt**. Several systems report halts for the same stock, so the reports overlap and come in no order.\n\nWrite `merge_halts(halts)`. Return the times when the stock was halted, as a list of ranges in time order with nothing overlapping. If one range ends exactly when another starts, join them into one.",
+   "examples": [
+    {
+     "input": "halts = [(8, 12), (1, 4), (3, 6)]",
+     "output": "[(1, 6), (8, 12)]",
+     "note": "(1, 4) and (3, 6) overlap."
+    },
+    {
+     "input": "halts = [(4, 7), (1, 4)]",
+     "output": "[(1, 7)]",
+     "note": "They touch at 4, so they join up."
+    }
+   ],
+   "constraints": [
+    "`halts` may be empty",
+    "Leave `halts` unchanged"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef merge_halts(halts: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge_halts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two overlap",
+     "args_py": "[[(8, 12), (1, 4), (3, 6)]]",
+     "sample": true,
+     "expected_py": "[(1, 6), (8, 12)]"
+    },
+    {
+     "name": "touching",
+     "args_py": "[[(4, 7), (1, 4)]]",
+     "sample": true,
+     "expected_py": "[(1, 7)]"
+    },
+    {
+     "name": "no halts",
+     "args_py": "[[]]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "one inside another",
+     "args_py": "[[(1, 20), (5, 8)]]",
+     "sample": false,
+     "expected_py": "[(1, 20)]"
+    },
+    {
+     "name": "a long one covers several",
+     "args_py": "[[(0, 50), (5, 10), (20, 30), (60, 70)]]",
+     "sample": false,
+     "expected_py": "[(0, 50), (60, 70)]"
+    },
+    {
+     "name": "nothing overlaps",
+     "args_py": "[[(9, 10), (5, 6), (1, 2)]]",
+     "sample": false,
+     "expected_py": "[(1, 2), (5, 6), (9, 10)]"
+    },
+    {
+     "name": "a chain",
+     "args_py": "[[(1, 3), (2, 5), (4, 8), (8, 9)]]",
+     "sample": false,
+     "expected_py": "[(1, 9)]"
+    },
+    {
+     "name": "the same report twice",
+     "args_py": "[[(2, 4), (2, 4)]]",
+     "sample": false,
+     "expected_py": "[(2, 4)]"
+    }
+   ],
+   "hints": [
+    "In the first example, which ranges end up joined, and where does the joined one stop?",
+    "Trace (1, 20) and then (5, 8). When does the joined halt end?",
+    "Go through them in a helpful order. What do you need to know about the halt you are building to decide whether the next one belongs to it?"
+   ],
+   "followups": [
+    "How would you get the total halted time from your answer?",
+    "How would you list the times when trading was open?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 56: Merge Intervals",
+     "url": "https://leetcode.com/problems/merge-intervals/"
+    },
+    {
+     "title": "Video: Merge Intervals, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=44H3cEC2fFM"
+    },
+    {
+     "title": "Video: Merge Overlapping Intervals, by Algolab",
+     "url": "https://www.youtube.com/watch?v=T5t73Fsv1-s"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "30,000 separate halts, latest first",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(3 * i, 3 * i + 1) for i in range(29999, -1, -1)]]",
+      "expected_py": "[(3 * i, 3 * i + 1) for i in range(30000)]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "add-a-halt",
+   "type": "code",
+   "title": "One more halt",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your list of halts is already tidy: in time order, with nothing overlapping or touching. Then one more report arrives.\n\nWrite `add_halt(halts, new)`. Return the tidy list with the new halt included. Join it with any halts it overlaps or touches.\n\nTry to do it without sorting again.",
+   "examples": [
+    {
+     "input": "halts = [(1, 3), (6, 9)], new = (2, 5)",
+     "output": "[(1, 5), (6, 9)]",
+     "note": null
+    },
+    {
+     "input": "halts = [(1, 2), (4, 6), (8, 10)], new = (5, 8)",
+     "output": "[(1, 2), (4, 10)]",
+     "note": "It overlaps the second halt and touches the third."
+    }
+   ],
+   "constraints": [
+    "`halts` may be empty",
+    "Leave `halts` unchanged"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef add_halt(halts: list[tuple[int, int]], new: tuple[int, int]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "add_halt"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "joins one",
+     "args_py": "[[(1, 3), (6, 9)], (2, 5)]",
+     "sample": true,
+     "expected_py": "[(1, 5), (6, 9)]"
+    },
+    {
+     "name": "joins two",
+     "args_py": "[[(1, 2), (4, 6), (8, 10)], (5, 8)]",
+     "sample": true,
+     "expected_py": "[(1, 2), (4, 10)]"
+    },
+    {
+     "name": "first ever halt",
+     "args_py": "[[], (3, 7)]",
+     "sample": false,
+     "expected_py": "[(3, 7)]"
+    },
+    {
+     "name": "before everything",
+     "args_py": "[[(5, 6)], (1, 2)]",
+     "sample": false,
+     "expected_py": "[(1, 2), (5, 6)]"
+    },
+    {
+     "name": "after everything",
+     "args_py": "[[(5, 6)], (8, 9)]",
+     "sample": false,
+     "expected_py": "[(5, 6), (8, 9)]"
+    },
+    {
+     "name": "fits in a gap",
+     "args_py": "[[(1, 2), (9, 10)], (4, 6)]",
+     "sample": false,
+     "expected_py": "[(1, 2), (4, 6), (9, 10)]"
+    },
+    {
+     "name": "swallows them all",
+     "args_py": "[[(2, 3), (5, 6)], (1, 9)]",
+     "sample": false,
+     "expected_py": "[(1, 9)]"
+    },
+    {
+     "name": "already covered",
+     "args_py": "[[(1, 9)], (3, 4)]",
+     "sample": false,
+     "expected_py": "[(1, 9)]"
+    }
+   ],
+   "hints": [
+    "In the second example, which halts does (5, 8) have nothing to do with?",
+    "Trace adding (4, 6) to [(1, 2), (9, 10)]. When do you know it is time to put it in?",
+    "Compared with the new halt, an old one can be completely before, completely after, or in contact. What happens to each kind?"
+   ],
+   "followups": [
+    "The list is in order. Could you find the place for the new halt faster than looking at every one?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 57: Insert Interval",
+     "url": "https://leetcode.com/problems/insert-interval/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "events",
+   "type": "lesson",
+   "title": "Only the starts and ends matter",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Here is another way to look at a set of ranges. Forget which start belongs to which end, and make one list of **events**. Each event is a moment when something changes.\n\nA small café wants to know when it was empty. Three customers came in: `(1, 5)`, `(3, 8)` and `(10, 12)`. A start adds one person and an end takes one away."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What happened at the café, in time order",
+      "values": [
+       "1: in",
+       "3: in",
+       "5: out",
+       "8: out",
+       "10: in",
+       "12: out"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first customer comes in.",
+        "vars": {
+         "inside": 1
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A second one arrives.",
+        "vars": {
+         "inside": 2
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Someone leaves at 5. It does not matter who.",
+        "vars": {
+         "inside": 1
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Another leaves at 8, and the café is empty until the next event.",
+        "vars": {
+         "inside": 0,
+         "empty from": 8
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "A customer comes in at 10. So it was empty from 8 to 10.",
+        "vars": {
+         "inside": 1,
+         "empty from": 8
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "The last one leaves at 12.",
+        "vars": {
+         "inside": 0,
+         "empty from": 12
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Nothing changes between two events, so the count you have after one is right until the next. You never need to check every second of the day.\n\n### Ties\n\nWhat if one person leaves at 5 and another comes in at 5? Our ranges leave out their end, so the first one is gone by the time the second arrives. Handle the exit first.\n\nIf you write events as tuples, sorting can do that for you:\n\n```python\nevents = [(5, +1), (5, -1), (3, +1)]\nsorted(events)        # [(3, 1), (5, -1), (5, 1)]\n```\n\nAt the same time, `-1` sorts before `+1`, so exits come first. It is worth a comment in your code, because it is easy to miss."
+    }
+   ]
+  },
+  {
+   "id": "quiz-events",
+   "type": "quiz",
+   "title": "Quick check: events",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "How many events do 50 ranges make?",
+     "code": null,
+     "options": [
+      "50",
+      "100",
+      "It depends how long they are"
+     ],
+     "answer": 1,
+     "explain": "One start and one end each. The length makes no difference."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "total = 0\nfor time, change in [(1, 1), (4, -1), (4, 1)]:\n    total += change\nprint(total)",
+     "options": [
+      "`2`",
+      "`1`",
+      "`3`"
+     ],
+     "answer": 1,
+     "explain": "The changes add up to 1 - 1 + 1."
+    },
+    {
+     "id": "q3",
+     "prompt": "At time 4, one customer leaves and another arrives. If you handled the arrival first, what would go wrong?",
+     "code": null,
+     "options": [
+      "The count would be one too high for an instant",
+      "The final count would be wrong",
+      "Nothing"
+     ],
+     "answer": 0,
+     "explain": "The final count comes out the same, but anything you record in between would be off by one."
+    }
+   ]
+  },
+  {
+   "id": "fewest-screens",
+   "type": "code",
+   "title": "Fewest screens needed",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each trader books a screen for a range of time. Two traders can't share a screen at the same time, but as soon as one finishes, another can take over.\n\nWrite `screens_needed(bookings)`. Return the smallest number of screens that covers every booking.",
+   "examples": [
+    {
+     "input": "bookings = [(0, 10), (5, 15), (12, 20)]",
+     "output": "2",
+     "note": "The first and third can use the same screen."
+    },
+    {
+     "input": "bookings = [(0, 5), (5, 10)]",
+     "output": "1",
+     "note": "One finishes exactly when the other starts."
+    }
+   ],
+   "constraints": [
+    "`bookings` may be empty, and needs 0 screens",
+    "Leave `bookings` unchanged"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef screens_needed(bookings: list[tuple[int, int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "screens_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two at once",
+     "args_py": "[[(0, 10), (5, 15), (12, 20)]]",
+     "sample": true,
+     "expected": 2
+    },
+    {
+     "name": "one after the other",
+     "args_py": "[[(0, 5), (5, 10)]]",
+     "sample": true,
+     "expected": 1
+    },
+    {
+     "name": "no bookings",
+     "args_py": "[[]]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "all at the same time",
+     "args_py": "[[(1, 9), (1, 9), (1, 9)]]",
+     "sample": false,
+     "expected": 3
+    },
+    {
+     "name": "a long one under short ones",
+     "args_py": "[[(0, 100), (1, 5), (6, 10), (11, 15)]]",
+     "sample": false,
+     "expected": 2
+    },
+    {
+     "name": "not in order",
+     "args_py": "[[(12, 20), (0, 10), (5, 15), (6, 13)]]",
+     "sample": false,
+     "expected": 3
+    },
+    {
+     "name": "busy, then quiet",
+     "args_py": "[[(0, 4), (1, 4), (2, 4), (8, 9)]]",
+     "sample": false,
+     "expected": 3
+    }
+   ],
+   "hints": [
+    "In the first example, how many traders are at a screen at second 7? And at second 13?",
+    "Trace [(0, 4), (1, 4), (8, 9)]. How many screens are in use after each moment when something changes?",
+    "Between changes, the number in use stays the same. Which moments matter, and which number are you hoping to remember?"
+   ],
+   "followups": [
+    "How would you also say which screen each trader gets?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1094: Car Pooling",
+     "url": "https://leetcode.com/problems/car-pooling/"
+    },
+    {
+     "title": "Video: Sweep Line Algorithm Explanation, by Algorithms Casts",
+     "url": "https://www.youtube.com/watch?v=YnIxejYW7cE"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "30,000 bookings, never more than five at once",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i, i + 5) for i in range(30000)]]",
+      "expected_py": "5",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "most-auctions",
+   "type": "code",
+   "title": "Take part in the most auctions",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Some shares are sold in an **auction**: everyone sends in their price, and the sale happens at the end. You have to watch an auction from its start to its end, and you can only watch one at a time. When one ends, you can go straight to one that starts at that second.\n\nWrite `most_auctions(auctions)`. Return the largest number of auctions you can watch.",
+   "examples": [
+    {
+     "input": "auctions = [(0, 10), (1, 3), (3, 6), (5, 8)]",
+     "output": "2",
+     "note": "Watch (1, 3) and then (3, 6). (5, 8) starts before (3, 6) has ended."
+    },
+    {
+     "input": "auctions = [(0, 3), (2, 5), (4, 7)]",
+     "output": "2",
+     "note": "The first and the last."
+    }
+   ],
+   "constraints": [
+    "`auctions` may be empty",
+    "Leave `auctions` unchanged"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef most_auctions(auctions: list[tuple[int, int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_auctions"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "skip the long one",
+     "args_py": "[[(0, 10), (1, 3), (3, 6), (5, 8)]]",
+     "sample": true,
+     "expected": 2
+    },
+    {
+     "name": "first and last",
+     "args_py": "[[(0, 3), (2, 5), (4, 7)]]",
+     "sample": true,
+     "expected": 2
+    },
+    {
+     "name": "none",
+     "args_py": "[[]]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "all back to back",
+     "args_py": "[[(6, 9), (0, 3), (3, 6)]]",
+     "sample": false,
+     "expected": 3
+    },
+    {
+     "name": "all at once",
+     "args_py": "[[(1, 5), (1, 5), (1, 5)]]",
+     "sample": false,
+     "expected": 1
+    },
+    {
+     "name": "the shortest is in the way",
+     "args_py": "[[(0, 5), (4, 7), (6, 12)]]",
+     "sample": false,
+     "expected": 2
+    },
+    {
+     "name": "the earliest is in the way",
+     "args_py": "[[(0, 20), (1, 2), (2, 3), (3, 4)]]",
+     "sample": false,
+     "expected": 3
+    },
+    {
+     "name": "mixed",
+     "args_py": "[[(1, 4), (3, 5), (0, 6), (5, 7), (8, 11), (5, 9), (6, 10)]]",
+     "sample": false,
+     "expected": 3
+    }
+   ],
+   "hints": [
+    "In the first example, why is starting with (0, 10) a bad idea?",
+    "Try [(0, 5), (4, 7), (6, 12)]. If you pick the shortest one first, how many can you watch? Can you do better?",
+    "Think only about your first auction. What about it decides how much of the day is left for the others?"
+   ],
+   "followups": [
+    "Can you explain why your first choice never costs you an auction?",
+    "What would change if each auction were worth a different amount of money?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 435: Non-overlapping Intervals",
+     "url": "https://leetcode.com/problems/non-overlapping-intervals/"
+    },
+    {
+     "title": "Video: Non-Overlapping Intervals, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=nONCGxWoUfM"
+    }
+   ],
+   "check_inputs_unchanged": true
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-many-feeds",
+   "type": "code",
+   "title": "How many feeds were up?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Now there are several feeds, and each has one range when it was working.\n\nWrite `feeds_up(ranges, times)`. For each time in `times`, return how many feeds were working at that second.",
+   "examples": [
+    {
+     "input": "ranges = [(0, 10), (5, 8)], times = [2, 5, 8]",
+     "output": "[1, 2, 1]",
+     "note": "At second 8, the second feed has just stopped."
+    }
+   ],
+   "constraints": [
+    "Either list may be empty"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef feeds_up(ranges: list[tuple[int, int]], times: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "feeds_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two feeds",
+     "args_py": "[[(0, 10), (5, 8)], [2, 5, 8]]",
+     "expected_py": "[1, 2, 1]",
+     "sample": true
+    },
+    {
+     "name": "no feeds",
+     "args_py": "[[], [1, 2]]",
+     "expected_py": "[0, 0]",
+     "sample": true
+    },
+    {
+     "name": "nothing asked",
+     "args_py": "[[(1, 2)], []]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "times in any order",
+     "args_py": "[[(3, 6)], [9, 3, 1]]",
+     "expected_py": "[0, 1, 0]",
+     "sample": false
+    },
+    {
+     "name": "three at once",
+     "args_py": "[[(1, 9), (2, 9), (3, 9)], [3]]",
+     "expected_py": "[3]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At second 8 in the example, is the feed with the range (5, 8) working?",
+    "Work out the answer for second 5 by checking each range by hand.",
+    "For one time, you check every range. What do you do with several times?"
+   ],
+   "followups": [
+    "How would you make this fast for a million times?"
+   ],
+   "related": [],
+   "of": "was-the-feed-up",
+   "stage": "interview"
+  },
+  {
+   "id": "all-three-open",
+   "type": "code",
+   "title": "When can everyone meet?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "More desks have joined, all around the world. Each has one range of opening hours, and a meeting needs all of them.\n\nWrite `meeting_window(desks)`. Return the range when **every** desk is open, as a tuple, or `None` if there is no such time.",
+   "examples": [
+    {
+     "input": "desks = [(9, 17), (12, 20), (10, 15)]",
+     "output": "(12, 15)",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one desk",
+    "A meeting needs at least one second"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef meeting_window(desks: list[tuple[int, int]]) -> tuple[int, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "meeting_window"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three desks",
+     "args_py": "[[(9, 17), (12, 20), (10, 15)]]",
+     "expected_py": "(12, 15)",
+     "sample": true
+    },
+    {
+     "name": "two of them never meet",
+     "args_py": "[[(1, 5), (7, 9), (0, 10)]]",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "one desk",
+     "args_py": "[[(3, 4)]]",
+     "expected_py": "(3, 4)",
+     "sample": false
+    },
+    {
+     "name": "they only touch",
+     "args_py": "[[(1, 5), (5, 9)]]",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "one inside all the others",
+     "args_py": "[[(0, 100), (40, 50), (10, 90)]]",
+     "expected_py": "(40, 50)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why can't the meeting begin at 10?",
+    "For (9, 17) and (12, 20), write down the shared range. Then bring in (10, 15).",
+    "Which of the desks decides when the meeting can begin? And which decides when it must end?"
+   ],
+   "followups": [
+    "What if it is enough that all but one of them are there?"
+   ],
+   "related": [],
+   "of": "both-desks-open",
+   "stage": "interview"
+  },
+  {
+   "id": "longest-gap",
+   "type": "code",
+   "title": "The longest silence",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The feed's working ranges are in time order, never overlap, and are all inside the day, which runs from `day_start` to `day_end`.\n\nWrite `longest_outage(ranges, day_start, day_end)`. Return the longest stretch **without** the feed, as a range. If several are equally long, return the earliest. If the feed never stopped, return `None`.",
+   "examples": [
+    {
+     "input": "ranges = [(2, 5), (9, 10)], day_start = 0, day_end = 12",
+     "output": "(5, 9)",
+     "note": "The gaps are 2, 4 and 2 seconds long."
+    }
+   ],
+   "constraints": [
+    "`ranges` may be empty",
+    "The day is at least one second long"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef longest_outage(ranges: list[tuple[int, int]], day_start: int, day_end: int) -> tuple[int, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_outage"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args_py": "[[(2, 5), (9, 10)], 0, 12]",
+     "expected_py": "(5, 9)",
+     "sample": true
+    },
+    {
+     "name": "it never stopped",
+     "args_py": "[[(0, 6), (6, 8)], 0, 8]",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "it never started",
+     "args_py": "[[], 3, 9]",
+     "expected_py": "(3, 9)",
+     "sample": false
+    },
+    {
+     "name": "before the first range",
+     "args_py": "[[(5, 9)], 0, 10]",
+     "expected_py": "(0, 5)",
+     "sample": false
+    },
+    {
+     "name": "after the last range",
+     "args_py": "[[(1, 3)], 0, 10]",
+     "expected_py": "(3, 10)",
+     "sample": false
+    },
+    {
+     "name": "a tie goes to the earliest",
+     "args_py": "[[(2, 4)], 0, 6]",
+     "expected_py": "(0, 2)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many gaps can there be if the feed had two working ranges?",
+    "List every gap in the example, with the ones at the edges of the day.",
+    "As you walk through the ranges, what do you need to remember to know where the next gap begins?"
+   ],
+   "followups": [
+    "How would you list every outage longer than a minute?"
+   ],
+   "related": [],
+   "of": "total-downtime",
+   "stage": "interview"
+  },
+  {
+   "id": "quiet-times",
+   "type": "code",
+   "title": "When was nobody trading?",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every trader has a list of ranges when they were busy. The office wants to do some maintenance while **nobody** is busy.\n\nWrite `quiet_times(traders)`. `traders` is a list with one list of ranges for each trader. Return every range between the first start and the last end of the day when nobody was busy, in time order.",
+   "examples": [
+    {
+     "input": "traders = [[(1, 3), (6, 7)], [(2, 4)], [(9, 12)]]",
+     "output": "[(4, 6), (7, 9)]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A trader may have no ranges at all, and they can be in any order"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef quiet_times(traders: list[list[tuple[int, int]]]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "quiet_times"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three traders",
+     "args_py": "[[[(1, 3), (6, 7)], [(2, 4)], [(9, 12)]]]",
+     "expected_py": "[(4, 6), (7, 9)]",
+     "sample": true
+    },
+    {
+     "name": "someone is always busy",
+     "args_py": "[[[(1, 5)], [(5, 9)]]]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "nobody at all",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "no ranges",
+     "args_py": "[[[], []]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "one long range covers a gap",
+     "args_py": "[[[(1, 2), (8, 9)], [(0, 10)]]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "ranges in any order",
+     "args_py": "[[[(7, 8), (1, 2)]]]",
+     "expected_py": "[(2, 7)]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Does it matter which trader a range belongs to?",
+    "Put all the ranges in the example in order of their start. After each one, until when is somebody busy?",
+    "A quiet time begins when nobody is busy any more. Is that always the end of the range just before?"
+   ],
+   "followups": [
+    "What if one person being busy was fine, but not two?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 759: Employee Free Time (needs Premium)",
+     "url": "https://leetcode.com/problems/employee-free-time/"
+    }
+   ],
+   "of": "merge-the-halts",
+   "stage": "interview"
+  },
+  {
+   "id": "cut-out-a-range",
+   "type": "code",
+   "title": "Cut out a range",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have a tidy list of ranges when trading is allowed: in time order, with nothing overlapping or touching. Then a halt is announced, and trading stops for that time.\n\nWrite `cut_out(ranges, halt)`. Return the ranges that are left, still in order. A range may get shorter, disappear or be split in two.",
+   "examples": [
+    {
+     "input": "ranges = [(0, 5), (8, 12)], halt = (3, 9)",
+     "output": "[(0, 3), (9, 12)]",
+     "note": null
+    },
+    {
+     "input": "ranges = [(0, 10)], halt = (4, 6)",
+     "output": "[(0, 4), (6, 10)]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`ranges` may be empty",
+    "Never return a range of 0 seconds"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef cut_out(ranges: list[tuple[int, int]], halt: tuple[int, int]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cut_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two get shorter",
+     "args_py": "[[(0, 5), (8, 12)], (3, 9)]",
+     "expected_py": "[(0, 3), (9, 12)]",
+     "sample": true
+    },
+    {
+     "name": "split in two",
+     "args_py": "[[(0, 10)], (4, 6)]",
+     "expected_py": "[(0, 4), (6, 10)]",
+     "sample": true
+    },
+    {
+     "name": "no ranges",
+     "args_py": "[[], (1, 2)]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "one disappears",
+     "args_py": "[[(1, 2), (3, 4), (5, 6)], (3, 4)]",
+     "expected_py": "[(1, 2), (5, 6)]",
+     "sample": false
+    },
+    {
+     "name": "only touches",
+     "args_py": "[[(0, 5), (8, 9)], (5, 8)]",
+     "expected_py": "[(0, 5), (8, 9)]",
+     "sample": false
+    },
+    {
+     "name": "everything goes",
+     "args_py": "[[(2, 3), (5, 9)], (0, 10)]",
+     "expected_py": "[]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For one range and the halt, what can be left over on the left side? And on the right?",
+    "Trace (0, 10) with a halt of (4, 6), and then (3, 4) with a halt of (3, 4). Which pieces are left?",
+    "Each range has at most two pieces that survive. When is a piece not really there?"
+   ],
+   "followups": [
+    "How would you cut out a whole list of halts?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1272: Remove Interval (needs Premium)",
+     "url": "https://leetcode.com/problems/remove-interval/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "add-a-halt",
+   "stage": "interview"
+  },
+  {
+   "id": "busiest-moment",
+   "type": "code",
+   "title": "The busiest moment",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Instead of the number of screens, the manager wants to know **when** the office is at its fullest.\n\nWrite `busiest_moment(bookings)`. Return the **earliest** second at which the largest number of bookings are running at once. If there are no bookings, return `None`.",
+   "examples": [
+    {
+     "input": "bookings = [(1, 5), (3, 9), (4, 6), (8, 10)]",
+     "output": "4",
+     "note": "At second 4, three bookings are running."
+    }
+   ],
+   "constraints": [
+    "A booking that ends at a second is no longer running then"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef busiest_moment(bookings: list[tuple[int, int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "busiest_moment"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three at once",
+     "args_py": "[[(1, 5), (3, 9), (4, 6), (8, 10)]]",
+     "expected_py": "4",
+     "sample": true
+    },
+    {
+     "name": "one after the other",
+     "args_py": "[[(5, 7), (3, 5)]]",
+     "expected_py": "3",
+     "sample": true
+    },
+    {
+     "name": "no bookings",
+     "args_py": "[[]]",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "the same twice",
+     "args_py": "[[(2, 4), (2, 4)]]",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "a tie goes to the earliest",
+     "args_py": "[[(10, 12), (11, 12), (1, 4), (2, 3)]]",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "one long, two short",
+     "args_py": "[[(0, 100), (50, 51), (60, 61)]]",
+     "expected_py": "50",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At which seconds can the number of running bookings go up?",
+    "List every start and every end in the example in time order. After each, how many are running?",
+    "If one booking ends at the same second as another starts, which of the two has to be handled first?"
+   ],
+   "followups": [
+    "How would you return the whole range during which it is that full?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 bookings that all overlap",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i, 50000) for i in range(20000)]]",
+      "expected_py": "19999",
+      "sample": false
+     }
+    ]
+   },
+   "of": "fewest-screens",
+   "stage": "interview"
+  },
+  {
+   "id": "fewest-alarms",
+   "type": "code",
+   "title": "The fewest checks",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Several automatic orders are each active for a range of time. A **check** at one second covers every order that is active at that second. The risk team has to check each order at least once.\n\nWrite `fewest_checks(orders)`. Return the smallest number of checks that covers every order.",
+   "examples": [
+    {
+     "input": "orders = [(1, 5), (3, 8), (4, 6), (9, 12)]",
+     "output": "2",
+     "note": "For example at second 4 and at second 9."
+    }
+   ],
+   "constraints": [
+    "`orders` may be empty",
+    "An order is active at its start, but no longer at its end"
+   ],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef fewest_checks(orders: list[tuple[int, int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fewest_checks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two groups",
+     "args_py": "[[(1, 5), (3, 8), (4, 6), (9, 12)]]",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "they only touch",
+     "args_py": "[[(1, 3), (3, 5)]]",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args_py": "[[]]",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "one order",
+     "args_py": "[[(4, 5)]]",
+     "expected_py": "1",
+     "sample": false
+    },
+    {
+     "name": "a long one covers nothing extra",
+     "args_py": "[[(0, 100), (1, 2), (5, 6), (9, 10)]]",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "a chain",
+     "args_py": "[[(1, 4), (3, 6), (5, 8), (7, 10)]]",
+     "expected_py": "2",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Take the order that ends first. What is the latest second at which you can still check it?",
+    "Trace the chain (1, 4), (3, 6), (5, 8), (7, 10). Where do you put the first check, and which orders does it cover?",
+    "Every order has to be checked before it ends. Which order forces you to act first?"
+   ],
+   "followups": [
+    "How is this the same question as taking part in the most auctions?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 452: Minimum Number of Arrows to Burst Balloons",
+     "url": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/"
+    }
+   ],
+   "speed": {
+    "title": "50,000 short orders",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(2 * i, 2 * i + 1) for i in range(50000)]]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "most-auctions",
+   "stage": "interview"
+  },
+  {
+   "id": "the-shortest-one-around",
+   "type": "code",
+   "title": "The shortest one around",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Many recordings ran during the day, and each covers a range from `start` up to, but not including, `end`. For certain moments, you want to load the shortest recording that contains this moment.\n\nReturn the length of the shortest range for each moment, or `None` if there's none.",
+   "examples": [
+    {
+     "input": "ranges = [[1, 5], [2, 4], [3, 10]], moments = [3, 6]",
+     "output": "[2, 7]",
+     "note": "The range from 2 to 4 has a length of 2. At 6, there's only the one from 3 to 10."
+    },
+    {
+     "input": "ranges = [], moments = [1]",
+     "output": "[None]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "# A range is a tuple (start, end) in seconds. It includes start and stops just before end.\ndef shortest_around(ranges: list[tuple[int, int]], moments: list[int]) -> list[int | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortest_around"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two moments",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        3,
+        10
+       ]
+      ],
+      [
+       3,
+       6
+      ]
+     ],
+     "expected": [
+      2,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "no ranges",
+     "args": [
+      [],
+      [
+       1
+      ]
+     ],
+     "expected": [
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "the end doesn't count",
+     "args": [
+      [
+       [
+        1,
+        4
+       ]
+      ],
+      [
+       4,
+       1
+      ]
+     ],
+     "expected": [
+      null,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "not in order",
+     "args": [
+      [
+       [
+        5,
+        8
+       ],
+       [
+        1,
+        20
+       ]
+      ],
+      [
+       19,
+       6,
+       0,
+       6
+      ]
+     ],
+     "expected": [
+      19,
+      3,
+      null,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "no moments",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which ranges contain the moment 3 in the example?",
+    "Does it matter in which order you answer the questions?",
+    "If a range has ended before one moment, what about all the later ones?"
+   ],
+   "followups": [
+    "And if the moments come in one by one, and you have to answer at once?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1851: Minimum Interval to Include Each Query",
+     "url": "https://leetcode.com/problems/minimum-interval-to-include-each-query/"
+    }
+   ],
+   "speed": {
+    "title": "Twenty thousand of each",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7 % 400_009, i * 7 % 400_009 + 1 + i * 13 % 5_003) for i in range(20_000)], [i * 11 % 450_007 for i in range(20_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rmVJ(4s%uAbqo%mT(p{$}PTv;l=oxzheUHJ%4(bdfz@0}<niM%|7g-Z|$C(PU*YFa6K*?|+s4?|;>spMLQ(8b5RLbHD%o*IW51*RYhw(u$>b%lP^S%Y9j%W_hQkUazHo{mZotOMfi0Snh6lZcV$s{^eGhrA|wGEu&iI*T3BE$MP0Uzq+N|mUdbC*T3Ayw9MD?RLeUw<NErSM=h4tE&aC4%W^l%^Yt%}_tnf&Ep=GhV;M#MTj`ejw!D|-zM7>>Oa1zn?_MoqSmtASisk+Km!Ipl)XUPErBBOvE%(>I{5-?*KAN`_OYN5S^)J8Uvdm_=r{#Gy<+`f3U<ua8+lzN}@4UT_EW_(<-~IZ3@Rrxxs<#jCz=FSv_vzmE{%$Rox5|H3ZPVLd@2uW?c%SFH?c#WKuS}~|Ce|ubYn90@O=j1M`DHsMSc@6fa*B19G0YfbEk;?3Vb)@%*&zd6hD@|oX4)!KZI!vU-rXy+U8W4TRmR&Y18$WOx5|*0DN}BhIk(EBYj2r#Yq`A*f30NTtupfX59LQ@NTx?VGCT5-$&ruDjeK4#yxUSQOKX-sE#tMw=oFb6My3X-GBu1$4I`sdWoj6i8b+puk*PtN%nT!Q(_~;685c%|g^^KVWL%oe3DRXs7?}}9CWMjsU}Q$R3<o2l!N_1BL&k!s*l4CjCW4W9U}PE?nFVCZJWLq`M#g}VAz-k5aSxMCOx8ams~@>#?K86S8Cmy?to>USJtIq=kp<7ZQ}f7@e`KvQveFq@=Zvg!M%FkZ>-?1k&dBm+WN|aHv>936udHiERy8AQ8u|M3*u7ZNS}g1fOIj-n+d5zGQ@t<#=v|Mu7H{j`etTtWv)=eK`%Lfqez%tDt;5^!r%$#yt88@E`}V%qciYvxnAcWcZ?9gNTI+ng5B|(ze%X!*)?$XWoMM*4%wm!|Mp=tt)?%jFQHr<XkDko5Ri@f1b8Wq+7uzB`u`Nz)i&|`pT5OA2Y>QfKixb<T7TY3wV_Vc>ThwA()M8t_W#sXPiys*u`N#yx>|lN_exAmUObvDmY!<az+OS}UK(Id`*c}iY0cB_y85%~0hLNFRWOAwu4I@Lt$j~57Muw4rVPt5UObdgp0Fg;yWKI|y0cA)S84*SXgpu)JWH=ZZkS>$K$Xp;prh<`~U}P?a3<M+Nz}&Y*Mgf^J2#gHFlqq0j1{myK2=*{;Wb&s~7C&-dw?!5{Bg>wVMbF5>zh%WUvfde4?Z{J#Mb`Tx3!RZ=&d4HXWQjAfz>!xL`75iNk+seAVv%*t$l88oQ8TinUmpFiqP1AjTC8Yo=XadPi{qXa$2~2Mdu+jRui&_+#c@xI<DM4BJuQxVS|0jv+|%N?r^Rtki{qXa$GwW<o)*VFEslF^!*NfmU))fBf5UN4i{qXa$2~2Mds-g)Fu_{Pu$EKIa+q06vKF)4aol4Ej(b`h_p~_fX>r^eIPPh2+|%N?r^T+wPV9<W?1~e+q87WN7Q3PryP_7m;>51V-q;nj*cG+d6}8wEQT)x~N5)4!ee#3(sr=xpldSNEpMqTi!A{X`3pWV<Z(+gafM9FDF;FI_%Fr+}G>i-lBSXVXe7n9ZGBik&kzr(D7#SBvMyAQEFfu8O%n2h?f^?abE+fLofG{#1j0^`Oqru<=D09KcR4_6V3?5$~c!(k6z{oH#G789)L11JI7#W2rGr-6MFtYv`S^W%7fU@+NS}n5d8Cmp<EO|zj{VnSqd1SRSvep?{=}g17>uQlj&d3sHWPu~EEN@1Z_$zChk(JHJx@KfmGqSQ@S<=YYU&qIb6|KdJ)?!_2aoW3Z+SB5+r^RWHEjaCIaoQ_5?P+n^)8e$J#c5BA(;i!K+N(J2Y3u97X-|vOo_6x9b@Ae~$2OeywEW(t-`<)Rr@e;Lo))J)Elzt{3^3a<!W}cL#T08X$J*Jvm}M=`d^qiCaoW@3w5P>sPm9yuz-dp5)1DT)B0I4wYOyP7u`5pOidyW7TI`Bi?26i#U#%}Mc110AMJ;wk6b}RWX@egbo{stChu@$0DcC8H(kyjaxKmUMp9<hF_hZ54fP<in4I{HtWo#H38%D;4k+ET9cB+gG(qw2D85u?fhLLe$WMrDm3L}%k$ebWuri776=`tdW3<x9R!N_nhG8)K`@fb1}j7$ZC=NEj4F)R~buZu;70huxij0^%JW5CELOql^jCV+W{MOHs@%LLrA^ch+Bj4XRb7Cj?Np1~PV);lAsosqT9$Vz8qwLh}V8Cm3vEOF$O1<uIwW@L%KvbGsn*^I1fMpiY$Qy<o}7He9IHLb<U*5bUU#d+_-d5<kP?`d(~)8f3R#d)vbyr;!^PmA-O7Uw;-;=HHDd9UKUr^R_si}Riq=RGaXdllzBw&A>|<u^B$U*K4r_p~_gwYz&UzHG+;YcaxF3~|R4Yca=KOtKcUti?#P1LwVg^PU#xJuS|ATAcT^li#hY7yBYRu`g<|FKV$bYOya)?2B6Li(2f9TI`GLjeYUPzNp2%sKvg>;@rlM%#VD=#m{W~U~=RDfwfmHWmxKC!8V~g2L6Y%V241kKj18QO^eJ8Bg0esu*lpncd<O(f@5I0EVWtMw8*?Lvsz?gnv4q4uVN|Pg5R(Z{E{`AWloDs2lH0VxQ0chW3*zy6AT2;G59d!vdB=3cWS200#mD{4GT6f1l!o%EiwSeeO;E)EHVJMtbArv%N!P2^UPZ`kF5GfmOIlfOK+AjEfe3ctK}V<S5`Pvi=}motnhbUmb+P=X^}<!^7L1@0EZWAT04q&cJF<AdG5QKw@fcieA-^UIPn#n__R;)zWuvZpVsp`_T|NiulDK1iBEf1?=!qS_m$%1cQ=+_;n;C`XY=C3*D$?ozpA$kFK3wLD39*NAZwq?`?l|nYkG0w8?Ac#@Z!X$y^9wozJYy_o#pb@=55o9eNl^jao)p=eUZJd;w{}<`R)4hj`m&s;1}VSpHcalgC7hIexc;2T>QdeX_uupi|!Hlvn_ugs|DKwj)F2ZOf8nyEiyWFUY5IAo@tS(L7GfXtHUA#!;E5?-E!X+oC2?ADbvE=u<$**T4YMPj0f`+%iA^Mx-Ipx$Y=~azCdImn7dk@VZkY|6ie+E83P8}7lKU;kujLE{*n8tmNG1|@)=qE_vjW`^vrWv-llo3X^|!Wv})<YBI}&Fi$zxYBTF24%Vnv}(xwGpX%Jc7?>#Kfqxt&sQoN;mE5Bf0-qE~sdU52_@{R_Nf4rr^YZ`1T-rl`9@@aA8<5dmqJHK1`z+NBQS8p3$9Qkl-!+Liwj(jXGa9BC6{NBdm$fq6EJBJrXJ}nP^SNCFuwK~NphnXGxHTLyB)%%X`;&z9%7B7x`xZPo$m-lYoXL@<?E7e<v7aOB?6z}X_Y>c?^p~amKYnk5qda*I$>W5Z8cp@m{kE0Ji^X3O%pztt>A6}Z^%?W-7uwa|uUh!D&V!<|n{Xv2Y5=?EDHZ3wYj0_L%MKI5!!OaM!bW6o|?8`EmWloEX3iDPCu0r4r1cP6&_%l|w$b2v|Be?p&yi<eA4@|9=HY_q2xbMK+-6GR~;JyPR^MGp(jEn)p{Y!#f43Pm~a0<M-Mb<vkE=zBgfiDTK<*Al;XdYSaOf42!@Q<u?W?q)NS)OUZDX>&a9Tr*K%qW)GEwZ@Z_tJd*fo$F~z4i5WUQioeocXj*@$!}i&wn`cX)7NkHE*9@ocXkO_2SIOI~#1}<9fDsFV1}0ad~m(!_5sV&U`FxZ&=IlR(``S-qF1{^J$;U`?l}mMn}PI4lAda<uL0=KVHl-u60;3(=4ubSZnjP>BX53H$1HO@IKFXaoNL)jS*Kpto`zi=AF}vjZuq@5w||9<?*)S?cK|}jQrqdVcZVnM@DGA{NM|eEb_q*uT5NB5f<zg{kHJw0RDP63pNM@=fF}eby#F>m{BaVTV!}}F9N}>2&PPnObpZUuyt5uSeU0+-mbxA2&Ury2+e|@vJjaM=B}0pS0o<|E<P}|TksGA!J`ah;)>+7$TT3h@xYW}srZgvEZDyg>|)4sS>C3>6$jjHU|O~GVUbnO+_)myEwbQ|r(BlWENxn3xj(a7?qQKNj=Wc~6kL(KE&Z~LW|`B1ySWHYe!QN`Vo_^b@%HW={EB^fpXSv&8oVd@dTaGI-jIB}vv}|B#hH)Ay^T`&yq@J_dlqLt?Wo>4yg2jW`i2%4IIR5k#_~%X+j&EBdU58{KGpk<@8VL2wep5!_i~uod3o>VeRxCi{Vr~ISnKfO%%>g2J9$I$_P*D5an-}h>xyjUSM2H?!;6hk`xNinzl-Z11y?_;t$F+OVq??~eiX)cOMY-k2)_ZyIPilnP~3bidRZ3#jac}6pjz%>!3KfD;8iTR&yEZ2NWUzjS?09J+%Px?Uc<tBO!%r@EWKL>zGYvQr&->q!F>p(RttX2!mnA#ES9@lWHu07fxz7drcMi<Vjy^yfy`l%p}>U)1lJuHnFOX?mX1r3(}G<Ld8*|d8r*VVDlSQO3$8XG^RnE{^5Bx>t9eSb)M1gO&WvK2_>u3nyqD&^nx#xj#kcHg8N(tAo59Uo<n5ZTzmoXdS1)gC-afrp+1i^|B!?GAzDw_F6mRWb9Qm|^S0tPFo?aaJSlryO@}WJS+OxfQNB82$r+qFj4}RD5^2-~`?{I7%-obC!#rt$G=9k5_4r^^*PBF$<JFE8|-skx)?syd3@37*?r|p+_H1C|=o42d$cX8RnS{`pJ-p(tMxA(rhPxHR>ySM;it-K;Ryx14DxCAVJspQWIKe!c$Z-4w?a&Q?=)+#@CX#)Q>TiRpc9>M<w<Ui%MV0*w(@M;#^Wk)K$V^_-<mibtoVtKm;*CTK*g5h;0T$P-b@mg-&k{p)z(cnS^Q@f?zmVsN6&2mr6^J;Jhf+@Hq`B?Z216L)xW!{$OvfvbWO-p$#ty=o941C8fmZw|ZTZ3y3Ol_8iTavG3R?9ss&!c%R+>-2;dRzKs8O<`MMOOOrR?T}2OL;7<SUPS=-j@5a;ASp@`?);)U9Y$Dj^yz6$2*Jn?p_}Icu9lhT@AKQZ+pF?dMEElKHj%{7k4(S<@Pq-k!;>Ez4P@x)%%X`;vPq7{MN>{?(MgCUf!E`B&YX%zl#eU);hfH@ebaR?B4tKzSnng#lu>7NAmUd>gA(8c0S&xczNu*Zg0K3t$F+O4t~F`-e-8<=exN7VXfVZZ4viBtk@QD1BV~n4t)8Ul^=`_zC`h(mnXV~H)VOjz`{*}j|eQ-Ca^z9a8ZIOkEIn$$3@B8a$lCGS@3Qnj)K=~!G$K=XhQm9nZ<H<3r>O8Whu>4r=`7?Q7sb}B_9jkZNyRV>Xvd_8ZJsU%b1q=TApgbyNx&s%0%G01Jk+%+ZTdO47qVpa$4|iBaVWlTI#U0$1-qHvRm%kf_EEn6ug?H;G*Pf>D4lZ1#f2|ct;DtDe$^2^|G{P>C-as9lKh1ITyDjAI;a&E8g0@SlZXPyj<GsJ-xiB!P6hFYVfWGTOV&P-qF4D_CCBO*}jWA8`koATlIFHEFSM&yifP?Jx8AY%H`#EH-33z`|F+6dk-(qeOK|8?&S=#9A$Pi@8mVf*UR@DdHTDCw>;j)OE29!Zts10pXTLzjy(Nc{Bl~oZFu<t3(NOd*qhfR@9*N`hqW|so!<6(u`%9!5+Z+$_`wguc)%vp$Ped7RysetJ;5s!ywPRp)uNjP{>QUmi$HJ=ylx9FwIi)r`m_vu$F7!VSnzfu4uhpwaG?powWe`dX0zPWg0~xS7`$*(a#-*y7SfAlbj!Rg4{k~}4emcM<+ZeG!9xr@#X#<2dAbE}H{vi@E=$FAtZBjig<uy$?qR_>@G6$lE%mna%QBh;@95vJ1#dUvFnA41c`OYNV7g`87QCN@;4Li#Z#UvFc)<XumNqQ?vCLw*aZ~cvd>#5OZ)x5-z3uf5-jp2P`|<Lg22X&zuEFxwM!USddB^n5*ZWj2&whMf&+@T7+q$>k-pQMi&HGF*-*w~(uv9O<zp?xpH;Q+5?|pmut|L!?7jH^VuTC+)XjktT-uZYR-jwX$#SIT@y}Ye?`Q|cTU1sm<eTJ9sI`RZqinsEn<n85KEG%DUVejdE_!YZ)%kb96+lzPf@BTquaCjor#iCq9sSDn04^kJ4auKC2pj<?$i$%EzQWsP%qSVErTtul0>|jyqVo@%l)CFE~j8YeiauKC2pj-s0i{F%staU-<B5Pgj%0<??;Dh_Db+IcKS?hwzMb^65m5Zcxp~^+py4aM9v~{5`vLvmGUAg$(y3i_h@fUZ2FHu46Vv#PQ+y$hIAa}7!7g6p4(nXZJSfq<6cLC`l%3UndMU=ZB*A(O~7U?3$T~NA+au=V{MVPyQbP?w+cIYC@UGS<#mb=)Yi!66R=pxBo`~qEMxeG!US?*$oF0$MOp^Gecu|pSG?t(A0WVwqSy4bjjpVY-)+y!q=M7@ho>LTo2fVzl!7YlU}^)B$5W7NA?sEep~foB*&?_#AcqTU6li>P<8P#00}0@Ov+yI81;sCNPCBI8}`(nZp{(EA!$?_!fK(%uE7i>!CCOBY%1g6}+Ly^CGC$a)uie>v%0{32asy$ebgS?|K7i^5wVpWek!>*8<kg4bn(-o-*)M7;}87g6tGp)P{n1*wauckxMGguM$q#E5zq3w06oF7S?H)Vo-yi>P-2>LTb}tkgx+yTJ9_oOiKH7g_Iu(nZ$0*rkiCcR}eQ>s{>9Mbf)a=_2c0Y|=&AyP$ND^)7blBI{l7jmNBafmgzQ_bz@~7cuXGZ%M_xi<P>FdKaKBqTa<qT|~VLP#00}Vxcag-UX<OsCThY7eViW)J4?0_@pkv-UX<OsCThY7g6s5cXYGf#V%cBy$ebgN$=tp=_2c0P`b!^7rS(k^)4t~WW9@By2yGLlrFN~#V%bWy$h8t{#)L~PwOJ;U2vBOdKU|I5%n(cl4I1nSg4DrcY$BBg5JeST|~VLP#00}Vxcag-UX<OsCThY7g6s5?`TE6i-o!fdKX4rWWkG#x=4c;q%N}H#ZFyh!3)0dm<2C(>LLqXkh(~M7r#&!S@43?MHal+sf#RlLF(c!@B+^Q{{SyOv5Tm9!AAo@@nXR)g5m|Si>P?<iCu)n3t$&f@nXR)qT&T!a*T=>3w99|FMwSH#fufYh>90@Q!6T7EZ9Xxyr6ZF6)$${A}e0dy2y$byLFKjFKAt4#f#0lNQ)P=F0$gqZe3)>3%>D~6)$${A}e0dy7(vY0+$2-5HD8kB1&FhkBE{Ni*^wuFQ8pS$%{q1h>{o3E~4bcqFqGE3uqTn^5Rpw2$L7kE~4bcqFqGE3%unRB`+53B1c{jyGW83zhD<x@`Bh!mb}=pi!6CT>>^8E?AS$?ydZXwB`<dDB1>KnyU3Ck8+MT<FL;~rKam%FN8~T^V$m+5<OMc}D0#7H7g6#8+C`AOShb5Nc>(PrN?t75MU=dNb`d2n7VRQRUO>Buk{6415hX96T|~)?PwgU2UJ$#;k{3I6kt8n^yU3CkJ9d#JFNj?v$%|jGi!6CT>>^8E?AS$?ydZXwB`<dD;=e~;V0Z%L#iCtA$qQU*kCGRk+C`YWfOZijFBa`0NM2C8h>{nJb`d2npj`yXi&eXbk{8e}qU6P*T|~(XXctlPV$&|N<^{Ejta-6(7g_UykL<JN#im`P%?oN5S@UAoE|TVjY8P4aV%ILR<^{Ejq<Qg+cJa4)QOn=x1-?Rs(2K>ph@uy`)*eMK7Vjd8UckGEq8E#I5k)WHT}07~Pwyg(UckGEq8E#I5kxQOT}07~#k+{27w|5E=*4f|MOMAwMUAX_v3nO;^@83-R=wE0i>!J<?;@*S?A}FIy`XoIRWCO0BCTG~yU3~+yLa)sdht`d_)EPg`V2kBUM%88l)Zp>5o9k`@gmAz;62AEd$EWYQT77jMU=f*#EU3<0r4WrUM%88l)Zp>5oIqv#fva|0r4WvUhLpSlD*Ko8d>&Y2QRYh1;L9Xd+`f+k!3IV%43$j*uje|dqMCb%U<l@MV7rFc#&l<cJN|nFMg62f3p|7JP~9sKE;bLdjatx%3dtuMUcIqcoAhU7V#p=Uf>x<kiA&Nizs`6w;ZGF#Ufrr*$aplQTAdHFQV)P#ETqzv4a;`_JWr-vh2kMUZmLzf)`o#Vh1mh?1h3CS@vQFFS6_fUtmtM7r%fPS@weOJZ9O8AK=B!TTq|u#ZU4g!d~!YsUUl?h!;`z0^&uKy;#JHD0>0%BFbKTiWgz_0^&uKy;#JHAbUaaBFbJY;zg9bfOrvPFIMp)%3k12$1HoXgBMx$g5X7#z1YEvEPFxlBFkRv;6;|bAb62wFE;QZ&0Y|^$g&qZc#&i;6uii?7rfl~JA3hyyoj+Ed`UjWUaaCpl)b>~j#2hv5ig?b1%AznvKNbZ5oIqRUPRf8MZAcz7Z5L^?8T>e5oRwSUPRf8MZ5^I7bae0-HTnk$hsF4FOu%XFXBbkz2M7_S@&WWFS70hr#S0g?BYe%y`XrJbuV`DBI{mIy!hL_(EdSR{A4ep^aURi1nG-Ky$I45R4=0R#iCwB=?na-6{Ig#^&(1N;El&9eX*z)QThVvMU=i+)Qc#6fmgPo^u?lH#OVv77g_pZLod?w1<{KveX*k#N%}(3i!6PyqZe8Fg6Kt-zSz-=EPcV(AG7quj$UNx3!)eQNMG<L;(w+uKG}<?eR0o(eX+0?QTqaSnxgi_CwmdLFTh?z?TdxI2-+89FQWFv!d^t}3$Pba`(j})qV@&ecZ}K>3wx2VFQ{H*?TcN#$l4cFFS7Q<u3lvA3x03Q+83L8k+v_WUS#cyUA;)!7ph)l?TcN#$l4cFFaD!_fg6H<+7}CZ5w$O{Jw)w`g}sQ{7r59IwJ#R-B5GfNy@=Wu3wsf@FTh?z?Tb(LB5Ysqt^J^Vv9K3G`-1F6)V^5Qi=2Hy^&)Fu?CM3<zTm5mS^HvFFS7Opzq=*vi(k}>tbIZCB5Pml>P6PRpn8$DFE;feZC`L-{N2953&R2XVqq_W_66CCsC}`p7g75H>_ybRSlElGeSx<fqxQwZUPSE+uopr5Vr4I)_669BsC}`p7g75H>_ybR_+&5A_6608tbMVo7fJg<)r+isv8xwZ`-194*1p))i>!UYHy^Y1#jajt?F*_GN&Dg#_2R!}Utn}X_Qk?pMC}V)Z;#p+pX^20z5sg>wJ#R-B4}Tby@=Wu3wsf@FR*__?TdxIh}su;+c9ciEbK+pz5sg>v@d>RFS7Ur*^4ZGv9lLh{6e4FC-IA&y~yGhWG}M##m-(N@e5@yviQZ$US#nLzR!}yFLw6gFZ=>e1^>V=@D(bEUo7rL6u*Fb5yUT6_acg4z`cm#7mIrl#V_DqMDdHoy@=u$a4(|x#o}HB@e8^aQT$?YFQWJb+>1DVv9lLh{DL<%viQZ$US#nLvKLAG;urQJi(inv$l@0}dy&O2$X;aei=Dm5;urc>OA^1>*$c-n`mSF5C13F3M3lZ*)Qc#60retEUo7fHl)k{*j#2tzQ7@wO1)g98>5Emph|(8OFQW9tqFzMl3#b=S`eIQpqVxsSiwu3SqZdi~LeYyXeX*ezY5IcbMV7wU(Tgm7!B-!%^u>-|Wa$gO#+;-tenBs?^aat2EPb(}7xUA-_-S7J?Oy18*_eB=kQY(+0^~*1y;#VLpnE~`BI;gzk{4n30uM2w?!`i0MBNL#=oob`7V;wMUVyv^x)&>X5p^$cJ2&TE?BYe%y`XrJbuV`DBI{mIyvVv2yLgdwFI2q9x)+;xk#;XAUS!>iUA)M;7kuq8>t5g{@bBowPw*mwUhp-k7<#dK7g6*A-bEC>SiFlUdI9euie4<<MHIb&cM(M|7Vjd6UeLRUq8FduMHsz+cM(M|7Vjd8Uf_Ce7QNWHi!6FU?jng^{K8#i(F<}HS@dG(F0$waxr;1%v2zz$^n%<)7QNWHizIrX+(j6@xc-^E_{m*F$qVigLGohJE~4ZG-f@hQ7mIcgB`=^|1j&n4yNHq(&@Q6n#iCtA$qQ%~QSxHZE~4ZGUeJn?7mIcgBri<6$eI_Mc9AwOs9j{ui(R|OniqWEF>7Az+C|p9pmvcoFMiQ3vgQS~i>!IEYZqDbg4)GDnir~F{3Tv|Y8O%RLLUso$csh02$C1nE~4bcr*;u0FQ8pS$%{q1h>{n0!!b%;EZRksynuEQBrjI&B1&H1C9NoVv1k_=@`Bh!mb}=pi!6CT>>^8E?AS$;yin{SOI~c)MVh=Ic9A77cI+ZcUhs9tEP1hG7g_Rx*u_R(bO$eRG4K!YV#O|^;sy4IsCcnp7g6y7SDB*X#e!W##S35;QSoBIE`s6(v5Tm9@rhl8#S35;QSoBIE~4TEUT}<x7YlZg6EA38B*lwgtc$F8LF*zbUhLLIR=l8fkrgj?>mn;&(7MQq7rS+l6)$LAWW|fkx=4!`v@Up~arZ9xlE`1)#X?;~y$fs*QSV}*E~4HAsEeR?u~HXN?*i0C)Vo-yi>P-2>LTi0EYwBRy8v|&^)43bBI;d$x`=ugpVUR#yP$ND^)7blBI{l7fqmAy*rkiCcR}eQ>0SIHU1YrrN*7u0VwWzm-UX$Ltaq_X7fJ8pAG8Y$Pe8j^po^$>feY<X?cx)<2x}LBE~47S0$oJ43%uhP)h-t3BC1^gx(I3)D|8XnE&yFbwTlJ1h-w#rE~47S23=&i3qluJ?qY{7vfKq9*=M<n4Z28k7lbad+{F%EB)JQPF0$Ok4qarq3qlu3?&25d;&1MvUVnQR_zD&BE*9z{>RsScd(^vFsEep~0qP>^T`bf^)Vlz65%n%Usf)080qP>^T`bf^(7PaY5%n$>>LTi0fVv2J7r#*#S@43?MHal+sf#Rl!6)}w@M5Pfvfu@&i!6AtQx{qAg49J8yx6FVG<ZSkA`4#Z)Wz@M#ZT?xFY%)2lk^yQv1k`j@&ejLki1y6izs;k?IKEEEZRksynuEQB`+53B1&FByNHq(i*^wuFQ8pS$%{|zB1~RDyNHt)J9d#IFZ8ZPmb}=pi!6CT>>^2C{DNI%$qT;lm?bZE>>^8E5WC2d7dv*5B`=6wWXX#iyV%K#pWMaY<OMHJ1j&m}?IKKGK)Z;N7mIcgBrm94M9GUqyNHq(c!m)qFIMd$N?za{$0&KRXctlP0@_8CyjZl0D0u<xB12y6*hQAS;FXOmd9h&^Y4U>DMV7qSv5O>mq1Z*1yx6geEP26~my_hhFW5zvyx{weS@Plsc5(A}uut;hCwCDcFZiNVki1y5izs;k?IKEEEZRksynuEQB`-d;i!gbCCmB)lV$m*w<OQ{hD0#7H7g6#8+C`AOShb5Nd4abav*g8&U1Z4%Vi#HRV#hAB<OQ*dEP1hG7g_Rx*hQAS*szN<c|q(VOJ3~QMUuQw>>^8E@c#Sn<i$_!B1T^53-TfIV%099<ON=JjFK0Nb`d2n@LN`tyjZl0D0u<xB1&E?+C`MSfOZijFFv)4FnIy(B1&E?+C`AOFzq61UhLXM*1Vv0ku)!U(Jr#)1z&v3nisovku@(k#aZ)W*DkW=1+|N;d9iC3S@VM0#oy+I^`F^`pX5c9z2HNFAbYWh7eV%d;zg9bSj3Acdx77yg6zdAUPRdoyzdxgFBb74%3eUch_V-pcoAhU@WNJ<y;#JHID0|xBFkQE;6<9fAb62wFLv-E$zCXUk!3G-@FL4z5WGmT7r%fPS@wc2KW5pB9lXf07X&Z<k-flg!+)?BpX5c<y|_ohy;#VLsC&U1O+okKle`GK7a%X9?!`i01l<dg7g6_OAupot1;~q_d$E!iQTGCGJ4W4$g}lhP7ZfkD?!_)%WZesj7g_gW7ca8z1;4jt-HT1UNV^vlFS72%E?y+v3l%T2?!_)%WZesj7yr?{!2Q5K+>6z`h{6}x9is5XVqQey3*Kr9!WWBq5rr>cUPR%G#k`2Z7ceiP@WrQj5r!}D%6=5SSj>wcd_nUf3STVdMGn3od69)LcJd+%U+}%hEPSz(7g_j%U){3s#ZF#i;R})%S@>cnFS76j$%`y}v5^;P_<}CL@9+iQ77oA{i+K@*FKAvw;fuw*h{6{zFQV|pVqQey3%u$Wg)bKKA_`x?yokaVi+K@+FJN9o;fuw*h{6{zFQV|pr+JZvFSxX`@WoDEB;gAsFS78(PF`f;3z8RE_+lq7vhW38d(6TYJ9&|XFGyY_;fr6$i~kmU!TE{67mIljg)eZoJqllZnipaC0_H^&zF5qQAbdgdA_`wD=0y~~!2T75FBbD63SZz=$0&TUm={s_0_H^!zWB|&$jTQqFS7E*ZeC>N3qG{Z$`_k?k(MuLUS#Eq-MmQ37iwN)<%`|C$jTRdnI$V<?B>Nk$``l|V#U^Y^TkILw?VAf8nxIOwb&XTzWB)UcWstGZ?o7MS=<n@R^FzZUTlq8Y>irMjaokC<YP{K*x9{!)Tzb8PAwjHYVp7m*F>y5?V^R}U6#jQw(*&2_u|;A#lcsLqp$Xz-!<-|dLe#jVSZ?#erVx-5dL6sO~i_OU0S~O$@1+_7O#Hdnurx|e`;~-pT%VnD{lUGz50*x4FDF`|Fw7lK#NxZw73C=Ya&)W>Cxf_m=<@yw73d}Ya&)$1k=9ncX3(7ifvzuUjiq81!VbSAba0lJPcxSS)}5ch_$|6JQLE6;l*<yEuIX44$(povEo>uZOx0L0Spl<PX{ay2`r8YEI<(}R0MD$R=^0_*}T9JwB!-!Be1{`v@jC1y?EgyXdxv)6|wRqIkfOKIhJqBvG_Rz_hPJgTTYAj<+ONXPRpCpXyt`z-k8>V)6<I!(^_1a*50Hap6~Luj28E0w74;&#l;!z;Pve3#l;ydellTkdB%$0PC9=#(O*xx7r&io@e_&`KcZ;y1sYdrtb8$u<qJYAzDH~EO&WJ<toSm`;$DpvfRGmVL$yGJrUF7J9U&HykQVQdv$$*1aL>ltE-zjs*WzVzEnX+r;)QZtxzXa%jTKLdwRoFIi}#6e_r}Usideo`#J=x$aS_LguMN0{W5umfE$)?Sd9#$|-BSMlr^e!XskXjeTrt&-;l*83+{Ur;b^(gpI9A*+(Bh&2ZsS;S%|MHb2HIzM`Ly}vJNkIu%m>aao;GXoyjeS&7Z09s8%K-VI97b?(BgZCwihqHd*C*X72iCx09RO&D_Wo{3a+qpS5#klys%fa&{wp0?-sXlta$ZSi)U(Dynd_23%IzAV|||Q;x>*IZ(nHf{)HBAU`)P(p)X=gFJ8mY;`$wnJ2@S<ajdw5r|sR#dw49b<FUAq2cty`rNvsSmoFGf|HuFRKmYsm^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^z`)f^#6zcum1-vrF4D')))"
+     }
+    ]
+   },
+   "of": "was-the-feed-up",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "longest-gap",
+  "quiet-times"
+ ]
+}

@@ -1,0 +1,1208 @@
+{
+  "id": "big-o",
+  "title": "How slow will it get?",
+  "goal": "See from the code what happens when the data grows, and find the hidden loop that makes it slow.",
+  "proof": [
+    "speed-up-the-news",
+    "the-smallest-gap"
+  ],
+  "steps": [
+    {
+      "id": "watch-big-o",
+      "type": "resources",
+      "title": "Watch: the usual suspects",
+      "minutes": 20,
+      "items": [
+        {
+          "kind": "video",
+          "title": "Big-O Notation: For Coding Interviews",
+          "by": "NeetCode",
+          "url": "https://www.youtube.com/watch?v=BgLTDT03QtU",
+          "section": null,
+          "minutes": 20,
+          "optional": false,
+          "why": "All the common ones with drawings. If you already know them, skip through it."
+        },
+        {
+          "kind": "docs",
+          "title": "Time complexity of operations on built-in types",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/builtins/time-complexity.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Look up what list, dict and set operations cost."
+        },
+        {
+          "kind": "article",
+          "title": "Big-O Cheat Sheet",
+          "by": "Eric Rowell",
+          "url": "https://www.bigocheatsheet.com/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A handy chart to come back to."
+        }
+      ]
+    },
+    {
+      "id": "when-it-grows",
+      "type": "lesson",
+      "title": "What happens if there is ten times as much?",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "Your code takes a second. Tomorrow, there's ten times as much data. Will it take ten seconds, or almost two minutes? Seconds depend on the computer. The **growth** depends on your code, and that's what big O describes.\n\nSay `n` is the number of items:\n\n| Name | 10 times the data | For example |\n|---|---|---|\n| `O(1)` | the same time | look something up in a dictionary |\n| `O(log n)` | a tiny bit more | halve a sorted list again and again |\n| `O(n)` | 10 times | go through a list once |\n| `O(n log n)` | a little more than 10 times | sort a list |\n| `O(n²)` | 100 times | compare everybody with everybody |\n| `O(2ⁿ)` | hopeless | try every selection |\n\nConstants don't count: going through a list three times is still `O(n)`. And only the largest part matters: `n² + n` is `O(n²)`.\n\n### Shaking hands\n\nAt a party, everyone shakes hands with everyone else, once."
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "How many new handshakes does each guest bring?",
+            "values": [
+              "Ivy",
+              "Kai",
+              "Lea",
+              "Max",
+              "Noa"
+            ],
+            "frames": [
+              {
+                "active": [
+                  0
+                ],
+                "caption": "Ivy is alone.",
+                "vars": {
+                  "new": 0,
+                  "total": 0
+                }
+              },
+              {
+                "active": [
+                  0,
+                  1
+                ],
+                "caption": "Kai shakes one hand.",
+                "vars": {
+                  "new": 1,
+                  "total": 1
+                }
+              },
+              {
+                "active": [
+                  0,
+                  1,
+                  2
+                ],
+                "caption": "Lea shakes two.",
+                "vars": {
+                  "new": 2,
+                  "total": 3
+                }
+              },
+              {
+                "active": [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                "caption": "Max shakes three.",
+                "vars": {
+                  "new": 3,
+                  "total": 6
+                }
+              },
+              {
+                "active": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "caption": "Noa shakes four. With 5 guests, that makes 10. With 50 guests, it would be 1,225.",
+                "vars": {
+                  "new": 4,
+                  "total": 10
+                }
+              }
+            ]
+          }
+        },
+        {
+          "md": "10 times the guests, and about 100 times the handshakes. That's `O(n²)`.\n\n### Where the time hides\n\nA loop inside a loop is easy to see. These are harder:\n\n```python\nif name in names:        # O(n) for a list, O(1) for a set or dict\nnames.insert(0, name)    # O(n), everything moves up\nnames.count(name)        # O(n)\nsorted(names)            # O(n log n)\nnames[1:]                # O(n), it makes a copy\n```\n\nPut one of the `O(n)` lines in a loop with `n` rounds, and you have `O(n²)`, although you only see one loop.\n\nAs a rule of thumb, Python does about 10 to 50 million simple steps in a second. For 100,000 items, `O(n log n)` is over before you notice. `O(n²)` takes minutes."
+        }
+      ]
+    },
+    {
+      "id": "quiz-big-o",
+      "type": "quiz",
+      "title": "Quick check: which one is slower?",
+      "minutes": 5,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "`names` and `guests` are lists with `n` names each. How does this grow?\n\n`[name for name in names if name in guests]`",
+          "code": null,
+          "options": [
+            "`O(n)`",
+            "`O(n log n)`",
+            "`O(n²)`"
+          ],
+          "answer": 2,
+          "explain": "`in` goes through the list `guests` for every single name."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print? It counts the rounds.",
+          "code": "n = 1000\nrounds = 0\nwhile n > 0:\n    n = n // 2\n    rounds += 1\nprint(rounds)",
+          "options": [
+            "`10`",
+            "`20`",
+            "`100`"
+          ],
+          "answer": 0,
+          "explain": "`n` is halved every time, and 1,000 can be halved about 10 times."
+        },
+        {
+          "id": "q3",
+          "prompt": "A program sorts the list once, and then goes through it once. What is its big O?",
+          "code": null,
+          "options": [
+            "`O(n)`",
+            "`O(n log n)`",
+            "`O(n² log n)`"
+          ],
+          "answer": 1,
+          "explain": "One after the other means adding up. The larger part, the sorting, decides."
+        },
+        {
+          "id": "q4",
+          "prompt": "You make a list with one number for every item. How much extra **memory** is that?",
+          "code": null,
+          "options": [
+            "`O(1)`",
+            "`O(n)`",
+            "`O(n²)`"
+          ],
+          "answer": 1,
+          "explain": "Memory grows too, and big O describes it in the same way."
+        }
+      ]
+    },
+    {
+      "id": "how-long-will-it-take",
+      "type": "code",
+      "title": "How long will it take?",
+      "minutes": 9,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "You've measured how long a program takes, and you want to know how long it'll take for more data.\n\nWrite `predict(growth, n, ms, m)`. The program took `ms` milliseconds for `n` items. Return how many milliseconds it will take for `m` items. `growth` says how it grows:\n\n- `\"1\"`: always the same.\n- `\"n\"`: twice the items, twice the time.\n- `\"n^2\"`: twice the items, four times the time.",
+      "examples": [
+        {
+          "input": "growth = \"n^2\", n = 100, ms = 5, m = 300",
+          "output": "45",
+          "note": "3 times the items, and 9 times the time."
+        }
+      ],
+      "constraints": [
+        "`m` is always a multiple of `n`",
+        "`n` is at least 1"
+      ],
+      "starter": "def predict(growth: str, n: int, ms: int, m: int) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "predict"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three times the items",
+          "args": [
+            "n^2",
+            100,
+            5,
+            300
+          ],
+          "expected": 45,
+          "sample": true
+        },
+        {
+          "name": "the same time",
+          "args": [
+            "1",
+            10,
+            7,
+            1000
+          ],
+          "expected": 7,
+          "sample": true
+        },
+        {
+          "name": "ten times",
+          "args": [
+            "n",
+            10,
+            3,
+            100
+          ],
+          "expected": 30,
+          "sample": false
+        },
+        {
+          "name": "the same number of items",
+          "args": [
+            "n^2",
+            50,
+            8,
+            50
+          ],
+          "expected": 8,
+          "sample": false
+        },
+        {
+          "name": "a thousand times",
+          "args": [
+            "n^2",
+            10,
+            2,
+            10000
+          ],
+          "expected": 2000000,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "How many times as many items are there in the example?",
+        "Work out the example for all three kinds of growth.",
+        "Which number do you need first, before you look at the kind of growth?"
+      ],
+      "followups": [
+        "How would you do it for `n log n`?"
+      ],
+      "related": []
+    },
+    {
+      "id": "speed-up-the-report",
+      "type": "code",
+      "title": "Speed up a slow report",
+      "minutes": 16,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "This report is correct, but with many trades it takes forever. For every stock, it lists the number of trades and the number of shares, in the order in which the stocks first appear.\n\n```python\ndef report(trades):\n    names = [name for name, shares in trades]\n    result = []\n    seen = []\n    for name in names:\n        if name not in seen:\n            seen.append(name)\n            total = 0\n            for other, shares in trades:\n                if other == name:\n                    total += shares\n            result.append([name, names.count(name), total])\n    return result\n```\n\nWrite `report(trades)` so that it gives **exactly the same result**, but goes through the trades only once. The speed trial has 100,000 trades.",
+      "examples": [
+        {
+          "input": "trades = [['BRZ', 5], ['AXQ', 10], ['BRZ', 1]]",
+          "output": "[['BRZ', 2, 6], ['AXQ', 1, 10]]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`trades` may be empty"
+      ],
+      "starter": "def report(trades: list[list]) -> list[list]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "report"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two stocks",
+          "args": [
+            [
+              [
+                "BRZ",
+                5
+              ],
+              [
+                "AXQ",
+                10
+              ],
+              [
+                "BRZ",
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "BRZ",
+              2,
+              6
+            ],
+            [
+              "AXQ",
+              1,
+              10
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "no trades",
+          "args": [
+            []
+          ],
+          "expected": [],
+          "sample": true
+        },
+        {
+          "name": "one trade",
+          "args": [
+            [
+              [
+                "A",
+                7
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              1,
+              7
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "all the same stock",
+          "args": [
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "A",
+                2
+              ],
+              [
+                "A",
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              3,
+              6
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "the order stays",
+          "args": [
+            [
+              [
+                "C",
+                1
+              ],
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                1
+              ],
+              [
+                "A",
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "C",
+              1,
+              1
+            ],
+            [
+              "A",
+              2,
+              2
+            ],
+            [
+              "B",
+              1,
+              1
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "If there are 1,000 different stocks, how often does the slow version go through all the trades?",
+        "Find every place in the slow version that goes through a whole list, also the hidden ones.",
+        "When a trade comes along, which two numbers of its stock change? How can you get at them at once?"
+      ],
+      "followups": [
+        "How much memory does your version use, and what does it depend on?"
+      ],
+      "related": [],
+      "stage": "optimise",
+      "speed": {
+        "title": "100,000 trades, all different",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[[[i,1] for i in range(100000)]]",
+            "expected_py": "[[i,1,1] for i in range(100000)]",
+            "sample": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pairs-with-a-gap",
+      "type": "code",
+      "title": "Pairs with a certain gap",
+      "minutes": 20,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write `pairs_with_gap(prices, gap)`. Return how many **pairs of positions** there are whose prices differ by exactly `gap`. It doesn't matter which of the two is higher or comes first.\n\nComparing every price with every other one is correct, and fine for the tests. For the speed trial, there are too many pairs.",
+      "examples": [
+        {
+          "input": "prices = [5, 3, 5, 7], gap = 2",
+          "output": "4",
+          "note": "Each of the two 5s goes with the 3 and with the 7."
+        }
+      ],
+      "constraints": [
+        "`gap` is at least 1",
+        "`prices` may be empty"
+      ],
+      "starter": "def pairs_with_gap(prices: list[int], gap: int) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "pairs_with_gap"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "four pairs",
+          "args": [
+            [
+              5,
+              3,
+              5,
+              7
+            ],
+            2
+          ],
+          "expected": 4,
+          "sample": true
+        },
+        {
+          "name": "no pair",
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          "expected": 0,
+          "sample": true
+        },
+        {
+          "name": "no prices",
+          "args": [
+            [],
+            3
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "both directions",
+          "args": [
+            [
+              1,
+              4,
+              1
+            ],
+            3
+          ],
+          "expected": 2,
+          "sample": false
+        },
+        {
+          "name": "many equal ones",
+          "args": [
+            [
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            1
+          ],
+          "expected": 6,
+          "sample": false
+        },
+        {
+          "name": "in a row",
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1
+          ],
+          "expected": 3,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "When you get to the 7 in the example, which earlier prices would you like to have seen, and how often?",
+        "Go through the example from left to right, and count the new pairs that each price brings.",
+        "Every price has only two possible partners. What would you have to remember, so that you never have to look back?"
+      ],
+      "followups": [
+        "How would you do it for all gaps up to `gap`?"
+      ],
+      "related": [],
+      "stage": "optimise",
+      "speed": {
+        "title": "100,000 prices",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[list(range(100000)),1]",
+            "expected_py": "99999",
+            "sample": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-missing-ticket",
+      "type": "code",
+      "title": "The missing ticket",
+      "minutes": 14,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "`n` trades got the ticket numbers from 0 to `n`, so there's one number too many. Exactly one is missing in the list, and the list is in no particular order.\n\nWrite `missing_ticket(tickets)`. Return the missing number.\n\nFind any correct way first. Then try to do it with **`O(1)` extra memory**: no second list, no set, and no sorting. The game can't check that, but an interviewer will ask.",
+      "examples": [
+        {
+          "input": "tickets = [3, 0, 1]",
+          "output": "2",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`tickets` has `n` different numbers from 0 to `n`",
+        "It may be empty. Then the answer is 0"
+      ],
+      "starter": "def missing_ticket(tickets: list[int]) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "missing_ticket"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "in the middle",
+          "args": [
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "the last one",
+          "args": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "no tickets",
+          "args": [
+            []
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "the first one",
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "more of them",
+          "args": [
+            [
+              9,
+              6,
+              4,
+              2,
+              3,
+              5,
+              7,
+              0,
+              1
+            ]
+          ],
+          "expected": 8,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "If no number were missing, what would you know about the list?",
+        "For [3, 0, 1], compare what's there with what should be there.",
+        "Is there a single number that describes the whole list, and that changes if one ticket is missing?"
+      ],
+      "followups": [
+        "What if two tickets were missing?"
+      ],
+      "related": [
+        {
+          "title": "LeetCode 268: Missing Number",
+          "url": "https://leetcode.com/problems/missing-number/"
+        }
+      ],
+      "speed": {
+        "title": "200,000 tickets",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[list(range(199999,-1,-1))]",
+            "expected_py": "200000",
+            "sample": false
+          }
+        ]
+      }
+    }
+  ],
+  "variations": [
+    {
+      "id": "which-growth-is-it",
+      "type": "code",
+      "title": "Which growth is it?",
+      "minutes": 14,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "You can also do it the other way round. Somebody measured a program for more and more data. Each time, there were **twice** as many items as the time before.\n\nWrite `guess_growth(times)`. If the time stays the same at every step, return `\"1\"`. If it always doubles, return `\"n\"`. If it always becomes four times as long, return `\"n^2\"`. Otherwise, return `\"something else\"`.",
+      "examples": [
+        {
+          "input": "times = [5, 20, 80]",
+          "output": "'n^2'",
+          "note": null
+        },
+        {
+          "input": "times = [5, 10, 40]",
+          "output": "'something else'",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "There are at least two times, all of them whole numbers above 0"
+      ],
+      "starter": "def guess_growth(times: list[int]) -> str:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "guess_growth"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "four times",
+          "args": [
+            [
+              5,
+              20,
+              80
+            ]
+          ],
+          "expected": "n^2",
+          "sample": true
+        },
+        {
+          "name": "mixed",
+          "args": [
+            [
+              5,
+              10,
+              40
+            ]
+          ],
+          "expected": "something else",
+          "sample": true
+        },
+        {
+          "name": "always the same",
+          "args": [
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "expected": "1",
+          "sample": false
+        },
+        {
+          "name": "doubles",
+          "args": [
+            [
+              3,
+              6
+            ]
+          ],
+          "expected": "n",
+          "sample": false
+        },
+        {
+          "name": "it gets faster",
+          "args": [
+            [
+              8,
+              4
+            ]
+          ],
+          "expected": "something else",
+          "sample": false
+        },
+        {
+          "name": "the last one is different",
+          "args": [
+            [
+              1,
+              2,
+              4,
+              7
+            ]
+          ],
+          "expected": "something else",
+          "sample": false
+        },
+        {
+          "name": "eight times",
+          "args": [
+            [
+              1,
+              8,
+              64
+            ]
+          ],
+          "expected": "something else",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "By which factor does the time change from 5 to 20? And from 20 to 80?",
+        "Work out the factor for each step of the second example.",
+        "How can you check that all the steps have the same factor, and which one it is?"
+      ],
+      "followups": [
+        "Real times are never exact. How would you allow for that?"
+      ],
+      "related": [],
+      "of": "how-long-will-it-take",
+      "stage": "interview"
+    },
+    {
+      "id": "speed-up-the-news",
+      "type": "code",
+      "title": "Speed up the news feed",
+      "minutes": 16,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Another correct but slow function. It shows the **newest** news first, and leaves out everything that's known already.\n\n```python\ndef fresh_news(news, known):\n    result = []\n    for number in news:\n        if number not in known and number not in result:\n            result.insert(0, number)\n    return result\n```\n\nWrite `fresh_news(news, known)` so that it gives exactly the same result quickly. Both are lists of numbers.",
+      "examples": [
+        {
+          "input": "news = [4, 7, 4, 9], known = [7]",
+          "output": "[9, 4]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Both lists may be empty",
+        "Leave both lists unchanged"
+      ],
+      "starter": "def fresh_news(news: list[int], known: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "fresh_news"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one known, one twice",
+          "args": [
+            [
+              4,
+              7,
+              4,
+              9
+            ],
+            [
+              7
+            ]
+          ],
+          "expected": [
+            9,
+            4
+          ],
+          "sample": true
+        },
+        {
+          "name": "all known",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "expected": [],
+          "sample": true
+        },
+        {
+          "name": "nothing new",
+          "args": [
+            [],
+            [
+              1
+            ]
+          ],
+          "expected": [],
+          "sample": false
+        },
+        {
+          "name": "nothing known",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            []
+          ],
+          "expected": [
+            3,
+            2,
+            1
+          ],
+          "sample": false
+        },
+        {
+          "name": "the first time counts",
+          "args": [
+            [
+              1,
+              2,
+              1
+            ],
+            []
+          ],
+          "expected": [
+            2,
+            1
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What does the slow version return for [1, 2, 1], and why isn't it [1, 2]?",
+        "There are three hidden loops in the slow version. Where?",
+        "Which question do you ask again and again? Which kind of collection answers it at once?"
+      ],
+      "followups": [
+        "Which of the three hidden loops was the worst?"
+      ],
+      "related": [],
+      "stage": "interview",
+      "check_inputs_unchanged": true,
+      "speed": {
+        "title": "100,000 news",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[list(range(100000)),list(range(0,100000,2))]",
+            "expected_py": "list(range(99999,0,-2))",
+            "sample": false
+          }
+        ]
+      },
+      "of": "speed-up-the-report"
+    },
+    {
+      "id": "the-smallest-gap",
+      "type": "code",
+      "title": "The smallest gap",
+      "minutes": 14,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write `smallest_gap(prices)`. Return the smallest difference between any two prices at different positions. If there are fewer than two prices, return `None`.\n\nAgain, comparing them all is correct but too slow for the speed trial.",
+      "examples": [
+        {
+          "input": "prices = [9, 2, 14, 7]",
+          "output": "2",
+          "note": "9 and 7"
+        }
+      ],
+      "constraints": [
+        "Leave `prices` unchanged"
+      ],
+      "starter": "def smallest_gap(prices: list[int]) -> int | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "smallest_gap"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "not neighbours in the list",
+          "args": [
+            [
+              9,
+              2,
+              14,
+              7
+            ]
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "only one price",
+          "args": [
+            [
+              5
+            ]
+          ],
+          "expected": null,
+          "sample": true
+        },
+        {
+          "name": "two equal ones",
+          "args": [
+            [
+              3,
+              8,
+              3
+            ]
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "no prices",
+          "args": [
+            []
+          ],
+          "expected": null,
+          "sample": false
+        },
+        {
+          "name": "two prices",
+          "args": [
+            [
+              10,
+              1
+            ]
+          ],
+          "expected": 9,
+          "sample": false
+        },
+        {
+          "name": "below 0",
+          "args": [
+            [
+              -5,
+              5,
+              -4
+            ]
+          ],
+          "expected": 1,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which two prices give the answer in the example? What would help you to see that at a glance?",
+        "Write the prices of the example in a different order, so that you need only a few comparisons.",
+        "In that order, can two prices that don't stand next to each other ever be the closest?"
+      ],
+      "followups": [
+        "How does the time of your answer grow?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "speed": {
+        "title": "50,000 prices",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[[(i*7919)%50021*3 for i in range(50000)]]",
+            "expected_py": "3",
+            "sample": false
+          }
+        ]
+      },
+      "of": "pairs-with-a-gap",
+      "stage": "interview"
+    },
+    {
+      "id": "more-than-half",
+      "type": "code",
+      "title": "More than half",
+      "minutes": 20,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "One stock makes up **more than half** of all the trades today.\n\nWrite `main_stock(trades)`. Return its name.\n\nAgain, find any correct way first. Then try it with `O(1)` extra memory: you may remember a name and a number, but not a count for every stock.",
+      "examples": [
+        {
+          "input": "trades = ['AXQ', 'BRZ', 'AXQ', 'CDL', 'AXQ']",
+          "output": "'AXQ'",
+          "note": "3 of 5"
+        }
+      ],
+      "constraints": [
+        "There is always one stock with more than half of the trades"
+      ],
+      "starter": "def main_stock(trades: list[str]) -> str:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "main_stock"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three of five",
+          "args": [
+            [
+              "AXQ",
+              "BRZ",
+              "AXQ",
+              "CDL",
+              "AXQ"
+            ]
+          ],
+          "expected": "AXQ",
+          "sample": true
+        },
+        {
+          "name": "a single trade",
+          "args": [
+            [
+              "BRZ"
+            ]
+          ],
+          "expected": "BRZ",
+          "sample": true
+        },
+        {
+          "name": "late, but many",
+          "args": [
+            [
+              "A",
+              "B",
+              "C",
+              "C",
+              "C"
+            ]
+          ],
+          "expected": "C",
+          "sample": false
+        },
+        {
+          "name": "early, but many",
+          "args": [
+            [
+              "A",
+              "A",
+              "A",
+              "B",
+              "C"
+            ]
+          ],
+          "expected": "A",
+          "sample": false
+        },
+        {
+          "name": "taking turns",
+          "args": [
+            [
+              "A",
+              "B",
+              "A",
+              "B",
+              "A"
+            ]
+          ],
+          "expected": "A",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "If you cross out one AXQ and one other trade, does AXQ still have more than half of the rest?",
+        "Go through ['A', 'B', 'C', 'C', 'C'], and cross out pairs of different names until only one name is left.",
+        "While you go through the list, which name is still waiting for a partner, and how many of it?"
+      ],
+      "followups": [
+        "What if you were not sure that such a stock exists?"
+      ],
+      "related": [
+        {
+          "title": "LeetCode 169: Majority Element",
+          "url": "https://leetcode.com/problems/majority-element/"
+        }
+      ],
+      "speed": {
+        "title": "200,001 trades",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[['A','B']*100000+['A']]",
+            "expected_py": "'A'",
+            "sample": false
+          }
+        ]
+      },
+      "of": "the-missing-ticket",
+      "stage": "interview"
+    }
+  ]
+}

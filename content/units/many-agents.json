@@ -1,0 +1,1188 @@
+{
+ "id": "many-agents",
+ "title": "Many agents",
+ "goal": "Divide work between agents, and know when one is enough.",
+ "proof": [
+  "only-the-result",
+  "round-in-circles",
+  "two-pens-one-page"
+ ],
+ "steps": [
+  {
+   "id": "read-many",
+   "type": "resources",
+   "title": "Read: when one agent isn't enough",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Building multi-agent systems: When and how to use them",
+     "by": "Anthropic",
+     "url": "https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "Look for the three cases in which several agents are worth it."
+    },
+    {
+     "kind": "article",
+     "title": "Choosing the right multi-agent architecture",
+     "by": "LangChain",
+     "url": "https://www.langchain.com/blog/choosing-the-right-multi-agent-architecture",
+     "section": null,
+     "minutes": 12,
+     "optional": true,
+     "why": "Four ways to divide the work, with their costs."
+    }
+   ]
+  },
+  {
+   "id": "one-is-often-enough",
+   "type": "lesson",
+   "title": "One is often enough",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "It sounds tempting: an agent that plans, one that researches, one that writes, and one that checks. Like a real team!\n\nBut every agent only knows what it's told. When one hands over to the next, details get lost, just as in a real office. And every one of them has to read everything again. Anthropic found that several agents usually need **3 to 10 times as many tokens** as a single one for the same task.\n\nSo begin with one agent. There are three good reasons for more:\n\n| Reason | Example |\n|---|---|\n| **A desk of their own** | reading 200 pages, of which only one sentence matters in the end |\n| **At the same time** | looking into ten companies that have nothing to do with each other |\n| **Different tools** | one agent with 40 tools often picks the wrong one |\n\n### Divide by what somebody has to know\n\n\"One writes the code, another one tests it\" sounds sensible, but both have to know the same things. So they mostly talk to each other. \"One looks into AXQ, another one into BRZ\" is better: neither needs to know what the other one has read.\n\nIn an interview, \"Why not just one agent?\" is a favourite question. It's a good sign if you have an answer with a number in it."
+    }
+   ]
+  },
+  {
+   "id": "lead-and-helpers",
+   "type": "lesson",
+   "title": "A lead and helpers",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "The most common way: one agent has the overview, and hands out work. Watch how much ends up on its desk."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Tokens on the lead's desk (in thousands)",
+      "values": [
+       2,
+       4,
+       5,
+       6,
+       8
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The question: \"Which of our three companies has the most debt?\"",
+        "vars": {
+         "lead": 2
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The lead makes a plan with three tasks.",
+        "vars": {
+         "lead": 4,
+         "tasks": 3
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The first helper reads 50 thousand tokens, but reports only a short text.",
+        "vars": {
+         "helper": 50,
+         "lead": 5
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The other two do the same, each with an empty desk of their own.",
+        "vars": {
+         "lead": 6
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "The lead writes the answer. It has never seen the 150 thousand tokens.",
+        "vars": {
+         "lead": 8
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### What a helper needs to know\n\nA helper doesn't see the conversation. So a task like \"Look into AXQ\" isn't enough. A good task says:\n\n- what the goal is, and what it's for\n- what the result should look like, for example \"one number, with its source\"\n- what's **not** part of it, so that two helpers don't do the same\n\n### Hand over the conversation\n\nThe second way is to **hand over**, also called a handoff: the first agent finds out that it's about a complaint, and passes the whole conversation on. From then on, the other one talks to the person.\n\n### When several write\n\nReading at the same time is easy. Writing at the same time is hard: two agents change the same file, and one of them overwrites the work of the other. So let only one write, or notice when somebody else was faster. You'll build both."
+    }
+   ]
+  },
+  {
+   "id": "quiz-many",
+   "type": "quiz",
+   "title": "Quick check: one or many?",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "An agent has to change one paragraph in a report. How many do you use?",
+     "code": null,
+     "options": [
+      "One",
+      "Three: plan, write, check"
+     ],
+     "answer": 0,
+     "explain": "The task is small, and everybody would have to know the same things."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does a helper know about the conversation?",
+     "code": null,
+     "options": [
+      "Everything",
+      "Only what's in its task"
+     ],
+     "answer": 1,
+     "explain": "That's why the task has to be written so carefully."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why does the lead only get a short report?",
+     "code": null,
+     "options": [
+      "Its desk stays tidy",
+      "Long texts aren't allowed"
+     ],
+     "answer": 0,
+     "explain": "That's the main advantage of helpers."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "lead = 10\nfor read, report in [(40, 1), (40, 1)]:\n    lead += report\nprint(lead - 10)",
+     "options": [
+      "2",
+      "3",
+      "1"
+     ],
+     "answer": 0,
+     "explain": "The two helpers read 40 each, and the lead only gets their reports."
+    }
+   ]
+  },
+  {
+   "id": "hand-out-the-work",
+   "type": "code",
+   "title": "Hand out the work",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The lead has written down several jobs. `helpers` holds a function for each helper, and it gets the task as a text.\n\nDo the jobs in their order. Return for each one:\n\n- `from`: the name of the helper\n- `text`: what the helper returned. If it raised an error, take the text of the error.\n- `ok`: whether it worked\n\nIf there's no such helper, the text is `There is no helper bob`, with the name that was asked for.",
+   "examples": [
+    {
+     "input": "reader puts 'Read: ' in front\ntrader raises 'The exchange is closed.'\njobs: reader 'AXQ', trader 'Buy 5'",
+     "output": "[{'from': 'reader', 'text': 'Read: AXQ', 'ok': True}, {'from': 'trader', 'text': 'The exchange is closed.', 'ok': False}]",
+     "note": null
+    },
+    {
+     "input": "jobs: bob 'Hi'",
+     "output": "[{'from': 'bob', 'text': 'There is no helper bob', 'ok': False}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def delegate(helpers: dict, jobs: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "delegate"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one works, one fails",
+     "args_py": "[{'reader': lambda task: 'Read: ' + task, 'trader': scripted(ValueError('The exchange is closed.'), 'Bought.', name='trader')}, [{'to': 'reader', 'task': 'AXQ'}, {'to': 'trader', 'task': 'Buy 5'}]]",
+     "expected": [
+      {
+       "from": "reader",
+       "text": "Read: AXQ",
+       "ok": true
+      },
+      {
+       "from": "trader",
+       "text": "The exchange is closed.",
+       "ok": false
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody there",
+     "args_py": "[{'reader': lambda task: 'Read: ' + task, 'trader': scripted(ValueError('The exchange is closed.'), 'Bought.', name='trader')}, [{'to': 'bob', 'task': 'Hi'}]]",
+     "expected": [
+      {
+       "from": "bob",
+       "text": "There is no helper bob",
+       "ok": false
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "it goes on after an error",
+     "args_py": "[{'reader': lambda task: 'Read: ' + task, 'trader': scripted(ValueError('The exchange is closed.'), 'Bought.', name='trader')}, [{'to': 'trader', 'task': 'a'}, {'to': 'trader', 'task': 'b'}]]",
+     "expected": [
+      {
+       "from": "trader",
+       "text": "The exchange is closed.",
+       "ok": false
+      },
+      {
+       "from": "trader",
+       "text": "Bought.",
+       "ok": true
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "no jobs",
+     "args_py": "[{'reader': lambda task: 'Read: ' + task, 'trader': scripted(ValueError('The exchange is closed.'), 'Bought.', name='trader')}, []]",
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three results in the example, one after the other?",
+    "What should the lead see if a helper fails?",
+    "Where does the program go on after an error?"
+   ],
+   "followups": [
+    "Would you tell the lead about every error, or try some of them again by yourself?"
+   ],
+   "related": []
+  },
+  {
+   "id": "hand-it-over",
+   "type": "code",
+   "title": "Hand it over",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An agent can hand the conversation over to another one. `agents` holds a function for each name. It gets the list of messages so far, and returns `{\"text\": ..., \"to\": ...}`.\n\n- If `to` is `None`, this is the answer. Return `[name of the agent, text]`.\n- Otherwise, it hands over to the agent with this name. Before that, add its text to the messages, with the role `assistant`.\n\nThe agent `start` begins. At first, there's only the question, with the role `user`.\n\nAt most `most` handovers are allowed. If there'd be one more, don't ask that agent. Return its name, together with the text `Handed over too often`.",
+   "examples": [
+    {
+     "input": "front: 'That is about fees.', to fees\nfees: 'It was $5.'\nmost = 3",
+     "output": "['fees', 'It was $5.']",
+     "note": null
+    },
+    {
+     "input": "a hands over to b, and b to a\nmost = 2",
+     "output": "['b', 'Handed over too often']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def talk(agents: dict, start: str, question: str, most: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "talk"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "handed over once",
+     "args_py": "[{'front': scripted({'text': 'That is about fees.', 'to': 'fees'}, name='front'), 'fees': scripted({'text': 'It was $5.', 'to': None}, name='fees')}, 'front', 'What did I pay?', 3]",
+     "expected": [
+      "fees",
+      "It was $5."
+     ],
+     "sample": true
+    },
+    {
+     "name": "round and round",
+     "args_py": "[{'a': lambda m: {'text': 'You do it.', 'to': 'b'}, 'b': lambda m: {'text': 'No, you.', 'to': 'a'}}, 'a', 'Hi', 2]",
+     "expected": [
+      "b",
+      "Handed over too often"
+     ],
+     "sample": true
+    },
+    {
+     "name": "what the second one gets",
+     "args_py": "[{'a': lambda m: {'text': 'Go on.', 'to': 'b'}, 'b': lambda m: {'text': str([(x['role'], x['text']) for x in m]), 'to': None}}, 'a', 'Hi', 1]",
+     "expected": [
+      "b",
+      "[('user', 'Hi'), ('assistant', 'Go on.')]"
+     ],
+     "sample": false
+    },
+    {
+     "name": "none allowed",
+     "args_py": "[{'a': lambda m: {'text': 'You do it.', 'to': 'b'}, 'b': lambda m: {'text': 'No, you.', 'to': 'a'}}, 'b', 'Hi', 0]",
+     "expected": [
+      "a",
+      "Handed over too often"
+     ],
+     "sample": false
+    },
+    {
+     "name": "answered at once",
+     "args_py": "[{'a': lambda m: {'text': 'Hello.', 'to': None}}, 'a', 'Hi', 0]",
+     "expected": [
+      "a",
+      "Hello."
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who answers in the example, and what do they already know?",
+    "What changes with a handover, and what stays the same?",
+    "How many agents may speak if two handovers are allowed?"
+   ],
+   "followups": [
+    "The second agent finds out that it was the wrong one. What should happen?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-lead-and-the-helpers",
+   "type": "code",
+   "title": "The lead and the helpers",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build a small research team. `lead(text)` and `helper(text)` each get a text, and return one.\n\n1. Ask the lead for a plan, with `Plan: ` and then the question\n2. In its reply, every line that begins with `- ` is a task. Leave out spaces around it, empty tasks, and tasks that already came up. Ignore all other lines.\n3. Give every task to the helper\n4. Ask the lead for the answer. The text has the line `Answer: ` with the question, and after that one line for each task, such as `Debt of AXQ: $4m`.\n\nReturn the lead's second reply.",
+   "examples": [
+    {
+     "input": "lead: 1. 'I will compare them.\n          - Debt of AXQ\n          - Debt of BRZ'\n      2. 'AXQ has more.'\nhelper: '$4m', then '$1m'",
+     "output": "'AXQ has more.'",
+     "note": null
+    },
+    {
+     "input": "lead: 1. 'I know that.'\n      2. 'It is 4.'",
+     "output": "'It is 4.'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def research(lead, helper, question: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "research"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two tasks",
+     "args_py": "[scripted('I will compare them.\\n- Debt of AXQ\\n- Debt of BRZ', 'AXQ has more.', name='lead'), scripted('$4m', '$1m', name='helper'), 'Who has more debt?']",
+     "expected": "AXQ has more.",
+     "sample": true
+    },
+    {
+     "name": "nothing to look up",
+     "args_py": "[scripted('I know that.', 'It is 4.', name='lead'), scripted(name='helper'), 'What is 2 + 2?']",
+     "expected": "It is 4.",
+     "sample": true
+    },
+    {
+     "name": "what the lead gets",
+     "args_py": "[scripted('- a\\n-  a \\n- \\n- b', lambda text: text, name='lead'), lambda text: text.upper(), 'Q']",
+     "expected": "Answer: Q\na: A\nb: B",
+     "sample": false
+    },
+    {
+     "name": "what the lead gets first",
+     "args_py": "[scripted(lambda text: '- ' + text, lambda text: text, name='lead'), lambda text: 'ok', 'Q']",
+     "expected": "Answer: Q\nPlan: Q: ok",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the lead see in the second round of the example?",
+    "Which lines are tasks, and which aren't?",
+    "How do you drop tasks that come up twice, and still keep the order?"
+   ],
+   "followups": [
+    "The tasks don't depend on each other. How would you change your function to save time?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-shared-board",
+   "type": "code",
+   "title": "The shared board",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several agents work on the same list of tasks. A shared board makes sure that nobody does the work of another one.\n\n- `take(agent)` gives the agent the first open task. If it's still working on one, it gets the same one again. If nothing is open, it gets `None`.\n- `finish(agent, result)` stores the result of its task, and returns `True`. If the agent has no task, return `False`.\n- `give_up(agent)` puts its task back, at the **front** of the open ones\n- `done()` returns all results so far, with their tasks",
+   "examples": [
+    {
+     "input": "tasks = ['AXQ', 'BRZ']\ntake('ann')\ntake('bob')\nfinish('ann', '$4m')\ntake('ann')\ndone()",
+     "output": "'AXQ', 'BRZ', True, None, {'AXQ': '$4m'}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No task comes up twice"
+   ],
+   "starter": "class Board:\n    def __init__(self, tasks: list[str]):\n        raise NotImplementedError\n\n    def take(self, agent: str) -> str | None:\n        raise NotImplementedError\n\n    def finish(self, agent: str, result: str) -> bool:\n        raise NotImplementedError\n\n    def give_up(self, agent: str) -> None:\n        raise NotImplementedError\n\n    def done(self) -> dict[str, str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Board"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two agents",
+     "init_py": "[['AXQ', 'BRZ']]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann']), ('take', ['bob']), ('finish', ['ann', '$4m']), ('take', ['ann']), ('done', [])], [('AXQ',), ('BRZ',), (True,), (None,), ({'AXQ': '$4m'},)])]",
+     "sample": true
+    },
+    {
+     "name": "one gives up",
+     "init_py": "[['x', 'y']]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann']), ('give_up', ['ann']), ('take', ['bob']), ('take', ['ann'])], [('x',), (None,), ('x',), ('y',)])]",
+     "sample": true
+    },
+    {
+     "name": "take twice",
+     "init_py": "[['x', 'y']]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann']), ('take', ['ann']), ('take', ['bob'])], [('x',), ('x',), ('y',)])]",
+     "sample": false
+    },
+    {
+     "name": "without a task",
+     "init_py": "[['x']]",
+     "calls_py": "[(*c, *r) for c, r in zip([('finish', ['ann', 'r']), ('give_up', ['ann']), ('take', ['ann']), ('finish', ['ann', 'r']), ('finish', ['ann', 's']), ('done', [])], [(False,), (None,), ('x',), (True,), (False,), ({'x': 'r'},)])]",
+     "sample": false
+    },
+    {
+     "name": "no tasks",
+     "init_py": "[[]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('take', ['ann']), ('done', [])], [(None,), ({},)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who's working on what after the first two calls of the example?",
+    "Which three states can a task be in?",
+    "Why does a task that somebody gave up go to the front?"
+   ],
+   "followups": [
+    "An agent crashes and never comes back. What happens to its task?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-fair-share",
+   "type": "code",
+   "title": "A fair share",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A long report has several chapters, and `sizes` says how many tokens each one has. Several helpers should read it. Each one gets chapters that follow each other, because they make no sense out of order.\n\nEvery helper needs a desk that's large enough for its share. How large does the largest desk have to be, if you divide the chapters as well as possible? Some helpers may stay without work.",
+   "examples": [
+    {
+     "input": "sizes = [7, 2, 5, 10, 8], helpers = 2",
+     "output": "18",
+     "note": null
+    },
+    {
+     "input": "sizes = [7, 2, 5], helpers = 1",
+     "output": "14",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one chapter and one helper",
+    "Every chapter has at least 1 token"
+   ],
+   "starter": "def fair_share(sizes: list[int], helpers: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fair_share"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two helpers",
+     "args": [
+      [
+       7,
+       2,
+       5,
+       10,
+       8
+      ],
+      2
+     ],
+     "expected": 18,
+     "sample": true
+    },
+    {
+     "name": "one helper",
+     "args": [
+      [
+       7,
+       2,
+       5
+      ],
+      1
+     ],
+     "expected": 14,
+     "sample": true
+    },
+    {
+     "name": "one long chapter",
+     "args": [
+      [
+       1,
+       20,
+       1
+      ],
+      3
+     ],
+     "expected": 20,
+     "sample": false
+    },
+    {
+     "name": "more helpers than chapters",
+     "args": [
+      [
+       4,
+       6
+      ],
+      5
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       3,
+       3,
+       3,
+       3
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which ways to divide the chapters are there in the example?",
+    "Say that somebody gives you a desk with 20 tokens. How do you find out how many helpers you need?",
+    "What happens to this number if the desk gets larger?"
+   ],
+   "followups": [
+    "What if the chapters may be handed out in any order? Is that easier or harder?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "3,000 chapters",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 1000 + 1 for i in range(3000)], 40]",
+      "expected": 37875,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "only-the-result",
+   "type": "code",
+   "title": "Only the result",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A helper has finished. `messages` is everything that's on its desk, but the lead should only get the result.\n\nThat's the `text` of the **last** message with the role `assistant` that has no `calls`. The entry `calls` can be missing, or be an empty list.\n\nIf the text has more than `most` letters, shorten it, so that it has exactly `most` letters and ends with `...`. If there's no such message, return `No result`.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'user', 'text': 'Debt of AXQ?'}, {'role': 'assistant', 'text': \"I'll look.\", 'calls': [{'id': 'c1', 'name': 'read', 'input': {}}]}, {'role': 'tool', 'id': 'c1', 'text': '52 pages'}, {'role': 'assistant', 'text': 'It has $4m of debt.', 'calls': []}], most = 100",
+     "output": "'It has $4m of debt.'",
+     "note": null
+    },
+    {
+     "input": "messages = [{'role': 'assistant', 'text': 'It has $4m of debt.', 'calls': []}], most = 10",
+     "output": "'It has ...'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 3"
+   ],
+   "starter": "def hand_back(messages: list[dict], most: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hand_back"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a long way",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Debt of AXQ?"
+       },
+       {
+        "role": "assistant",
+        "text": "I'll look.",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "read",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "52 pages"
+       },
+       {
+        "role": "assistant",
+        "text": "It has $4m of debt.",
+        "calls": []
+       }
+      ],
+      100
+     ],
+     "expected": "It has $4m of debt.",
+     "sample": true
+    },
+    {
+     "name": "too long",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "It has $4m of debt.",
+        "calls": []
+       }
+      ],
+      10
+     ],
+     "expected": "It has ...",
+     "sample": true
+    },
+    {
+     "name": "it never finished",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Hi"
+       },
+       {
+        "role": "assistant",
+        "text": "Wait",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "read",
+          "input": {}
+         }
+        ]
+       }
+      ],
+      50
+     ],
+     "expected": "No result",
+     "sample": false
+    },
+    {
+     "name": "without calls",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "Yes"
+       },
+       {
+        "role": "tool",
+        "id": "c",
+        "text": "x"
+       }
+      ],
+      3
+     ],
+     "expected": "Yes",
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      5
+     ],
+     "expected": "No result",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the messages in the example is the result?",
+    "How can you tell that the helper still wanted to do something?",
+    "How many letters are left for the text if the points take three?"
+   ],
+   "followups": [
+    "Cutting the text in the middle is crude. What would you do instead?"
+   ],
+   "related": [],
+   "of": "hand-out-the-work",
+   "stage": "interview"
+  },
+  {
+   "id": "round-in-circles",
+   "type": "code",
+   "title": "Round in circles",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two agents keep handing the conversation back and forth. You'd like to notice that, before it gets expensive.\n\n`names` says who had the conversation, in the right order. Look at its **end**: is there a pattern that comes up at least `times` times in a row there? Return the shortest one, or an empty list if there is none.",
+   "examples": [
+    {
+     "input": "names = ['front', 'fees', 'front', 'fees', 'front'], times = 2",
+     "output": "['fees', 'front']",
+     "note": null
+    },
+    {
+     "input": "names = ['a', 'b', 'b', 'b'], times = 3",
+     "output": "['b']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`times` is at least 1"
+   ],
+   "starter": "def repeating(names: list[str], times: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "repeating"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back and forth",
+     "args": [
+      [
+       "front",
+       "fees",
+       "front",
+       "fees",
+       "front"
+      ],
+      2
+     ],
+     "expected": [
+      "fees",
+      "front"
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       "a",
+       "b",
+       "b",
+       "b"
+      ],
+      3
+     ],
+     "expected": [
+      "b"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no pattern",
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "it's over",
+     "args": [
+      [
+       "a",
+       "b",
+       "a",
+       "b",
+       "c"
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three in turn",
+     "args": [
+      [
+       "x",
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "c"
+      ],
+      3
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       "a"
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "once is always enough",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      1
+     ],
+     "expected": [
+      "b"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the last four names in the example, and what do you notice?",
+    "How long can the pattern be at most?",
+    "In which order do you try the lengths, to find the shortest one first?"
+   ],
+   "followups": [
+    "The agents do the same thing, but with slightly different words. How would you notice that?"
+   ],
+   "related": [],
+   "of": "hand-it-over",
+   "stage": "interview"
+  },
+  {
+   "id": "a-second-pair-of-eyes",
+   "type": "code",
+   "title": "A second pair of eyes",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A helper that only checks is one of the best uses for a second agent. It needs to know little, and it sees the work with fresh eyes.\n\n- `worker(task, problem)` does a task, and returns a text. `problem` is what was wrong last time, or an empty text on the first try.\n- `checker(task, text)` returns what's wrong with it, or an empty text if it's good.\n\nEvery task gets at most `tries` tries. Return a dictionary with the good text for each task, or `None` if there was none.",
+   "examples": [
+    {
+     "input": "worker: 'AXQ rose.', then\n        'AXQ rose by 3%.'\nchecker: 'By how much?', then ''\ntasks = ['AXQ'], tries = 3",
+     "output": "{'AXQ': 'AXQ rose by 3%.'}",
+     "note": null
+    },
+    {
+     "input": "checker always says 'Wrong'\ntasks = ['a'], tries = 2",
+     "output": "{'a': None}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`tries` is at least 1"
+   ],
+   "starter": "def checked(worker, checker, tasks: list[str], tries: int) -> dict[str, str | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "checked"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second try is good",
+     "args_py": "[scripted('AXQ rose.', 'AXQ rose by 3%.', name='worker'), scripted('By how much?', '', name='checker'), ['AXQ'], 3]",
+     "expected": {
+      "AXQ": "AXQ rose by 3%."
+     },
+     "sample": true
+    },
+    {
+     "name": "never good",
+     "args_py": "[lambda task, problem: 'x', lambda task, text: 'Wrong', ['a'], 2]",
+     "expected": {
+      "a": null
+     },
+     "sample": true
+    },
+    {
+     "name": "what the worker gets",
+     "args_py": "[lambda task, problem: task + '|' + problem, lambda task, text: 'More' if text.endswith('|') else '', ['a', 'b'], 2]",
+     "expected": {
+      "a": "a|More",
+      "b": "b|More"
+     },
+     "sample": false
+    },
+    {
+     "name": "no tasks",
+     "args_py": "[scripted(), scripted(), [], 2]",
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the worker get for its second try in the example?",
+    "When do you go on to the next task?",
+    "How do you notice that all the tries are used up?"
+   ],
+   "followups": [
+    "The checker says yes too easily. How would you find out, and what would you change?"
+   ],
+   "related": [],
+   "of": "the-lead-and-the-helpers",
+   "stage": "interview"
+  },
+  {
+   "id": "two-pens-one-page",
+   "type": "code",
+   "title": "Two pens, one page",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two agents read the same page, both change it, and both write it back. The second one deletes the work of the first, without noticing.\n\nSo every page has a **version**, a number that goes up by 1 with each change.\n\n- `read(name)` returns `[version, text]`. A page that doesn't exist yet has the version 0 and an empty text.\n- `write(name, version, text)` replaces the text, but only if `version` is still the current one. Return whether it worked. If not, nothing changes, and the agent has to read again.",
+   "examples": [
+    {
+     "input": "read('plan')\nwrite('plan', 0, 'Buy AXQ')\nwrite('plan', 0, 'Buy BRZ')\nread('plan')",
+     "output": "[0, ''], True, False, [1, 'Buy AXQ']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Pages:\n    def __init__(self):\n        raise NotImplementedError\n\n    def read(self, name: str) -> list:\n        raise NotImplementedError\n\n    def write(self, name: str, version: int, text: str) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Pages"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too late",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('read', ['plan']), ('write', ['plan', 0, 'Buy AXQ']), ('write', ['plan', 0, 'Buy BRZ']), ('read', ['plan'])], [([0, ''],), (True,), (False,), ([1, 'Buy AXQ'],)])]",
+     "sample": true
+    },
+    {
+     "name": "one after the other",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('write', ['p', 0, 'a']), ('write', ['p', 1, 'b']), ('read', ['p'])], [(True,), (True,), ([2, 'b'],)])]",
+     "sample": true
+    },
+    {
+     "name": "two pages",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('write', ['p', 0, 'a']), ('write', ['q', 0, 'b']), ('write', ['q', 0, 'c']), ('read', ['p']), ('read', ['q'])], [(True,), (True,), (False,), ([1, 'a'],), ([1, 'b'],)])]",
+     "sample": false
+    },
+    {
+     "name": "a number from nowhere",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('write', ['p', 7, 'a']), ('read', ['p'])], [(False,), ([0, ''],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which version did the second agent read in the example, and which one is current when it writes?",
+    "What do you have to store for each page?",
+    "What does an agent do after `False`?"
+   ],
+   "followups": [
+    "What if two agents keep getting in each other's way? What would you change about the work?"
+   ],
+   "related": [],
+   "of": "the-shared-board",
+   "stage": "interview"
+  },
+  {
+   "id": "the-right-agent-for-each-job",
+   "type": "code",
+   "title": "The right agent for each job",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your agents are good at different things. In your tests, you've measured how many points each one gets for each kind of task: `points[task][agent]`.\n\nNow every task needs its own agent, and no agent may do two of them. Return the highest number of points that all tasks can get together.",
+   "examples": [
+    {
+     "input": "points = [[9, 8], [9, 2]]",
+     "output": "17",
+     "note": null
+    },
+    {
+     "input": "points = [[1, 2, 3], [3, 2, 1]]",
+     "output": "6",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least as many agents as tasks, and at most 12 agents"
+   ],
+   "starter": "def best_team(points: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_team"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "not simply the best",
+     "args": [
+      [
+       [
+        9,
+        8
+       ],
+       [
+        9,
+        2
+       ]
+      ]
+     ],
+     "expected": 17,
+     "sample": true
+    },
+    {
+     "name": "one more agent",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        3,
+        2,
+        1
+       ]
+      ]
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "one task",
+     "args": [
+      [
+       [
+        4,
+        7,
+        5
+       ]
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "no tasks",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three tasks",
+     "args": [
+      [
+       [
+        5,
+        4,
+        1
+       ],
+       [
+        5,
+        3,
+        2
+       ],
+       [
+        4,
+        4,
+        0
+       ]
+      ]
+     ],
+     "expected": 11,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens in the example if the first task takes its best agent?",
+    "If two tasks already have their agents, what do you need to know for the third one?",
+    "Does it matter who does which task, once you know who's taken?"
+   ],
+   "followups": [
+    "With 50 agents, this gets far too slow. Would a good result be enough, instead of the best one?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Twelve agents",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[(i * 31 + j * 17 + i * j * 7) % 50 for j in range(12)] for i in range(12)]]",
+      "expected": 518,
+      "sample": false
+     }
+    ]
+   },
+   "of": "a-fair-share",
+   "stage": "interview"
+  }
+ ]
+}

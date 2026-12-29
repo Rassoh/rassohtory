@@ -1,0 +1,285 @@
+{
+ "id": "crossed-markets",
+ "title": "Crossed wires",
+ "goal": "Spot the moments when two exchanges disagree, and learn why that's harder to use than it looks.",
+ "proof": [
+  "ticket-01"
+ ],
+ "steps": [
+  {
+   "id": "watch-arbitrage",
+   "type": "resources",
+   "title": "Watch: the idea",
+   "minutes": 3,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Arbitrage basics",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=AuCH7fHZsZ4",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "The idea in its simplest form."
+    },
+    {
+     "kind": "article",
+     "title": "Arbitrage",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Arbitrage",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Longer background."
+    }
+   ]
+  },
+  {
+   "id": "one-share-two-places",
+   "type": "lesson",
+   "title": "One share, two places",
+   "minutes": 5,
+   "blocks": [
+    {
+     "md": "The same share is usually sold in more than one place. A large American company trades on more than a dozen exchanges at once, and each one has its own buyers, its own sellers, and so its own bid and ask.\n\nA share is the same wherever you buy it. So the prices should be the same too, and nearly always they almost are. The reason they stay together is people like you: whoever sees a cheaper one buys it, and that pushes the cheap price up until it isn't cheap any more.\n\nBuying in one place and selling in another at the same moment is called **arbitrage**. You don't have an opinion about the company, and you don't wait for anything. You only need two prices that disagree."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The price moves, but one exchange is a little late",
+      "values": [
+       "A 20.00",
+       "B 20.00",
+       "A 20.06",
+       "B 20.00",
+       "A 20.06",
+       "B 20.06"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Both exchanges agree on the price.",
+        "vars": {
+         "time": "0 ms"
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Somebody buys a lot on A. The price there goes up. B hasn't heard yet.",
+        "vars": {
+         "time": "1 ms"
+        }
+       },
+       {
+        "active": [
+         4,
+         5
+        ],
+        "caption": "B follows. The moment is over.",
+        "vars": {
+         "time": "3 ms"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### When are two exchanges \"crossed\"?\n\nOn any one exchange, the ask is above the bid. If you buy and sell straight back, you lose the difference.\n\nWhen the best bid on one exchange is higher than the best ask on another, the two are **crossed**. For that moment, somebody over there pays more than somebody over here wants.\n\nIt isn't enough that the prices are different. They have to be so different that they pass each other.\n\n### Two orders, two fees\n\nAn exchange charges a **fee** for a trade, often a fraction of a cent for each share. In arbitrage there are always two trades, so you pay twice. People call the two halves of such a trade its **legs**.\n\nWhat's left after both fees is called the **net edge**. Lots of gaps look good until you subtract the fees."
+    }
+   ]
+  },
+  {
+   "id": "the-gap-wont-wait",
+   "type": "lesson",
+   "title": "The gap won't wait",
+   "minutes": 5,
+   "blocks": [
+    {
+     "md": "On paper, arbitrage can't lose. In practice, there's a catch: your orders take time to arrive.\n\nWhen you see a price, it's already a moment old. By the time your order gets to the exchange, somebody else may have taken the shares, or the slower exchange may have caught up.\n\nSo you don't send \"buy at any price\". You send **limit orders**: buy, but for this much at most. If the price is gone, that order does nothing.\n\n### What if only one of them works?\n\nYou send two orders to two different exchanges. Neither knows about the other one. So there are three ways this can end:\n\n- **Both trade.** You keep the net edge.\n- **Neither trades.** Nothing happens, and it costs you nothing.\n- **Only one trades.** Now you have shares that you never wanted, or you've sold shares that you don't have.\n\nThe last one is called **legging risk**. You have to get out of it again, usually by paying the gap between bid and ask and another fee. A few of these can cost more than many good trades earn.\n\nThat's why trading firms spend so much on speed. And it's why the real question isn't only \"is there a gap?\" but also \"will it still be there when my orders arrive?\""
+    }
+   ]
+  },
+  {
+   "id": "quiz-crossed",
+   "type": "quiz",
+   "title": "Quick check: two exchanges",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "One exchange shows $50.00 bid and $50.04 ask. Another shows $50.03 bid and $50.07 ask. There are no fees. Can you make money by buying on one and selling on the other right now?",
+     "code": null,
+     "options": [
+      "Yes, 3 cents a share",
+      "Yes, 1 cent a share",
+      "No"
+     ],
+     "answer": 2,
+     "explain": "The cheapest place to buy asks $50.04, and the best place to sell pays $50.03. The prices are different, but they haven't passed each other."
+    },
+    {
+     "id": "q2",
+     "prompt": "Every trade costs a fee of 1 cent for each share. You buy 100 shares on one exchange and sell them on another. What do you pay in fees?",
+     "code": null,
+     "options": [
+      "$1",
+      "$2",
+      "1 cent"
+     ],
+     "answer": 1,
+     "explain": "100 cents for buying and 100 cents for selling."
+    },
+    {
+     "id": "q3",
+     "prompt": "Your order to buy trades. Your order to sell arrives too late and does nothing. What now?",
+     "code": null,
+     "options": [
+      "The exchange cancels the first one too",
+      "You have shares you didn't want, and their price can fall",
+      "You've still made the net edge"
+     ],
+     "answer": 1,
+     "explain": "The two exchanges don't know about each other, so a finished trade stays finished. You have to sell those shares somewhere, at whatever price there is."
+    },
+    {
+     "id": "q4",
+     "prompt": "Why do gaps between exchanges close again so quickly?",
+     "code": null,
+     "options": [
+      "Traders buy where it's cheap and sell where it's dear, and that moves both prices",
+      "The exchanges phone each other",
+      "The law sets one price for everyone"
+     ],
+     "answer": 0,
+     "explain": "Every one of those trades pushes the cheap price up or the dear one down. The profit pays for keeping the prices together."
+    }
+   ]
+  },
+  {
+   "id": "ticket-01",
+   "type": "code",
+   "title": "Ticket 01: Crossed wires",
+   "minutes": 25,
+   "difficulty": "easy",
+   "stage": "production",
+   "desk": "scanner",
+   "prompt": "AXQ trades on two exchanges, A and B. Your desk gets a list with one row per millisecond. Each row holds the best prices on both exchanges at that moment:\n\n```\n(a_bid, a_ask, b_bid, b_ask)\n```\n\nA **bid** is what somebody pays you if you sell right now. An **ask** is what you pay if you buy right now. All prices are whole cents, so `10001` means $100.01.\n\nFind every moment when you could buy one share on one exchange, sell it on the other, and make money straight away.\n\nWrite `scan_crosses(quotes, fee)`. It returns a list of tuples `(row_index, direction, net_edge_cents)` in the order of time:\n\n- `row_index` is the number of the row, starting at 0.\n- `direction` is `\"AB\"` when you buy at A's ask and sell at B's bid, and `\"BA\"` when you buy at B's ask and sell at A's bid.\n- `net_edge_cents` is what you sell for, minus what you pay, minus both fees. `fee` is charged on each of the two orders.\n\nLeave out trades that lose money or make exactly nothing. Each row stands alone, so if two rows are the same, both count.",
+   "examples": [
+    {
+     "input": "scan_crosses([\n    (100, 102, 101, 103),\n    (100, 101, 105, 106),\n    (105, 106, 100, 101),\n    (99, 100, 102, 103),\n], 1)",
+     "output": "[(1, \"AB\", 2), (2, \"BA\", 2)]",
+     "note": "In row 1 you buy for 101 cents, sell for 105 and pay two fees of 1 cent. That leaves 2 cents."
+    }
+   ],
+   "constraints": [
+    "The list can be empty.",
+    "Prices are whole numbers above 0, and an exchange's own bid is never above its own ask.",
+    "`fee` is a whole number of cents, 0 or more.",
+    "Don't change the list you're given."
+   ],
+   "starter": "def scan_crosses(\n    quotes: list[tuple[int, int, int, int]],\n    fee: int,\n) -> list[tuple[int, str, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "scan_crosses"
+   },
+   "compare": "exact",
+   "check_inputs_unchanged": true,
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "The example",
+     "args_py": "[[(100, 102, 101, 103), (100, 101, 105, 106), (105, 106, 100, 101), (99, 100, 102, 103)], 1]",
+     "expected_py": "[(1, \"AB\", 2), (2, \"BA\", 2)]",
+     "sample": true
+    },
+    {
+     "name": "Buy on A, sell on B",
+     "args_py": "[[(1000, 1003, 1010, 1012)], 2]",
+     "expected_py": "[(0, \"AB\", 3)]",
+     "sample": true
+    },
+    {
+     "name": "Buy on B, sell on A",
+     "args_py": "[[(1010, 1012, 1000, 1003)], 2]",
+     "expected_py": "[(0, \"BA\", 3)]",
+     "sample": true
+    },
+    {
+     "name": "An empty list",
+     "args_py": "[[], 1]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "Ordinary prices",
+     "args_py": "[[(100, 102, 101, 103), (200, 205, 198, 204), (50, 52, 49, 51)], 0]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "No fee",
+     "args_py": "[[(100, 101, 102, 104), (102, 104, 100, 101)], 0]",
+     "expected_py": "[(0, \"AB\", 1), (1, \"BA\", 1)]",
+     "sample": false
+    },
+    {
+     "name": "The fees eat it up",
+     "args_py": "[[(500, 501, 504, 506), (504, 506, 500, 501)], 2]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "Exactly nothing left",
+     "args_py": "[[(300, 301, 307, 309), (307, 309, 300, 301)], 3]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "One cent left",
+     "args_py": "[[(300, 301, 308, 309)], 3]",
+     "expected_py": "[(0, \"AB\", 1)]",
+     "sample": false
+    },
+    {
+     "name": "The same row three times",
+     "args_py": "[[(100, 101, 105, 106)] * 3, 1]",
+     "expected_py": "[(0, \"AB\", 2), (1, \"AB\", 2), (2, \"AB\", 2)]",
+     "sample": false
+    },
+    {
+     "name": "The last row",
+     "args_py": "[[(100, 102, 101, 103), (100, 102, 101, 103), (105, 106, 100, 101)], 1]",
+     "expected_py": "[(2, \"BA\", 2)]",
+     "sample": false
+    },
+    {
+     "name": "In the order of time",
+     "args_py": "[[(105, 106, 100, 101), (100, 102, 101, 103), (100, 101, 105, 106), (105, 106, 100, 101), (100, 101, 110, 112)], 1]",
+     "expected_py": "[(0, \"BA\", 2), (2, \"AB\", 2), (3, \"BA\", 2), (4, \"AB\", 7)]",
+     "sample": false
+    },
+    {
+     "name": "Very large prices",
+     "args_py": "[[(1000000000000, 1000000000001, 1000000000050, 1000000000060)], 7]",
+     "expected_py": "[(0, \"AB\", 35)]",
+     "sample": false
+    },
+    {
+     "name": "100,000 rows",
+     "args_py": "[[(100, 101, 105, 106)] + [(100, 102, 101, 103)] * 49999 + [(105, 106, 100, 101)] + [(100, 102, 101, 103)] * 49998 + [(100, 101, 105, 106)], 1]",
+     "expected_py": "[(0, \"AB\", 2), (50000, \"BA\", 2), (99999, \"AB\", 2)]",
+     "sample": false
+    }
+   ],
+   "followups": [
+    "Your scanner now runs on the Desk. Open **Desk**, then **Two exchanges**. There, your orders need a few milliseconds to arrive, and not every gap is still there by then."
+   ]
+  }
+ ]
+}

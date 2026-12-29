@@ -1,0 +1,2142 @@
+{
+ "id": "execution-algorithms",
+ "title": "Trading a big order quietly",
+ "goal": "Split a big order over the day, keep to the schedule, and spot others who do the same.",
+ "proof": [
+  "catch-up-later",
+  "hide-the-pattern",
+  "catch-the-slicer"
+ ],
+ "steps": [
+  {
+   "id": "watch-twap",
+   "type": "resources",
+   "title": "Watch: three ways to be quiet",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "video",
+     "title": "VWAP vs TWAP: How They Actually Work",
+     "by": "The Fintech Builder",
+     "url": "https://www.youtube.com/watch?v=GDLLCfM2vE4",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "Two ways to spread an order, shown with numbers."
+    },
+    {
+     "kind": "video",
+     "title": "TWAP vs VWAP vs POV Explained",
+     "by": "Vishal Nagpal",
+     "url": "https://www.youtube.com/watch?v=wUwCHLMQ3a4",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "The same, with a third way."
+    },
+    {
+     "kind": "article",
+     "title": "Algorithmic trading",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Algorithmic_trading",
+     "section": null,
+     "minutes": 5,
+     "optional": true,
+     "why": "Only the part about strategies for large orders."
+    }
+   ]
+  },
+  {
+   "id": "a-truck-in-small-boxes",
+   "type": "lesson",
+   "title": "A truck in small boxes",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A fund wants to buy 500,000 shares today. If it sends one order, the price jumps before most of it is filled. So the order goes to an **execution algorithm**: a program that cuts it into small pieces, called **slices**, and sends them over the day.\n\nIt doesn't decide **whether** to buy. That's already decided. It only decides **when** and **how**.\n\n### The simplest plan: time\n\nCut the day into equal pieces, and buy the same amount in each. This is called **TWAP**, for \"time-weighted average price\". If you buy the same number of shares every minute, you pay the average price over time.\n\nIt's simple, and easy to check. But in quiet hours, you're a large part of the market, and in busy ones, you could have done more.\n\n### The usual plan: volume\n\nBuy more when more is traded. That's called **VWAP**, for \"volume-weighted average price\". To make the plan in the morning, you need to know how busy each hour usually is. So you look at the last few weeks.\n\n### Following along\n\nOr you don't plan at all, and always buy a fixed part of what's being traded, such as 10%. That's called **POV**, for \"percentage of volume\". It never stands out, but nobody can say when it'll be finished."
+    }
+   ]
+  },
+  {
+   "id": "patient-or-in-a-hurry",
+   "type": "lesson",
+   "title": "Patient, or in a hurry?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Each slice raises the same question again. The highest price that somebody pays is $20.00: that's the **bid**. The lowest price at which somebody sells is $20.02: the **ask**.\n\n- **Take**: buy at $20.02, right now. It's certain, but it costs you the gap.\n- **Wait**: put your own order at $20.00, and hope that somebody sells to you. It's cheaper, but perhaps nobody comes.\n\nA good program does both. It waits as long as there's time, and takes what's missing before the slice is over."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A slice of 10 shares, minute by minute: how many have come to you?",
+      "values": [
+       0,
+       3,
+       5,
+       6,
+       10
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "You put an order for 10 shares at the bid, and wait.",
+        "vars": {
+         "got": 0
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Somebody sells you 3.",
+        "vars": {
+         "got": 3
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "2 more.",
+        "vars": {
+         "got": 5
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "1 more. Time is nearly up.",
+        "vars": {
+         "got": 6
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "You take the other 4 at the ask.",
+        "vars": {
+         "got": 10
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Keeping to the schedule\n\nIf a slice isn't finished, the shares are still missing. Add them to the next one. If more and more are missing, something is wrong: your limit is too strict, or the market is too quiet.\n\n### Somebody is watching\n\n100 shares every 60 seconds, always at the same moment. That's easy to spot, and whoever spots it knows that more is to come. They buy before you, and sell to you at a higher price. So good programs vary the sizes and the times a little, and still end up with exactly the right number at the end."
+    }
+   ]
+  },
+  {
+   "id": "quiz-execution",
+   "type": "quiz",
+   "title": "Quick check: big orders",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does an execution algorithm decide?",
+     "code": null,
+     "options": [
+      "Whether the share is worth buying",
+      "How and when to buy what has already been decided"
+     ],
+     "answer": 1,
+     "explain": "Somebody else has made the decision."
+    },
+    {
+     "id": "q2",
+     "prompt": "You buy the same number of shares every minute, all day. Which average price do you get?",
+     "code": null,
+     "options": [
+      "The one weighted by time",
+      "The one weighted by volume"
+     ],
+     "answer": 0,
+     "explain": "Every minute counts the same, whether it was busy or quiet."
+    },
+    {
+     "id": "q3",
+     "prompt": "Your order follows 10% of the volume. The market is much quieter than usual. What happens?",
+     "code": null,
+     "options": [
+      "You finish earlier",
+      "You may not finish today"
+     ],
+     "answer": 1,
+     "explain": "Less volume means less for you."
+    },
+    {
+     "id": "q4",
+     "prompt": "Why should the slices not all have the same size?",
+     "code": null,
+     "options": [
+      "It's cheaper to trade odd numbers",
+      "Others would recognise the pattern"
+     ],
+     "answer": 1,
+     "explain": "A pattern tells everybody that more is to come."
+    }
+   ]
+  },
+  {
+   "id": "even-slices",
+   "type": "code",
+   "title": "Even slices",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Split `shares` shares into `count` slices that are as equal as possible. No two may differ by more than one share. The larger ones come first.",
+   "examples": [
+    {
+     "input": "shares = 10, count = 3",
+     "output": "[4, 3, 3]",
+     "note": "3 each, and one is left over."
+    },
+    {
+     "input": "shares = 8, count = 4",
+     "output": "[2, 2, 2, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1"
+   ],
+   "starter": "def slices(shares: int, count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "slices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is left over",
+     "args": [
+      10,
+      3
+     ],
+     "expected": [
+      4,
+      3,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits",
+     "args": [
+      8,
+      4
+     ],
+     "expected": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "more slices than shares",
+     "args": [
+      2,
+      5
+     ],
+     "expected": [
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      0,
+      2
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one slice",
+     "args": [
+      7,
+      1
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares does each slice surely get in the first example?",
+    "How many are left over after that?",
+    "Who gets those?"
+   ],
+   "followups": [
+    "Why might you want the larger slices at the end instead?"
+   ],
+   "related": []
+  },
+  {
+   "id": "are-you-on-schedule",
+   "type": "code",
+   "title": "Are you on schedule?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`plan` says how many shares you wanted to buy in each slice, and `filled` how many you've really got.\n\nReturn after each slice how many shares you're **behind** altogether. If you're ahead of the plan, the number is negative.",
+   "examples": [
+    {
+     "input": "plan = [10, 10, 10], filled = [7, 9, 16]",
+     "output": "[3, 4, -2]",
+     "note": "3, then 4, then 2 too many."
+    },
+    {
+     "input": "plan = [], filled = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def behind(plan: list[int], filled: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "behind"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "behind, then ahead",
+     "args": [
+      [
+       10,
+       10,
+       10
+      ],
+      [
+       7,
+       9,
+       16
+      ]
+     ],
+     "expected": [
+      3,
+      4,
+      -2
+     ],
+     "sample": true
+    },
+    {
+     "name": "no slices",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "as planned",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing works",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      5,
+      10,
+      15
+     ],
+     "sample": false
+    },
+    {
+     "name": "ahead from the start",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       6,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      -5,
+      -3,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many are missing after the first slice?",
+    "And after the second? What have you taken over from the first one?",
+    "What do you carry from one slice to the next?"
+   ],
+   "followups": [
+    "At which number would you ring a bell?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-whole-lots",
+   "type": "code",
+   "title": "Only whole lots",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Many exchanges like orders in packs of 100. Such a pack is called a **lot**.\n\nYou split `shares` shares over several slices. `weights` says how busy each slice usually is. After each slice, you should have the fair part of the order **so far**: the weights up to now, divided by all the weights, times `shares`.\n\nAfter each slice, you want to have as many whole lots as possible, without being above this fair part. After the **last** slice, you need to have all the shares, even if that isn't a whole number of lots.\n\nReturn how many shares you buy in each slice.",
+   "examples": [
+    {
+     "input": "shares = 1000, weights = [1, 1, 1], lot = 100",
+     "output": "[300, 300, 400]",
+     "note": "After each slice, you should have 333, 666 and 1000. That's 300, 600 and 1000 in whole lots."
+    },
+    {
+     "input": "shares = 10, weights = [1, 1, 1], lot = 1",
+     "output": "[3, 3, 4]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The last weight is above 0",
+    "`lot` is at least 1"
+   ],
+   "starter": "def lots(shares: int, weights: list[int], lot: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lots"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "lots of 100",
+     "args": [
+      1000,
+      [
+       1,
+       1,
+       1
+      ],
+      100
+     ],
+     "expected": [
+      300,
+      300,
+      400
+     ],
+     "sample": true
+    },
+    {
+     "name": "single shares",
+     "args": [
+      10,
+      [
+       1,
+       1,
+       1
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      3,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "a quiet slice",
+     "args": [
+      500,
+      [
+       5,
+       0,
+       5
+      ],
+      100
+     ],
+     "expected": [
+      200,
+      0,
+      300
+     ],
+     "sample": false
+    },
+    {
+     "name": "smaller than a lot",
+     "args": [
+      70,
+      [
+       1,
+       1
+      ],
+      100
+     ],
+     "expected": [
+      0,
+      70
+     ],
+     "sample": false
+    },
+    {
+     "name": "a whole day",
+     "args": [
+      12345,
+      [
+       9,
+       5,
+       3,
+       2,
+       4,
+       7
+      ],
+      100
+     ],
+     "expected": [
+      3700,
+      2000,
+      1200,
+      900,
+      1600,
+      2945
+     ],
+     "sample": false
+    },
+    {
+     "name": "one slice",
+     "args": [
+      5,
+      [
+       3
+      ],
+      10
+     ],
+     "expected": [
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares should you have after the first slice in the first example? And after the second?",
+    "How many whole lots is that each time?",
+    "If you round each slice on its own, what happens to the parts that you cut off?"
+   ],
+   "followups": [
+    "Why is it better to round the totals than the slices?"
+   ],
+   "related": []
+  },
+  {
+   "id": "first-wait-then-take",
+   "type": "code",
+   "title": "First wait, then take",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In each slice, you first **wait**: you offer to buy at the `bid`, and hope that somebody sells to you. When the time is up, you **take** all the shares that are still missing at the `ask`.\n\nEach slice is `[shares, bid, ask, came]`: how many shares you need, the two prices in cents, and how many shares others would have sold you at the bid while you were waiting. You never buy more than you need.\n\nReturn how much you pay altogether, in cents.",
+   "examples": [
+    {
+     "input": "slices = [[10, 100, 102, 6], [10, 101, 103, 50]]",
+     "output": "2018",
+     "note": "6 * 100 + 4 * 102, and then 10 * 101."
+    },
+    {
+     "input": "slices = []",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The bid is below the ask"
+   ],
+   "starter": "def patient_cost(slices: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "patient_cost"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two slices",
+     "args": [
+      [
+       [
+        10,
+        100,
+        102,
+        6
+       ],
+       [
+        10,
+        101,
+        103,
+        50
+       ]
+      ]
+     ],
+     "expected": 2018,
+     "sample": true
+    },
+    {
+     "name": "no slices",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nobody comes",
+     "args": [
+      [
+       [
+        5,
+        10,
+        12,
+        0
+       ]
+      ]
+     ],
+     "expected": 60,
+     "sample": false
+    },
+    {
+     "name": "nothing needed",
+     "args": [
+      [
+       [
+        0,
+        10,
+        12,
+        5
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        100,
+        2000,
+        2003,
+        40
+       ],
+       [
+        80,
+        2001,
+        2003,
+        80
+       ],
+       [
+        120,
+        1998,
+        2002,
+        30
+       ]
+      ]
+     ],
+     "expected": 600380,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares do you get while waiting in each of the two slices?",
+    "How many do you have to take, and at which price?",
+    "What would you pay without any patience? What does each share save that comes to you?"
+   ],
+   "followups": [
+    "When people sell to you, the price often falls right after that. What does that say about \"saving\"?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-usual-day",
+   "type": "code",
+   "title": "A usual day",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "For your plan, you need to know how the volume is usually spread over the day. Each item of `days` is one day of the past, with the number of shares that were traded in each hour.\n\nFirst work out for each day which **part** of its own volume was traded in each hour. Then take the average of these parts over all the days. Return one number for each hour. Together, they make 1.",
+   "examples": [
+    {
+     "input": "days = [[10, 30], [600, 200]]",
+     "output": "[0.5, 0.5]",
+     "note": "25% on the first day, and 75% on the second."
+    },
+    {
+     "input": "days = [[1, 1, 2]]",
+     "output": "[0.25, 0.25, 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one day, and all have the same number of hours",
+    "Every day has some volume"
+   ],
+   "starter": "def usual_day(days: list[list[int]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "usual_day"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       [
+        10,
+        30
+       ],
+       [
+        600,
+        200
+       ]
+      ]
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       [
+        1,
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      0.25,
+      0.25,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "a quiet hour",
+     "args": [
+      [
+       [
+        5,
+        0,
+        5
+       ],
+       [
+        0,
+        5,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      0.25,
+      0.25,
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "three days",
+     "args": [
+      [
+       [
+        90,
+        50,
+        30,
+        80
+       ],
+       [
+        900,
+        400,
+        350,
+        700
+       ],
+       [
+        20,
+        30,
+        10,
+        40
+       ]
+      ]
+     ],
+     "expected": [
+      0.31432624113475177,
+      0.22340425531914895,
+      0.12297872340425531,
+      0.33929078014184394
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of the first day's volume was traded in its first hour? And on the second day?",
+    "Why isn't the answer about 73% for the first hour, although 610 of 840 shares were traded then?",
+    "In which order do you do the two steps: adding up the days, and dividing?"
+   ],
+   "followups": [
+    "On some days, the market closes early. What would they do to your average?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-slicing-machine",
+   "type": "code",
+   "title": "The slicing machine",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now you build the whole program. It spreads an order evenly over time, and it has to cope with everything that goes wrong.\n\nWrite a class `Slicer`, made with the number of `shares`, the seconds `start` and `end`, and the smallest order size `least`.\n\n`due(now)` is called now and then, at irregular times. It returns how many shares have to be sent right now:\n\n- At second `now`, you should have sent the fair part of all the shares: the time that has passed since `start`, divided by the whole time, rounded **down** to whole shares. Before `start`, that's 0, and from `end` on, it's all of them\n- What's due is this number minus what you've already sent\n- If fewer than `least` shares are due, return 0 and wait, so that you don't send tiny orders. But from `end` on, send everything that's left, however little it is\n\n`rejected(shares)` tells you that the exchange has refused so many of the shares that you've sent. They count as **not sent**, so they become due again. It returns nothing.\n\nThe time never goes backwards.",
+   "examples": [
+    {
+     "input": "shares = 100\nstart = 0\nend = 50\nleast = 10\ndue(3)\ndue(10)\ndue(25)\nrejected(30)\ndue(30)\ndue(60)\ndue(70)",
+     "output": "0, 20, 30, None, 40, 40, 0",
+     "note": "At second 10, 20 are due, and at second 25, 30 more. These are refused. So at second 30, 40 are due."
+    }
+   ],
+   "constraints": [
+    "`end` is after `start`"
+   ],
+   "starter": "class Slicer:\n    def __init__(self, shares: int, start: int, end: int, least: int):\n        raise NotImplementedError\n\n    def due(self, now: int) -> int:\n        raise NotImplementedError\n\n    def rejected(self, shares: int) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Slicer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with a refusal",
+     "init": [
+      100,
+      0,
+      50,
+      10
+     ],
+     "calls": [
+      [
+       "due",
+       [
+        3
+       ],
+       0
+      ],
+      [
+       "due",
+       [
+        10
+       ],
+       20
+      ],
+      [
+       "due",
+       [
+        25
+       ],
+       30
+      ],
+      [
+       "rejected",
+       [
+        30
+       ],
+       null
+      ],
+      [
+       "due",
+       [
+        30
+       ],
+       40
+      ],
+      [
+       "due",
+       [
+        60
+       ],
+       40
+      ],
+      [
+       "due",
+       [
+        70
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "before the start",
+     "init": [
+      10,
+      100,
+      200,
+      1
+     ],
+     "calls": [
+      [
+       "due",
+       [
+        50
+       ],
+       0
+      ],
+      [
+       "due",
+       [
+        100
+       ],
+       0
+      ],
+      [
+       "due",
+       [
+        150
+       ],
+       5
+      ],
+      [
+       "due",
+       [
+        150
+       ],
+       0
+      ],
+      [
+       "due",
+       [
+        200
+       ],
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "called much too late",
+     "init": [
+      7,
+      0,
+      10,
+      3
+     ],
+     "calls": [
+      [
+       "due",
+       [
+        99
+       ],
+       7
+      ],
+      [
+       "due",
+       [
+        100
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the last few",
+     "init": [
+      10,
+      0,
+      10,
+      4
+     ],
+     "calls": [
+      [
+       "due",
+       [
+        4
+       ],
+       4
+      ],
+      [
+       "due",
+       [
+        7
+       ],
+       0
+      ],
+      [
+       "due",
+       [
+        9
+       ],
+       5
+      ],
+      [
+       "due",
+       [
+        10
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all refused",
+     "init": [
+      5,
+      0,
+      5,
+      1
+     ],
+     "calls": [
+      [
+       "due",
+       [
+        5
+       ],
+       5
+      ],
+      [
+       "rejected",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "due",
+       [
+        6
+       ],
+       5
+      ],
+      [
+       "rejected",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "due",
+       [
+        7
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares should have been sent at second 3 in the example? Why is the answer 0?",
+    "At second 25, how many should have been sent, and how many have been?",
+    "What does the object have to remember? Do you need to know when you were called the last time?"
+   ],
+   "followups": [
+    "Your program is restarted in the middle of the day. What does it have to know to go on?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "when-to-send-them",
+   "type": "code",
+   "title": "When do you send them?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have `count` slices, and want to spread them evenly over the time from second `start` to second `end`.\n\nCut the time into `count` equal pieces, and send each slice exactly in the **middle** of its piece. If that isn't a whole second, round down. Return the seconds.",
+   "examples": [
+    {
+     "input": "start = 0, end = 60, count = 3",
+     "output": "[10, 30, 50]",
+     "note": "The pieces go from 0 to 20, 20 to 40 and 40 to 60."
+    },
+    {
+     "input": "start = 0, end = 10, count = 4",
+     "output": "[1, 3, 6, 8]",
+     "note": "1.25, 3.75, 6.25 and 8.75."
+    }
+   ],
+   "constraints": [
+    "`end` is after `start`",
+    "`count` is at least 1"
+   ],
+   "starter": "def send_times(start: int, end: int, count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "send_times"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three pieces",
+     "args": [
+      0,
+      60,
+      3
+     ],
+     "expected": [
+      10,
+      30,
+      50
+     ],
+     "sample": true
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      0,
+      10,
+      4
+     ],
+     "expected": [
+      1,
+      3,
+      6,
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "later in the day",
+     "args": [
+      100,
+      200,
+      2
+     ],
+     "expected": [
+      125,
+      175
+     ],
+     "sample": false
+    },
+    {
+     "name": "one slice",
+     "args": [
+      50,
+      61,
+      1
+     ],
+     "expected": [
+      55
+     ],
+     "sample": false
+    },
+    {
+     "name": "more slices than seconds",
+     "args": [
+      0,
+      3,
+      6
+     ],
+     "expected": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long is each piece in the first example?",
+    "Where does the first piece begin and end, and where's its middle?",
+    "How far is it from one middle to the next?"
+   ],
+   "followups": [
+    "Everybody sends at the same second. How would you shift the times a little, at random?"
+   ],
+   "related": [],
+   "of": "even-slices",
+   "stage": "interview"
+  },
+  {
+   "id": "catch-up-later",
+   "type": "code",
+   "title": "Catch up later",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In each slice, you'd like to buy as many shares as `plan` says. But you can only buy as many as `offered` says for this slice. Whatever you didn't get is added to what you want in the **next** slice.\n\nReturn how many shares you buy in each slice, and as one more number at the end, how many are still missing.",
+   "examples": [
+    {
+     "input": "plan = [10, 10, 10], offered = [6, 20, 8]",
+     "output": "[6, 14, 8, 2]",
+     "note": "6, then 10 + 4, and then only 8 of 10."
+    },
+    {
+     "input": "plan = [5, 5], offered = [1, 1]",
+     "output": "[1, 1, 8]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def catch_up(plan: list[int], offered: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "catch_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "caught up",
+     "args": [
+      [
+       10,
+       10,
+       10
+      ],
+      [
+       6,
+       20,
+       8
+      ]
+     ],
+     "expected": [
+      6,
+      14,
+      8,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "no slices",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no problem at all",
+     "args": [
+      [
+       3,
+       3
+      ],
+      [
+       9,
+       9
+      ]
+     ],
+     "expected": [
+      3,
+      3,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a long gap",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ],
+      [
+       0,
+       0,
+       0,
+       50
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0,
+      16,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many do you get in the first slice, and how many are missing?",
+    "How many do you want in the second slice, then?",
+    "What's the smaller of two numbers in every slice?"
+   ],
+   "followups": [
+    "Suddenly buying 30 instead of 10 shares stands out. How could you spread the catching up?"
+   ],
+   "related": [],
+   "of": "are-you-on-schedule",
+   "stage": "interview"
+  },
+  {
+   "id": "hide-the-pattern",
+   "type": "code",
+   "title": "Hide the pattern",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Equal slices are easy to recognise. So you shake their sizes a little.\n\nThere are as many slices as numbers in `noise`. These are random numbers from -1 to 1. A slice with the random number `x` gets the weight `1 + most * x`. With a `most` of 0.2, it's up to 20% larger or smaller.\n\nAfter each slice, you should have the fair part of the order so far: the weights up to now, divided by all the weights, times `shares`. Round this to the **nearest** whole number, with exactly one half going up. The slice is the difference to what you had before.\n\nReturn the size of each slice. Together, they have to be exactly `shares`.",
+   "examples": [
+    {
+     "input": "shares = 100, noise = [0.5, -1, 0.3, 0.2], most = 0.2",
+     "output": "[28, 20, 26, 26]",
+     "note": "The weights are 1.1, 0.8, 1.06 and 1.04. So you should have 27.5, 47.5, 74 and 100 shares."
+    },
+    {
+     "input": "shares = 10, noise = [0.5, -0.5, 0.1], most = 0",
+     "output": "[3, 4, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one slice",
+    "`most` is from 0 up to, but not including, 1"
+   ],
+   "starter": "def shaken(shares: int, noise: list[float], most: float) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shaken"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "shaken",
+     "args": [
+      100,
+      [
+       0.5,
+       -1,
+       0.3,
+       0.2
+      ],
+      0.2
+     ],
+     "expected": [
+      28,
+      20,
+      26,
+      26
+     ],
+     "sample": true
+    },
+    {
+     "name": "without shaking",
+     "args": [
+      10,
+      [
+       0.5,
+       -0.5,
+       0.1
+      ],
+      0
+     ],
+     "expected": [
+      3,
+      4,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "no shares",
+     "args": [
+      0,
+      [
+       1,
+       -1
+      ],
+      0.5
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one slice",
+     "args": [
+      7,
+      [
+       -0.9
+      ],
+      0.5
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "many slices",
+     "args": [
+      1000,
+      [
+       0.1,
+       -0.7,
+       0.9,
+       0.4,
+       -0.2,
+       -0.5,
+       0.8,
+       0,
+       -1,
+       0.6
+      ],
+      0.3
+     ],
+     "expected": [
+      102,
+      78,
+      125,
+      111,
+      93,
+      84,
+      122,
+      99,
+      69,
+      117
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the four weights in the first example, and what's their sum?",
+    "How many shares should you have after the first slice, and after the second?",
+    "Why is the sum right at the end, whatever the random numbers were?"
+   ],
+   "followups": [
+    "How would you find a slicer that hides its sizes, but not its times?"
+   ],
+   "related": [],
+   "of": "only-whole-lots",
+   "stage": "interview"
+  },
+  {
+   "id": "not-above-this-price",
+   "type": "code",
+   "title": "Not above this price",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your customer says: \"Buy evenly over the day, but never above `limit` cents.\"\n\n`plan` says how many shares are due in each slice, and `prices` holds the price at that moment. If the price is above the limit, you buy nothing, and the shares wait. As soon as a price is at the limit or below, you buy everything that's due **and** everything that has been waiting.\n\nReturn `[bought, money, waiting]`: how many shares you've bought altogether, what they've cost, and how many are still waiting at the end.",
+   "examples": [
+    {
+     "input": "plan = [10, 10, 10], prices = [100, 105, 101], limit = 102",
+     "output": "[30, 3020, 0]",
+     "note": "10 at 100, and then 20 at 101."
+    },
+    {
+     "input": "plan = [5, 5], prices = [9, 9], limit = 8",
+     "output": "[0, 0, 10]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def with_limit(plan: list[int], prices: list[int], limit: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_limit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one has to wait",
+     "args": [
+      [
+       10,
+       10,
+       10
+      ],
+      [
+       100,
+       105,
+       101
+      ],
+      102
+     ],
+     "expected": [
+      30,
+      3020,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "too expensive all day",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       9,
+       9
+      ],
+      8
+     ],
+     "expected": [
+      0,
+      0,
+      10
+     ],
+     "sample": true
+    },
+    {
+     "name": "no slices",
+     "args": [
+      [],
+      [],
+      5
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      [
+       5
+      ],
+      [
+       8
+      ],
+      8
+     ],
+     "expected": [
+      5,
+      40,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "too expensive at the end",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      [
+       7,
+       9,
+       10
+      ],
+      8
+     ],
+     "expected": [
+      5,
+      35,
+      10
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens in the second slice of the first example?",
+    "How many shares do you buy in the third slice?",
+    "What do you have to remember between two slices?"
+   ],
+   "followups": [
+    "The price rises all day. What does the limit cost your customer?"
+   ],
+   "related": [],
+   "of": "first-wait-then-take",
+   "stage": "interview"
+  },
+  {
+   "id": "how-busy-will-it-get",
+   "type": "code",
+   "title": "How busy will it get?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "It's noon, and you want to know how many shares will probably still be traded today.\n\n`usual` says for each hour which part of the day's volume is usually traded then. Together, that's 1. `today` holds the volume of the hours that are already over.\n\nSuppose that today is an ordinary day, only busier or quieter. Return how many shares will be traded in the hours that are **left**.",
+   "examples": [
+    {
+     "input": "usual = [0.3, 0.2, 0.1, 0.4], today = [600, 450]",
+     "output": "1050.0",
+     "note": "Usually, half of the volume is over by now. So the whole day will bring about 2,100."
+    },
+    {
+     "input": "usual = [0.5, 0.5], today = [10, 20]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one hour is over, and usually has some volume"
+   ],
+   "starter": "def rest_of_day(usual: list[float], today: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rest_of_day"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a busy day",
+     "args": [
+      [
+       0.3,
+       0.2,
+       0.1,
+       0.4
+      ],
+      [
+       600,
+       450
+      ]
+     ],
+     "expected": 1050.0,
+     "sample": true
+    },
+    {
+     "name": "the day is over",
+     "args": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       10,
+       20
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "one hour",
+     "args": [
+      [
+       0.25,
+       0.75
+      ],
+      [
+       100
+      ]
+     ],
+     "expected": 300.0,
+     "sample": false
+    },
+    {
+     "name": "a quiet day",
+     "args": [
+      [
+       0.25,
+       0.15,
+       0.1,
+       0.1,
+       0.15,
+       0.25
+      ],
+      [
+       500,
+       310,
+       190
+      ]
+     ],
+     "expected": 1000.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of a usual day is over after two hours in the first example?",
+    "If 1,050 shares are that part, how many are the whole day?",
+    "How many of these have already been traded?"
+   ],
+   "followups": [
+    "The first hour was very busy because of some news. Would you still trust this method?"
+   ],
+   "related": [],
+   "of": "a-usual-day",
+   "stage": "interview"
+  },
+  {
+   "id": "catch-the-slicer",
+   "type": "code",
+   "title": "Catch the slicer",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now you change sides. Somewhere in the stream of trades, there's a program that buys the same number of shares at equal distances in time. You want to find it.\n\nEach trade is a pair `[time, shares]`, sorted by time. A **row** is a group of trades with the same number of shares, whose times are all the same distance apart, such as 5, 8, 11 and 14. The other trades in between don't matter.\n\nFind the longest row. It has to have at least **3** trades. Return `[first time, distance, shares, number of trades]`. If several are equally long, take the one that begins first, then the one with the smallest distance, then the one with the fewest shares. If there's none, return `None`.",
+   "examples": [
+    {
+     "input": "trades = [[1, 50], [5, 20], [6, 50], [8, 20], [9, 70], [11, 20], [14, 20], [15, 50]]",
+     "output": "[5, 3, 20, 4]",
+     "note": "20 shares at 5, 8, 11 and 14."
+    },
+    {
+     "input": "trades = [[1, 5], [2, 5], [4, 5]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No two trades have the same time **and** the same number of shares"
+   ],
+   "starter": "def find_robot(trades: list[list[int]]) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_robot"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "every three seconds",
+     "args": [
+      [
+       [
+        1,
+        50
+       ],
+       [
+        5,
+        20
+       ],
+       [
+        6,
+        50
+       ],
+       [
+        8,
+        20
+       ],
+       [
+        9,
+        70
+       ],
+       [
+        11,
+        20
+       ],
+       [
+        14,
+        20
+       ],
+       [
+        15,
+        50
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      3,
+      20,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "different sizes",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        5,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      5,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "two rows",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        10,
+        1
+       ],
+       [
+        20,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "hidden among others of its size",
+     "args": [
+      [
+       [
+        0,
+        9
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        7,
+        9
+       ],
+       [
+        12,
+        9
+       ],
+       [
+        14,
+        9
+       ],
+       [
+        17,
+        9
+       ],
+       [
+        19,
+        9
+       ],
+       [
+        22,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      5,
+      9,
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which trades have 20 shares in the first example, and how far apart are they?",
+    "If you've chosen the first two trades of a row, where does the third one have to be?",
+    "How can you find out quickly whether there's a trade of this size at a certain time?"
+   ],
+   "followups": [
+    "The program shakes its times by up to one second. How would you still find it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1027: Longest Arithmetic Subsequence",
+     "url": "https://leetcode.com/problems/longest-arithmetic-subsequence/"
+    }
+   ],
+   "speed": {
+    "title": "Fifteen hundred trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i * i % 7001 + 7001 * (i // 7001), 5] for i in sorted(range(1500), key=lambda i: i * i % 7001) if i < 3500]]",
+      "expected": [
+       5,
+       998,
+       5,
+       8
+      ],
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-slicing-machine",
+   "stage": "interview"
+  },
+  {
+   "id": "one-order-for-many",
+   "type": "code",
+   "title": "One order for many customers",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several customers want to buy the same stock. The broker puts everything together, and sends one large order. But it wasn't filled completely. Now it has to be shared **fairly**: everybody should get the same part of what they wanted.\n\nThat rarely works out in whole shares. So do it like this:\n\n1. Give everybody their exact part, rounded down\n2. Hand out the shares that are left, one each, to those who lost the most by rounding. If two lost the same, the name that's first in the alphabet goes first\n\nReturn how many shares each customer gets.",
+   "examples": [
+    {
+     "input": "wanted = {'Ann': 7, 'Ben': 4, 'Cem': 3}, filled = 10",
+     "output": "{'Ann': 5, 'Ben': 3, 'Cem': 2}",
+     "note": "Exactly, it would be 5, 2.86 and 2.14. One share is left, and Ben lost the most."
+    },
+    {
+     "input": "wanted = {'A': 5, 'B': 1}, filled = 6",
+     "output": "{'A': 5, 'B': 1}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one share is wanted, and never more are filled than wanted"
+   ],
+   "starter": "def share_the_fill(wanted: dict[str, int], filled: int) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "share_the_fill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "10 of 14",
+     "args": [
+      {
+       "Ann": 7,
+       "Ben": 4,
+       "Cem": 3
+      },
+      10
+     ],
+     "expected": {
+      "Ann": 5,
+      "Ben": 3,
+      "Cem": 2
+     },
+     "sample": true
+    },
+    {
+     "name": "all of it",
+     "args": [
+      {
+       "A": 5,
+       "B": 1
+      },
+      6
+     ],
+     "expected": {
+      "A": 5,
+      "B": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      {
+       "A": 5,
+       "B": 1
+      },
+      0
+     ],
+     "expected": {
+      "A": 0,
+      "B": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      {
+       "B": 1,
+       "A": 1
+      },
+      1
+     ],
+     "expected": {
+      "B": 0,
+      "A": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "one customer",
+     "args": [
+      {
+       "A": 9
+      },
+      4
+     ],
+     "expected": {
+      "A": 4
+     },
+     "sample": false
+    },
+    {
+     "name": "large and small",
+     "args": [
+      {
+       "A": 1000,
+       "B": 1,
+       "C": 1
+      },
+      501
+     ],
+     "expected": {
+      "A": 500,
+      "B": 1,
+      "C": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the exact part of each customer in the example?",
+    "How many shares are left over after rounding down?",
+    "How do you see who lost the most, without any decimals?"
+   ],
+   "followups": [
+    "The parts were bought at different prices. Which price does each customer pay?"
+   ],
+   "related": [],
+   "of": "only-whole-lots",
+   "stage": "interview"
+  }
+ ]
+}

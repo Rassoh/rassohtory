@@ -1,0 +1,1832 @@
+{
+ "id": "volatility",
+ "title": "Volatility",
+ "goal": "Put a number on how wild a price is, and use it to decide how much to buy.",
+ "proof": [
+  "a-real-surprise",
+  "two-stocks-together",
+  "storm-warning"
+ ],
+ "steps": [
+  {
+   "id": "watch-volatility",
+   "type": "resources",
+   "title": "Watch: how wild is a price?",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Standard Deviation in Finance: Volatility Explained",
+     "by": "Ryan O'Connell",
+     "url": "https://www.youtube.com/watch?v=ExPK9V2wf1g",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "The spread of returns, worked out step by step for a stock."
+    },
+    {
+     "kind": "article",
+     "title": "Volatility",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Volatility_(finance)",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "The first part is enough."
+    }
+   ]
+  },
+  {
+   "id": "calm-and-wild",
+   "type": "lesson",
+   "title": "Calm and wild prices",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Two stocks have both gained 10% this year. The first crept up a little every day. The second jumped up and down by 5% a day. Which one would you rather own if you need the money next week?\n\n**Volatility** puts a number on this. It's simply the **standard deviation of the returns**: how far a normal day lies away from the average day.\n\nTake the returns, not the prices. A move of $1 is a lot for a stock that costs $5, and nothing for one that costs $500.\n\n### From days to years\n\nVolatility is usually given per year, such as \"20%\". How do you get there from a day? Not by multiplying with the number of days, because good and bad days partly cancel out:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Usual distance after some days, if a day has 1%",
+      "values": [
+       "1 day",
+       "4 days",
+       "9 days",
+       "16 days"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "One day: 1%.",
+        "vars": {
+         "usual distance": "1%"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Four days: not 4%, but 2%.",
+        "vars": {
+         "usual distance": "2%"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Nine days: 3%.",
+        "vars": {
+         "usual distance": "3%"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "It grows with the square root of the time.",
+        "vars": {
+         "usual distance": "4%"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "A year has about **252 trading days**, because nothing is traded at weekends and on holidays. The square root of 252 is about 15.9. So a stock with 1% a day has a volatility of about 16% a year.\n\nThis assumes that the days are independent of one another. That's not perfectly true, but it's a good start.\n\n### What the number tells you\n\nIf returns followed the well-known bell curve, a day would stay within one standard deviation in about 2 of 3 cases, and within two in 19 of 20. Real prices have more extreme days than that. Don't rely on it."
+    }
+   ]
+  },
+  {
+   "id": "storms-come-together",
+   "type": "lesson",
+   "title": "Storms come together",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "The direction of tomorrow's price is nearly impossible to guess. But its **size** isn't. After a wild day, the next one is often wild as well. After weeks of calm, tomorrow will probably be calm, too. Traders say that volatility **clusters**.\n\nSo it makes sense to look at the recent past, and to ask: how wild is it **right now**?\n\n### Two ways to look back\n\n**A window.** Take only the last 20 days, for example. That's easy to understand. But on the day when an old crash drops out of the window, the volatility suddenly falls, although nothing has happened.\n\n**Fading weights.** Every day counts, but the older it is, the less. Each day, you keep a large part of the old estimate, such as 94%, and mix in 6% of today's. An old crash fades away slowly.\n\n### What it's for\n\n- **How much to buy.** With a wild stock, buy fewer shares. Then each position carries the same risk.\n- **What's normal.** A fall of 3% is a drama for a calm stock, and an ordinary Tuesday for a wild one.\n- **What could go wrong.** How much could you lose on a really bad day?"
+    }
+   ]
+  },
+  {
+   "id": "quiz-volatility",
+   "type": "quiz",
+   "title": "Quick check: calm or wild?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A stock rises by exactly 1% every single day. What's its volatility?",
+     "code": null,
+     "options": [
+      "0",
+      "1%",
+      "About 16% a year"
+     ],
+     "answer": 0,
+     "explain": "All the returns are the same, so there's no spread. It isn't wild, just very good."
+    },
+    {
+     "id": "q2",
+     "prompt": "A stock has a volatility of 1% a day. What about 4 days?",
+     "code": null,
+     "options": [
+      "1%",
+      "2%",
+      "4%"
+     ],
+     "answer": 1,
+     "explain": "It grows with the square root of the time, and the root of 4 is 2."
+    },
+    {
+     "id": "q3",
+     "prompt": "You have $1,000 for a calm stock and $1,000 for one that's twice as wild. Which of them decides most of your risk?",
+     "code": null,
+     "options": [
+      "The calm one",
+      "The wild one",
+      "Both the same"
+     ],
+     "answer": 1,
+     "explain": "Its moves are twice as large in dollars. For the same risk, you'd put in half as much."
+    },
+    {
+     "id": "q4",
+     "prompt": "Yesterday was the wildest day of the year. What's the best guess for today?",
+     "code": null,
+     "options": [
+      "Calmer than usual, to make up for it",
+      "Wilder than usual",
+      "As on any other day"
+     ],
+     "answer": 1,
+     "explain": "Volatility clusters. Wild days tend to follow wild days."
+    }
+   ]
+  },
+  {
+   "id": "from-a-day-to-a-year",
+   "type": "code",
+   "title": "From a day to a year",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`daily` is the volatility of a stock for one day, as a decimal number. Return its volatility for a year with **252** trading days, if the days are independent of one another.",
+   "examples": [
+    {
+     "input": "daily = 0.01",
+     "output": "0.1587",
+     "note": "About 15.9 times as much."
+    },
+    {
+     "input": "daily = 0",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def yearly_volatility(daily: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "yearly_volatility"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one percent",
+     "args": [
+      0.01
+     ],
+     "expected": 0.15874507866387544,
+     "sample": true
+    },
+    {
+     "name": "no moves",
+     "args": [
+      0
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "a wild one",
+     "args": [
+      0.05
+     ],
+     "expected": 0.7937253933193773,
+     "sample": false
+    },
+    {
+     "name": "a calm one",
+     "args": [
+      0.0063
+     ],
+     "expected": 0.10000939955824154,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Is the usual distance after 4 days four times as large as after one?",
+    "How large is it after 4, 9 and 16 days, if a day has 1%?",
+    "Which function turns 4 into 2, and 9 into 3?"
+   ],
+   "followups": [
+    "How many days does it take until the usual distance is ten times as large as on one day?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-wild-is-it",
+   "type": "code",
+   "title": "How wild is it?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`prices` holds the price of a stock at the end of each day. Return its **daily volatility**: the standard deviation of its daily returns. Divide by the number of returns.\n\nWith fewer than two returns, there's nothing to compare. Return `None` then.",
+   "examples": [
+    {
+     "input": "prices = [100, 110, 99]",
+     "output": "0.1",
+     "note": "The returns are 10% and -10%. Both are 10% away from their average, 0."
+    },
+    {
+     "input": "prices = [100, 110]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All prices are above 0"
+   ],
+   "starter": "def volatility(prices: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "volatility"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up and down",
+     "args": [
+      [
+       100,
+       110,
+       99
+      ]
+     ],
+     "expected": 0.10000000000000003,
+     "sample": true
+    },
+    {
+     "name": "only one return",
+     "args": [
+      [
+       100,
+       110
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "always the same return",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       8
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "some days",
+     "args": [
+      [
+       50,
+       51,
+       49.5,
+       50.2,
+       52,
+       51.1
+      ]
+     ],
+     "expected": 0.02425656030181162,
+     "sample": false
+    },
+    {
+     "name": "it doesn't move",
+     "args": [
+      [
+       7,
+       7,
+       7,
+       7
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many returns do three prices have?",
+    "Work out the returns of the first example, and their average.",
+    "Which list do you need the spread of: the prices, or something you have to work out first?"
+   ],
+   "followups": [
+    "What's the difference if you use log returns?"
+   ],
+   "related": []
+  },
+  {
+   "id": "rolling-volatility",
+   "type": "code",
+   "title": "Rolling volatility",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to draw a curve that shows how wild a stock has been **lately**.\n\nWork out the daily returns. For every window of `size` returns in a row, return their standard deviation, divided by `size`. The first window begins with the first return. If there aren't enough returns, the list is empty.",
+   "examples": [
+    {
+     "input": "prices = [100, 110, 99, 108.9], size = 2",
+     "output": "[0.1, 0.1]",
+     "note": "The returns are 10%, -10% and 10%."
+    },
+    {
+     "input": "prices = [100, 110], size = 2",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 2",
+    "All prices are above 0"
+   ],
+   "starter": "def rolling(prices: list[float], size: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rolling"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "windows of two",
+     "args": [
+      [
+       100,
+       110,
+       99,
+       108.9
+      ],
+      2
+     ],
+     "expected": [
+      0.10000000000000003,
+      0.10000000000000003
+     ],
+     "sample": true
+    },
+    {
+     "name": "too few prices",
+     "args": [
+      [
+       100,
+       110
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a calm end",
+     "args": [
+      [
+       10,
+       12,
+       9,
+       9,
+       9,
+       9
+      ],
+      3
+     ],
+     "expected": [
+      0.18408935028645432,
+      0.11785113019775792,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one window",
+     "args": [
+      [
+       5,
+       6,
+       5,
+       6
+      ],
+      3
+     ],
+     "expected": [
+      0.17284832429004493
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       20,
+       21,
+       20.5,
+       22,
+       21.7,
+       21.9,
+       23,
+       22.1
+      ],
+      4
+     ],
+     "expected": [
+      0.04113882772069478,
+      0.03770547778261567,
+      0.03394377158283096,
+      0.03283984159026755
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many windows of 2 returns are there in the example?",
+    "Write down the returns of the example, and then each window.",
+    "From one window to the next, what leaves and what arrives? Do you have to add everything up again?"
+   ],
+   "followups": [
+    "An old crash drops out of the window today. What does the curve do?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[100 + (i * 7919) % 97 / 10 for i in range(100_000)], 5_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rmOZI0YH4gk=r>;V=F$=2st7JL6|3>^$m>d9u%-P5VIUGGPLL~+>^MN;p-=|8E|)JAH(%(jnO=fD5;=i;`tHcRcZjr>^Lw~}(tTk7?(So0qLQAaOrS!^wjluF(oYi%pF)|}H!<*_>Q*z=x8SzbB%R`$8Iu|HnfXPI@@+UveAk8Wd6rIa4=E^+ST*v@G4@nr0Aj1)np{CG0=z2-i)lxi!>>dd|8_%pX<b@sV$IbJiDO{EBZZ`*9CF9D=6d#smKds$=6JyII6_BGa8_EF;X>$dh;TA5pJbxrDwRL5FuW65ecf{0hQ$LaOnYp(IPEidm(Wo%o|H9~$Y=2Z6hcujEvOQbVxrN`IzZHcKwuzQXStf`*Iep;k@Nnk{pQY$6rC4Uj=zDJ}z()(EKX-g5qoMrjanC&?IZLYhYQD}8fb*oENjQDBJd*pkrncnNDC64cH{z@)+j-2D+r7ohVdY-M0$EoI{P<j+rn(JcwaZpEQm!#IC{$itbtVyjS(znfRZIs-OdZ@kc>+#p9^*rLB#u{ke^2}u$OHxXY5*wu~vHwVX99Dd3S?t?BQWR_LYx|7&SKs2>ZS9o2MFhuNqFI*JczQ+(B90}}R*&WVP4h?S5qV6CwN)e37zaJNU|S2d^{BMSz&6%c)98__H^U<iZbnVdIhQAAZ!u3IwaYn2Ii()8pW0lSdgP;X#)xLk%SlC@ml;o%wa;RuL`BtoET4*+h*yrtSb3Ay=&Bz-nai#s_!(_=1ii)@8K}nr&L!64*|Envm;Q;$jmaC86)Ajt>)291#>L#0#rSDtBq}967DtH#9JS4TowPlsXX-}_wsiy1WGT<Gj*pl|k;DAsC(HTIa?I2jlW94YnDo&nF`WB40FFT&QN?wU*R<y7-FQb`7Hdr@#!RbkinVMlr;*m4iuXsS#YkOi@|fpQY-L;XbaY=7WxU}L{T{E&5$PD~^czu>v89*_>qcuDC4N!HI{YH=cs%~6<h3Yc_s3;Z*Ts=ye76*xv8=TeBPmBh_BGImJ(sbJzKFBt<KB&eTNYzT^c3yC46gV_WV7e}=-$WbG0w`~m(WLz>mm9+=1zNa#U95tM;hbJB^$?Ej#;}*Qxre}6hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$fe%ukqW}t^01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01CV^1u6@$01L1H3$OqSumB6N01L1H3$OqSumB6N01L1H3$OqSumB6N01L1H3$OqSumB6N01JGX1quqF01BW03ZMWApa2S>01Dii0uu#L00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mIscTk{{011!)36KB@kN^pg011!)36KB@kN^qXTLK#ikN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg012E}0x7cq3$OqSumB6N01L1H3$OqSumB6N01L1H3$OqSumB6Z(*lD9SbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591<q`N#sZhHK!yPrfB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_URUt*xa01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;koB;z924DaNU;qYS00v;-wJ}g&00v+H24DaNU;qYS00v+H24DaNVBjqVSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX591z3OuSbzmsfCX6KWh_u(;7J&$G(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbAJf1F126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHEaCZze7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_4|2I})L&}e`LXn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=XyC~j*kAw#U;qYS00v+H24DaNU;qYS00v+H24DaNVBjBPpuzwQzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY4BQz5?S(Xe12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD)2svM{+zyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd7rNeg5YKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0TlR$6zC*C0wh2JBtQZrKmsH{0>4cHjRZ)51W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1THRt2?8Jh0w4eaAaGp>3=ZG`4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n`Q7jnR$01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>fRia;LI4Cn00ev#0UHEB00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1l$w>odFnt0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7;LHXX?<T-R00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00cmQGZLU900JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAi#GKAQcFJ00@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=9fS(Z1AOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0#1d14gnAV0T2KI5C8!X009sH0WXh$3IPxR0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0TA#f0vZHB00ck)1V8`;KmY_l00ck)1V8`;KmY_l!2J<W7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7~qQxKmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8{c7eE65000000000000000000000000000000004k*0>JM6cmKQp-T&@?_rLq!{qO#F|GWR)|L%YHzx&_)@BY8Z{ht8<0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000;4T2D1V8`;KmY_l00ck)1V8`;KmY_l00ck)_Yy!u00ck)1V8`;KmY_l00ck)1V8`;KmY_l00cmQ6B3{?00S@p126ysFaQHE00S@p126ysFaQHE00S@p1AK)6CIc`4126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysoZbKh0w4eaAOHd&00JNY0w4eaAOHd&;I;@D5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8#RfPl^b48Q;kzyJ)u01UtY3~)LFbOvAm24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v-y7dAkH00@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xczFa+00mG01yBG5Pyhu`00mG01yBG5Pyhu`!1EN)FaQI-l>rR{FaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00VBofXM(1zyNnJKw$s|U;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNV1SPqU}pdZU;qZVsR1ekKmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;K*047Fd2XW7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T|$921tzpD1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2DBvp;P%r=kFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00Vvl12zhv01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApnwx8pkV+8U;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H2Hc$i4FfO$126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00X{{0gVGVfCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD&y132LF4(J?kE(cT&-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bM|lmj{lfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=9z;{8QkN^pg011!)36Q|uBrr&T1W14cNPq-LfCR2Afr<hsfC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4Ch0w{n2D1ZVefC4D+7YY;-AOR8}0TLhq5+DH*AOR8}0TLhq5+DH*AOR8}0TLhq5+DH*AOR8}fh$S?1VG@T5a=Lq0SIg$00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eauMPncAOR8}0TLhq5+DH*AOR8}0TLhq5+DH*AOR8}0TLhq5+DH*AOR8}0TLhq5+DH*AOR8}0TLhq5+DH*AOR8}0TLhq68M}13JRbA3ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2Sd9R(T+pa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01BW03ZMWApa2S>01Dig0)+&gCV>tDAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00NhXKnDR3009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sHflojnbre7W6hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16gUS3b`l@~5+H#?0s{m<00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l;4}~@BtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2Jw~@en6$msA-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&Z=WI$)W+BtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmwnYKqmnbAOR8}0TLhq5+H$hNMMox36KB@kN^pg011!)36MY;BtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JBtQZrKmsH{0wh2JSCv3T0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmim$0Te(16hHwKKmimuCj|-%umB6N01L1H3$OqSumB6N01L1H3$OqSumB6N01L1H3$OqSumB6N01L1H3$OqSumB6N01L1H3$OqSumB6Nz;{@nzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Xu!3``h+0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=VGhVW7|e4bT7$&;Sk401eOp4bT7$&;Sk401eOp4bT7$&;Sk401eOp4bT7$&;Sk401eOp4bT7$(7->@K*0eVzyTb<0UW>q9KZn_zyTb<0UW>q9KZn_zyTb<0UW>q9KZn_zyTb<0UW>q9KZn_zyTb<0UW>q9KZn_zyTb<0UW>q9KZn_zyTb<0UW@AFXg~S12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1@H`C+8lV9hpaB}70UDqI8lV9hpn-F1pyB`y-~bNb01mti2RaVm01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|;J}|8-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k?ZX%AE$-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5UIGqPF5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009u39t4F5h~T?K(20Nuh=2%)fCz|y2#A0Ph=2%)fCz|y2#DZ@A}B;a1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtMDP$n0RkWZ0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4f_zXieI0Ur3P2L=w{01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|;J{08V9)>!&;Sk401eOp4bT7$&;Sj5R0FB-01xm05AXmF@Bk0+01xm05AXmF@Bk0+01xm05AXmF@Bk0+01xoM3wWRc0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!XyblCB5AXmF@Bk0+01xm04?MvGg9mtk2YBE+Jdl9^2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*<S0fGSpKmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY{q2EpI~9^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@^{~qW#fCD&y12}*KIDi8<fCD&y132)v9N>Y|c_0G;5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5CFmDKv0Q*2#A0Ph=2%)fCz|y2#A0Ph=2%)fCz|y2#A0Ph=2%);G-fKKmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1UCo41_VF=1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00hqiLE!-&-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@Ei3c_w-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@sfhTyN-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01iBh0|N(e00(dY2XFufZ~zBz00(dY2XNpc9N1w124DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24LXw7+?VwU;!3j0Ty6^TUwyP01UtY48Q;kzyJ(f6$AbK6xdM!1yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5Pyhu`00mG01yBG5P~gNAs4Tz&EWiRRzyd750xZA+EWiRRzye=wfyx3bzyd750xZA+H?+WH0Ty5Z7GMDuU;!3j0Ty5Z7GMDuU;!3j0Ty5Z7GMDuU;!3jfiJN@fdLqRfh%C3!vGAx01UtY48Q;kzyJ)u01UtY48Q;kzyJ)uz%MXB12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km(W501UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ(<5(9+>Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ1}>+8od#%t255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=uCIZH12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDiAcfdiQaXn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+PTuYrOCIDi8<fCD&y1JC3@d6owX5AXmF@WA4M$pbvV13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir6b^T5snJir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3PxHXW13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM1Ml@f1p*)d0w4eaAOHd&00JNY0w4eaAOHd&00JNY0wDMl2pSO(!IMN#kN^pg011!)36KB@kN^pg011!)36KB@kN^pg;C3WvL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h?uB!U72KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1VC_25Of~k0UqE19^iq~dLRP<5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2Me#X-OWJir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jn$qB3?ASC9^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0UqE19^e5U-~k@s0Ur3-1NHqNs6;>nL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm<fU1VlgtL_h>YKm?Z*K?edL00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JNY0w4eaAOHd&00JPm3<!2000JNY0w4eaAOM0>f*|t%5AXmF@Bk0+01xm05AXmF@Bk0+01xm05AXmF@W8D-FnNFncz_3ZfCqSh2Y7%7cz_3ZfCqSh2Y7%7c;G}H7(BoOJir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymyRR}WMm00JNY0w4eaAOHd&00JNYf)xaX2#A0Ph=2%)fCz|y2#A0Ph=2%)fCz|y2#A0Ph=2%)fCz|y2#A0Ph~V=g=s*AjKmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;?*+le13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jn)qs0D?P$pa207009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T2KI5C8!X009sH0T8?z2yg%gZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBB%z=snIDi8<fCD&y12}*KIDi8<fCD&y12}*KIDi8<fCGQSfr$e+@P-2u2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zB>#eqx%G(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D16S5S!GWJRFmV6}Z~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(dY2XFufZ~zBz00(g38#&NvfCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Xn+Q2fCgxQ255i=Zl-}j12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12k|x4Gb1w0Ty6^hXoo8zyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)u01UtY48Q;kzyJ)uz;DICGR<)S2XNpX9H>0N13bV3Jir4yzymzM13bV3Jir4yzymzM13bV3Jir4yzymzM13d7XJy37}2XFufZq5N3paB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpn)&bz@z~hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8n~VYHW+{b7=Qs7fPr6PpwR#g&;Sk401eOp4bT7$(7;JFkYNA@U;qYS00v+H24DaNU;qYS;I<g3FaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00XDTz{UbBzyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xa-U3+ybw0xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd750xZA+EWiRRzyd7r?G`9700S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFaQHE00S@p126ysFz_`PU;!3jfuAhUU;qYS00v+H24DaNU;qYS00v+H24DaNU;qYS00v+H24DaNVBobdP+<TDVBkeDKm#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km#;D12jMbG(ZD1Km(`Nz<>c5fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hIX$)i<paB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8lV9hpaB}70UDqI8u+LN3J8Dz2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xd<X)C1W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1W14cNPq-LfCNZ@1W14cNPq-RDuE3IKmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00cnbR}k1qfCNZ@1W14cNPq<1N}z%O2!H?xfB*=900@8p2!H?xfB*=900@8p2!H?xfB*=9!1qI-kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@kN^pg011!)36KB@Tt@;O1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l00ck)1V8`;KmY_l;JFZ(7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T_S*7=Qs7fB_hQ0T}Sg4B!9`-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNb01n^)4&VR|-~bNbfSWkre}4dcQ7=X')))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "recent-days-count-more",
+   "type": "code",
+   "title": "Recent days count more",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now older days should slowly fade away, instead of dropping out of a window all at once.\n\nKeep an estimate of the average **squared** return. On the first day, it's the square of the first return. On each later day, the new estimate is `keep` times the old one, plus `1 - keep` times the square of today's return.\n\nThe volatility is the square root of the estimate. Return it for each day, today included. We simply treat the average return as 0, because for single days it's tiny.",
+   "examples": [
+    {
+     "input": "returns = [0.02, 0.01, 0.03], keep = 0.5",
+     "output": "[0.02, 0.0158, 0.024]",
+     "note": "The squares are 0.0004, 0.0001 and 0.0009. The estimates are 0.0004, 0.00025 and 0.000575."
+    },
+    {
+     "input": "returns = [], keep = 0.9",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`keep` is between 0 and 1"
+   ],
+   "starter": "def recent_volatility(returns: list[float], keep: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "recent_volatility"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half and half",
+     "args": [
+      [
+       0.02,
+       0.01,
+       0.03
+      ],
+      0.5
+     ],
+     "expected": [
+      0.02,
+      0.015811388300841896,
+      0.023979157616563596
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      0.9
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one storm",
+     "args": [
+      [
+       0.01,
+       -0.1,
+       0.01,
+       0.01,
+       0.01
+      ],
+      0.9
+     ],
+     "expected": [
+      0.01,
+      0.03301514803843836,
+      0.03148015247739439,
+      0.030031649971321926,
+      0.028665484471747556
+     ],
+     "sample": false
+    },
+    {
+     "name": "it forgets nothing",
+     "args": [
+      [
+       0.03,
+       0.5,
+       0.5
+      ],
+      1
+     ],
+     "expected": [
+      0.03,
+      0.03,
+      0.03
+     ],
+     "sample": false
+    },
+    {
+     "name": "it only knows today",
+     "args": [
+      [
+       0.03,
+       -0.05,
+       0.01
+      ],
+      0
+     ],
+     "expected": [
+      0.03,
+      0.05,
+      0.01
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the estimate after the first day of the example?",
+    "For the second day, mix the old estimate with today's square, half and half.",
+    "What do you hand on to the next day: the estimate, or its square root?"
+   ],
+   "followups": [
+    "With `keep` = 0.94, how much does a day from three weeks ago still count?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-same-risk-for-each",
+   "type": "code",
+   "title": "The same risk for each",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy several stocks, so that each of them usually moves your account by about the same amount per day.\n\nFor each name, `stocks` holds a pair `[price, volatility]`, with the daily volatility as a decimal number. All your shares of one stock together should usually move by `risk` dollars on a normal day, and never by more than that. A normal day is a move of one standard deviation.\n\nReturn for each name how many whole shares you buy.",
+   "examples": [
+    {
+     "input": "risk = 100, stocks = {'AXQ': [50, 0.01], 'BRZ': [50, 0.04]}",
+     "output": "{'AXQ': 200, 'BRZ': 50}",
+     "note": "One share of AXQ usually moves by $0.50, and one of BRZ by $2."
+    },
+    {
+     "input": "risk = 100, stocks = {}",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices and volatilities are above 0"
+   ],
+   "starter": "def same_risk(risk: float, stocks: dict[str, list[float]]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_risk"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "calm and wild",
+     "args": [
+      100,
+      {
+       "AXQ": [
+        50,
+        0.01
+       ],
+       "BRZ": [
+        50,
+        0.04
+       ]
+      }
+     ],
+     "expected": {
+      "AXQ": 200,
+      "BRZ": 50
+     },
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      100,
+      {}
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "too expensive",
+     "args": [
+      10,
+      {
+       "CDL": [
+        5000,
+        0.03
+       ]
+      }
+     ],
+     "expected": {
+      "CDL": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      1000,
+      {
+       "A": [
+        33,
+        0.021
+       ],
+       "B": [
+        7.5,
+        0.013
+       ]
+      }
+     ],
+     "expected": {
+      "A": 1443,
+      "B": 10256
+     },
+     "sample": false
+    },
+    {
+     "name": "very different prices",
+     "args": [
+      500,
+      {
+       "A": [
+        1.7,
+        0.05
+       ],
+       "B": [
+        900,
+        0.011
+       ]
+      }
+     ],
+     "expected": {
+      "A": 5882,
+      "B": 50
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "By how many dollars does one share of AXQ usually move in a day?",
+    "And one share of BRZ? How many of each make $100?",
+    "Do you round up or down, if the risk must not be exceeded?"
+   ],
+   "followups": [
+    "Both stocks always fall on the same days. Is your risk then really spread out?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-bad-week",
+   "type": "code",
+   "title": "One bad week",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your boss asks: \"How much could we lose in a really bad week?\" You can look it up in the past.\n\nTake every stretch of `days` days in a row, and work out its total return. The stretches overlap: one begins on day 0, the next on day 1, and so on. Sort them, with the **worst first**.\n\nYou're looking for the loss that was only reached in about one out of `one_in` stretches. So take the stretch at the place `number of stretches // one_in`, counted from 1, but at least the first.\n\nReturn its loss as a positive number. If it's a gain, return 0. If there aren't enough days for a single stretch, return `None`.",
+   "examples": [
+    {
+     "input": "returns = [0.1, -0.1, -0.2, 0.05, 0.1], days = 2, one_in = 2",
+     "output": "0.16",
+     "note": "The 4 stretches make -1%, -28%, -16% and +15.5%. The second worst counts."
+    },
+    {
+     "input": "returns = [0.1], days = 2, one_in = 20",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` and `one_in` are at least 1",
+    "Every return is above -1"
+   ],
+   "starter": "def bad_stretch(returns: list[float], days: int, one_in: int) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bad_stretch"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days in a row",
+     "args": [
+      [
+       0.1,
+       -0.1,
+       -0.2,
+       0.05,
+       0.1
+      ],
+      2,
+      2
+     ],
+     "expected": 0.15999999999999992,
+     "sample": true
+    },
+    {
+     "name": "not enough days",
+     "args": [
+      [
+       0.1
+      ],
+      2,
+      20
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "single days",
+     "args": [
+      [
+       0.01,
+       -0.03,
+       0.02,
+       -0.01,
+       -0.02,
+       0.0
+      ],
+      1,
+      3
+     ],
+     "expected": 0.020000000000000018,
+     "sample": false
+    },
+    {
+     "name": "never a loss",
+     "args": [
+      [
+       0.1,
+       0.2,
+       0.3
+      ],
+      1,
+      3
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "fewer stretches than `one_in`",
+     "args": [
+      [
+       0.01,
+       -0.05,
+       0.02
+      ],
+      1,
+      100
+     ],
+     "expected": 0.050000000000000044,
+     "sample": false
+    },
+    {
+     "name": "a whole month",
+     "args": [
+      [
+       -0.02,
+       -0.014,
+       -0.008,
+       -0.002,
+       0.004,
+       0.01,
+       0.016,
+       -0.019,
+       -0.013,
+       -0.007,
+       -0.001,
+       0.005,
+       0.011,
+       0.017,
+       -0.018,
+       -0.012,
+       -0.006,
+       0.0,
+       0.006,
+       0.012,
+       0.018,
+       -0.017,
+       -0.011,
+       -0.005,
+       0.001,
+       0.007,
+       0.013,
+       0.019,
+       -0.016,
+       -0.01,
+       -0.004,
+       0.002,
+       0.008,
+       0.014,
+       0.02,
+       -0.015,
+       -0.009,
+       -0.003,
+       0.003,
+       0.009,
+       0.015,
+       -0.02,
+       -0.014,
+       -0.008,
+       -0.002,
+       0.004,
+       0.01,
+       0.016,
+       -0.019,
+       -0.013,
+       -0.007,
+       -0.001,
+       0.005,
+       0.011,
+       0.017,
+       -0.018,
+       -0.012,
+       -0.006,
+       0.0,
+       0.006
+      ],
+      5,
+      20
+     ],
+     "expected": 0.03954080887808009,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stretches of two days are there in the example, and what's the return of each?",
+    "Sort these returns. Which place are you looking for?",
+    "Two stretches next to each other have nearly the same days. Can you avoid multiplying them all again?"
+   ],
+   "followups": [
+    "The past of your data has no crash. What does your answer tell your boss?"
+   ],
+   "related": [],
+   "stage": "production",
+   "speed": {
+    "title": "Long stretches",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[((i * 7919) % 41 - 20) / 1000 for i in range(60_000)], 20_000, 20]",
+      "expected": 0.7600216160823985,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "where-will-it-be",
+   "type": "code",
+   "title": "Where will it be?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A stock costs `price` dollars, and its volatility is `yearly` for a year with **252** trading days. Its days are independent of one another.\n\nHow far does it usually get within the next `days` trading days? Return the prices one standard deviation below and above today's price, as `[low, high]`.",
+   "examples": [
+    {
+     "input": "price = 100, yearly = 0.2, days = 63",
+     "output": "[90.0, 110.0]",
+     "note": "A quarter of the time means half of the move: 10%."
+    },
+    {
+     "input": "price = 50, yearly = 0.3, days = 0",
+     "output": "[50.0, 50.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def usual_range(price: float, yearly: float, days: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "usual_range"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a quarter of a year",
+     "args": [
+      100,
+      0.2,
+      63
+     ],
+     "expected": [
+      90.0,
+      110.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "today",
+     "args": [
+      50,
+      0.3,
+      0
+     ],
+     "expected": [
+      50.0,
+      50.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a whole year",
+     "args": [
+      100,
+      0.2,
+      252
+     ],
+     "expected": [
+      80.0,
+      120.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one day",
+     "args": [
+      80,
+      0.4,
+      1
+     ],
+     "expected": [
+      77.98418947728412,
+      82.01581052271588
+     ],
+     "sample": false
+    },
+    {
+     "name": "two weeks",
+     "args": [
+      250,
+      0.25,
+      10
+     ],
+     "expected": [
+      237.54970198610008,
+      262.45029801389995
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the range for a whole year in the first example?",
+    "63 days are a quarter of a year. Is the usual move a quarter as large, or more?",
+    "You get a share of the price. How do you turn it into dollars?"
+   ],
+   "followups": [
+    "Is it just as likely that the price doubles as that it falls to 0? What does that say about this range?"
+   ],
+   "related": [],
+   "of": "from-a-day-to-a-year",
+   "stage": "interview"
+  },
+  {
+   "id": "the-calmest-stock",
+   "type": "code",
+   "title": "The calmest stock",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "For each stock, you get its prices at the end of each day. Return the name of the stock with the **lowest volatility**: the smallest standard deviation of its daily returns.",
+   "examples": [
+    {
+     "input": "stocks = {'AXQ': [2, 2.2, 2, 2.2], 'BRZ': [500, 505, 500, 505]}",
+     "output": "'BRZ'",
+     "note": "BRZ moves by $5, but that's only 1%."
+    },
+    {
+     "input": "stocks = {'CDL': [1, 2, 3]}",
+     "output": "'CDL'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least two returns for each stock",
+    "No two are equally calm"
+   ],
+   "starter": "def calmest(stocks: dict[str, list[float]]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calmest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "cheap isn't calm",
+     "args": [
+      {
+       "AXQ": [
+        2,
+        2.2,
+        2,
+        2.2
+       ],
+       "BRZ": [
+        500,
+        505,
+        500,
+        505
+       ]
+      }
+     ],
+     "expected": "BRZ",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "CDL": [
+        1,
+        2,
+        3
+       ]
+      }
+     ],
+     "expected": "CDL",
+     "sample": true
+    },
+    {
+     "name": "steady growth is calm",
+     "args": [
+      {
+       "A": [
+        1,
+        2,
+        4,
+        8
+       ],
+       "B": [
+        100,
+        101,
+        100,
+        101
+       ]
+      }
+     ],
+     "expected": "A",
+     "sample": false
+    },
+    {
+     "name": "three stocks",
+     "args": [
+      {
+       "A": [
+        10,
+        11,
+        10,
+        12
+       ],
+       "B": [
+        10,
+        10.5,
+        10.2,
+        10.4
+       ],
+       "C": [
+        10,
+        9,
+        11,
+        10
+       ]
+      }
+     ],
+     "expected": "B",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "By how many dollars does each stock move in the first example? And by how many percent?",
+    "Work out the returns of both stocks in the first example.",
+    "What do you work out for each stock, and which result are you looking for?"
+   ],
+   "followups": [
+    "Would you always buy the calmest stock?"
+   ],
+   "related": [],
+   "of": "how-wild-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "storm-warning",
+   "type": "code",
+   "title": "Storm warning",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to be warned when a market suddenly becomes wild.\n\n`moves` holds the move of each day in cents. On each day, compare the standard deviation of the last `size` moves, today included, with the standard deviation of the `size` moves before those. If the newer one is **more than** `factor` times as large as the older one, give a warning.\n\nReturn the number of the first day with a warning, counted from 0. If there's none, return `None`. You need two full windows before the first comparison.",
+   "examples": [
+    {
+     "input": "moves = [1, -1, 1, -1, 9, -9], size = 2, factor = 3",
+     "output": "4",
+     "note": "On day 4, the last two moves are -1 and 9. Their spread is 5, and before, it was 1."
+    },
+    {
+     "input": "moves = [1, -1, 1, -1, 1, -1], size = 2, factor = 1.5",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 2"
+   ],
+   "starter": "def storm_warning(moves: list[int], size: int, factor: float) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "storm_warning"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it gets wild",
+     "args": [
+      [
+       1,
+       -1,
+       1,
+       -1,
+       9,
+       -9
+      ],
+      2,
+      3
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "it stays calm",
+     "args": [
+      [
+       1,
+       -1,
+       1,
+       -1,
+       1,
+       -1
+      ],
+      2,
+      1.5
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "too few days",
+     "args": [
+      [
+       1,
+       -1,
+       50
+      ],
+      2,
+      2
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "wild, then calm",
+     "args": [
+      [
+       9,
+       -9,
+       9,
+       -9,
+       1,
+       -1,
+       1
+      ],
+      2,
+      1.5
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "after a pause",
+     "args": [
+      [
+       2,
+       -2,
+       2,
+       0,
+       1,
+       -1,
+       0,
+       1,
+       8,
+       -7
+      ],
+      3,
+      2.5
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "nothing moved before",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       1
+      ],
+      2,
+      5
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which day do you have two full windows for the first time, if `size` is 2?",
+    "For each day of the first example from then on, write down both windows and their spreads.",
+    "Which days belong to the newer window, and which to the older one?"
+   ],
+   "followups": [
+    "How would you avoid a new warning on every day of the same storm?"
+   ],
+   "related": [],
+   "of": "rolling-volatility",
+   "stage": "interview"
+  },
+  {
+   "id": "a-real-surprise",
+   "type": "code",
+   "title": "A real surprise",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Which days were a surprise, compared with what was usual at that time?\n\nUse the same estimate as in \"Recent days count more\": it starts with the square of the first return, and later it's `keep` times the old estimate, plus `1 - keep` times today's squared return. The volatility is its square root.\n\nA day is a surprise if its return, up or down, is **more than** `factor` times the volatility from **before** that day. Return the numbers of these days, counted from 0. The first day never is one.",
+   "examples": [
+    {
+     "input": "returns = [0.01, 0.05, 0.05], keep = 0.5, factor = 2",
+     "output": "[1]",
+     "note": "After day 1, the volatility is 0.036. Then 0.05 is nothing special."
+    },
+    {
+     "input": "returns = [], keep = 0.9, factor = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def surprises(returns: list[float], keep: float, factor: float) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "surprises"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the same move twice",
+     "args": [
+      [
+       0.01,
+       0.05,
+       0.05
+      ],
+      0.5,
+      2
+     ],
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      0.9,
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       0.5
+      ],
+      0.9,
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a fall counts, too",
+     "args": [
+      [
+       0.01,
+       -0.04,
+       0.01
+      ],
+      0.9,
+      3
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "calm days",
+     "args": [
+      [
+       0.01,
+       0.012,
+       -0.009,
+       0.011
+      ],
+      0.94,
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       0.01,
+       0.03,
+       0.01,
+       0.12,
+       0.02,
+       -0.3
+      ],
+      0.8,
+      2.5
+     ],
+     "expected": [
+      1,
+      3,
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which volatility do you compare day 1 of the first example with?",
+    "Go through the first example day by day. Why is the second 0.05 no surprise any more?",
+    "On each day, there are two steps: compare, and update. Which one has to come first?"
+   ],
+   "followups": [
+    "After a surprise, would you rather trade more or less?"
+   ],
+   "related": [],
+   "of": "recent-days-count-more",
+   "stage": "interview"
+  },
+  {
+   "id": "two-stocks-together",
+   "type": "code",
+   "title": "Two stocks together",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You put a `share` of your money into one stock, such as `0.3`, and the rest into another. Their volatilities are `first` and `second`, and you know the correlation of their returns.\n\nReturn the volatility of both together. For two moves that are added up, the **variances** follow this rule:\n\n```text\nvariance of the sum\n  = variance of a\n  + variance of b\n  + 2 * correlation * (spread of a) * (spread of b)\n```\n\nThe spread is the standard deviation, and the variance is its square.",
+   "examples": [
+    {
+     "input": "first = 0.3, second = 0.4, correlation = 0, share = 0.5",
+     "output": "0.25",
+     "note": "The halves have spreads of 0.15 and 0.2. The mix is calmer than either of the stocks."
+    },
+    {
+     "input": "first = 0.2, second = 0.4, correlation = 1, share = 0.5",
+     "output": "0.3",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mixed_volatility(first: float, second: float, correlation: float, share: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mixed_volatility"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nothing in common",
+     "args": [
+      0.3,
+      0.4,
+      0,
+      0.5
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "they always move together",
+     "args": [
+      0.2,
+      0.4,
+      1,
+      0.5
+     ],
+     "expected": 0.30000000000000004,
+     "sample": true
+    },
+    {
+     "name": "exactly opposite",
+     "args": [
+      0.2,
+      0.2,
+      -1,
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "all in one",
+     "args": [
+      0.2,
+      0.4,
+      0.3,
+      1
+     ],
+     "expected": 0.2,
+     "sample": false
+    },
+    {
+     "name": "nothing in the first",
+     "args": [
+      0.2,
+      0.4,
+      0.3,
+      0
+     ],
+     "expected": 0.4,
+     "sample": false
+    },
+    {
+     "name": "like most stocks",
+     "args": [
+      0.25,
+      0.35,
+      0.6,
+      0.7
+     ],
+     "expected": 0.25238858928247926,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If only half of your money is in a stock, how large is its usual move for your account?",
+    "For the first example, write down the spread of both halves, and then their variances.",
+    "The rule gives you a variance. What's still missing?"
+   ],
+   "followups": [
+    "With which share is the volatility of the first example the lowest?"
+   ],
+   "related": [],
+   "of": "the-same-risk-for-each",
+   "stage": "interview"
+  },
+  {
+   "id": "how-bad-is-bad",
+   "type": "code",
+   "title": "How bad is bad?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "\"On one day out of 20, we lose more than 3%.\" That sounds clear, but it doesn't say whether it's then 4% or 40%.\n\nTake the worst `number of days // one_in` days, but at least one. Return their **average loss** as a positive number. If they made a gain on average, return 0. Without any days, return `None`.",
+   "examples": [
+    {
+     "input": "returns = [0.01, -0.03, 0.02, -0.05, -0.02, 0.0], one_in = 3",
+     "output": "0.04",
+     "note": "-5% and -3%."
+    },
+    {
+     "input": "returns = [], one_in = 20",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def average_bad_day(returns: list[float], one_in: int) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_bad_day"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the two worst of six",
+     "args": [
+      [
+       0.01,
+       -0.03,
+       0.02,
+       -0.05,
+       -0.02,
+       0.0
+      ],
+      3
+     ],
+     "expected": 0.04,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      20
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "only the worst",
+     "args": [
+      [
+       -0.01,
+       -0.4,
+       0.02
+      ],
+      20
+     ],
+     "expected": 0.4,
+     "sample": false
+    },
+    {
+     "name": "never a loss",
+     "args": [
+      [
+       0.1,
+       0.2
+      ],
+      2
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       -0.1,
+       0.02
+      ],
+      1
+     ],
+     "expected": 0.04,
+     "sample": false
+    },
+    {
+     "name": "one terrible day",
+     "args": [
+      [
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.01,
+       -0.6
+      ],
+      20
+     ],
+     "expected": 0.305,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many days count in the first example?",
+    "Which days are these, and what's their average?",
+    "How do you find the worst few without looking at the others again?"
+   ],
+   "followups": [
+    "Two strategies reach the same loss on one day out of 20. What can this number still tell you?"
+   ],
+   "related": [],
+   "of": "one-bad-week",
+   "stage": "interview"
+  },
+  {
+   "id": "the-high-and-the-low",
+   "type": "code",
+   "title": "The high and the low",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A price jumps up and down all day, and ends where it began. The closing prices tell you that nothing has happened. But the highest and the lowest price of the day tell a different story.\n\nThere's a formula that works out the daily volatility from these:\n\n1. For each day, take `log(high / low)`, and square it\n2. Take the average of all the days\n3. Divide it by `4 * log(2)`\n4. Take the square root\n\nEach day is `[high, low]`. Return the result, or `None` if there are no days. `log` is the natural logarithm, `math.log`.",
+   "examples": [
+    {
+     "input": "days = [[102, 100], [105, 99]]",
+     "output": "0.0264",
+     "note": null
+    },
+    {
+     "input": "days = []",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def from_ranges(days: list[list[float]]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "from_ranges"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       [
+        102,
+        100
+       ],
+       [
+        105,
+        99
+       ]
+      ]
+     ],
+     "expected": 0.02636439230644833,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no movement",
+     "args": [
+      [
+       [
+        50,
+        50
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       [
+        110,
+        100
+       ]
+      ]
+     ],
+     "expected": 0.0572395963742202,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's `log(high / low)` for the first day, and what's its square?",
+    "Do you take the average before the root, or after it?",
+    "What does the formula give if the high and the low are the same?"
+   ],
+   "followups": [
+    "At night, the price can jump while nobody trades. Does this formula see that?"
+   ],
+   "related": [],
+   "of": "how-wild-is-it",
+   "stage": "interview"
+  }
+ ]
+}

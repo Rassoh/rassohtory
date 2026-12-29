@@ -1,0 +1,3684 @@
+{
+ "id": "many-machines",
+ "title": "When one machine is not enough",
+ "goal": "Cope with servers that fail, answers that get lost, and copies that disagree.",
+ "proof": [
+  "forget-after-a-while",
+  "servers-in-a-circle",
+  "stop-asking"
+ ],
+ "steps": [
+  {
+   "id": "watch-machines",
+   "type": "resources",
+   "title": "Watch: safe to try again",
+   "minutes": 14,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Idempotency in Distributed Systems: Safe Retries and Request Deduplication",
+     "by": "CodeLucky",
+     "url": "https://www.youtube.com/watch?v=qqkMpwmGv7U",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "Why asking twice can be dangerous, and what helps."
+    },
+    {
+     "kind": "video",
+     "title": "Idempotency, a key term in distributed systems",
+     "by": "Studying With Alex",
+     "url": "https://www.youtube.com/watch?v=QhTj3Ax98sY",
+     "section": null,
+     "minutes": 8,
+     "optional": false,
+     "why": "The same word again, explained differently."
+    },
+    {
+     "kind": "article",
+     "title": "Raft: Understandable Distributed Consensus",
+     "by": "The Secret Lives of Data",
+     "url": "https://thesecretlivesofdata.com/raft/",
+     "section": null,
+     "minutes": 10,
+     "optional": true,
+     "why": "An animation you can click through: how servers agree on something."
+    }
+   ]
+  },
+  {
+   "id": "things-that-fail",
+   "type": "lesson",
+   "title": "Everything fails sometimes",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "One computer isn't enough any more. Perhaps there's too much work, or you can't afford a break when it fails. So you use several. And that brings a new kind of trouble.\n\nYou send a question to another server, and nothing comes back. What happened?\n\n- The question got lost.\n- The server is down.\n- The server has done the work, but the **answer** got lost.\n- The server is only slow, and will answer in a minute.\n\n**You can't tell these apart.** Nearly everything that's difficult about distributed systems comes from this.\n\n### Try again, but safely\n\nSo you ask again. For \"What's the price?\", that's fine. For \"Buy 100 shares\", you may end up with 200!\n\nThat's why each request gets its own **number**. If the server sees the same number again, it doesn't do the work again. It just repeats the answer from the first time. An operation that you can repeat without doing any harm is called **idempotent**. You'll hear that word in every interview.\n\n### Wait longer each time\n\nIf a server is overloaded, and thousands of clients ask again every second, it will never recover. So everybody waits a little longer after each failure: 1 second, 2, 4, 8. That's called **exponential backoff**."
+    }
+   ]
+  },
+  {
+   "id": "copies-and-order",
+   "type": "lesson",
+   "title": "Copies, and who came first",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "If there's only one copy of the data, it can get lost. With several copies, they can **disagree**. Somebody writes a new price to server A. Before it gets to B, somebody else asks B, and gets the old one.\n\n### Ask the majority\n\nSay there are 5 servers. If you only call something saved once 3 of them have it, and always ask 3 when you read, then you can't miss it:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Five copies",
+      "values": [
+       "new",
+       "new",
+       "new",
+       "old",
+       "old"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Three servers have the new value.",
+        "vars": {
+         "saved": 3
+        }
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "You read from any three. At least one of them has the new value.",
+        "vars": {
+         "asked": 3
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Two groups of three out of five always share at least one server.",
+        "vars": {
+         "in both": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "A **majority** also decides who's the leader. There can never be two majorities at the same time. That's why such systems usually have 3 or 5 servers, not 4.\n\n### There is no common clock\n\nEvery computer has its own clock, and they're never exactly the same. So if A notes 10:00:00.005 and B notes 10:00:00.004, you can't tell who was first.\n\nBut some things you **do** know. What happens on the same server happens in order. And a message is always sent **before** it's received. From these two facts alone, you can number the events. The numbers are called **Lamport clocks**, after the person who had the idea.\n\n### Dividing up the data\n\nIf there's too much data for one server, each one gets a part. For instance, take a number made from the name of the stock, divide it by the number of servers, and use the rest. That's simple, but if you add a server, nearly everything has to move. In the exercises, you'll find a better way.\n\n### About these exercises\n\nYou'll simulate servers, failures and lost messages. That way, every test gives the same result each time."
+    }
+   ]
+  },
+  {
+   "id": "quiz-machines",
+   "type": "quiz",
+   "title": "Quick check: can you be sure?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You send an order and get no answer. What do you know?",
+     "code": null,
+     "options": [
+      "The order has failed",
+      "The order has arrived",
+      "Neither of the two"
+     ],
+     "answer": 2,
+     "explain": "Perhaps only the answer got lost."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which of these can you repeat without any harm?",
+     "code": null,
+     "options": [
+      "\"Add 100 to the balance\"",
+      "\"Set the balance to 100\"",
+      "\"Sell 5 shares\""
+     ],
+     "answer": 1,
+     "explain": "The second time, nothing changes any more. The others would happen twice."
+    },
+    {
+     "id": "q3",
+     "prompt": "There are 5 servers, and a majority must agree. How many may fail?",
+     "code": null,
+     "options": [
+      "1",
+      "2",
+      "4"
+     ],
+     "answer": 1,
+     "explain": "3 are needed, so 2 may be missing."
+    },
+    {
+     "id": "q4",
+     "prompt": "And with 4 servers?",
+     "code": null,
+     "options": [
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": 0,
+     "explain": "3 of 4 are needed for a majority. So the fourth server doesn't make things any safer than 3 servers."
+    }
+   ]
+  },
+  {
+   "id": "which-copy-is-newest",
+   "type": "code",
+   "title": "Which copy is newest?",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You've asked several servers for the same price. Each one answered with `[version, price]`. Whenever the price changes, the version goes up by 1.\n\nWrite `newest_price(answers)`. Return the price with the highest version. If there are no answers, return `None`.",
+   "examples": [
+    {
+     "input": "answers = [[3, 100], [5, 104], [4, 101]]",
+     "output": "104",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Two servers with the same version always have the same price"
+   ],
+   "starter": "def newest_price(answers: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "newest_price"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three servers",
+     "args": [
+      [
+       [
+        3,
+        100
+       ],
+       [
+        5,
+        104
+       ],
+       [
+        4,
+        101
+       ]
+      ]
+     ],
+     "expected": 104,
+     "sample": true
+    },
+    {
+     "name": "no answers",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a lower price is newer",
+     "args": [
+      [
+       [
+        1,
+        900
+       ],
+       [
+        2,
+        50
+       ]
+      ]
+     ],
+     "expected": 50,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        7,
+        5
+       ],
+       [
+        7,
+        5
+       ]
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "one server",
+     "args": [
+      [
+       [
+        0,
+        3
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the two numbers decides, and which one do you return?",
+    "Go through the example, and note the best answer after each server.",
+    "How do you compare the answers by only one of their two numbers?"
+   ],
+   "followups": [
+    "The server with the newest price has failed. How would you notice that something is missing?"
+   ],
+   "related": []
+  },
+  {
+   "id": "try-again-safely",
+   "type": "code",
+   "title": "Try again safely",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A client sends a request again if no answer came back. Make sure that nothing happens twice.\n\nWrite a class `SafeAccount`. The balance is 0 at the start.\n\n- `add(request, amount)` adds the amount and returns the new balance. If the same `request` number has been seen before, it changes nothing, and returns **the same answer as the first time**.\n- `balance()` returns the balance now.",
+   "examples": [
+    {
+     "input": "SafeAccount()\nadd(1, 50)\nadd(2, 30)\nadd(1, 50)\nbalance()",
+     "output": "50, 80, 50, 80",
+     "note": "Request 1 gets its old answer again."
+    }
+   ],
+   "constraints": [
+    "Amounts can be below 0"
+   ],
+   "starter": "class SafeAccount:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, request: int, amount: int) -> int:\n        raise NotImplementedError\n\n    def balance(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "SafeAccount"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "asked twice",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        50
+       ],
+       50
+      ],
+      [
+       "add",
+       [
+        2,
+        30
+       ],
+       80
+      ],
+      [
+       "add",
+       [
+        1,
+        50
+       ],
+       50
+      ],
+      [
+       "balance",
+       [],
+       80
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init": [],
+     "calls": [
+      [
+       "balance",
+       [],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same amount, but another request",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        5
+       ],
+       5
+      ],
+      [
+       "add",
+       [
+        2,
+        5
+       ],
+       10
+      ],
+      [
+       "balance",
+       [],
+       10
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three times",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        9,
+        -4
+       ],
+       -4
+      ],
+      [
+       "add",
+       [
+        9,
+        -4
+       ],
+       -4
+      ],
+      [
+       "add",
+       [
+        9,
+        -4
+       ],
+       -4
+      ],
+      [
+       "balance",
+       [],
+       -4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "back to 0",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        5
+       ],
+       5
+      ],
+      [
+       "add",
+       [
+        2,
+        -5
+       ],
+       0
+      ],
+      [
+       "add",
+       [
+        3,
+        1
+       ],
+       1
+      ],
+      [
+       "add",
+       [
+        2,
+        -5
+       ],
+       0
+      ],
+      [
+       "balance",
+       [],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why does the third call return 50, although the balance is 80?",
+    "After each call in the example, write down the balance and everything else you need later.",
+    "What do you have to keep for each request number?"
+   ],
+   "followups": [
+    "How long do you have to keep the old answers?"
+   ],
+   "related": [],
+   "stage": "production"
+  },
+  {
+   "id": "wait-longer-each-time",
+   "type": "code",
+   "title": "Wait longer each time",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `retry_times(first, longest, tries)`. The first try is at time 0. After a failure, you wait before you try again: first `first` ms, and then twice as long each time, but never longer than `longest`.\n\nReturn the times of all `tries` tries.",
+   "examples": [
+    {
+     "input": "first = 100, longest = 500, tries = 5",
+     "output": "[0, 100, 300, 700, 1200]",
+     "note": "The waits are 100, 200, 400 and 500."
+    }
+   ],
+   "constraints": [
+    "`first` is at least 1, and not larger than `longest`",
+    "`tries` may be 0"
+   ],
+   "starter": "def retry_times(first: int, longest: int, tries: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "retry_times"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five tries",
+     "args": [
+      100,
+      500,
+      5
+     ],
+     "expected": [
+      0,
+      100,
+      300,
+      700,
+      1200
+     ],
+     "sample": true
+    },
+    {
+     "name": "one try",
+     "args": [
+      100,
+      500,
+      1
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      5,
+      5,
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "always the longest",
+     "args": [
+      7,
+      7,
+      4
+     ],
+     "expected": [
+      0,
+      7,
+      14,
+      21
+     ],
+     "sample": false
+    },
+    {
+     "name": "doubling",
+     "args": [
+      1,
+      1000,
+      6
+     ],
+     "expected": [
+      0,
+      1,
+      3,
+      7,
+      15,
+      31
+     ],
+     "sample": false
+    },
+    {
+     "name": "it stays at the longest",
+     "args": [
+      3,
+      4,
+      4
+     ],
+     "expected": [
+      0,
+      3,
+      7,
+      11
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the waits between the tries in the example?",
+    "For first = 3 and longest = 4, write down the waits, and then the times.",
+    "There are two things that change from try to try. Which?"
+   ],
+   "followups": [
+    "If 1,000 clients fail at the same moment, they all try again at the same moments. What could you change?"
+   ],
+   "related": []
+  },
+  {
+   "id": "move-as-little",
+   "type": "code",
+   "title": "How much has to move?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every customer has a number, and their data is on the server `number % servers`. Now you change the number of servers.\n\nWrite `how_many_move(numbers, before, after)`. Return how many customers are on a different server afterwards.",
+   "examples": [
+    {
+     "input": "numbers = [0, 1, 2, 3, 4, 5, 6, 7], before = 3, after = 4",
+     "output": "5",
+     "note": "Only 0, 1 and 2 stay where they are."
+    }
+   ],
+   "constraints": [
+    "`before` and `after` are at least 1",
+    "`numbers` may be empty"
+   ],
+   "starter": "def how_many_move(numbers: list[int], before: int, after: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "how_many_move"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three to four",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      3,
+      4
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [],
+      3,
+      4
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args": [
+      [
+       5,
+       6
+      ],
+      2,
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one server more",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       50,
+       51,
+       52,
+       53,
+       54,
+       55,
+       56,
+       57,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65,
+       66,
+       67,
+       68,
+       69,
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99,
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119,
+       120,
+       121,
+       122,
+       123,
+       124,
+       125,
+       126,
+       127,
+       128,
+       129,
+       130,
+       131,
+       132,
+       133,
+       134,
+       135,
+       136,
+       137,
+       138,
+       139,
+       140,
+       141,
+       142,
+       143,
+       144,
+       145,
+       146,
+       147,
+       148,
+       149,
+       150,
+       151,
+       152,
+       153,
+       154,
+       155,
+       156,
+       157,
+       158,
+       159,
+       160,
+       161,
+       162,
+       163,
+       164,
+       165,
+       166,
+       167,
+       168,
+       169,
+       170,
+       171,
+       172,
+       173,
+       174,
+       175,
+       176,
+       177,
+       178,
+       179,
+       180,
+       181,
+       182,
+       183,
+       184,
+       185,
+       186,
+       187,
+       188,
+       189,
+       190,
+       191,
+       192,
+       193,
+       194,
+       195,
+       196,
+       197,
+       198,
+       199,
+       200,
+       201,
+       202,
+       203,
+       204,
+       205,
+       206,
+       207,
+       208,
+       209,
+       210,
+       211,
+       212,
+       213,
+       214,
+       215,
+       216,
+       217,
+       218,
+       219,
+       220,
+       221,
+       222,
+       223,
+       224,
+       225,
+       226,
+       227,
+       228,
+       229,
+       230,
+       231,
+       232,
+       233,
+       234,
+       235,
+       236,
+       237,
+       238,
+       239,
+       240,
+       241,
+       242,
+       243,
+       244,
+       245,
+       246,
+       247,
+       248,
+       249,
+       250,
+       251,
+       252,
+       253,
+       254,
+       255,
+       256,
+       257,
+       258,
+       259,
+       260,
+       261,
+       262,
+       263,
+       264,
+       265,
+       266,
+       267,
+       268,
+       269,
+       270,
+       271,
+       272,
+       273,
+       274,
+       275,
+       276,
+       277,
+       278,
+       279,
+       280,
+       281,
+       282,
+       283,
+       284,
+       285,
+       286,
+       287,
+       288,
+       289,
+       290,
+       291,
+       292,
+       293,
+       294,
+       295,
+       296,
+       297,
+       298,
+       299,
+       300,
+       301,
+       302,
+       303,
+       304,
+       305,
+       306,
+       307,
+       308,
+       309,
+       310,
+       311,
+       312,
+       313,
+       314,
+       315,
+       316,
+       317,
+       318,
+       319,
+       320,
+       321,
+       322,
+       323,
+       324,
+       325,
+       326,
+       327,
+       328,
+       329,
+       330,
+       331,
+       332,
+       333,
+       334,
+       335,
+       336,
+       337,
+       338,
+       339,
+       340,
+       341,
+       342,
+       343,
+       344,
+       345,
+       346,
+       347,
+       348,
+       349,
+       350,
+       351,
+       352,
+       353,
+       354,
+       355,
+       356,
+       357,
+       358,
+       359,
+       360,
+       361,
+       362,
+       363,
+       364,
+       365,
+       366,
+       367,
+       368,
+       369,
+       370,
+       371,
+       372,
+       373,
+       374,
+       375,
+       376,
+       377,
+       378,
+       379,
+       380,
+       381,
+       382,
+       383,
+       384,
+       385,
+       386,
+       387,
+       388,
+       389,
+       390,
+       391,
+       392,
+       393,
+       394,
+       395,
+       396,
+       397,
+       398,
+       399,
+       400,
+       401,
+       402,
+       403,
+       404,
+       405,
+       406,
+       407,
+       408,
+       409,
+       410,
+       411,
+       412,
+       413,
+       414,
+       415,
+       416,
+       417,
+       418,
+       419,
+       420,
+       421,
+       422,
+       423,
+       424,
+       425,
+       426,
+       427,
+       428,
+       429,
+       430,
+       431,
+       432,
+       433,
+       434,
+       435,
+       436,
+       437,
+       438,
+       439,
+       440,
+       441,
+       442,
+       443,
+       444,
+       445,
+       446,
+       447,
+       448,
+       449,
+       450,
+       451,
+       452,
+       453,
+       454,
+       455,
+       456,
+       457,
+       458,
+       459,
+       460,
+       461,
+       462,
+       463,
+       464,
+       465,
+       466,
+       467,
+       468,
+       469,
+       470,
+       471,
+       472,
+       473,
+       474,
+       475,
+       476,
+       477,
+       478,
+       479,
+       480,
+       481,
+       482,
+       483,
+       484,
+       485,
+       486,
+       487,
+       488,
+       489,
+       490,
+       491,
+       492,
+       493,
+       494,
+       495,
+       496,
+       497,
+       498,
+       499,
+       500,
+       501,
+       502,
+       503,
+       504,
+       505,
+       506,
+       507,
+       508,
+       509,
+       510,
+       511,
+       512,
+       513,
+       514,
+       515,
+       516,
+       517,
+       518,
+       519,
+       520,
+       521,
+       522,
+       523,
+       524,
+       525,
+       526,
+       527,
+       528,
+       529,
+       530,
+       531,
+       532,
+       533,
+       534,
+       535,
+       536,
+       537,
+       538,
+       539,
+       540,
+       541,
+       542,
+       543,
+       544,
+       545,
+       546,
+       547,
+       548,
+       549,
+       550,
+       551,
+       552,
+       553,
+       554,
+       555,
+       556,
+       557,
+       558,
+       559,
+       560,
+       561,
+       562,
+       563,
+       564,
+       565,
+       566,
+       567,
+       568,
+       569,
+       570,
+       571,
+       572,
+       573,
+       574,
+       575,
+       576,
+       577,
+       578,
+       579,
+       580,
+       581,
+       582,
+       583,
+       584,
+       585,
+       586,
+       587,
+       588,
+       589,
+       590,
+       591,
+       592,
+       593,
+       594,
+       595,
+       596,
+       597,
+       598,
+       599,
+       600,
+       601,
+       602,
+       603,
+       604,
+       605,
+       606,
+       607,
+       608,
+       609,
+       610,
+       611,
+       612,
+       613,
+       614,
+       615,
+       616,
+       617,
+       618,
+       619,
+       620,
+       621,
+       622,
+       623,
+       624,
+       625,
+       626,
+       627,
+       628,
+       629,
+       630,
+       631,
+       632,
+       633,
+       634,
+       635,
+       636,
+       637,
+       638,
+       639,
+       640,
+       641,
+       642,
+       643,
+       644,
+       645,
+       646,
+       647,
+       648,
+       649,
+       650,
+       651,
+       652,
+       653,
+       654,
+       655,
+       656,
+       657,
+       658,
+       659,
+       660,
+       661,
+       662,
+       663,
+       664,
+       665,
+       666,
+       667,
+       668,
+       669,
+       670,
+       671,
+       672,
+       673,
+       674,
+       675,
+       676,
+       677,
+       678,
+       679,
+       680,
+       681,
+       682,
+       683,
+       684,
+       685,
+       686,
+       687,
+       688,
+       689,
+       690,
+       691,
+       692,
+       693,
+       694,
+       695,
+       696,
+       697,
+       698,
+       699,
+       700,
+       701,
+       702,
+       703,
+       704,
+       705,
+       706,
+       707,
+       708,
+       709,
+       710,
+       711,
+       712,
+       713,
+       714,
+       715,
+       716,
+       717,
+       718,
+       719,
+       720,
+       721,
+       722,
+       723,
+       724,
+       725,
+       726,
+       727,
+       728,
+       729,
+       730,
+       731,
+       732,
+       733,
+       734,
+       735,
+       736,
+       737,
+       738,
+       739,
+       740,
+       741,
+       742,
+       743,
+       744,
+       745,
+       746,
+       747,
+       748,
+       749,
+       750,
+       751,
+       752,
+       753,
+       754,
+       755,
+       756,
+       757,
+       758,
+       759,
+       760,
+       761,
+       762,
+       763,
+       764,
+       765,
+       766,
+       767,
+       768,
+       769,
+       770,
+       771,
+       772,
+       773,
+       774,
+       775,
+       776,
+       777,
+       778,
+       779,
+       780,
+       781,
+       782,
+       783,
+       784,
+       785,
+       786,
+       787,
+       788,
+       789,
+       790,
+       791,
+       792,
+       793,
+       794,
+       795,
+       796,
+       797,
+       798,
+       799,
+       800,
+       801,
+       802,
+       803,
+       804,
+       805,
+       806,
+       807,
+       808,
+       809,
+       810,
+       811,
+       812,
+       813,
+       814,
+       815,
+       816,
+       817,
+       818,
+       819,
+       820,
+       821,
+       822,
+       823,
+       824,
+       825,
+       826,
+       827,
+       828,
+       829,
+       830,
+       831,
+       832,
+       833,
+       834,
+       835,
+       836,
+       837,
+       838,
+       839,
+       840,
+       841,
+       842,
+       843,
+       844,
+       845,
+       846,
+       847,
+       848,
+       849,
+       850,
+       851,
+       852,
+       853,
+       854,
+       855,
+       856,
+       857,
+       858,
+       859,
+       860,
+       861,
+       862,
+       863,
+       864,
+       865,
+       866,
+       867,
+       868,
+       869,
+       870,
+       871,
+       872,
+       873,
+       874,
+       875,
+       876,
+       877,
+       878,
+       879,
+       880,
+       881,
+       882,
+       883,
+       884,
+       885,
+       886,
+       887,
+       888,
+       889,
+       890,
+       891,
+       892,
+       893,
+       894,
+       895,
+       896,
+       897,
+       898,
+       899
+      ],
+      9,
+      10
+     ],
+     "expected": 810,
+     "sample": false
+    },
+    {
+     "name": "twice as many",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       50,
+       51,
+       52,
+       53,
+       54,
+       55,
+       56,
+       57,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65,
+       66,
+       67,
+       68,
+       69,
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99
+      ],
+      5,
+      10
+     ],
+     "expected": 50,
+     "sample": false
+    },
+    {
+     "name": "down to one",
+     "args": [
+      [
+       3,
+       4,
+       5
+      ],
+      3,
+      1
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which server is customer 5 before, and on which one afterwards?",
+    "Make a table for the numbers 0 to 7: the server before, and the server after.",
+    "When does a customer have to move?"
+   ],
+   "followups": [
+    "From 9 to 10 servers, 9 out of 10 customers have to move. What would be the best possible?"
+   ],
+   "related": []
+  },
+  {
+   "id": "number-the-events",
+   "type": "code",
+   "title": "Number the events",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Clocks on different servers don't agree. So each server only keeps a **counter**, which is 0 at the start:\n\n- If something happens on the server, its counter goes up by 1.\n- If it sends a message, the counter goes up by 1, and the message takes the new number along.\n- If it receives a message, the counter becomes the larger one of its own number and the number in the message, plus 1.\n\n`events` is a list of `[server, \"do\"]`, `[server, \"send\", message]` or `[server, \"receive\", message]`. Write `stamps(events)`. Return the number that each event gets.",
+   "examples": [
+    {
+     "input": "events = [['A', 'do'], ['A', 'send', 'm1'], ['B', 'receive', 'm1'], ['B', 'do']]",
+     "output": "[1, 2, 3, 4]",
+     "note": "B was at 0, but the message brought a 2."
+    }
+   ],
+   "constraints": [
+    "Every message is sent before it's received, and has its own name",
+    "A message can also be received by several servers"
+   ],
+   "starter": "def stamps(events: list[list[str]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stamps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one message",
+     "args": [
+      [
+       [
+        "A",
+        "do"
+       ],
+       [
+        "A",
+        "send",
+        "m1"
+       ],
+       [
+        "B",
+        "receive",
+        "m1"
+       ],
+       [
+        "B",
+        "do"
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no contact",
+     "args": [
+      [
+       [
+        "A",
+        "do"
+       ],
+       [
+        "B",
+        "do"
+       ],
+       [
+        "A",
+        "do"
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "the receiver is ahead",
+     "args": [
+      [
+       [
+        "A",
+        "send",
+        "x"
+       ],
+       [
+        "B",
+        "do"
+       ],
+       [
+        "B",
+        "do"
+       ],
+       [
+        "B",
+        "do"
+       ],
+       [
+        "B",
+        "receive",
+        "x"
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      2,
+      3,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "to several",
+     "args": [
+      [
+       [
+        "A",
+        "send",
+        "x"
+       ],
+       [
+        "B",
+        "receive",
+        "x"
+       ],
+       [
+        "C",
+        "receive",
+        "x"
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "there and back",
+     "args": [
+      [
+       [
+        "A",
+        "send",
+        "x"
+       ],
+       [
+        "B",
+        "receive",
+        "x"
+       ],
+       [
+        "B",
+        "send",
+        "y"
+       ],
+       [
+        "A",
+        "receive",
+        "y"
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does the third event in the example get a 3, and not a 1?",
+    "After each event in the example, write down the counters of A and B.",
+    "What do you have to remember about a message until it's received?"
+   ],
+   "followups": [
+    "Event X has the number 3 and event Y the number 7. Do you know that X was first?"
+   ],
+   "related": []
+  },
+  {
+   "id": "elect-a-leader",
+   "type": "code",
+   "title": "Elect a leader",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The servers elect a leader. Each election has a number, the **term**.\n\n`votes` is a list of `[term, voter, candidate]`, in the order in which the votes arrived. In each term, only the **first** vote of every voter counts. Whoever gets more than half of **all** the servers' votes is the leader of that term.\n\nWrite `leaders(votes, servers)`. `servers` is the number of servers. Return a dictionary from each term with a leader to the leader's name.",
+   "examples": [
+    {
+     "input": "votes = [[1, 'A', 'A'], [1, 'B', 'B'], [2, 'A', 'B'], [2, 'B', 'B']], servers = 3",
+     "output": "{2: 'B'}",
+     "note": "In term 1, nobody got 2 votes."
+    }
+   ],
+   "constraints": [
+    "Not everybody has to vote",
+    "Votes of different terms may arrive mixed up"
+   ],
+   "starter": "def leaders(votes: list[list], servers: int) -> dict[int, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "leaders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second time works",
+     "args_py": "[[[1, 'A', 'A'], [1, 'B', 'B'], [2, 'A', 'B'], [2, 'B', 'B']], 3]",
+     "expected_py": "{2: 'B'}",
+     "sample": true
+    },
+    {
+     "name": "no votes",
+     "args_py": "[[], 3]",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "voting twice does not help",
+     "args_py": "[[[1, 'A', 'A'], [1, 'A', 'A'], [1, 'A', 'A']], 3]",
+     "expected_py": "{}",
+     "sample": false
+    },
+    {
+     "name": "exactly half is too few",
+     "args_py": "[[[1, 'A', 'A'], [1, 'B', 'A']], 4]",
+     "expected_py": "{}",
+     "sample": false
+    },
+    {
+     "name": "the first vote counts",
+     "args_py": "[[[1, 'A', 'X'], [1, 'A', 'Y'], [1, 'B', 'Y'], [1, 'C', 'Y']], 3]",
+     "expected_py": "{1: 'Y'}",
+     "sample": false
+    },
+    {
+     "name": "mixed up",
+     "args_py": "[[[2, 'A', 'A'], [1, 'A', 'B'], [2, 'B', 'A'], [1, 'B', 'B']], 3]",
+     "expected_py": "{1: 'B', 2: 'A'}",
+     "sample": false
+    },
+    {
+     "name": "a single server",
+     "args_py": "[[[5, 'A', 'A']], 1]",
+     "expected_py": "{5: 'A'}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many votes does a leader need with 3 servers, and with 4?",
+    "For 'the first vote counts', cross out the votes that don't count. Then count the rest.",
+    "How do you recognise that somebody has already voted in this term?"
+   ],
+   "followups": [
+    "Why can there never be two leaders in the same term?"
+   ],
+   "related": []
+  },
+  {
+   "id": "get-up-after-a-crash",
+   "type": "code",
+   "title": "Get up after a crash",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A database writes every change into a log **before** it changes anything. If the power fails in the middle of something, it can read the log and get everything right again.\n\nThe log has these lines:\n\n- `\"begin 7\"`: transaction 7 begins.\n- `\"set 7 cash 50\"`: transaction 7 wants to set `cash` to 50.\n- `\"commit 7\"`: transaction 7 is finished.\n- `\"undo 7\"`: transaction 7 is called off.\n\nSeveral transactions can be mixed. Only what's been **committed** counts, and it counts at the moment of the commit. The last line may have been cut off by the crash. So ignore the **last** line if you can't read it.\n\nWrite `recover(log)`. Return a dictionary with all the values after the crash.",
+   "examples": [
+    {
+     "input": "log = ['begin 1', 'set 1 cash 50', 'begin 2', 'set 2 cash 70', 'commit 1', 'set 2 fee 3', 'comm']",
+     "output": "{'cash': 50}",
+     "note": "Transaction 2 was never finished."
+    }
+   ],
+   "constraints": [
+    "Only the last line can be broken. All the others are right",
+    "Values are whole numbers, and names have no spaces",
+    "The crash never cuts a number in half: it is there completely, or not at all"
+   ],
+   "starter": "def recover(log: list[str]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "recover"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args": [
+      [
+       "begin 1",
+       "set 1 cash 50",
+       "begin 2",
+       "set 2 cash 70",
+       "commit 1",
+       "set 2 fee 3",
+       "comm"
+      ]
+     ],
+     "expected": {
+      "cash": 50
+     },
+     "sample": true
+    },
+    {
+     "name": "an empty log",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "the later commit wins",
+     "args": [
+      [
+       "begin 1",
+       "begin 2",
+       "set 1 a 1",
+       "set 2 a 2",
+       "commit 2",
+       "commit 1"
+      ]
+     ],
+     "expected": {
+      "a": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "called off",
+     "args": [
+      [
+       "begin 1",
+       "set 1 a 1",
+       "undo 1",
+       "begin 2",
+       "set 2 b 2",
+       "commit 2"
+      ]
+     ],
+     "expected": {
+      "b": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "twice in one",
+     "args": [
+      [
+       "begin 1",
+       "set 1 a 1",
+       "set 1 a 5",
+       "commit 1"
+      ]
+     ],
+     "expected": {
+      "a": 5
+     },
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       "begin 1",
+       "set 1 a -3",
+       "commit 1"
+      ]
+     ],
+     "expected": {
+      "a": -3
+     },
+     "sample": false
+    },
+    {
+     "name": "a commit without its number",
+     "args": [
+      [
+       "begin 1",
+       "set 1 a 1",
+       "commit 1",
+       "begin 2",
+       "set 2 a 9",
+       "commit"
+      ]
+     ],
+     "expected": {
+      "a": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "a set without its value",
+     "args": [
+      [
+       "begin 1",
+       "set 1 a"
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In 'the later commit wins', why is a = 1 at the end, and not 2?",
+    "After each line of the example, write down what's committed, and what each open transaction wants.",
+    "Where do the changes of a transaction stay until its commit? And what happens to them on an undo?"
+   ],
+   "followups": [
+    "A commit whose number is cut off, such as `commit 1` instead of `commit 12`, would be dangerous. How could you notice it?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "enough-answers",
+   "type": "code",
+   "title": "Enough answers",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now some servers don't answer at all. An answer is `[version, price]`, or `None`.\n\nYou only trust the result if a **majority** of all the servers have answered: more than half of them.\n\nWrite `trusted_price(answers)`. Return `[price, behind]`: the price with the highest version, and the positions of the servers that answered with an older version, so that somebody can bring them up to date. If too few have answered, return `None`.",
+   "examples": [
+    {
+     "input": "answers = [[4, 101], None, [5, 104]]",
+     "output": "[104, [0]]",
+     "note": null
+    },
+    {
+     "input": "answers = [None, None, [5, 104]]",
+     "output": "None",
+     "note": "Only one of three has answered."
+    }
+   ],
+   "constraints": [
+    "There is at least one server"
+   ],
+   "starter": "def trusted_price(answers: list[list[int] | None]) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trusted_price"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       [
+        4,
+        101
+       ],
+       null,
+       [
+        5,
+        104
+       ]
+      ]
+     ],
+     "expected": [
+      104,
+      [
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one of three",
+     "args": [
+      [
+       null,
+       null,
+       [
+        5,
+        104
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "exactly half is too few",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       null
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "all up to date",
+     "args": [
+      [
+       [
+        2,
+        9
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        2,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      9,
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "one server",
+     "args": [
+      [
+       [
+        1,
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      7,
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "several behind",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        2,
+        8
+       ],
+       null,
+       [
+        3,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      6,
+      [
+       0,
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many answers do you need at least for 3 servers, and how many for 4?",
+    "For the last test, write down which servers have answered and with which version.",
+    "What do you have to know before you can say who's behind?"
+   ],
+   "followups": [
+    "Why is exactly half not enough?"
+   ],
+   "related": [],
+   "of": "which-copy-is-newest",
+   "stage": "interview"
+  },
+  {
+   "id": "forget-after-a-while",
+   "type": "code",
+   "title": "Forget after a while",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Keeping all the request numbers forever fills up your memory. So they're forgotten after a while.\n\nWrite a class `Once`, made with `keep`, a number of ms.\n\n- `is_new(request, time)` returns `True` if this number hasn't been seen in the last `keep` ms. Otherwise, it returns `False`. Seeing a number **again** doesn't make it last any longer. Only the time at which it was accepted as new counts.\n- `remembered(time)` returns how many numbers are still remembered at this time.\n\nA number that was accepted exactly `keep` ms ago is already forgotten.",
+   "examples": [
+    {
+     "input": "Once(10)\nis_new(\"a\", 0)\nis_new(\"a\", 9)\nremembered(9)\nis_new(\"a\", 10)\nremembered(30)",
+     "output": "True, False, 1, True, 0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The times never go down",
+    "`keep` is at least 1"
+   ],
+   "starter": "class Once:\n    def __init__(self, keep: int):\n        raise NotImplementedError\n\n    def is_new(self, request: str, time: int) -> bool:\n        raise NotImplementedError\n\n    def remembered(self, time: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Once"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "forgotten after 10",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "is_new",
+       [
+        "a",
+        0
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        "a",
+        9
+       ],
+       false
+      ],
+      [
+       "remembered",
+       [
+        9
+       ],
+       1
+      ],
+      [
+       "is_new",
+       [
+        "a",
+        10
+       ],
+       true
+      ],
+      [
+       "remembered",
+       [
+        30
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "remembered",
+       [
+        0
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "several",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "is_new",
+       [
+        "a",
+        0
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        "b",
+        3
+       ],
+       true
+      ],
+      [
+       "remembered",
+       [
+        4
+       ],
+       2
+      ],
+      [
+       "remembered",
+       [
+        5
+       ],
+       1
+      ],
+      [
+       "is_new",
+       [
+        "b",
+        6
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        "a",
+        6
+       ],
+       true
+      ],
+      [
+       "remembered",
+       [
+        7
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "asking again does not help",
+     "init": [
+      4
+     ],
+     "calls": [
+      [
+       "is_new",
+       [
+        "x",
+        0
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        "x",
+        3
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        "x",
+        4
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "at the same time",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "is_new",
+       [
+        "a",
+        7
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        "b",
+        7
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        "a",
+        7
+       ],
+       false
+      ],
+      [
+       "remembered",
+       [
+        7
+       ],
+       2
+      ],
+      [
+       "remembered",
+       [
+        8
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At time 10 in the example, why is \"a\" new again?",
+    "For 'several', write down at each time which numbers are remembered, and since when.",
+    "In which order are the numbers forgotten? Which one do you have to look at first?"
+   ],
+   "followups": [
+    "What happens if a client asks again after an hour?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200,000 requests",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "init": [
+       100000
+      ],
+      "calls_py": "[['is_new',[str(i),i],True] for i in range(100000)]+[['remembered',[99999],100000]]*100000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "try-again-safely",
+   "stage": "interview"
+  },
+  {
+   "id": "stop-asking",
+   "type": "code",
+   "title": "Stop asking",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If a server keeps failing, it's better to leave it alone for a while. A **circuit breaker** takes care of that, like the fuse in your house.\n\nWrite a class `Breaker`, made with `most` and `pause`.\n\n- `allowed(time)` returns whether you may send a request now.\n- `result(time, ok)` tells the breaker how a request went, and returns nothing.\n\nAfter `most` failures **in a row**, no requests are allowed until `pause` ms have passed since the last of them. Then requests are allowed again, but still with care: if the next result is a failure, everything is blocked for another `pause` ms at once. A success puts everything back to the start.",
+   "examples": [
+    {
+     "input": "Breaker(2, 100)\nresult(0, False)\nresult(5, False)\nallowed(50)\nallowed(105)\nresult(110, False)\nallowed(150)\nresult(210, True)\nallowed(211)",
+     "output": "None, None, False, True, None, False, None, True",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The times never go down",
+    "Results only come from requests that were allowed"
+   ],
+   "starter": "class Breaker:\n    def __init__(self, most: int, pause: int):\n        raise NotImplementedError\n\n    def allowed(self, time: int) -> bool:\n        raise NotImplementedError\n\n    def result(self, time: int, ok: bool) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Breaker"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "blocked twice",
+     "init": [
+      2,
+      100
+     ],
+     "calls": [
+      [
+       "result",
+       [
+        0,
+        false
+       ],
+       null
+      ],
+      [
+       "result",
+       [
+        5,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        50
+       ],
+       false
+      ],
+      [
+       "allowed",
+       [
+        105
+       ],
+       true
+      ],
+      [
+       "result",
+       [
+        110,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        150
+       ],
+       false
+      ],
+      [
+       "result",
+       [
+        210,
+        true
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        211
+       ],
+       true
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing has happened",
+     "init": [
+      1,
+      10
+     ],
+     "calls": [
+      [
+       "allowed",
+       [
+        0
+       ],
+       true
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "not in a row",
+     "init": [
+      2,
+      10
+     ],
+     "calls": [
+      [
+       "result",
+       [
+        0,
+        false
+       ],
+       null
+      ],
+      [
+       "result",
+       [
+        1,
+        true
+       ],
+       null
+      ],
+      [
+       "result",
+       [
+        2,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        3
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly the pause",
+     "init": [
+      1,
+      10
+     ],
+     "calls": [
+      [
+       "result",
+       [
+        0,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        9
+       ],
+       false
+      ],
+      [
+       "allowed",
+       [
+        10
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "back to the start",
+     "init": [
+      2,
+      10
+     ],
+     "calls": [
+      [
+       "result",
+       [
+        0,
+        false
+       ],
+       null
+      ],
+      [
+       "result",
+       [
+        0,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        10
+       ],
+       true
+      ],
+      [
+       "result",
+       [
+        10,
+        true
+       ],
+       null
+      ],
+      [
+       "result",
+       [
+        11,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        12
+       ],
+       true
+      ],
+      [
+       "result",
+       [
+        12,
+        false
+       ],
+       null
+      ],
+      [
+       "allowed",
+       [
+        13
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does a single failure at 110 block everything, although it took two at the start?",
+    "After each call in the example, write down the number of failures in a row, and until when requests are blocked.",
+    "Does the number of failures in a row go back to 0 when the pause is over?"
+   ],
+   "followups": [
+    "What should your trading program do while the price server is blocked?"
+   ],
+   "related": [],
+   "of": "wait-longer-each-time",
+   "stage": "interview"
+  },
+  {
+   "id": "servers-in-a-circle",
+   "type": "code",
+   "title": "Servers in a circle",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Here's a better way. Think of a circle with the places 0 to `size - 1`, like the face of a clock. Every server stands at some places, and every customer at one. A customer belongs to the **next** server clockwise, beginning at their own place. After the last place, it goes on at 0.\n\nIf you add a server, only the customers just in front of it have to move. This is called **consistent hashing**.\n\nWrite `find_servers(servers, customers)`. `servers` is a dictionary from place to name. `customers` is a list of places. Return the name of the server for each customer.",
+   "examples": [
+    {
+     "input": "servers = {10: 'A', 50: 'B', 80: 'A'}, customers = [5, 10, 11, 60, 90]",
+     "output": "['A', 'A', 'B', 'A', 'A']",
+     "note": "After 90 comes the end of the circle, and the next server is at 10."
+    }
+   ],
+   "constraints": [
+    "There is at least one server",
+    "The same server can stand at several places"
+   ],
+   "starter": "def find_servers(servers: dict[int, str], customers: list[int]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_servers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "around the end",
+     "args_py": "[{10: 'A', 50: 'B', 80: 'A'}, [5, 10, 11, 60, 90]]",
+     "expected_py": "['A', 'A', 'B', 'A', 'A']",
+     "sample": true
+    },
+    {
+     "name": "no customers",
+     "args_py": "[{3: 'A'}, []]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "a single server",
+     "args_py": "[{3: 'A'}, [0, 3, 4]]",
+     "expected_py": "['A', 'A', 'A']",
+     "sample": false
+    },
+    {
+     "name": "in any order",
+     "args_py": "[{90: 'C', 20: 'A', 40: 'B'}, [30, 95, 20, 41]]",
+     "expected_py": "['B', 'A', 'A', 'C']",
+     "sample": false
+    },
+    {
+     "name": "at place 0",
+     "args_py": "[{0: 'Z', 9: 'Y'}, [0, 1, 10]]",
+     "expected_py": "['Z', 'Y', 'Z']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which server is responsible for a customer at 90 in the example, and why?",
+    "Write down the places of the servers in order, and find the next one for each customer.",
+    "If the places are sorted, how do you find the first one that isn't smaller? And what if there's none?"
+   ],
+   "followups": [
+    "Why does each server stand at several places?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "100,000 customers, 100,000 places",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{i * 10: str(i % 7) for i in range(100000)}, [i * 10 - 5 for i in range(1, 100000)]]",
+      "expected_py": "[str(i % 7) for i in range(1, 100000)]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "move-as-little",
+   "stage": "interview"
+  },
+  {
+   "id": "who-knew-about-whom",
+   "type": "code",
+   "title": "Who knew about whom?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "With a single number, you can't always tell whether one event could have known about the other. So there's a version in which every server notes the counters of **all** the servers it has heard from, such as `{\"A\": 2, \"B\": 1}`. Servers that are missing count as 0.\n\nWrite `compare(first, second)`:\n\n- `\"same\"` if all the numbers are equal,\n- `\"before\"` if no number in `first` is larger than in `second`,\n- `\"after\"` if no number in `first` is smaller than in `second`,\n- `\"independent\"` if neither is true. Then the two didn't know about each other.",
+   "examples": [
+    {
+     "input": "first = {'A': 1}, second = {'A': 2, 'B': 1}",
+     "output": "'before'",
+     "note": null
+    },
+    {
+     "input": "first = {'A': 2}, second = {'A': 1, 'B': 1}",
+     "output": "'independent'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both may be empty, and a number may be 0"
+   ],
+   "starter": "def compare(first: dict[str, int], second: dict[str, int]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "before",
+     "args": [
+      {
+       "A": 1
+      },
+      {
+       "A": 2,
+       "B": 1
+      }
+     ],
+     "expected": "before",
+     "sample": true
+    },
+    {
+     "name": "independent",
+     "args": [
+      {
+       "A": 2
+      },
+      {
+       "A": 1,
+       "B": 1
+      }
+     ],
+     "expected": "independent",
+     "sample": true
+    },
+    {
+     "name": "both empty",
+     "args": [
+      {},
+      {}
+     ],
+     "expected": "same",
+     "sample": false
+    },
+    {
+     "name": "after",
+     "args": [
+      {
+       "A": 2,
+       "B": 2
+      },
+      {
+       "A": 2,
+       "B": 1
+      }
+     ],
+     "expected": "after",
+     "sample": false
+    },
+    {
+     "name": "a 0 is like missing",
+     "args": [
+      {
+       "A": 1,
+       "B": 0
+      },
+      {
+       "A": 1
+      }
+     ],
+     "expected": "same",
+     "sample": false
+    },
+    {
+     "name": "different servers",
+     "args": [
+      {
+       "A": 1
+      },
+      {
+       "B": 1
+      }
+     ],
+     "expected": "independent",
+     "sample": false
+    },
+    {
+     "name": "only one is empty",
+     "args": [
+      {},
+      {
+       "B": 3
+      }
+     ],
+     "expected": "before",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which servers do you have to look at in the first example? Is it enough to go through `first`?",
+    "For the second example, write down the two numbers for each server next to each other.",
+    "Which two questions about all the servers are enough to decide between the four answers?"
+   ],
+   "followups": [
+    "Two servers changed the same price independently. Who should win?"
+   ],
+   "related": [],
+   "of": "number-the-events",
+   "stage": "interview"
+  },
+  {
+   "id": "safe-on-the-majority",
+   "type": "code",
+   "title": "Safe on the majority",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The leader writes everything into a numbered list and sends it to the others. Not all of them are equally quick. An entry is **safe** once more than half of all the servers have it. Only then does the customer get an answer.\n\n`stored` says for each server up to which number it has everything. Write a class `Log`, made with the names of all the servers. At the start, nobody has anything, so everybody is at 0.\n\n- `has(name, number)` notes that this server has everything up to `number`. It returns the highest number that's safe now.\n\nReports can arrive in the wrong order. A server never loses anything, so ignore a report that's older than what you know.",
+   "examples": [
+    {
+     "input": "Log([\"A\", \"B\", \"C\"])\nhas(\"A\", 5)\nhas(\"B\", 3)\nhas(\"C\", 4)",
+     "output": "0, 3, 4",
+     "note": "With 5, 3 and 4, two of the three servers have everything up to 4."
+    }
+   ],
+   "constraints": [
+    "There is at least one server",
+    "Only known servers report"
+   ],
+   "starter": "class Log:\n    def __init__(self, names: list[str]):\n        raise NotImplementedError\n\n    def has(self, name: str, number: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Log"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three servers",
+     "init": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "calls": [
+      [
+       "has",
+       [
+        "A",
+        5
+       ],
+       0
+      ],
+      [
+       "has",
+       [
+        "B",
+        3
+       ],
+       3
+      ],
+      [
+       "has",
+       [
+        "C",
+        4
+       ],
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one server",
+     "init": [
+      [
+       "A"
+      ]
+     ],
+     "calls": [
+      [
+       "has",
+       [
+        "A",
+        7
+       ],
+       7
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "four servers need three",
+     "init": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     ],
+     "calls": [
+      [
+       "has",
+       [
+        "A",
+        9
+       ],
+       0
+      ],
+      [
+       "has",
+       [
+        "B",
+        8
+       ],
+       0
+      ],
+      [
+       "has",
+       [
+        "C",
+        2
+       ],
+       2
+      ],
+      [
+       "has",
+       [
+        "D",
+        5
+       ],
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "an old report",
+     "init": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "calls": [
+      [
+       "has",
+       [
+        "A",
+        5
+       ],
+       0
+      ],
+      [
+       "has",
+       [
+        "B",
+        5
+       ],
+       5
+      ],
+      [
+       "has",
+       [
+        "A",
+        2
+       ],
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "five servers",
+     "init": [
+      [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ]
+     ],
+     "calls": [
+      [
+       "has",
+       [
+        "A",
+        1
+       ],
+       0
+      ],
+      [
+       "has",
+       [
+        "B",
+        1
+       ],
+       0
+      ],
+      [
+       "has",
+       [
+        "C",
+        3
+       ],
+       1
+      ],
+      [
+       "has",
+       [
+        "D",
+        4
+       ],
+       1
+      ],
+      [
+       "has",
+       [
+        "E",
+        2
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With 5, 3 and 4, why is 4 safe, but not 5?",
+    "Sort the numbers of the example. At which place is the answer? Do the same for four servers.",
+    "How many servers must have a number, so that it's safe? What does that mean for the sorted numbers?"
+   ],
+   "followups": [
+    "The leader fails. Which of the other servers may become the new one?"
+   ],
+   "related": [],
+   "of": "elect-a-leader",
+   "stage": "interview"
+  },
+  {
+   "id": "bring-two-copies-together",
+   "type": "code",
+   "title": "Bring two copies together",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Two servers lost contact with each other, and both went on working. Now they have to agree again.\n\nEach copy is a dictionary from a name to `[time, server, value]`: when it was last changed, by which server, and the value. If a name was **deleted**, the value is `None`. The entry stays, so that the other side can learn about it.\n\nWrite `merge_copies(a, b, forget)`. For each name, the entry with the later time wins. If the times are equal, the server that comes later in the alphabet wins. Deleted names stay in the result as well, unless they were deleted **before** the time `forget`. Those are left out.",
+   "examples": [
+    {
+     "input": "a = {'x': [5, 'A', 1], 'y': [9, 'A', None]}, b = {'x': [7, 'B', 2], 'y': [3, 'B', 4]}, forget = 0",
+     "output": "{'x': [7, 'B', 2], 'y': [9, 'A', None]}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "If time and server are the same, the values are the same as well",
+    "Leave both copies unchanged"
+   ],
+   "starter": "def merge_copies(a: dict[str, list], b: dict[str, list], forget: int) -> dict[str, list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge_copies"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a change and a deletion",
+     "args": [
+      {
+       "x": [
+        5,
+        "A",
+        1
+       ],
+       "y": [
+        9,
+        "A",
+        null
+       ]
+      },
+      {
+       "x": [
+        7,
+        "B",
+        2
+       ],
+       "y": [
+        3,
+        "B",
+        4
+       ]
+      },
+      0
+     ],
+     "expected": {
+      "x": [
+       7,
+       "B",
+       2
+      ],
+      "y": [
+       9,
+       "A",
+       null
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "both empty",
+     "args": [
+      {},
+      {},
+      5
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "only on one side",
+     "args": [
+      {
+       "x": [
+        1,
+        "A",
+        1
+       ]
+      },
+      {
+       "y": [
+        1,
+        "B",
+        2
+       ]
+      },
+      0
+     ],
+     "expected": {
+      "x": [
+       1,
+       "A",
+       1
+      ],
+      "y": [
+       1,
+       "B",
+       2
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      {
+       "x": [
+        5,
+        "A",
+        1
+       ]
+      },
+      {
+       "x": [
+        5,
+        "B",
+        0
+       ]
+      },
+      0
+     ],
+     "expected": {
+      "x": [
+       5,
+       "B",
+       0
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "an old deletion is forgotten",
+     "args": [
+      {
+       "x": [
+        3,
+        "A",
+        null
+       ]
+      },
+      {
+       "x": [
+        2,
+        "B",
+        9
+       ]
+      },
+      4
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "exactly the time",
+     "args": [
+      {
+       "x": [
+        4,
+        "A",
+        null
+       ]
+      },
+      {},
+      4
+     ],
+     "expected": {
+      "x": [
+       4,
+       "A",
+       null
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "old, but not deleted",
+     "args": [
+      {
+       "x": [
+        1,
+        "A",
+        5
+       ]
+      },
+      {},
+      100
+     ],
+     "expected": {
+      "x": [
+       1,
+       "A",
+       5
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "deleted at the same time",
+     "args": [
+      {
+       "x": [
+        5,
+        "B",
+        null
+       ]
+      },
+      {
+       "x": [
+        5,
+        "A",
+        7
+       ]
+      },
+      0
+     ],
+     "expected": {
+      "x": [
+       5,
+       "B",
+       null
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does y stay deleted in the example, although b still has a value?",
+    "For 'an old deletion is forgotten', first decide who wins, and only then look at `forget`.",
+    "In which order do you compare time, server and value? Which of them must never be compared, and why?"
+   ],
+   "followups": [
+    "What goes wrong if you simply remove deleted names at once?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "get-up-after-a-crash",
+   "stage": "interview"
+  },
+  {
+   "id": "how-often-is-it-up",
+   "type": "code",
+   "title": "How often is it up?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How reliable is a system that's made of many machines? It depends on how they're connected. A system is one of these:\n\n- a number: a single machine, and the chance that it's up\n- `['all', ...]`: it only works if **all** of these parts work\n- `['any', ...]`: it works if **at least one** of these parts works\n\nThe parts can be systems themselves. All machines fail independently of each other. Return the chance that the whole system works.",
+   "examples": [
+    {
+     "input": "system = ['all', ['any', 0.9, 0.9], 0.95]",
+     "output": "0.9405",
+     "note": "At least one server is up in 99% of the time. Times 95% for the database, that's 94%."
+    },
+    {
+     "input": "system = 0.99",
+     "output": "0.99",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chance_up(system) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_up"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two servers and a database",
+     "args": [
+      [
+       "all",
+       [
+        "any",
+        0.9,
+        0.9
+       ],
+       0.95
+      ]
+     ],
+     "expected": 0.9405,
+     "sample": true
+    },
+    {
+     "name": "one machine",
+     "args": [
+      0.99
+     ],
+     "expected": 0.99,
+     "sample": true
+    },
+    {
+     "name": "ten in a row",
+     "args": [
+      [
+       "all",
+       0.99,
+       0.99,
+       0.99,
+       0.99,
+       0.99,
+       0.99,
+       0.99,
+       0.99,
+       0.99,
+       0.99
+      ]
+     ],
+     "expected": 0.9043820750088043,
+     "sample": false
+    },
+    {
+     "name": "three copies",
+     "args": [
+      [
+       "any",
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "expected": 0.875,
+     "sample": false
+    },
+    {
+     "name": "deeper",
+     "args": [
+      [
+       "any",
+       [
+        "all",
+        0.9,
+        0.9
+       ],
+       [
+        "all",
+        0.8,
+        [
+         "any",
+         0.5,
+         0.5
+        ]
+       ]
+      ]
+     ],
+     "expected": 0.924,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the chance that both servers of the example are down at once?",
+    "How do you get the chance for `all` from the chances of the parts? And for `any`?",
+    "What if a part isn't a number?"
+   ],
+   "followups": [
+    "Two copies stand in the same room, and the power goes out. What's wrong with the calculation then?"
+   ],
+   "related": [],
+   "of": "which-copy-is-newest",
+   "stage": "interview"
+  }
+ ]
+}

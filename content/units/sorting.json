@@ -1,0 +1,2430 @@
+{
+ "id": "sorting",
+ "title": "Sorting by anything",
+ "goal": "Put records in exactly the order a problem needs, and know what happens underneath.",
+ "steps": [
+  {
+   "id": "watch-sorting",
+   "type": "resources",
+   "title": "Watch: sorting in Python",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Sorting Lists, Tuples, and Objects",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=D3JvDWO-BY4",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "sorted, sort, reverse and key, one after another."
+    }
+   ]
+  },
+  {
+   "id": "sort-by",
+   "type": "lesson",
+   "title": "Sort by whatever you like",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Python has two ways to sort:\n\n```python\nages = [31, 28, 45]\nsorted(ages)         # returns a new list: [28, 31, 45]\nages.sort()          # rearranges this list, and returns None\n```\n\nA common slip is `ages = ages.sort()`. That leaves you with `None`.\n\n### The key\n\nPeople aren't numbers, so which of two people comes first? You decide, with a **key**: a function that takes one item and returns the thing to compare.\n\n```python\npeople = [(\"Ivy\", 31), (\"Kai\", 28), (\"Lea\", 45)]\n\ndef age(person):\n    return person[1]\n\nsorted(people, key=age)                   # Kai, Ivy, Lea\nsorted(people, key=lambda p: p[1])        # the same thing\nsorted(people, key=lambda p: p[1], reverse=True)     # Lea, Ivy, Kai\n```\n\nA `lambda` is a small function without a name. `lambda p: p[1]` means \"given `p`, return `p[1]`\". Notice that `key=age` has no brackets after `age`. You're handing over the function itself, not calling it.\n\n### What about ties?\n\nIf two people are the same age, they stay in the order they were in. Python's sort is **stable**: it never swaps items that are equal."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Sorting words by length",
+      "values": [
+       "plum",
+       "fig",
+       "pear",
+       "kiwi"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "The key gives each word its length: 4, 3, 4, 4.",
+        "vars": {
+         "lengths": [
+          4,
+          3,
+          4,
+          4
+         ]
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "fig is the shortest, so it goes first.",
+        "vars": {
+         "result": [
+          "fig"
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         2,
+         3
+        ],
+        "caption": "The other three tie at 4. They stay in the order they came in: plum, pear, kiwi.",
+        "vars": {
+         "result": [
+          "fig",
+          "plum",
+          "pear",
+          "kiwi"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "That still holds with `reverse=True`. Ties stay in their original order there too.\n\nYou can count on this, and it is more useful than it looks."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sort",
+   "type": "quiz",
+   "title": "Quick check: sorting",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "nums = [3, 1, 2]\nprint(nums.sort())",
+     "options": [
+      "`[1, 2, 3]`",
+      "`None`",
+      "`[3, 1, 2]`"
+     ],
+     "answer": 1,
+     "explain": "`sort` changes the list and returns `None`."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print(sorted(['plum', 'fig', 'kiwi'], key=len))",
+     "options": [
+      "`['kiwi', 'fig', 'plum']`",
+      "`['fig', 'kiwi', 'plum']`",
+      "`['fig', 'plum', 'kiwi']`"
+     ],
+     "answer": 2,
+     "explain": "fig is the shortest. plum and kiwi tie, and plum came first."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print(sorted(['9', '10']))",
+     "options": [
+      "`['10', '9']`",
+      "`['9', '10']`"
+     ],
+     "answer": 0,
+     "explain": "These are strings, so they're compared letter by letter, and `'1'` comes before `'9'`."
+    }
+   ]
+  },
+  {
+   "id": "cheapest-first",
+   "type": "code",
+   "title": "Cheapest venue first",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **venue** is a place where a stock is traded. Several venues sell the same stock, each at its own price.\n\nWrite `cheapest_first(quotes)`. Each quote is a venue's name and its price. Return the quotes from the lowest price to the highest. If two prices are the same, keep those quotes in the order you got them.",
+   "examples": [
+    {
+     "input": "quotes = [(\"NYX\", 105), (\"LSX\", 101), (\"ASX\", 105)]",
+     "output": "[(\"LSX\", 101), (\"NYX\", 105), (\"ASX\", 105)]",
+     "note": "NYX stays ahead of ASX because it came first."
+    }
+   ],
+   "constraints": [
+    "`quotes` may be empty",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def cheapest_first(quotes: list[tuple[str, int]]) -> list[tuple[str, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest_first"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a tie",
+     "args_py": "[[('NYX', 105), ('LSX', 101), ('ASX', 105)]]",
+     "sample": true,
+     "expected_py": "[('LSX', 101), ('NYX', 105), ('ASX', 105)]"
+    },
+    {
+     "name": "no quotes",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "already in order",
+     "args_py": "[[('A', 1), ('B', 2)]]",
+     "sample": false,
+     "expected_py": "[('A', 1), ('B', 2)]"
+    },
+    {
+     "name": "all the same price",
+     "args_py": "[[('C', 5), ('A', 5), ('B', 5)]]",
+     "sample": false,
+     "expected_py": "[('C', 5), ('A', 5), ('B', 5)]"
+    },
+    {
+     "name": "backwards",
+     "args_py": "[[('A', 9), ('B', 8), ('C', 7)]]",
+     "sample": false,
+     "expected_py": "[('C', 7), ('B', 8), ('A', 9)]"
+    }
+   ],
+   "hints": [
+    "What does `sorted(quotes)` compare first, if you don't tell it anything else?",
+    "Trace [(C, 5), (A, 5)]. What should come out, and what would come out if names were compared?",
+    "What is the one number that should decide the order?"
+   ],
+   "followups": [
+    "How would you return only the cheapest venue, without sorting?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "biggest-trades-first",
+   "type": "code",
+   "title": "Biggest trades first",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `biggest_first(trades)`. Each trade is an ID and a size. Return only the IDs, from the biggest trade to the smallest. If two trades are the same size, keep them in the order you got them.",
+   "examples": [
+    {
+     "input": "trades = [(1, 50), (2, 300), (3, 50)]",
+     "output": "[2, 1, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`trades` may be empty",
+    "Leave `trades` unchanged"
+   ],
+   "starter": "def biggest_first(trades: list[tuple[int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "biggest_first"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a tie at the end",
+     "args_py": "[[(1, 50), (2, 300), (3, 50)]]",
+     "sample": true,
+     "expected": [
+      2,
+      1,
+      3
+     ]
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "all the same",
+     "args_py": "[[(9, 5), (2, 5), (7, 5)]]",
+     "sample": false,
+     "expected": [
+      9,
+      2,
+      7
+     ]
+    },
+    {
+     "name": "smallest first",
+     "args_py": "[[(1, 1), (2, 2), (3, 3)]]",
+     "sample": false,
+     "expected": [
+      3,
+      2,
+      1
+     ]
+    },
+    {
+     "name": "a tie at the start",
+     "args_py": "[[(8, 4), (3, 9), (5, 9)]]",
+     "sample": false,
+     "expected": [
+      3,
+      5,
+      8
+     ]
+    }
+   ],
+   "hints": [
+    "In the example, why does trade 1 come before trade 3?",
+    "Trace [(9, 5), (2, 5)]. If you sorted and then turned the whole list round, what would happen to the tie?",
+    "There are two jobs here: getting the order right, and keeping only part of each trade."
+   ],
+   "followups": [
+    "How would you get the biggest trade for each stock?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "two-things",
+   "type": "lesson",
+   "title": "Sort by two things at once",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Tuples are compared from left to right. The first items decide, and the second ones only matter if the first are equal:\n\n```python\n(3, \"b\") < (4, \"a\")      # True, because 3 < 4\n(3, \"b\") < (3, \"a\")      # False, because the 3s tie and \"b\" > \"a\"\n```\n\nSo to sort by two things, let the key return a tuple. Here is a school list by class, and then by name:\n\n```python\npupils = [(\"Kai\", 5), (\"Lea\", 4), (\"Ivy\", 5)]\nsorted(pupils, key=lambda p: (p[1], p[0]))\n# [('Lea', 4), ('Ivy', 5), ('Kai', 5)]\n```"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The key for each pupil",
+      "values": [
+       "(5, Kai)",
+       "(4, Lea)",
+       "(5, Ivy)"
+      ],
+      "frames": [
+       {
+        "active": [
+         1
+        ],
+        "caption": "The class number is compared first. Lea is in class 4, so Lea is first.",
+        "vars": {
+         "result": [
+          "Lea"
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "Kai and Ivy are both in class 5, so now the names decide.",
+        "vars": {
+         "result": [
+          "Lea"
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "Ivy comes before Kai.",
+        "vars": {
+         "result": [
+          "Lea",
+          "Ivy",
+          "Kai"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### One up, one down\n\n`reverse=True` turns everything round. What if you want the highest class first, but the names still from A to Z?\n\nIf one of them is a **number**, flip its sign in the key:\n\n```python\nsorted(pupils, key=lambda p: (-p[1], p[0]))\n# [('Ivy', 5), ('Kai', 5), ('Lea', 4)]\n```\n\nYou can't put a minus sign in front of a word. But you can sort twice, because the sort is stable. Sort by the **less** important thing first, and by the more important one second. The second sort leaves ties as the first one arranged them.\n\n### What a sort costs\n\nSorting `n` items takes `O(n log n)` steps. That's about 1.7 million for 100,000 items. The key is worked out once for each item, not once for each comparison."
+    }
+   ]
+  },
+  {
+   "id": "quiz-two-things",
+   "type": "quiz",
+   "title": "Quick check: two things",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(sorted([(2, 3), (1, 9), (2, 1)]))",
+     "options": [
+      "`[(1, 9), (2, 3), (2, 1)]`",
+      "`[(2, 1), (2, 3), (1, 9)]`",
+      "`[(1, 9), (2, 1), (2, 3)]`"
+     ],
+     "answer": 2,
+     "explain": "First by the first number. The two that start with 2 are then ordered by the second."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print(sorted(['c', 'bb', 'a'], key=lambda w: (-len(w), w)))",
+     "options": [
+      "`['bb', 'a', 'c']`",
+      "`['a', 'c', 'bb']`",
+      "`['bb', 'c', 'a']`"
+     ],
+     "answer": 0,
+     "explain": "Longest first, because of the minus sign. Then a to z."
+    },
+    {
+     "id": "q3",
+     "prompt": "You sort by name first, and then sort the result by age. What order are people of the same age in?",
+     "code": null,
+     "options": [
+      "By name",
+      "Any order",
+      "The order you began with"
+     ],
+     "answer": 0,
+     "explain": "The second sort keeps ties as it found them, and it found them sorted by name."
+    }
+   ]
+  },
+  {
+   "id": "best-price-then-earliest",
+   "type": "code",
+   "title": "Best price, then earliest",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "When several people want to buy the same stock, an exchange has to decide who goes first. The usual rule: the **highest price** wins, and if prices are equal, whoever got there **earliest** wins.\n\nWrite `queue_order(orders)`. Each order is a name, a price and a time. Return the names, in the order they'll be served.",
+   "examples": [
+    {
+     "input": "orders = [(\"Ann\", 100, 9), (\"Bo\", 102, 12), (\"Cy\", 100, 4)]",
+     "output": "[\"Bo\", \"Cy\", \"Ann\"]",
+     "note": "Bo pays the most. Cy came before Ann."
+    }
+   ],
+   "constraints": [
+    "No two orders have the same time",
+    "The orders are not in any particular order",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def queue_order(orders: list[tuple[str, int, int]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "queue_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "price, then time",
+     "args_py": "[[('Ann', 100, 9), ('Bo', 102, 12), ('Cy', 100, 4)]]",
+     "sample": true,
+     "expected": [
+      "Bo",
+      "Cy",
+      "Ann"
+     ]
+    },
+    {
+     "name": "nobody",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "all the same price",
+     "args_py": "[[('A', 5, 3), ('B', 5, 1), ('C', 5, 2)]]",
+     "sample": false,
+     "expected": [
+      "B",
+      "C",
+      "A"
+     ]
+    },
+    {
+     "name": "all different prices",
+     "args_py": "[[('A', 1, 1), ('B', 3, 2), ('C', 2, 3)]]",
+     "sample": false,
+     "expected": [
+      "B",
+      "C",
+      "A"
+     ]
+    },
+    {
+     "name": "two at each price",
+     "args_py": "[[('A', 7, 8), ('B', 9, 6), ('C', 7, 2), ('D', 9, 5)]]",
+     "sample": false,
+     "expected": [
+      "D",
+      "B",
+      "C",
+      "A"
+     ]
+    }
+   ],
+   "hints": [
+    "Ann and Cy both offer 100. What puts Cy ahead?",
+    "Trace [(A, 7, 8), (C, 7, 2), (B, 9, 6)]. Does each of price and time go from low to high, or from high to low?",
+    "One of the two should count upwards and the other downwards. How can a single comparison do both?"
+   ],
+   "followups": [
+    "How would the rule look for sellers?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "most-traded",
+   "type": "code",
+   "title": "The most traded stocks",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have the name of the stock for every trade today.\n\nWrite `most_traded(trades, count)`. Return the `count` stocks with the most trades, most traded first. If two stocks have the same number of trades, put them in alphabetical order. If there are fewer than `count` stocks, return them all.",
+   "examples": [
+    {
+     "input": "trades = [\"BRZ\", \"AXQ\", \"CLM\", \"AXQ\", \"BRZ\"], count = 2",
+     "output": "[\"AXQ\", \"BRZ\"]",
+     "note": "Both have 2 trades, so the alphabet decides."
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1",
+    "`trades` may be empty"
+   ],
+   "starter": "def most_traded(trades: list[str], count: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_traded"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a tie at the top",
+     "args": [
+      [
+       "BRZ",
+       "AXQ",
+       "CLM",
+       "AXQ",
+       "BRZ"
+      ],
+      2
+     ],
+     "expected": [
+      "AXQ",
+      "BRZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "fewer than you asked for",
+     "args": [
+      [
+       "B",
+       "A",
+       "B"
+      ],
+      5
+     ],
+     "expected": [
+      "B",
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "all tied",
+     "args": [
+      [
+       "C",
+       "B",
+       "A"
+      ],
+      2
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "clear order",
+     "args": [
+      [
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "C"
+      ],
+      3
+     ],
+     "expected": [
+      "C",
+      "B",
+      "A"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many trades does each stock have in the example?",
+    "Trace [C, B, A] with a count of 2. Which one is left out, and why?",
+    "First you need a number for each stock. Then which two things decide the order, and which way does each of them run?"
+   ],
+   "followups": [
+    "When would it pay not to sort all the stocks?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 347: Top K Frequent Elements",
+     "url": "https://leetcode.com/problems/top-k-frequent-elements/"
+    }
+   ]
+  },
+  {
+   "id": "desk-ranking",
+   "type": "code",
+   "title": "Rank the desks",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each desk gets a rank by its profit. The highest profit is rank 1. Desks with the same profit share a rank, and the next rank after them is skipped, as in sport: 1, 2, 2, 4.\n\nWrite `rank_desks(profits)`. Return a list of ranks, in the **same order** as `profits`.",
+   "examples": [
+    {
+     "input": "profits = [50, 90, 50, 10]",
+     "output": "[2, 1, 2, 4]",
+     "note": "Two desks share rank 2, so nobody is third."
+    }
+   ],
+   "constraints": [
+    "`profits` may be empty, and profits can be negative",
+    "Leave `profits` unchanged"
+   ],
+   "starter": "def rank_desks(profits: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rank_desks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a shared rank",
+     "args": [
+      [
+       50,
+       90,
+       50,
+       10
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      2,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no desks",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       7,
+       7,
+       7
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "already ranked",
+     "args": [
+      [
+       9,
+       8,
+       7
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "losses",
+     "args": [
+      [
+       -5,
+       0,
+       -20
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "a tie for first",
+     "args": [
+      [
+       4,
+       6,
+       6,
+       1,
+       4
+      ]
+     ],
+     "expected": [
+      3,
+      1,
+      1,
+      5,
+      3
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how many desks did better than the one with 10?",
+    "Write 4, 6, 6, 1 in order from high to low. At which position does each profit first appear?",
+    "The answer has to be in the original order, but the ranks come from the sorted one. What could connect a profit to its rank?"
+   ],
+   "followups": [
+    "What would change if the rank after a tie were not skipped: 1, 2, 2, 3?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "50,000 desks, worst first",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(50000))]",
+      "expected_py": "list(range(50000, 0, -1))",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "build-a-sort",
+   "type": "lesson",
+   "title": "How does a sort work?",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "You'll nearly always use `sorted`. Building one yourself once is still worth it, because the ideas come back in many other problems.\n\n### The slow way\n\nSort a hand of cards the way most people do: pick up one card at a time and slide it into its place among those you hold."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A hand of cards. Pick up the next one and slide it into place.",
+      "values": [
+       7,
+       3,
+       9,
+       5
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "One card is always in order.",
+        "vars": {
+         "hand": [
+          7
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "3 goes in front of the 7.",
+        "vars": {
+         "hand": [
+          3,
+          7
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "9 stays at the end.",
+        "vars": {
+         "hand": [
+          3,
+          7,
+          9
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "5 has to go past the 9 and the 7.",
+        "vars": {
+         "hand": [
+          3,
+          5,
+          7,
+          9
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "That's **insertion sort**. For each new card you may have to pass all the ones you hold, so 1,000 cards can take about 500,000 moves. It is `O(n²)`.\n\n### The quick way\n\nSay two friends each hold a pile that is already in order. Putting them together is easy: look at the top of both piles, take the smaller one, and repeat. Every card is handled once.\n\nSo here is a plan: split the cards in half, get each half sorted, and join them. How do you sort a half? The same way. When a pile is down to one card, there's nothing to do.\n\nThat is **merge sort**. Halving 1,000 cards down to single ones takes about 10 rounds, and each round handles every card once. That makes about 10,000 moves, not 500,000.\n\n### When you know what's in there\n\nSometimes you don't need to compare at all. If a school has only four houses, you can sort 900 pupils by house in one walk through the hall: send each pupil to one of four corners. It only works because you knew that there were just a few possible values."
+    }
+   ]
+  },
+  {
+   "id": "quiz-build",
+   "type": "quiz",
+   "title": "Quick check: how sorts work",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Two sorted piles have 1, 4, 9 and 2, 3. You have taken 1 and 2. Which card is next?",
+     "code": null,
+     "options": [
+      "4",
+      "3",
+      "9"
+     ],
+     "answer": 1,
+     "explain": "The tops are 4 and 3, and 3 is smaller."
+    },
+    {
+     "id": "q2",
+     "prompt": "How many times can you halve a pile of 16 cards before each pile has one card?",
+     "code": null,
+     "options": [
+      "4",
+      "8",
+      "16"
+     ],
+     "answer": 0,
+     "explain": "16, 8, 4, 2, 1."
+    },
+    {
+     "id": "q3",
+     "prompt": "Insertion sort on 10 times as many cards takes roughly how many times as long, at worst?",
+     "code": null,
+     "options": [
+      "10",
+      "20",
+      "100"
+     ],
+     "answer": 2,
+     "explain": "It is `O(n²)`, and 10 × 10 is 100."
+    }
+   ]
+  },
+  {
+   "id": "sells-holds-buys",
+   "type": "code",
+   "title": "Sells, holds and buys",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every signal on the desk is `-1` (sell), `0` (hold) or `1` (buy). Group them, with all the sells first, then the holds, then the buys.\n\nWrite `group_signals(signals)`. Return a new list. Don't use `sorted` or `sort`. You know there are only three possible values, so there's a simpler way.",
+   "examples": [
+    {
+     "input": "signals = [1, 0, -1, 1, -1]",
+     "output": "[-1, -1, 0, 1, 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`signals` may be empty",
+    "Leave `signals` unchanged"
+   ],
+   "starter": "def group_signals(signals: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "group_signals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a mix",
+     "args": [
+      [
+       1,
+       0,
+       -1,
+       1,
+       -1
+      ]
+     ],
+     "expected": [
+      -1,
+      -1,
+      0,
+      1,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "no signals",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only holds",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no holds",
+     "args": [
+      [
+       1,
+       -1,
+       1
+      ]
+     ],
+     "expected": [
+      -1,
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "already grouped",
+     "args": [
+      [
+       -1,
+       0,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      -1,
+      0,
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "backwards",
+     "args": [
+      [
+       1,
+       1,
+       0,
+       -1
+      ]
+     ],
+     "expected": [
+      -1,
+      0,
+      1,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If I tell you there were two sells, one hold and two buys, can you write the answer without seeing the list?",
+    "Trace [1, 0, -1]. Where does each one belong at the end?",
+    "All the sells look exactly alike. What is the least you need to know about them?"
+   ],
+   "followups": [
+    "Can you do it by swapping items inside one list, in a single pass, without a second list?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 75: Sort Colors",
+     "url": "https://leetcode.com/problems/sort-colors/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "build-your-own-sort",
+   "type": "code",
+   "title": "Build your own sort",
+   "minutes": 40,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Write `my_sort(prices)`. Return a new list with the prices from low to high.\n\nDon't use `sorted`, `sort`, `min`, `max`, or `heapq`. Any method that gets the right answer passes. The speed trial needs one that is much better than `O(n²)`.",
+   "examples": [
+    {
+     "input": "prices = [5, 2, 9, 2]",
+     "output": "[2, 2, 5, 9]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "Prices can be equal or negative",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def my_sort(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "my_sort"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with a repeat",
+     "args": [
+      [
+       5,
+       2,
+       9,
+       2
+      ]
+     ],
+     "expected": [
+      2,
+      2,
+      5,
+      9
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expected": [
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "backwards",
+     "args": [
+      [
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "already sorted",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args": [
+      [
+       0,
+       -3,
+       7,
+       -3,
+       2
+      ]
+     ],
+     "expected": [
+      -3,
+      -3,
+      0,
+      2,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "two",
+     "args": [
+      [
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If someone gave you [2, 5] and [2, 9], how would you join them in order?",
+    "Trace [5, 2, 9, 2] by hand with the method you've chosen. Write down every step.",
+    "Whichever way you go, what is the smallest list that needs no work at all?"
+   ],
+   "followups": [
+    "Is your sort stable? How would you check?",
+    "Python's own sort looks for stretches that are already in order. Why does that help with real data?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 912: Sort an Array",
+     "url": "https://leetcode.com/problems/sort-an-array/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "50,000 prices, thoroughly mixed",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 50000 for i in range(50000)]]",
+      "expected_py": "list(range(50000))",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "closest-first",
+   "type": "code",
+   "title": "Closest to the target",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You have a price in mind, and a list of offers. Some are above it, some below.\n\nWrite `closest_first(prices, target)`. Return the prices from the closest to the target to the furthest away. If two are equally far, keep them in the order you got them.",
+   "examples": [
+    {
+     "input": "prices = [90, 104, 99, 96], target = 100",
+     "output": "[99, 104, 96, 90]",
+     "note": "104 and 96 are both 4 away, and 104 came first."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def closest_first(prices: list[int], target: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "closest_first"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with a tie",
+     "args": [
+      [
+       90,
+       104,
+       99,
+       96
+      ],
+      100
+     ],
+     "expected": [
+      99,
+      104,
+      96,
+      90
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "exactly on it",
+     "args": [
+      [
+       7,
+       3,
+       5
+      ],
+      5
+     ],
+     "expected": [
+      5,
+      7,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "all above",
+     "args": [
+      [
+       30,
+       20,
+       10
+      ],
+      0
+     ],
+     "expected": [
+      10,
+      20,
+      30
+     ],
+     "sample": false
+    },
+    {
+     "name": "all equally far",
+     "args": [
+      [
+       4,
+       6,
+       4
+      ],
+      5
+     ],
+     "expected": [
+      4,
+      6,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far is each price in the example from the target?",
+    "Trace [7, 3, 5] with a target of 5. Which number decides the order?",
+    "You sort by one number, but return another. Where does each of them go?"
+   ],
+   "followups": [
+    "How would you prefer the cheaper one on a tie?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 658: Find K Closest Elements",
+     "url": "https://leetcode.com/problems/find-k-closest-elements/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "cheapest-first",
+   "stage": "interview"
+  },
+  {
+   "id": "worst-days",
+   "type": "code",
+   "title": "Which days went worst?",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You have the profit for each day. Day 0 is the first.\n\nWrite `worst_days(profits)`. Return the **day numbers**, from the worst profit to the best. If two days are equal, put the earlier day first.",
+   "examples": [
+    {
+     "input": "profits = [30, -10, 5]",
+     "output": "[1, 2, 0]",
+     "note": "Day 1 lost money, day 2 made 5 and day 0 made 30."
+    }
+   ],
+   "constraints": [
+    "`profits` may be empty",
+    "Leave `profits` unchanged"
+   ],
+   "starter": "def worst_days(profits: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "worst_days"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      [
+       30,
+       -10,
+       5
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       4,
+       2,
+       4,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      0,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "already in order",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "all losses",
+     "args": [
+      [
+       -1,
+       -5,
+       -3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you sort the profits themselves, what information do you lose?",
+    "Trace [4, 2, 4, 2]. Which day numbers go with each profit?",
+    "What are you really sorting: profits or day numbers? And what decides their order?"
+   ],
+   "followups": [
+    "How would you get only the three worst days?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "biggest-trades-first",
+   "stage": "interview"
+  },
+  {
+   "id": "sellers-queue",
+   "type": "code",
+   "title": "The other side of the queue",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now you are lining up the people who want to **sell**. In this market, the rules are:\n\n1. The **lowest** price goes first.\n2. If prices are equal, the **larger** order goes first.\n3. If the sizes are equal as well, go by name in alphabetical order.\n\nWrite `sellers_queue(orders)`. Each order is a name, a price and a size. Return the names in the order they'll be served.",
+   "examples": [
+    {
+     "input": "orders = [('Mia', 51, 10), ('Leo', 50, 5), ('Ana', 50, 20)]",
+     "output": "['Ana', 'Leo', 'Mia']",
+     "note": "Ana and Leo both ask for 50, and Ana has more shares."
+    }
+   ],
+   "constraints": [
+    "No two orders have the same name",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def sellers_queue(orders: list[tuple[str, int, int]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sellers_queue"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "price, then size",
+     "args_py": "[[('Mia', 51, 10), ('Leo', 50, 5), ('Ana', 50, 20)]]",
+     "expected_py": "['Ana', 'Leo', 'Mia']",
+     "sample": true
+    },
+    {
+     "name": "down to the name",
+     "args_py": "[[('Zoe', 9, 5), ('Ben', 9, 5)]]",
+     "expected_py": "['Ben', 'Zoe']",
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "size never beats price",
+     "args_py": "[[('Ana', 10, 900), ('Ben', 9, 1)]]",
+     "expected_py": "['Ben', 'Ana']",
+     "sample": false
+    },
+    {
+     "name": "all three rules",
+     "args_py": "[[('D', 5, 1), ('C', 5, 7), ('B', 5, 7), ('A', 6, 99)]]",
+     "expected_py": "['B', 'C', 'D', 'A']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Compare Ana and Leo in the example. Which rule decides between them?",
+    "Put D (5, 1), C (5, 7), B (5, 7) and A (6, 99) in order by hand. Which rule did you need each time?",
+    "Two of the rules go from small to large, and one from large to small. How can you turn that one round?"
+   ],
+   "followups": [
+    "What if the names had to go from Z to A?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "best-price-then-earliest",
+   "stage": "interview"
+  },
+  {
+   "id": "regular-stocks",
+   "type": "code",
+   "title": "Only the regulars",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "One huge trade can make a stock look busy. The desk only trusts stocks that trade often.\n\nWrite `regulars(trades, minimum)`. Each trade is a stock and a size. Return the stocks that have **at least `minimum` trades**, the largest total size first. If two totals are equal, use alphabetical order.",
+   "examples": [
+    {
+     "input": "trades = [('BRZ', 900), ('AXQ', 10), ('CDL', 30), ('AXQ', 15), ('CDL', 5)], minimum = 2",
+     "output": "['CDL', 'AXQ']",
+     "note": "35 and 25 shares. BRZ traded only once."
+    }
+   ],
+   "constraints": [
+    "`minimum` is at least 1",
+    "`trades` may be empty"
+   ],
+   "starter": "def regulars(trades: list[tuple[str, int]], minimum: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "regulars"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one big trade is not enough",
+     "args_py": "[[('BRZ', 900), ('AXQ', 10), ('CDL', 30), ('AXQ', 15), ('CDL', 5)], 2]",
+     "expected_py": "['CDL', 'AXQ']",
+     "sample": true
+    },
+    {
+     "name": "nobody trades often enough",
+     "args_py": "[[('AXQ', 5)], 2]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[], 1]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "equal totals",
+     "args_py": "[[('CDL', 6), ('AXQ', 6), ('BRZ', 6)], 1]",
+     "expected_py": "['AXQ', 'BRZ', 'CDL']",
+     "sample": false
+    },
+    {
+     "name": "more trades but fewer shares",
+     "args_py": "[[('AXQ', 1), ('AXQ', 1), ('AXQ', 1), ('BRZ', 2), ('BRZ', 2)], 2]",
+     "expected_py": "['BRZ', 'AXQ']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you need to know about each stock before you can decide anything?",
+    "Fill in the number of trades and the total size for each stock in the example.",
+    "There are three jobs here: collect, leave some out, and sort. Which order do they go in?"
+   ],
+   "followups": [
+    "Which part would you change to rank them by average size?"
+   ],
+   "related": [],
+   "of": "most-traded",
+   "stage": "interview"
+  },
+  {
+   "id": "desks-beaten",
+   "type": "code",
+   "title": "How many did you beat?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A rank says how many are above you. Your manager asks the opposite question.\n\nWrite `desks_beaten(profits)`. For each desk, count the desks with a **strictly lower** profit. Return the counts in the **same order** as `profits`.",
+   "examples": [
+    {
+     "input": "profits = [50, 20, 50, 10]",
+     "output": "[2, 1, 2, 0]",
+     "note": "Both desks with 50 beat the 20 and the 10, but not each other."
+    }
+   ],
+   "constraints": [
+    "`profits` may be empty, and profits can be negative",
+    "Leave `profits` unchanged"
+   ],
+   "starter": "def desks_beaten(profits: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "desks_beaten"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with a tie",
+     "args": [
+      [
+       50,
+       20,
+       50,
+       10
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      2,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no desks",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "losses count too",
+     "args": [
+      [
+       -5,
+       0,
+       -9
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a tie at the bottom",
+     "args": [
+      [
+       1,
+       1,
+       8
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Put the profits in the example in order. How does that help you count for the 20?",
+    "Trace [1, 1, 8]. After sorting, where does each value appear for the first time?",
+    "In a sorted list, what stands to the left of the first copy of a value?"
+   ],
+   "followups": [
+    "Can you turn your answer into \"better than 75% of desks\"?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1365: How Many Numbers Are Smaller Than the Current Number",
+     "url": "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "20,000 desks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(20000))]",
+      "expected_py": "list(range(20000))",
+      "sample": false
+     }
+    ]
+   },
+   "of": "desk-ranking",
+   "stage": "interview"
+  },
+  {
+   "id": "sort-the-delays",
+   "type": "code",
+   "title": "Sort without comparing",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have a very long list of message delays, in whole milliseconds. Every delay is **from 0 to 100**.\n\nWrite `sort_delays(delays)`. Return a new list, from the shortest to the longest. Don't use `sorted` or `sort`, and try never to compare two delays with each other.",
+   "examples": [
+    {
+     "input": "delays = [7, 0, 7, 3]",
+     "output": "[0, 3, 7, 7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`delays` may be empty",
+    "Leave `delays` unchanged"
+   ],
+   "starter": "def sort_delays(delays: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sort_delays"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with a repeat",
+     "args": [
+      [
+       7,
+       0,
+       7,
+       3
+      ]
+     ],
+     "expected": [
+      0,
+      3,
+      7,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "no delays",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "both ends of the range",
+     "args": [
+      [
+       100,
+       0,
+       100
+      ]
+     ],
+     "expected": [
+      0,
+      100,
+      100
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      5,
+      5,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "from long to short",
+     "args": [
+      [
+       9,
+       8,
+       7,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      7,
+      8,
+      9
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If I told you only how many of each delay there are, could you write down the answer?",
+    "For [7, 0, 7, 3], write down each different delay and how often it appears.",
+    "There are only 101 possible values. What could you keep for each of them?"
+   ],
+   "followups": [
+    "Why would this be a bad idea for prices in a list like [3, 1000000000]?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "200,000 delays",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i % 101 for i in range(202000)]]",
+      "expected_py": "[v for v in range(101) for _ in range(2000)]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "sells-holds-buys",
+   "stage": "interview"
+  },
+  {
+   "id": "how-mixed-up",
+   "type": "code",
+   "title": "How mixed up is the feed?",
+   "minutes": 40,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Messages have numbers that should count up, but the network mixes them. To measure how bad it is, count the pairs that arrived the wrong way round.\n\nWrite `wrong_pairs(ids)`. Return the number of pairs where a **larger** ID comes before a **smaller** one. They don't have to be neighbours.",
+   "examples": [
+    {
+     "input": "ids = [3, 1, 2]",
+     "output": "2",
+     "note": "3 comes before 1, and 3 comes before 2."
+    }
+   ],
+   "constraints": [
+    "`ids` may be empty",
+    "An ID can appear more than once. Two equal IDs are never the wrong way round",
+    "Leave `ids` unchanged"
+   ],
+   "starter": "def wrong_pairs(ids: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "wrong_pairs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one late starter",
+     "args": [
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "perfect order",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no IDs",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "completely backwards",
+     "args": [
+      [
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "equal IDs",
+     "args": [
+      [
+       2,
+       2,
+       1
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "two halves in order",
+     "args": [
+      [
+       1,
+       4,
+       6,
+       2,
+       3,
+       5
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many wrong pairs does the 3 in the example belong to?",
+    "Trace [1, 4, 6, 2, 3, 5]. Both halves are in order. When you put them together and take the 2, how many IDs from the left half are still waiting?",
+    "Split the list in two. Every wrong pair is in the left half, in the right half, or across the two. Which of these is hard to count?"
+   ],
+   "followups": [
+    "Which sorting method swaps exactly this many times?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "20,000 IDs, completely backwards",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(20000, 0, -1))]",
+      "expected_py": "199990000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "build-your-own-sort",
+   "stage": "interview"
+  },
+  {
+   "id": "the-largest-number",
+   "type": "code",
+   "title": "The largest number",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have some numbers on cards, and may lay them side by side in any order. Which order gives the largest number? Return it as a text.",
+   "examples": [
+    {
+     "input": "numbers = [3, 34, 9]",
+     "output": "'9343'",
+     "note": "9 34 3 is better than 9 3 34."
+    },
+    {
+     "input": "numbers = [10]",
+     "output": "'10'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def largest(numbers: list[int]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "largest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three cards",
+     "args": [
+      [
+       3,
+       34,
+       9
+      ]
+     ],
+     "expected": "9343",
+     "sample": true
+    },
+    {
+     "name": "one card",
+     "args": [
+      [
+       10
+      ]
+     ],
+     "expected": "10",
+     "sample": true
+    },
+    {
+     "name": "only zeros",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": "0",
+     "sample": false
+    },
+    {
+     "name": "no cards",
+     "args": [
+      []
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "the beginning is the same",
+     "args": [
+      [
+       12,
+       121
+      ]
+     ],
+     "expected": "12121",
+     "sample": false
+    },
+    {
+     "name": "five cards",
+     "args": [
+      [
+       3,
+       30,
+       34,
+       5,
+       9
+      ]
+     ],
+     "expected": "9534330",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which orders are there for 3 and 34, and which one's better?",
+    "Why isn't it enough to sort by the size, or by the alphabet?",
+    "How do you decide for just two cards which goes first?"
+   ],
+   "followups": [
+    "How do you know that a rule for two cards also gives the best order for all?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 179: Largest Number",
+     "url": "https://leetcode.com/problems/largest-number/"
+    }
+   ],
+   "of": "best-price-then-earliest",
+   "stage": "interview"
+  },
+  {
+   "id": "how-steady-is-the-desk",
+   "type": "code",
+   "title": "How steady is the desk?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A desk wants one number that says how steadily it works. A single crazy day shouldn't count much, and many tiny days shouldn't either.\n\n`trades` holds the number of trades for each day. The score is the largest number `h` for which there were at least `h` days with at least `h` trades each. Return it.",
+   "examples": [
+    {
+     "input": "trades = [3, 0, 6, 1, 5]",
+     "output": "3",
+     "note": "The days with 3, 6 and 5 trades have at least 3 each. There aren't four days with 4."
+    },
+    {
+     "input": "trades = [100]",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def steady(trades: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "steady"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days with three",
+     "args": [
+      [
+       3,
+       0,
+       6,
+       1,
+       5
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "one crazy day",
+     "args": [
+      [
+       100
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "quiet days",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "many small ones",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "exactly",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many days of the example have at least 3 trades? And at least 4?",
+    "If the best days come first, what do you compare each one with?",
+    "When can you stop?"
+   ],
+   "followups": [
+    "Scientists are judged by such a number too. How could they cheat?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 274: H-Index",
+     "url": "https://leetcode.com/problems/h-index/"
+    }
+   ],
+   "of": "desk-ranking",
+   "stage": "interview"
+  },
+  {
+   "id": "the-next-line-up",
+   "type": "code",
+   "title": "The next line-up",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write down all the orders in which you can put some numbers, sorted from the smallest to the largest: `1 2 3`, `1 3 2`, `2 1 3`, `2 3 1`, `3 1 2`, `3 2 1`.\n\nYou get one of them. Return the one that comes next. After the last one, begin with the first one again.",
+   "examples": [
+    {
+     "input": "numbers = [1, 3, 2]",
+     "output": "[2, 1, 3]",
+     "note": null
+    },
+    {
+     "input": "numbers = [3, 2, 1]",
+     "output": "[1, 2, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def following(numbers: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "following"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       1,
+       3,
+       2
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "the last one",
+     "args": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first one",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same number twice",
+     "args": [
+      [
+       1,
+       1,
+       5
+      ]
+     ],
+     "expected": [
+      1,
+      5,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       1,
+       4,
+       3,
+       2
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      3,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does 2 1 3 come after 1 3 2?",
+    "Which part at the end can't get any larger by itself?",
+    "Which number has to change, and what's the smallest one that can take its place?"
+   ],
+   "followups": [
+    "And the one before?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 31: Next Permutation",
+     "url": "https://leetcode.com/problems/next-permutation/"
+    }
+   ],
+   "of": "sells-holds-buys",
+   "stage": "interview"
+  },
+  {
+   "id": "only-one-of-them",
+   "type": "code",
+   "title": "Only one of them",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If you sorted the numbers from high to low, which one would stand at place `k`, counted from 1? Equal numbers each take a place of their own.\n\nSorting is allowed. But try to find it without putting everything in order.",
+   "examples": [
+    {
+     "input": "numbers = [3, 1, 5, 4], k = 2",
+     "output": "4",
+     "note": null
+    },
+    {
+     "input": "numbers = [7, 7, 2], k = 2",
+     "output": "7",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`k` is at least 1, and not more than there are numbers"
+   ],
+   "starter": "def place_k(numbers: list[int], k: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "place_k"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "second place",
+     "args": [
+      [
+       3,
+       1,
+       5,
+       4
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "equal numbers",
+     "args": [
+      [
+       7,
+       7,
+       2
+      ],
+      2
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "one number",
+     "args": [
+      [
+       9
+      ],
+      1
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "the last place",
+     "args": [
+      [
+       4,
+       3,
+       8
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the first and the second place in the example?",
+    "If you pick any number, how do you find out its place without sorting?",
+    "Once you know its place, which numbers can you forget?"
+   ],
+   "followups": [
+    "On average, how many numbers do you look at in total?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 215: Kth Largest Element in an Array",
+     "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+    }
+   ],
+   "of": "build-your-own-sort",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "sellers-queue",
+  "regular-stocks",
+  "desks-beaten"
+ ]
+}

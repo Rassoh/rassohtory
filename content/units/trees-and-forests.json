@@ -1,0 +1,1496 @@
+{
+ "id": "trees-and-forests",
+ "title": "Trees and forests",
+ "goal": "Ask one question after the other, and let many trees vote.",
+ "proof": [
+  "how-many-questions",
+  "rules-for-people",
+  "never-drawn"
+ ],
+ "steps": [
+  {
+   "id": "watch-trees",
+   "type": "resources",
+   "title": "Watch: a tree of questions",
+   "minutes": 18,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Decision and Classification Trees, Clearly Explained!!!",
+     "by": "StatQuest with Josh Starmer",
+     "url": "https://www.youtube.com/watch?v=_L39rN6gz7Y",
+     "section": null,
+     "minutes": 18,
+     "optional": false,
+     "why": "How a tree finds its first question."
+    }
+   ]
+  },
+  {
+   "id": "twenty-questions",
+   "type": "lesson",
+   "title": "Twenty questions",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "\"Is it an animal? Is it bigger than a cat?\" In this game, a good question splits what's still possible into two groups. A **decision tree** plays it with your data:\n\n```\namount <= 500?\n  yes: on time\n  no:  days known <= 30?\n         yes: late\n         no:  on time\n```\n\nYou can print it and explain it to anybody. That's rare among models, and in a bank, it can be worth more than one percent of accuracy.\n\n### What's a good question?\n\nOne after which the groups are **purer** than before. If you draw two labels from a group by chance, how often are they different? If the group only holds \"on time\", never. If it's half and half, every second time. This number is called **Gini impurity**, and the tree tries all questions, and takes the one after which it's smallest.\n\n### Where does it end?\n\nIf you let the tree grow, it asks until every single row has its own answer. Then it has learned the training data by heart. So stop earlier: after a certain number of levels, or when a group gets too small."
+    }
+   ]
+  },
+  {
+   "id": "many-heads",
+   "type": "lesson",
+   "title": "Many heads",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A single tree is moody: a few other rows, and it looks completely different. So ask many."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Five trees judge one order",
+      "values": [
+       "late",
+       "on time",
+       "late",
+       "late",
+       "on time"
+      ],
+      "frames": [
+       {
+        "active": [],
+        "caption": "Each tree has learned from other rows, and sees other columns.",
+        "vars": {}
+       },
+       {
+        "active": [
+         0,
+         2,
+         3
+        ],
+        "caption": "Three say \"late\".",
+        "vars": {
+         "late": 3
+        }
+       },
+       {
+        "active": [
+         1,
+         4
+        ],
+        "caption": "Two say \"on time\". So the forest says \"late\", with 60%.",
+        "vars": {
+         "on time": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Two ways to combine them\n\n**A random forest** grows many trees side by side. Each one draws its rows by chance, and the same row can be drawn twice. At the end, they vote. The mistakes of the single trees cancel out, as long as they aren't all making the same one.\n\n**Boosting** grows small trees one after the other. Each one only looks at what the ones before it still got wrong, and corrects it a little. XGBoost and LightGBM work like this.\n\n### And why should you care?\n\nBecause for **tables**, with columns such as amount, age and country, these models are still often the best choice. They're quick, need little data, and run on any laptop. If somebody in an interview asks you to predict late payments, \"I'd ask a language model\" isn't a good answer. \"I'd start with a simple baseline, and then gradient boosting\" is.\n\nIn Python, you'd use the library **scikit-learn**. You won't need it here, because you'll build the trees yourself."
+    }
+   ]
+  },
+  {
+   "id": "quiz-trees",
+   "type": "quiz",
+   "title": "Quick check: trees",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A group holds only \"late\". How mixed is it?",
+     "code": null,
+     "options": [
+      "0",
+      "0.5",
+      "1"
+     ],
+     "answer": 0,
+     "explain": "Two draws are never different."
+    },
+    {
+     "id": "q2",
+     "prompt": "A tree is right for 100% of the training data. What do you think?",
+     "code": null,
+     "options": [
+      "Wonderful",
+      "It has probably learned them by heart"
+     ],
+     "answer": 1,
+     "explain": "Only the test tells you what it's worth."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why do the trees of a forest learn from different rows?",
+     "code": null,
+     "options": [
+      "So that they make different mistakes",
+      "To save time"
+     ],
+     "answer": 0,
+     "explain": "If all of them made the same mistakes, voting wouldn't help."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "a, b = 3, 1\nn = a + b\nprint(1 - (a / n) ** 2 - (b / n) ** 2)",
+     "options": [
+      "0.5",
+      "0.375",
+      "0.25"
+     ],
+     "answer": 1,
+     "explain": "1 - 0.75² - 0.25² is 0.375."
+    }
+   ]
+  },
+  {
+   "id": "how-mixed-is-it",
+   "type": "code",
+   "title": "How mixed is it?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Draw a label from the list by chance, put it back, and draw again. How likely is it that the two are different? That's the Gini impurity.\n\nYou can work it out like this: for each label, take its share of the list, and square it. Add up these squares, and take them away from 1.\n\nFor an empty list, return 0.",
+   "examples": [
+    {
+     "input": "labels = ['ok', 'ok', 'ok', 'late']",
+     "output": "0.375",
+     "note": null
+    },
+    {
+     "input": "labels = ['a', 'a']",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mixed(labels: list[str]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mixed"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three to one",
+     "args": [
+      [
+       "ok",
+       "ok",
+       "ok",
+       "late"
+      ]
+     ],
+     "expected": 0.375,
+     "sample": true
+    },
+    {
+     "name": "pure",
+     "args": [
+      [
+       "a",
+       "a"
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "half and half",
+     "args": [
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "three labels",
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     "expected": 0.6666666666666667,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which shares do the two labels of the example have?",
+    "What does a square of the share mean, if you draw twice?",
+    "What's the result if there's only one label?"
+   ],
+   "followups": [
+    "What's the largest possible value with ten different labels?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-best-question",
+   "type": "code",
+   "title": "The best question",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Find the best question of the form \"Is the value at most `limit`?\". `values` holds the values of one column, and `labels` a 1 or a 0 for each row.\n\nPossible limits lie exactly in the middle between two neighbouring different values. For each one, work out how mixed both sides are: 1, minus the squared share of the ones, minus the squared share of the zeros. Then take the average of both sides, where each one counts as much as it has rows.\n\nReturn `[limit, this average]` for the smallest average. With a tie, take the smallest limit. If all values are the same, return `None`.",
+   "examples": [
+    {
+     "input": "values = [1, 2, 8, 9], labels = [0, 0, 1, 1]",
+     "output": "[5.0, 0.0]",
+     "note": null
+    },
+    {
+     "input": "values = [1, 2, 3, 4, 5], labels = [0, 0, 1, 0, 1]",
+     "output": "[2.5, 0.2667]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def best_limit(values: list[float], labels: list[int]) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_limit"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a clean cut",
+     "args": [
+      [
+       1,
+       2,
+       8,
+       9
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      5.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "not quite clean",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      [
+       0,
+       0,
+       1,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      2.5,
+      0.26666666666666666
+     ],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       3,
+       3
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the same values",
+     "args": [
+      [
+       1,
+       2,
+       2,
+       3
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      1.5,
+      0.3333333333333333
+     ],
+     "sample": false
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       5
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     "expected": [
+      1.5,
+      0.3333333333333333
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which limits are possible in the example?",
+    "For the limit 5, which labels are on each side?",
+    "If the limit moves up to the next value, which rows change sides?"
+   ],
+   "followups": [
+    "A column with a different number for each customer always gives very pure groups. Is it a good question?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 rows",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 10007 for i in range(20000)], [int((i * 7919) % 10007 > 4000 + i % 3000) for i in range(20000)]]",
+      "expected": [
+       5413.5,
+       0.1355811165275311
+      ],
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "walk-down-the-tree",
+   "type": "code",
+   "title": "Walk down the tree",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A finished tree is a dictionary:\n\n```\n{\"column\": \"amount\", \"limit\": 500,\n \"yes\": \"ok\",\n \"no\": {\"column\": \"days\", \"limit\": 30,\n        \"yes\": \"late\", \"no\": \"ok\"}}\n```\n\nIt asks: is the value in this column **at most** the limit? If so, go on with `yes`, otherwise with `no`. There, you'll find either another tree, or a text. The text is the answer.",
+   "examples": [
+    {
+     "input": "tree = {'column': 'amount', 'limit': 500, 'yes': 'ok', 'no': {'column': 'days', 'limit': 30, 'yes': 'late', 'no': 'ok'}}, row = {'amount': 9000, 'days': 12}",
+     "output": "'late'",
+     "note": null
+    },
+    {
+     "input": "tree = {'column': 'amount', 'limit': 500, 'yes': 'ok', 'no': {'column': 'days', 'limit': 30, 'yes': 'late', 'no': 'ok'}}, row = {'amount': 500, 'days': 1}",
+     "output": "'ok'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def answer(tree, row: dict[str, float]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "answer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two questions",
+     "args": [
+      {
+       "column": "amount",
+       "limit": 500,
+       "yes": "ok",
+       "no": {
+        "column": "days",
+        "limit": 30,
+        "yes": "late",
+        "no": "ok"
+       }
+      },
+      {
+       "amount": 9000,
+       "days": 12
+      }
+     ],
+     "expected": "late",
+     "sample": true
+    },
+    {
+     "name": "one question",
+     "args": [
+      {
+       "column": "amount",
+       "limit": 500,
+       "yes": "ok",
+       "no": {
+        "column": "days",
+        "limit": 30,
+        "yes": "late",
+        "no": "ok"
+       }
+      },
+      {
+       "amount": 500,
+       "days": 1
+      }
+     ],
+     "expected": "ok",
+     "sample": true
+    },
+    {
+     "name": "no question",
+     "args": [
+      "ok",
+      {}
+     ],
+     "expected": "ok",
+     "sample": false
+    },
+    {
+     "name": "to the end",
+     "args": [
+      {
+       "column": "amount",
+       "limit": 500,
+       "yes": "ok",
+       "no": {
+        "column": "days",
+        "limit": 30,
+        "yes": "late",
+        "no": "ok"
+       }
+      },
+      {
+       "amount": 501,
+       "days": 31
+      }
+     ],
+     "expected": "ok",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which way does the row of the example take?",
+    "How do you notice that you've arrived?",
+    "Do you have to go back up at any point?"
+   ],
+   "followups": [
+    "Two people ask why their order was refused. What can you tell them, thanks to the tree?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ask-the-whole-forest",
+   "type": "code",
+   "title": "Ask the whole forest",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each tree is a function that gets a row, and returns a label. Ask all of them.\n\nReturn `[label with the most votes, its share of the votes]`. With a tie, take the first label in the alphabet.",
+   "examples": [
+    {
+     "input": "tree 1 always says 'late'\ntree 2 says 'ok' if days > 30,\n  otherwise 'late'\ntree 3 always says 'ok'\nrow = {'days': 12}",
+     "output": "['late', 0.6667]",
+     "note": null
+    },
+    {
+     "input": "trees say 'b' and 'a'\nrow = {}",
+     "output": "['a', 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one tree"
+   ],
+   "starter": "def vote(trees: list, row: dict) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "vote"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two against one",
+     "args_py": "[[lambda row: 'late', lambda row: 'ok' if row['days'] > 30 else 'late', lambda row: 'ok'], {'days': 12}]",
+     "expected": [
+      "late",
+      0.6666666666666666
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args_py": "[[lambda row: 'b', lambda row: 'a'], {}]",
+     "expected": [
+      "a",
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "one tree",
+     "args_py": "[[lambda row: 'x'], {}]",
+     "expected": [
+      "x",
+      1.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each tree say in the example?",
+    "What do you count?",
+    "How do you settle a tie?"
+   ],
+   "followups": [
+    "When would you say \"I don't know\" instead of taking the winner?"
+   ],
+   "related": []
+  },
+  {
+   "id": "grow-a-tree",
+   "type": "code",
+   "title": "Grow a tree",
+   "minutes": 36,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now build the tree yourself! Each row holds numbers, and the columns are numbered from 0.\n\nIf `depth` is 0, or all labels are the same, return the most common label. With a tie, that's the first one in the alphabet.\n\nOtherwise, find the best question \"is column `c` at most `limit`?\":\n\n- Possible limits lie in the middle between two neighbouring different values of a column\n- For each side, work out how mixed the labels are: 1, minus the squared shares of all labels. The average of both sides should be as small as possible, where each side counts as much as it has rows.\n- With a tie, take the smaller column number, and then the smaller limit\n\nIf no question makes it less mixed than before, return the most common label. Otherwise, return\n\n`{\"column\": c, \"limit\": limit, \"yes\": ..., \"no\": ...}`\n\n`yes` is a tree for the rows with at most `limit`, and `no` one for the others. Both have a depth of one less.",
+   "examples": [
+    {
+     "input": "rows = [[1], [2], [8], [9]], labels = ['ok', 'ok', 'late', 'late'], depth = 3",
+     "output": "{'column': 0, 'limit': 5.0, 'yes': 'ok', 'no': 'late'}",
+     "note": null
+    },
+    {
+     "input": "rows = [[1, 1], [1, 9], [9, 1], [9, 9]], labels = ['a', 'a', 'b', 'c'], depth = 2",
+     "output": "{'column': 0, 'limit': 5.0, 'yes': 'a', 'no': {'column': 1, 'limit': 5.0, 'yes': 'b', 'no': 'c'}}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one row"
+   ],
+   "starter": "def grow(rows: list[list[float]], labels: list[str], depth: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "grow"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one question",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ]
+      ],
+      [
+       "ok",
+       "ok",
+       "late",
+       "late"
+      ],
+      3
+     ],
+     "expected": {
+      "column": 0,
+      "limit": 5.0,
+      "yes": "ok",
+      "no": "late"
+     },
+     "sample": true
+    },
+    {
+     "name": "two levels",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        9,
+        1
+       ],
+       [
+        9,
+        9
+       ]
+      ],
+      [
+       "a",
+       "a",
+       "b",
+       "c"
+      ],
+      2
+     ],
+     "expected": {
+      "column": 0,
+      "limit": 5.0,
+      "yes": "a",
+      "no": {
+       "column": 1,
+       "limit": 5.0,
+       "yes": "b",
+       "no": "c"
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "no depth",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       "b",
+       "a",
+       "b"
+      ],
+      0
+     ],
+     "expected": "b",
+     "sample": false
+    },
+    {
+     "name": "nothing helps",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ],
+      [
+       "b",
+       "a"
+      ],
+      2
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "cut off",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ],
+      [
+       "a",
+       "b",
+       "a",
+       "b"
+      ],
+      1
+     ],
+     "expected": {
+      "column": 0,
+      "limit": 1.5,
+      "yes": "a",
+      "no": "b"
+     },
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ],
+      [
+       "a",
+       "a"
+      ],
+      5
+     ],
+     "expected": "a",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which question would you ask first in the example, and what's left on both sides?",
+    "What do both sides have in common with the whole problem?",
+    "List all the cases in which there's no further question."
+   ],
+   "followups": [
+    "How would you choose the best depth?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-many-questions",
+   "type": "code",
+   "title": "How many questions?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Somebody draws a label from the list. How many yes-or-no questions do you need on average to find out which one it is, if you ask as cleverly as possible?\n\nFor a label with the share `p`, you need `log2(1 / p)` questions: with a share of one half, that's 1, and with a quarter, it's 2. Return the average: add up `p * log2(1 / p)` for all different labels.\n\nThis number is called **entropy**. Many trees use it instead of Gini.",
+   "examples": [
+    {
+     "input": "labels = ['a', 'a', 'b', 'c']",
+     "output": "1.5",
+     "note": null
+    },
+    {
+     "input": "labels = ['a', 'a']",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def questions(labels: list[str]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "questions"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a half and two quarters",
+     "args": [
+      [
+       "a",
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     "expected": 1.5,
+     "sample": true
+    },
+    {
+     "name": "nothing to ask",
+     "args": [
+      [
+       "a",
+       "a"
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "a coin",
+     "args": [
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "eight different ones",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g",
+       "h"
+      ]
+     ],
+     "expected": 3.0,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which shares do the three labels of the example have?",
+    "How many questions does each of them need?",
+    "How often does each one come up, and what does that mean for the average?"
+   ],
+   "followups": [
+    "A language model's next word has an entropy of nearly 0. What does that tell you?"
+   ],
+   "related": [],
+   "of": "how-mixed-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "which-column",
+   "type": "code",
+   "title": "Which column?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some columns hold words, such as a country. Then you can split the rows into one group for each word.\n\nEach row is a dictionary, and all have the same columns. `target` is the name of the column with the label. For every other column, split the rows by its values, and work out how mixed the labels are in each group: 1, minus the squared shares of all labels. Take the average over all rows, so that each group counts as much as it has rows.\n\nReturn `[column, average]` for the smallest average. With a tie, take the first column in the alphabet. If there's no other column, return `None`.",
+   "examples": [
+    {
+     "input": "rows = [{'country': 'AU', 'new': 'yes', 'paid': 'late'}, {'country': 'AU', 'new': 'no', 'paid': 'ok'}, {'country': 'NZ', 'new': 'yes', 'paid': 'late'}, {'country': 'NZ', 'new': 'no', 'paid': 'ok'}], target = 'paid'",
+     "output": "['new', 0.0]",
+     "note": null
+    },
+    {
+     "input": "rows = [{'b': 1, 'a': 2, 'y': 0}, {'b': 2, 'a': 1, 'y': 1}], target = 'y'",
+     "output": "['a', 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one row"
+   ],
+   "starter": "def best_column(rows: list[dict], target: str) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_column"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "new customers",
+     "args": [
+      [
+       {
+        "country": "AU",
+        "new": "yes",
+        "paid": "late"
+       },
+       {
+        "country": "AU",
+        "new": "no",
+        "paid": "ok"
+       },
+       {
+        "country": "NZ",
+        "new": "yes",
+        "paid": "late"
+       },
+       {
+        "country": "NZ",
+        "new": "no",
+        "paid": "ok"
+       }
+      ],
+      "paid"
+     ],
+     "expected": [
+      "new",
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       {
+        "b": 1,
+        "a": 2,
+        "y": 0
+       },
+       {
+        "b": 2,
+        "a": 1,
+        "y": 1
+       }
+      ],
+      "y"
+     ],
+     "expected": [
+      "a",
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no help at all",
+     "args": [
+      [
+       {
+        "a": 1,
+        "y": 0
+       },
+       {
+        "a": 1,
+        "y": 1
+       }
+      ],
+      "y"
+     ],
+     "expected": [
+      "a",
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "no other column",
+     "args": [
+      [
+       {
+        "y": 0
+       }
+      ],
+      "y"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "three groups",
+     "args": [
+      [
+       {
+        "c": "x",
+        "y": "p"
+       },
+       {
+        "c": "x",
+        "y": "q"
+       },
+       {
+        "c": "z",
+        "y": "p"
+       },
+       {
+        "c": "w",
+        "y": "q"
+       }
+      ],
+      "y"
+     ],
+     "expected": [
+      "c",
+      0.25
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Into which groups does each of the two columns split the rows of the example?",
+    "How mixed are these groups?",
+    "What should you do with the column that holds the label itself?"
+   ],
+   "followups": [
+    "What would happen with a column that has a different value in every row?"
+   ],
+   "related": [],
+   "of": "the-best-question",
+   "stage": "interview"
+  },
+  {
+   "id": "rules-for-people",
+   "type": "code",
+   "title": "Rules for people",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Print a tree so that somebody without any technical background can check it. The tree is a dictionary with `column`, `limit`, `yes` (at most the limit) and `no`. An answer is a text.\n\nReturn one line for each answer, with all the questions on the way to it. Always go through the `yes` side first:\n\n```\nif amount <= 500: ok\nif amount > 500 and days <= 30: late\nif amount > 500 and days > 30: ok\n```\n\nIf the tree is just an answer, the only line is `always: ok`.",
+   "examples": [
+    {
+     "input": "tree = {'column': 'amount', 'limit': 500, 'yes': 'ok', 'no': {'column': 'days', 'limit': 30, 'yes': 'late', 'no': 'ok'}}",
+     "output": "['if amount <= 500: ok', 'if amount > 500 and days <= 30: late', 'if amount > 500 and days > 30: ok']",
+     "note": null
+    },
+    {
+     "input": "tree = 'ok'",
+     "output": "['always: ok']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def rules(tree) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rules"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three rules",
+     "args": [
+      {
+       "column": "amount",
+       "limit": 500,
+       "yes": "ok",
+       "no": {
+        "column": "days",
+        "limit": 30,
+        "yes": "late",
+        "no": "ok"
+       }
+      }
+     ],
+     "expected": [
+      "if amount <= 500: ok",
+      "if amount > 500 and days <= 30: late",
+      "if amount > 500 and days > 30: ok"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no question",
+     "args": [
+      "ok"
+     ],
+     "expected": [
+      "always: ok"
+     ],
+     "sample": true
+    },
+    {
+     "name": "to the left",
+     "args": [
+      {
+       "column": "a",
+       "limit": 2,
+       "yes": {
+        "column": "b",
+        "limit": 1.5,
+        "yes": "x",
+        "no": "y"
+       },
+       "no": "z"
+      }
+     ],
+     "expected": [
+      "if a <= 2 and b <= 1.5: x",
+      "if a <= 2 and b > 1.5: y",
+      "if a > 2: z"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which questions lie on the way to `late` in the example?",
+    "What do you have to take along on your way down?",
+    "What does the `no` side of a question add?"
+   ],
+   "followups": [
+    "Two of the rules say the same thing twice about a column. How could you make them shorter?"
+   ],
+   "related": [],
+   "of": "walk-down-the-tree",
+   "stage": "interview"
+  },
+  {
+   "id": "never-drawn",
+   "type": "code",
+   "title": "Never drawn",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every tree of a forest draws its own rows to learn from. Some rows are drawn twice, and others not at all. This gives you a test for free: for a row that a tree has never seen, it can be examined.\n\n- `draws` holds for each tree the numbers of the rows it has learned from\n- `guesses` holds for each tree what it says about **every** row\n- `labels` holds the true labels\n\nFor each row, only let the trees vote that never drew it. With a tie, the first label in the alphabet wins. Leave out rows for which no tree is left.\n\nReturn the share of the remaining rows for which the vote is right, or `None` if there are none.",
+   "examples": [
+    {
+     "input": "draws = [[0, 0, 1], [1, 2, 2], [0, 2, 2]], guesses = [['a', 'b', 'b'], ['a', 'b', 'a'], ['b', 'a', 'a']], labels = ['a', 'b', 'a']",
+     "output": "0.3333",
+     "note": null
+    },
+    {
+     "input": "draws = [[0, 1]], guesses = [['a', 'a']], labels = ['a', 'a']",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def free_test(draws: list[list[int]], guesses: list[list[str]], labels: list[str]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "free_test"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three trees",
+     "args": [
+      [
+       [
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        2,
+        2
+       ],
+       [
+        0,
+        2,
+        2
+       ]
+      ],
+      [
+       [
+        "a",
+        "b",
+        "b"
+       ],
+       [
+        "a",
+        "b",
+        "a"
+       ],
+       [
+        "b",
+        "a",
+        "a"
+       ]
+      ],
+      [
+       "a",
+       "b",
+       "a"
+      ]
+     ],
+     "expected": 0.3333333333333333,
+     "sample": true
+    },
+    {
+     "name": "all drawn",
+     "args": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        "a",
+        "a"
+       ]
+      ],
+      [
+       "a",
+       "a"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "one row left",
+     "args": [
+      [
+       [
+        0,
+        0
+       ]
+      ],
+      [
+       [
+        "a",
+        "b"
+       ]
+      ],
+      [
+       "a",
+       "a"
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ],
+      [
+       [
+        "b",
+        "x"
+       ],
+       [
+        "a",
+        "x"
+       ]
+      ],
+      [
+       "a",
+       "x"
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which trees never drew row 0 in the example?",
+    "Which question do you ask for each pair of a tree and a row?",
+    "What do you do with a row that every tree knows?"
+   ],
+   "followups": [
+    "Why can you save yourself a separate test with this trick, at least at first?"
+   ],
+   "related": [],
+   "of": "ask-the-whole-forest",
+   "stage": "interview"
+  },
+  {
+   "id": "learn-from-the-rest",
+   "type": "code",
+   "title": "Learn from the rest",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Build a small version of gradient boosting. There's one input `x`, and `y` is a number.\n\nEvery guess begins with the average of `ys`. Then, in each round:\n\n1. Work out for each row what's still missing: `y` minus the guess\n2. Find the best question \"is x at most `limit`?\". Possible limits lie in the middle between neighbouring different values. Each side says the **average** of what's missing there. The best question is the one with the smallest sum of squared differences between that and what's really missing. With a tie, take the smallest limit.\n3. For each row, add `rate` times what its side says to the guess\n\nReturn the guesses after `rounds` rounds. If all `xs` are the same, it stays at the average.",
+   "examples": [
+    {
+     "input": "xs = [1, 2, 3, 4], ys = [10, 10, 20, 20], rounds = 1, rate = 0.5",
+     "output": "[12.5, 12.5, 17.5, 17.5]",
+     "note": null
+    },
+    {
+     "input": "xs = [1, 2], ys = [3, 5], rounds = 0, rate = 0.5",
+     "output": "[4.0, 4.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one row"
+   ],
+   "starter": "def boost(xs: list[float], ys: list[float], rounds: int, rate: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "boost"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one round",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       10,
+       10,
+       20,
+       20
+      ],
+      1,
+      0.5
+     ],
+     "expected": [
+      12.5,
+      12.5,
+      17.5,
+      17.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rounds",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ],
+      0,
+      0.5
+     ],
+     "expected": [
+      4.0,
+      4.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       3,
+       5
+      ],
+      4,
+      0.5
+     ],
+     "expected": [
+      4.0,
+      4.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "several rounds",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       1,
+       2,
+       6,
+       3
+      ],
+      3,
+      0.5
+     ],
+     "expected": [
+      2.0625,
+      2.0625,
+      4.3125,
+      3.5625
+     ],
+     "sample": false
+    },
+    {
+     "name": "in one go",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ],
+      1,
+      1.0
+     ],
+     "expected": [
+      3.0,
+      5.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's missing for each row of the example at the beginning?",
+    "Which question separates these numbers best, and what do both sides say?",
+    "What changes for the second round?"
+   ],
+   "followups": [
+    "A small rate needs more rounds, but often gives better results on new data. Why?"
+   ],
+   "related": [],
+   "of": "grow-a-tree",
+   "stage": "interview"
+  }
+ ]
+}

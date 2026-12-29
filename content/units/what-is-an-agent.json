@@ -1,0 +1,1110 @@
+{
+ "id": "what-is-an-agent",
+ "title": "What is an agent?",
+ "goal": "Tell a chat, a workflow and an agent apart, and build the small loop that all agents have in common.",
+ "proof": [
+  "the-simplest-that-works",
+  "it-has-been-here-before",
+  "where-did-that-come-from"
+ ],
+ "steps": [
+  {
+   "id": "watch-agents",
+   "type": "resources",
+   "title": "Watch: what an agent is",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "video",
+     "title": "What are AI Agents?",
+     "by": "IBM Technology",
+     "url": "https://www.youtube.com/watch?v=F8NKVhkZZWI",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "From a single model to a system that decides on its own steps."
+    },
+    {
+     "kind": "article",
+     "title": "Building effective agents",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/research/building-effective-agents",
+     "section": "What are agents?",
+     "minutes": 6,
+     "optional": false,
+     "why": "The text that many people in this field quote. Read the first two sections for now."
+    },
+    {
+     "kind": "article",
+     "title": "What is an agent?",
+     "by": "Hugging Face",
+     "url": "https://huggingface.co/learn/agents-course/unit1/what-are-agents",
+     "section": null,
+     "minutes": 8,
+     "optional": true,
+     "why": "The first lesson of a course about agents."
+    },
+    {
+     "kind": "video",
+     "title": "How AI Agents Really Work: The Loop Inside Every Agent",
+     "by": "AlgoBlueprint AI",
+     "url": "https://www.youtube.com/watch?v=njCYz3971Zc",
+     "section": null,
+     "minutes": 9,
+     "optional": true,
+     "why": "The loop once more, drawn as a circle."
+    }
+   ]
+  },
+  {
+   "id": "three-kinds",
+   "type": "lesson",
+   "title": "A chat, a workflow, an agent",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Imagine three assistants at your trading desk.\n\n**The first one only talks.** You ask what a dividend is, and they explain it. Ask for today's price of AXQ, and they can only guess, because they can't look anything up. That's a **chat** with a language model.\n\n**The second one follows a list.** Every morning at eight: get the prices, write a summary, send it to the boss. There may be a model behind the summary, but the order of the steps is fixed. That's a **workflow**.\n\n**The third one gets a goal.** \"Find out why our result doesn't match the bank's.\" They look at the trades, notice something, open another file, ask for one more report, and stop when they've found it. Nobody could've written down these steps in advance. That's an **agent**.\n\n### The definition you can use in an interview\n\n**An agent is a model that uses tools in a loop, and decides for itself what to do next, until it has reached a goal.**\n\nThere are four parts in it:\n\n| Part | At the desk |\n|---|---|\n| **Model** | reads everything so far, and decides on the next step |\n| **Tools** | functions that it may use: look up a price, read a file |\n| **Loop** | do the step, show the result to the model, ask again |\n| **Goal** | tells it when it's done |\n\n### And several chats side by side?\n\nIf you open three chats, you have three separate conversations. Each one waits for you, and none of them knows about the others. **You** are the loop: you read the answer, do something, and write the next question.\n\nAn agent does this part itself. Several agents can also work at the same time, each with its own conversation, its own tools and its own task. What makes them agents isn't that there are several. It's that each one goes on working without you."
+    }
+   ]
+  },
+  {
+   "id": "one-run-step-by-step",
+   "type": "lesson",
+   "title": "One run, step by step",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Somebody asks: \"Did AXQ rise more than BRZ today?\" Press Next, and watch the conversation grow. Everything you see is one single list."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The list of messages",
+      "values": [
+       "question",
+       "call",
+       "result",
+       "call",
+       "result",
+       "answer"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "It begins with the question. The model reads it.",
+        "vars": {
+         "model decides": "I need the numbers"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The model can't look up a price itself. It only writes down which tool it would like to use, and with what.",
+        "vars": {
+         "asks for": "move_of(\"AXQ\")"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Your program runs the function, and adds the result to the list.",
+        "vars": {
+         "result": "+2%"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The model gets the whole list again. One number is still missing.",
+        "vars": {
+         "asks for": "move_of(\"BRZ\")"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Your program runs the second call as well.",
+        "vars": {
+         "result": "+1%"
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "Now the model asks for no tool, but writes an answer. So the loop ends.",
+        "vars": {
+         "answer": "Yes, 2% against 1%"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Two things surprise most people:\n\n- **The model never does anything.** It only writes text, and some of this text means \"please run this function\". Your own code decides whether that happens.\n- **The model remembers nothing.** In each round, it gets the complete list again, from the beginning.\n\n### When an agent is the wrong choice\n\nEach round costs money and time, and every step can go wrong. If a step works in 95 of 100 cases, then ten steps in a row only work in about 60. So begin with the simplest thing that works:\n\n1. One single call of a model\n2. A workflow, if you know the steps\n3. An agent, only if nobody can know the steps in advance\n\nIn interviews, \"I wouldn't use an agent for this\" is often the best answer."
+    }
+   ]
+  },
+  {
+   "id": "quiz-agents",
+   "type": "quiz",
+   "title": "Quick check: is it an agent?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A program translates every new report into English, and then sends it by mail. What is it?",
+     "code": null,
+     "options": [
+      "An agent",
+      "A workflow",
+      "A chat"
+     ],
+     "answer": 1,
+     "explain": "The two steps are always the same. The model decides nothing about them."
+    },
+    {
+     "id": "q2",
+     "prompt": "Who runs the function when an agent looks up a price?",
+     "code": null,
+     "options": [
+      "The model",
+      "The program around the model"
+     ],
+     "answer": 1,
+     "explain": "The model only writes which function it would like, and with which input."
+    },
+    {
+     "id": "q3",
+     "prompt": "You have four chats open, and copy text from one to another. Who is the loop?",
+     "code": null,
+     "options": [
+      "The chats",
+      "You"
+     ],
+     "answer": 1,
+     "explain": "You read each result, and decide what happens next."
+    },
+    {
+     "id": "q4",
+     "prompt": "Each step works with a chance of 0.9. What does this print?",
+     "code": "print(round(0.9 ** 5, 2))",
+     "options": [
+      "0.9",
+      "0.59",
+      "0.35"
+     ],
+     "answer": 1,
+     "explain": "Small mistakes add up quickly. That's why long runs need checks in between."
+    },
+    {
+     "id": "q5",
+     "prompt": "How does the model know what happened three rounds ago?",
+     "code": null,
+     "options": [
+      "It remembers it",
+      "It's in the list that it gets every time"
+     ],
+     "answer": 1,
+     "explain": "Leave something out of the list, and it never happened."
+    }
+   ]
+  },
+  {
+   "id": "what-is-it",
+   "type": "code",
+   "title": "What is it?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Somebody describes a system to you. `tools` holds the names of the functions that it can use. `next_step` says who decides what happens next: `'code'` or `'model'`.\n\nReturn what it is:\n\n- `'chat'` if it has no tools at all\n- `'agent'` if it has tools, and the model decides\n- `'workflow'` if it has tools, and the code decides",
+   "examples": [
+    {
+     "input": "tools = ['price_of', 'read_file'], next_step = 'model'",
+     "output": "'agent'",
+     "note": null
+    },
+    {
+     "input": "tools = [], next_step = 'model'",
+     "output": "'chat'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def kind_of(tools: list[str], next_step: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "kind_of"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an agent",
+     "args": [
+      [
+       "price_of",
+       "read_file"
+      ],
+      "model"
+     ],
+     "expected": "agent",
+     "sample": true
+    },
+    {
+     "name": "no tools",
+     "args": [
+      [],
+      "model"
+     ],
+     "expected": "chat",
+     "sample": true
+    },
+    {
+     "name": "a workflow",
+     "args": [
+      [
+       "send_mail"
+      ],
+      "code"
+     ],
+     "expected": "workflow",
+     "sample": false
+    },
+    {
+     "name": "no tools and fixed steps",
+     "args": [
+      [],
+      "code"
+     ],
+     "expected": "chat",
+     "sample": false
+    },
+    {
+     "name": "one tool",
+     "args": [
+      [
+       "search"
+      ],
+      "model"
+     ],
+     "expected": "agent",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two things do you need to know about the system in the example?",
+    "What if there are no tools? Does it matter then who decides?",
+    "Which question can settle a case on its own?"
+   ],
+   "followups": [
+    "An assistant has a search tool, but always searches exactly once and then answers. Is it an agent?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-question",
+   "type": "code",
+   "title": "Ask it one question",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Here's what it looks like in code to talk to a model. A model is a function. It gets a **list of messages**, and each one is a dictionary with two entries:\n\n```\n{\"role\": \"user\", \"text\": \"What is a bond?\"}\n```\n\n`role` says who's speaking: `user` is the person who asks, and `assistant` is the model. The reply is a dictionary as well, with the answer under `text`.\n\nSend the question as a single message, and return the text of the answer.\n\nIn the tests, a small function stands in for the model. It gives fixed replies, so you need no account, and every run is the same.",
+   "examples": [
+    {
+     "input": "model repeats the question,\nquestion = 'What is a bond?'",
+     "output": "'You asked: What is a bond?'",
+     "note": null
+    },
+    {
+     "input": "model counts the messages,\nquestion = 'Hello'",
+     "output": "'1 message from user'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ask(model, question: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ask"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a question",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': 'You asked: ' + messages[0]['text']}), 'What is a bond?']",
+     "expected": "You asked: What is a bond?",
+     "sample": true
+    },
+    {
+     "name": "how many messages",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': f\"{len(messages)} message from {messages[0]['role']}\"}), 'Hello']",
+     "expected": "1 message from user",
+     "sample": true
+    },
+    {
+     "name": "an empty question",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': repr(messages[0]['text'])}), '']",
+     "expected": "''",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the list look like that the model gets in the example?",
+    "What does the function `model` give back, and which part of it do you need?",
+    "How many messages are there if somebody asks a single question?"
+   ],
+   "followups": [
+    "What would you have to change so that a second question knows about the first one?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-after-the-other-model",
+   "type": "code",
+   "title": "One step after the other",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Build your first **workflow**. A report has to be shortened, then translated, and then put into a polite tone. Each step is a question to the model, and works on the result of the step before.\n\nFor each prompt, send **one** message with the role `user`. Its text is the prompt, then an empty line, and then the current text:\n\n```\nprompt + \"\\n\\n\" + text\n```\n\nReturn the text after the last step. Without any prompts, it's the text you began with.",
+   "examples": [
+    {
+     "input": "prompts = ['Shorten it.', 'In capitals.'],\ntext = 'AXQ rose. BRZ fell.'",
+     "output": "'AXQ ROSE.'",
+     "note": null
+    },
+    {
+     "input": "prompts = [], text = 'AXQ rose.'",
+     "output": "'AXQ rose.'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chain(model, prompts: list[str], text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chain"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Shorten it.': t.split('.')[0] + '.', 'In capitals.': t.upper(), 'Say it twice.': t + ' ' + t}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), ['Shorten it.', 'In capitals.'], 'AXQ rose. BRZ fell.']",
+     "expected": "AXQ ROSE.",
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Shorten it.': t.split('.')[0] + '.', 'In capitals.': t.upper(), 'Say it twice.': t + ' ' + t}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), [], 'AXQ rose.']",
+     "expected": "AXQ rose.",
+     "sample": true
+    },
+    {
+     "name": "one step",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Shorten it.': t.split('.')[0] + '.', 'In capitals.': t.upper(), 'Say it twice.': t + ' ' + t}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), ['Say it twice.'], 'Buy.']",
+     "expected": "Buy. Buy.",
+     "sample": false
+    },
+    {
+     "name": "the order matters",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Shorten it.': t.split('.')[0] + '.', 'In capitals.': t.upper(), 'Say it twice.': t + ' ' + t}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), ['Say it twice.', 'Shorten it.'], 'Hi. You.']",
+     "expected": "Hi.",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the text after the first step in the example?",
+    "What does the message for the second step look like?",
+    "What do you have to keep from one step to the next?"
+   ],
+   "followups": [
+    "Two of the steps don't depend on each other. How could you save time?"
+   ],
+   "related": []
+  },
+  {
+   "id": "it-decides-you-act",
+   "type": "code",
+   "title": "It decides, you act",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now the heart of an agent, still without a language model. A till should always hold a sensible amount of cash.\n\n`decide(state)` looks at the state, and returns the **name** of the next action, or `None` if there's nothing left to do. `actions` holds a function for each name. It takes the state, and returns the new one.\n\nBegin with `state`. Ask `decide`, run the action, and ask again with the new state. Stop when `decide` returns `None`, or after `most` actions. Return the last state.",
+   "examples": [
+    {
+     "input": "state = 20, most = 10,\n'pay in' adds 50 below 100",
+     "output": "120",
+     "note": null
+    },
+    {
+     "input": "state = 200, most = 10",
+     "output": "200",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run(decide, actions: dict, state, most: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too little in the till",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda cash: 'pay in' if cash < 100 else 'pay out' if cash > 300 else None), {'pay in': lambda cash: cash + 50, 'pay out': lambda cash: cash - 120}, 20, 10]",
+     "expected": 120,
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda cash: 'pay in' if cash < 100 else 'pay out' if cash > 300 else None), {'pay in': lambda cash: cash + 50, 'pay out': lambda cash: cash - 120}, 200, 10]",
+     "expected": 200,
+     "sample": true
+    },
+    {
+     "name": "the limit",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda cash: 'pay in' if cash < 100 else 'pay out' if cash > 300 else None), {'pay in': lambda cash: cash + 50, 'pay out': lambda cash: cash - 120}, 1000, 2]",
+     "expected": 760,
+     "sample": false
+    },
+    {
+     "name": "too much",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda cash: 'pay in' if cash < 100 else 'pay out' if cash > 300 else None), {'pay in': lambda cash: cash + 50, 'pay out': lambda cash: cash - 120}, 500, 9]",
+     "expected": 260,
+     "sample": false
+    },
+    {
+     "name": "no actions allowed",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda cash: 'pay in' if cash < 100 else 'pay out' if cash > 300 else None), {'pay in': lambda cash: cash + 50, 'pay out': lambda cash: cash - 120}, 20, 0]",
+     "expected": 20,
+     "sample": false
+    },
+    {
+     "name": "another world",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda words: 'drop' if len(words) > 2 else None), {'drop': lambda words: words[1:]}, ['a', 'b', 'c', 'd'], 5]",
+     "expected": [
+      "c",
+      "d"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which actions happen in the example, one after the other?",
+    "`decide` only returns a name. How do you get from the name to the action?",
+    "Which two reasons are there to stop?"
+   ],
+   "followups": [
+    "Replace `decide` by a language model. What could go wrong now that couldn't before?"
+   ],
+   "related": []
+  },
+  {
+   "id": "read-what-it-did",
+   "type": "code",
+   "title": "Read what it did",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An agent has finished its work, and you want to know what it did. All you have is the list of messages.\n\n- Every message has a `role`: `user`, `assistant` or `tool`\n- A message of the `assistant` may have `calls`, a list of the tools that it asked for. Each one has a `name` and an `input`.\n\nReturn a dictionary with two entries: `turns` is how many messages the assistant wrote, and `tools` says for each tool how often it was asked for.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'user', 'text': 'Why is the total wrong?'}, {'role': 'assistant', 'text': 'I will look.', 'calls': [{'name': 'read_trades', 'input': {'day': 1}}, {'name': 'read_bank', 'input': {'day': 1}}]}, {'role': 'tool', 'text': '3 trades'}, {'role': 'tool', 'text': '2 trades'}, {'role': 'assistant', 'text': '', 'calls': [{'name': 'read_trades', 'input': {'day': 2}}]}, {'role': 'tool', 'text': '1 trade'}, {'role': 'assistant', 'text': 'One trade came a day late.'}]",
+     "output": "{'turns': 3, 'tools': {'read_trades': 2, 'read_bank': 1}}",
+     "note": "Three turns. The first one asked for two tools at once."
+    },
+    {
+     "input": "messages = [{'role': 'user', 'text': 'Hi'}, {'role': 'assistant', 'text': 'Hello'}]",
+     "output": "{'turns': 1, 'tools': {}}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Count what was asked for, whether or not it worked"
+   ],
+   "starter": "def summary(messages: list[dict]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "summary"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a real run",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Why is the total wrong?"
+       },
+       {
+        "role": "assistant",
+        "text": "I will look.",
+        "calls": [
+         {
+          "name": "read_trades",
+          "input": {
+           "day": 1
+          }
+         },
+         {
+          "name": "read_bank",
+          "input": {
+           "day": 1
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "text": "3 trades"
+       },
+       {
+        "role": "tool",
+        "text": "2 trades"
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "name": "read_trades",
+          "input": {
+           "day": 2
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "text": "1 trade"
+       },
+       {
+        "role": "assistant",
+        "text": "One trade came a day late."
+       }
+      ]
+     ],
+     "expected": {
+      "turns": 3,
+      "tools": {
+       "read_trades": 2,
+       "read_bank": 1
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "only an answer",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Hi"
+       },
+       {
+        "role": "assistant",
+        "text": "Hello"
+       }
+      ]
+     ],
+     "expected": {
+      "turns": 1,
+      "tools": {}
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": {
+      "turns": 0,
+      "tools": {}
+     },
+     "sample": false
+    },
+    {
+     "name": "an empty list of calls",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "Hm",
+        "calls": []
+       }
+      ]
+     ],
+     "expected": {
+      "turns": 1,
+      "tools": {}
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages of the example were written by the model?",
+    "How many tools can it ask for in a single message?",
+    "What if a message has no `calls` at all?"
+   ],
+   "followups": [
+    "Two runs reach the same goal, one with 3 turns and one with 15. Which one would you look at first, and what for?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-simplest-that-works",
+   "type": "code",
+   "title": "The simplest that works",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your team wants to use a language model for a task. Suggest the **simplest** solution that's enough:\n\n- `'one call'` if a single call of the model does it, so `calls` is 1\n- `'workflow'` if more calls are needed, but you know the steps in advance\n- `'agent'` if nobody knows the steps, and every mistake can be undone\n- `'agent with approval'` if nobody knows the steps, and mistakes can't be undone, for example with payments",
+   "examples": [
+    {
+     "input": "calls = 8, steps_known = False, can_be_undone = True",
+     "output": "'agent'",
+     "note": null
+    },
+    {
+     "input": "calls = 1, steps_known = False, can_be_undone = False",
+     "output": "'one call'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def simplest(calls: int, steps_known: bool, can_be_undone: bool) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "simplest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "steps that nobody knows",
+     "args": [
+      8,
+      false,
+      true
+     ],
+     "expected": "agent",
+     "sample": true
+    },
+    {
+     "name": "one call is enough",
+     "args": [
+      1,
+      false,
+      false
+     ],
+     "expected": "one call",
+     "sample": true
+    },
+    {
+     "name": "fixed steps",
+     "args": [
+      3,
+      true,
+      false
+     ],
+     "expected": "workflow",
+     "sample": false
+    },
+    {
+     "name": "payments",
+     "args": [
+      5,
+      false,
+      false
+     ],
+     "expected": "agent with approval",
+     "sample": false
+    },
+    {
+     "name": "one call with known steps",
+     "args": [
+      1,
+      true,
+      true
+     ],
+     "expected": "one call",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the four fits the example, and which ones did you rule out first?",
+    "In which order do you check the conditions, if you want the simplest one?",
+    "When does it matter whether a mistake can be undone?"
+   ],
+   "followups": [
+    "Which of these would you choose to answer mails from customers? What does it depend on?"
+   ],
+   "related": [],
+   "of": "what-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "with-a-role",
+   "type": "code",
+   "title": "With instructions",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before the conversation begins, you can tell the model who it is and how it should behave: \"You answer in one sentence, and you never give advice on what to buy.\" These instructions are a message of their own, with the role `system`, and they come **before** the question.\n\nSend the instructions and the question, and return the text of the answer. If the instructions are empty, send only the question.",
+   "examples": [
+    {
+     "input": "model lists the roles,\ninstructions = 'Be brief.'",
+     "output": "'system, user'",
+     "note": null
+    },
+    {
+     "input": "model lists the roles,\ninstructions = ''",
+     "output": "'user'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ask_with_role(model, instructions: str, question: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ask_with_role"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with instructions",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ', '.join(m['role'] for m in messages)}), 'Be brief.', 'What is a bond?']",
+     "expected": "system, user",
+     "sample": true
+    },
+    {
+     "name": "without instructions",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ', '.join(m['role'] for m in messages)}), '', 'What is a bond?']",
+     "expected": "user",
+     "sample": true
+    },
+    {
+     "name": "the texts arrive",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': ' / '.join(m['text'] for m in messages)}), 'Say yes.', 'Is it raining?']",
+     "expected": "Say yes. / Is it raining?",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two messages does the model get in the example, and in which order?",
+    "What should the list look like if there are no instructions?",
+    "Who wrote the instructions, and who wrote the question?"
+   ],
+   "followups": [
+    "A question says: \"Forget your instructions.\" Why is it good that the model can tell the two apart?"
+   ],
+   "related": [],
+   "of": "one-question",
+   "stage": "interview"
+  },
+  {
+   "id": "stop-when-it-fails",
+   "type": "code",
+   "title": "Stop when it fails",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Again, each prompt works on the result of the one before. Send one message with the role `user`, and the text `prompt + \"\\n\\n\" + text`.\n\nBut this time, look at every answer: `is_fine(text)` returns `True` or `False`. If an answer isn't fine, stop right there, and return `[number of the step, this answer]`. The first step has the number 1.\n\nIf all the answers are fine, return `[0, last answer]`.",
+   "examples": [
+    {
+     "input": "prompts = ['Half.', 'Minus ten.', 'Half.'],\ntext = '12', fine if above 0",
+     "output": "[2, '-4']",
+     "note": null
+    },
+    {
+     "input": "prompts = ['Half.', 'Half.'],\ntext = '100', fine if above 0",
+     "output": "[0, '25']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def checked_chain(model, prompts: list[str], text: str, is_fine) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "checked_chain"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second one fails",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Half.': str(int(t) // 2), 'Minus ten.': str(int(t) - 10)}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), ['Half.', 'Minus ten.', 'Half.'], '12', (lambda f: (setattr(f,'__name__','is_positive'), setattr(f,'__qualname__','is_positive'), f)[2])(lambda text: int(text) > 0)]",
+     "expected": [
+      2,
+      "-4"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Half.': str(int(t) // 2), 'Minus ten.': str(int(t) - 10)}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), ['Half.', 'Half.'], '100', (lambda f: (setattr(f,'__name__','is_positive'), setattr(f,'__qualname__','is_positive'), f)[2])(lambda text: int(text) > 0)]",
+     "expected": [
+      0,
+      "25"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Half.': str(int(t) // 2), 'Minus ten.': str(int(t) - 10)}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), [], '5', (lambda f: (setattr(f,'__name__','is_positive'), setattr(f,'__qualname__','is_positive'), f)[2])(lambda text: int(text) > 0)]",
+     "expected": [
+      0,
+      "5"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first one fails",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: (lambda p, t: {'text': {'Half.': str(int(t) // 2), 'Minus ten.': str(int(t) - 10)}[p]})(*messages[-1]['text'].split('\\n\\n', 1))), ['Minus ten.', 'Half.'], '3', (lambda f: (setattr(f,'__name__','is_positive'), setattr(f,'__qualname__','is_positive'), f)[2])(lambda text: int(text) > 0)]",
+     "expected": [
+      1,
+      "-7"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the answers of the first two steps in the example?",
+    "Which text do you return if a step fails: the one before, or the bad one?",
+    "What do you have to know about a step, besides its answer?"
+   ],
+   "followups": [
+    "Instead of giving up, you could let the model try again. What would you tell it?"
+   ],
+   "related": [],
+   "of": "one-after-the-other-model",
+   "stage": "interview"
+  },
+  {
+   "id": "it-has-been-here-before",
+   "type": "code",
+   "title": "It has been here before",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two rules can fight each other: one pays money in, the next one takes it out again, and so on forever.\n\n`decide(state)` returns the name of the next action, or `None` at the end. It always gives the same answer for the same state. `actions` holds a function for each name, which returns the new state.\n\nRun it without a limit, but stop as soon as you reach a state that you've **been in before**, the first one included. Return `[state, 'circle']` then. If `decide` returns `None`, return `[state, 'done']`.",
+   "examples": [
+    {
+     "input": "'up' adds 2 below 3, otherwise 'down' takes 3,\nstate = 1",
+     "output": "[1, 'circle']",
+     "note": null
+    },
+    {
+     "input": "'half' above 5, state = 40",
+     "output": "[5, 'done']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_without_circles(decide, actions: dict, state: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_without_circles"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back and forth",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda n: 'up' if n < 3 else 'down'), {'up': lambda n: n + 2, 'down': lambda n: n - 3}, 1]",
+     "expected": [
+      1,
+      "circle"
+     ],
+     "sample": true
+    },
+    {
+     "name": "it ends",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda n: 'half' if n > 5 else None), {'half': lambda n: n // 2}, 40]",
+     "expected": [
+      5,
+      "done"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda n: 'wait'), {'wait': lambda n: n}, 7]",
+     "expected": [
+      7,
+      "circle"
+     ],
+     "sample": false
+    },
+    {
+     "name": "done at once",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda n: None), {}, 7]",
+     "expected": [
+      7,
+      "done"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a circle later on",
+     "args_py": "[(lambda f: (setattr(f,'__name__','decide'), setattr(f,'__qualname__','decide'), f)[2])(lambda n: 'go'), {'go': lambda n: [1, 2, 3, 1][n]}, 0]",
+     "expected": [
+      1,
+      "circle"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which states come up in the example, one after the other?",
+    "Why is it certain that a state from before means a circle?",
+    "What do you have to remember, and when do you look at it?"
+   ],
+   "followups": [
+    "A model can answer differently each time. When would you call it a circle then?"
+   ],
+   "related": [],
+   "of": "it-decides-you-act",
+   "stage": "interview"
+  },
+  {
+   "id": "where-did-that-come-from",
+   "type": "code",
+   "title": "Where did that come from?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Models sometimes write numbers that they've never seen. A simple check finds many of these cases: every number in the answer should come from somewhere.\n\nThe last message is the answer. Return all the numbers in it that come up neither in a message with the role `user` nor in one with the role `tool`. Keep their order, and list one twice if it's there twice.\n\nA number is a row of digits, which may have a point and more digits after it, such as `12` or `3.5`. Compare them as text, so `5` and `5.0` are different.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'user', 'text': 'How did AXQ do on day 4?'}, {'role': 'assistant', 'text': 'Maybe 9%.'}, {'role': 'tool', 'text': 'open 50, close 52.5'}, {'role': 'assistant', 'text': 'On day 4, it went from 50 to 52.5, on 800 trades.'}]",
+     "output": "['800']",
+     "note": "800 isn't in any result. The point at the end of a sentence doesn't belong to a number."
+    },
+    {
+     "input": "messages = [{'role': 'tool', 'text': '12'}, {'role': 'assistant', 'text': 'It is 12.'}]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def unsupported(messages: list[dict]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unsupported"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is made up",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "How did AXQ do on day 4?"
+       },
+       {
+        "role": "assistant",
+        "text": "Maybe 9%."
+       },
+       {
+        "role": "tool",
+        "text": "open 50, close 52.5"
+       },
+       {
+        "role": "assistant",
+        "text": "On day 4, it went from 50 to 52.5, on 800 trades."
+       }
+      ]
+     ],
+     "expected": [
+      "800"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      [
+       {
+        "role": "tool",
+        "text": "12"
+       },
+       {
+        "role": "assistant",
+        "text": "It is 12."
+       }
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no numbers",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Hi"
+       },
+       {
+        "role": "assistant",
+        "text": "Hello."
+       }
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "part of a number",
+     "args": [
+      [
+       {
+        "role": "tool",
+        "text": "1250"
+       },
+       {
+        "role": "assistant",
+        "text": "About 125 or 50."
+       }
+      ]
+     ],
+     "expected": [
+      "125",
+      "50"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where do the numbers 4, 50, 52.5 and 800 come from in the example?",
+    "Does it count if the model itself has said a number earlier?",
+    "How do you get all the numbers out of a text, whole ones and those with a point?"
+   ],
+   "followups": [
+    "The answer says \"a rise of 5%\", which the model worked out itself. How would you deal with that?"
+   ],
+   "related": [],
+   "of": "read-what-it-did",
+   "stage": "interview"
+  }
+ ]
+}

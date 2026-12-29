@@ -1,0 +1,1230 @@
+{
+  "id": "binary-messages",
+  "title": "Packing messages",
+  "goal": "Turn values into bytes and back, find where a message ends, and stay open for changes.",
+  "proof": [
+    "two-kinds-of-message",
+    "lines-in-pieces",
+    "only-the-moves"
+  ],
+  "steps": [
+    {
+      "id": "watch-bytes",
+      "type": "resources",
+      "title": "Read: numbers as bytes",
+      "minutes": 15,
+      "items": [
+        {
+          "kind": "article",
+          "title": "Bytes Objects: Handling Binary Data in Python",
+          "by": "Real Python",
+          "url": "https://realpython.com/python-bytes/",
+          "section": null,
+          "minutes": null,
+          "optional": false,
+          "why": "What a bytes object is and how it differs from text."
+        },
+        {
+          "kind": "article",
+          "title": "struct: Binary Data Structures",
+          "by": "Python Module of the Week",
+          "url": "https://pymotw.com/3/struct/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Packing and unpacking with small examples."
+        },
+        {
+          "kind": "docs",
+          "title": "struct: Interpret bytes as packed binary data",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/struct.html",
+          "section": "Format Characters",
+          "minutes": null,
+          "optional": false,
+          "why": "Keep the table of format letters open while you work."
+        }
+      ]
+    },
+    {
+      "id": "only-bytes",
+      "type": "lesson",
+      "title": "A cable only knows bytes",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "Everything that goes through a cable or into a file is a row of **bytes**. A byte is a number from 0 to 255. That's all.\n\nPython has its own type for this:\n\n```python\ndata = bytes([72, 105, 33])\ndata              # b'Hi!'\ndata[0]           # 72\ndata[0:2]         # b'Hi'\nlen(data)         # 3\n```\n\nIt looks like text, because Python shows a byte as a letter if there's one for it. But a single place gives you a **number**, and a slice gives you bytes again.\n\nText has to be turned into bytes, and back:\n\n```python\n\"AXQ\".encode()      # b'AXQ'\nb\"AXQ\".decode()     # 'AXQ'\n```\n\n### Numbers above 255\n\nHow do you send 1,000? It doesn't fit into a byte, so you need two of them. It works as in the number 47, where the 4 stands for four tens. With bytes, the left one doesn't count tens, but **256s**:"
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "1000 in two bytes",
+            "values": [
+              3,
+              232
+            ],
+            "frames": [
+              {
+                "active": [
+                  0
+                ],
+                "caption": "The left byte counts the 256s. 3 * 256 is 768.",
+                "vars": {
+                  "so far": 768
+                }
+              },
+              {
+                "active": [
+                  1
+                ],
+                "caption": "The right byte counts the ones. 768 + 232 is 1,000.",
+                "vars": {
+                  "so far": 1000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "md": "### Which end first?\n\nSome computers write the 3 first, others the 232. The first is called **big-endian**, the second **little-endian**. Neither is better, but both sides have to agree. Otherwise, 1,000 arrives as 59,395.\n\nYour computer works with little-endian. Many network formats use big-endian. That's why it's also called **network order**."
+        }
+      ]
+    },
+    {
+      "id": "struct-lesson",
+      "type": "lesson",
+      "title": "Pack and unpack with struct",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "The module `struct` turns several values into bytes at once. You tell it the format in letters:\n\n```python\nimport struct\n\nstruct.pack(\">HB\", 1000, 7)          # b'\\x03\\xe8\\x07'\nstruct.unpack(\">HB\", b\"\\x03\\xe8\\x07\")   # (1000, 7)\nstruct.calcsize(\">HB\")               # 3\n```\n\n| Letter | What | Bytes |\n|---|---|---|\n| `>` or `<` | big-endian or little-endian | |\n| `B` | whole number from 0 to 255 | 1 |\n| `H` | whole number, not below 0 | 2 |\n| `I` | whole number, not below 0 | 4 |\n| `Q` | whole number, not below 0 | 8 |\n| `5s` | 5 bytes of text | 5 |\n\nSmall letters such as `h`, `i` and `q` also allow numbers below 0. `unpack` always returns a tuple, even for a single value.\n\n### Why bother?\n\nYou know JSON: `{\"stock\": \"AXQ\", \"bid\": 10050, \"ask\": 10055}`. Everybody can read it, but it's 46 characters long, and a computer has to go through every single one. The same as bytes is 11 long, and every value has its fixed place. At millions of messages a second, that's the difference between keeping up and falling behind.\n\nThe price: nobody can read it without knowing the format. So the format has to be written down exactly, and it has to be possible to change it later without breaking old programs.\n\n### Where does a message end?\n\nIn a long row of bytes, nothing shows where one message ends and the next begins. There are three usual ways:\n\n- All messages have the **same length**.\n- Every message begins with its **length**.\n- A special byte marks the **end**, such as a new line."
+        }
+      ]
+    },
+    {
+      "id": "quiz-bytes",
+      "type": "quiz",
+      "title": "Quick check: bytes",
+      "minutes": 5,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "data = b\"ABC\"\nprint(data[1])",
+          "options": [
+            "`b'B'`",
+            "`66`",
+            "`'B'`"
+          ],
+          "answer": 1,
+          "explain": "A single place is a number. The code of the letter B is 66."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print?",
+          "code": "print(int.from_bytes(bytes([1, 2]), \"big\"))",
+          "options": [
+            "`258`",
+            "`513`",
+            "`3`"
+          ],
+          "answer": 0,
+          "explain": "1 * 256 + 2. Big-endian means that the larger part comes first."
+        },
+        {
+          "id": "q3",
+          "prompt": "How many bytes does the format `>3sIB` need?",
+          "code": "import struct\nprint(struct.calcsize(\">3sIB\"))",
+          "options": [
+            "`8`",
+            "`3`",
+            "`12`"
+          ],
+          "answer": 0,
+          "explain": "3 for the text, 4 for the `I` and 1 for the `B`."
+        },
+        {
+          "id": "q4",
+          "prompt": "Which is the largest number that fits into two bytes?",
+          "code": null,
+          "options": [
+            "255",
+            "512",
+            "65,535"
+          ],
+          "answer": 2,
+          "explain": "There are 256 * 256 = 65,536 possibilities, and the first one is 0."
+        }
+      ]
+    },
+    {
+      "id": "read-a-number",
+      "type": "code",
+      "title": "Read a number from bytes",
+      "minutes": 9,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "Write `read_number(data)`. The bytes are one whole number in **big-endian** order: the first byte counts the most. Return the number.\n\nPython can do this in one line. Try it by hand first: every byte to the left is worth 256 times as much.",
+      "examples": [
+        {
+          "input": "data = bytes([3, 232])",
+          "output": "1000",
+          "note": "3 * 256 + 232"
+        }
+      ],
+      "constraints": [
+        "`data` has at least one byte, and may have any length",
+        "`data[0]` is a number from 0 to 255"
+      ],
+      "starter": "def read_number(data: bytes) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_number"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two bytes",
+          "args_py": "[b'\\x03\\xe8']",
+          "expected_py": "1000",
+          "sample": true
+        },
+        {
+          "name": "one byte",
+          "args_py": "[b'\\x07']",
+          "expected_py": "7",
+          "sample": true
+        },
+        {
+          "name": "three bytes",
+          "args_py": "[b'\\x01\\x00\\x00']",
+          "expected_py": "65536",
+          "sample": false
+        },
+        {
+          "name": "zeros in front",
+          "args_py": "[b'\\x00\\x00\\x05']",
+          "expected_py": "5",
+          "sample": false
+        },
+        {
+          "name": "the largest with four",
+          "args_py": "[b'\\xff\\xff\\xff\\xff']",
+          "expected_py": "4294967295",
+          "sample": false
+        },
+        {
+          "name": "zero",
+          "args_py": "[b'\\x00']",
+          "expected_py": "0",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What is each of the two bytes in the example worth?",
+        "Work out bytes([1, 0, 0]) step by step, from left to right.",
+        "If you've read some bytes and one more comes, how does the number so far change?"
+      ],
+      "followups": [
+        "How would you read it in little-endian order?"
+      ],
+      "related": []
+    },
+    {
+      "id": "pack-a-quote",
+      "type": "code",
+      "title": "Pack a quote",
+      "minutes": 12,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "A **quote** says at which prices you can trade right now. The **bid** is the price you get when you sell, and the **ask** is the price you pay when you buy.\n\nWrite `pack_quote(stock, bid, ask)`. Return 11 bytes in this format:\n\n- 3 bytes: the name of the stock, always 3 letters\n- 4 bytes: the bid in cents, big-endian\n- 4 bytes: the ask in cents, big-endian",
+      "examples": [
+        {
+          "input": "stock = \"AXQ\", bid = 1, ask = 258",
+          "output": "b'AXQ\\x00\\x00\\x00\\x01\\x00\\x00\\x01\\x02'",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "The prices are whole numbers from 0 to 4,294,967,295"
+      ],
+      "starter": "def pack_quote(stock: str, bid: int, ask: int) -> bytes:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "pack_quote"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "a small quote",
+          "args_py": "['AXQ', 1, 258]",
+          "expected_py": "b'AXQ\\x00\\x00\\x00\\x01\\x00\\x00\\x01\\x02'",
+          "sample": true
+        },
+        {
+          "name": "zeros",
+          "args_py": "['BRZ', 0, 0]",
+          "expected_py": "b'BRZ\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "sample": true
+        },
+        {
+          "name": "real prices",
+          "args_py": "['CDL', 10050, 10055]",
+          "expected_py": "b\"CDL\\x00\\x00'B\\x00\\x00'G\"",
+          "sample": false
+        },
+        {
+          "name": "the largest price",
+          "args_py": "['AAA', 4294967295, 4294967295]",
+          "expected_py": "b'AAA\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff'",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which of the 11 bytes in the example belong to the bid?",
+        "Write down the 11 numbers for the stock BRZ with a bid of 2 and an ask of 3.",
+        "What type does the name have, and what type does the packing need?"
+      ],
+      "followups": [
+        "Which prices can't be stored in this format?"
+      ],
+      "related": []
+    },
+    {
+      "id": "was-it-damaged",
+      "type": "code",
+      "title": "Was the message damaged?",
+      "minutes": 14,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "On the way, a byte can get damaged. So the sender adds a check: a number that both sides can work out from the message. If it doesn't match, something is wrong.\n\nMany exchanges use **FIX**, a text format from the 1990s. Its check works like this: add up all the bytes of the message, take the rest after dividing by 256, and write it with exactly **three digits**.\n\nWrite `check_digits(message)`. Return the three digits as text.",
+      "examples": [
+        {
+          "input": "message = b'ABC'",
+          "output": "'198'",
+          "note": "65 + 66 + 67"
+        },
+        {
+          "input": "message = b'zzz'",
+          "output": "'110'",
+          "note": "366 - 256"
+        }
+      ],
+      "constraints": [
+        "An empty message has the check `000`"
+      ],
+      "starter": "def check_digits(message: bytes) -> str:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "check_digits"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three letters",
+          "args_py": "[b'ABC']",
+          "expected_py": "'198'",
+          "sample": true
+        },
+        {
+          "name": "more than 256",
+          "args_py": "[b'zzz']",
+          "expected_py": "'110'",
+          "sample": true
+        },
+        {
+          "name": "empty",
+          "args_py": "[b'']",
+          "expected_py": "'000'",
+          "sample": false
+        },
+        {
+          "name": "zeros in front",
+          "args_py": "[b'\\x05']",
+          "expected_py": "'005'",
+          "sample": false
+        },
+        {
+          "name": "exactly 256",
+          "args_py": "[b'\\xc88']",
+          "expected_py": "'000'",
+          "sample": false
+        },
+        {
+          "name": "two digits",
+          "args_py": "[b'8']",
+          "expected_py": "'056'",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What do you get if you go through bytes in a loop, one by one?",
+        "Work out the check for bytes([200, 60]) by hand.",
+        "How do you get a 4 to look like 004?"
+      ],
+      "followups": [
+        "Which mistake can this check never find? Think of two bytes that have changed places."
+      ],
+      "related": []
+    },
+    {
+      "id": "quotes-in-a-row",
+      "type": "code",
+      "title": "Many quotes in a row",
+      "minutes": 16,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "A file holds many quotes, one directly after the other. Each has 11 bytes: 3 for the stock, 4 for the bid and 4 for the ask, big-endian.\n\nWrite `read_quotes(data)`. Return a list with two things: a list of all the complete quotes as `(stock, bid, ask)`, and the bytes that are left over at the end, if the last one isn't complete.",
+      "examples": [
+        {
+          "input": "data = b'AXQ\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x02BRZ'",
+          "output": "[[('AXQ', 1, 2)], b'BRZ']",
+          "note": "Only 3 bytes of the second quote are there."
+        }
+      ],
+      "constraints": [
+        "`data` may be empty"
+      ],
+      "starter": "def read_quotes(data: bytes) -> list:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_quotes"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one and a bit",
+          "args_py": "[b'AXQ\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x02BRZ']",
+          "expected_py": "[[('AXQ', 1, 2)], b'BRZ']",
+          "sample": true
+        },
+        {
+          "name": "nothing",
+          "args_py": "[b'']",
+          "expected_py": "[[], b'']",
+          "sample": true
+        },
+        {
+          "name": "two complete ones",
+          "args_py": "[b'AXQ\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x02BRZ\\x00\\x00\\x01\\x00\\x00\\x00\\x01\\x01']",
+          "expected_py": "[[('AXQ', 1, 2), ('BRZ', 256, 257)], b'']",
+          "sample": false
+        },
+        {
+          "name": "not even one",
+          "args_py": "[b'AXQ\\x00\\x00']",
+          "expected_py": "[[], b'AXQ\\x00\\x00']",
+          "sample": false
+        },
+        {
+          "name": "one byte short",
+          "args_py": "[b'AXQ\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x02BRZ\\x00\\x00\\x01\\x00\\x00\\x00\\x01']",
+          "expected_py": "[[('AXQ', 1, 2)], b'BRZ\\x00\\x00\\x01\\x00\\x00\\x00\\x01']",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "At which byte does the second quote begin? And the third one?",
+        "Write down where each quote begins and ends in a file of 25 bytes.",
+        "How do you know, before you read a quote, that all of it is there?"
+      ],
+      "followups": [
+        "The file is larger than your memory. How would you read it?"
+      ],
+      "related": [],
+      "speed": {
+        "title": "200,000 quotes",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[b'AXQ\\0\\0\\0\\1\\0\\0\\0\\2'*200000]",
+            "expected_py": "[[('AXQ',1,2)]*200000, b'']",
+            "sample": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "messages-in-pieces",
+      "type": "code",
+      "title": "Messages in pieces",
+      "minutes": 24,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Data from a network arrives in **chunks**, and nobody promises that a chunk is a whole message. It may be half a message, or three and a bit.\n\nEvery message begins with one byte that gives its length. Then comes the text.\n\nWrite `read_chunks(chunks)`. For every chunk, return the list of messages that became complete with it, as text.",
+      "examples": [
+        {
+          "input": "chunks = [b'\\x02H', b'i\\x03yes\\x01', b'x']",
+          "output": "[[], ['Hi', 'yes'], ['x']]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "A chunk may be empty, and a message can have the length 0",
+        "At the end, there may be an incomplete message. Leave it out"
+      ],
+      "starter": "def read_chunks(chunks: list[bytes]) -> list[list[str]]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_chunks"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "cut anywhere",
+          "args_py": "[[b'\\x02H', b'i\\x03yes\\x01', b'x']]",
+          "expected_py": "[[], ['Hi', 'yes'], ['x']]",
+          "sample": true
+        },
+        {
+          "name": "no chunks",
+          "args_py": "[[]]",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "byte by byte",
+          "args_py": "[[b'\\x02', b'O', b'K']]",
+          "expected_py": "[[], [], ['OK']]",
+          "sample": false
+        },
+        {
+          "name": "an empty chunk",
+          "args_py": "[[b'\\x01A', b'', b'\\x01B']]",
+          "expected_py": "[['A'], [], ['B']]",
+          "sample": false
+        },
+        {
+          "name": "an empty message",
+          "args_py": "[[b'\\x00\\x01A']]",
+          "expected_py": "[['', 'A']]",
+          "sample": false
+        },
+        {
+          "name": "never complete",
+          "args_py": "[[b'\\x05AB', b'C']]",
+          "expected_py": "[[], []]",
+          "sample": false
+        },
+        {
+          "name": "a single long chunk",
+          "args_py": "[[b'\\x01A\\x01B\\x01C']]",
+          "expected_py": "[['A', 'B', 'C']]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "After the first chunk of the example, what do you know, and what's missing?",
+        "After every chunk, write down the bytes that you couldn't use yet.",
+        "When a new chunk comes, where does it belong? And how often can you take out a message before you have to wait?"
+      ],
+      "followups": [
+        "What if somebody sends a length of 255, and then nothing more?"
+      ],
+      "related": [],
+      "speed": {
+        "title": "100,000 messages in tiny pieces",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[[b'\\2H', b'i'] * 100000]",
+            "expected_py": "[[], ['Hi']] * 100000",
+            "sample": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-and-new-orders",
+      "type": "code",
+      "title": "Old and new orders",
+      "minutes": 22,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Your format has been in use for a year, and now it needs another field. Not everybody can update on the same day. So every message begins with a **version**.\n\nAll numbers are big-endian:\n\n- 1 byte: the version\n- 1 byte: how many bytes come **after** this one\n- 3 bytes: the stock\n- 4 bytes: the number of shares\n- 4 bytes: the highest price you'd pay, only from version 2 on\n- Later versions may add more fields at the end. Nobody knows them yet.\n\nWrite `read_orders(data)`. It holds complete messages, one after the other. Return a list of `(stock, shares, price)`. For version 1, the price is `None`. Of later versions, read what you know, and skip the rest.",
+      "examples": [
+        {
+          "input": "data = b'\\x01\\x07AXQ\\x00\\x00\\x00\\x05'",
+          "output": "[('AXQ', 5, None)]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`data` may be empty",
+        "Every message is complete"
+      ],
+      "starter": "def read_orders(data: bytes) -> list[tuple]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_orders"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "version 1",
+          "args_py": "[b'\\x01\\x07AXQ\\x00\\x00\\x00\\x05']",
+          "expected_py": "[('AXQ', 5, None)]",
+          "sample": true
+        },
+        {
+          "name": "version 2",
+          "args_py": "[b'\\x02\\x0bBRZ\\x00\\x00\\x00\\x01\\x00\\x00\\x01\\x00']",
+          "expected_py": "[('BRZ', 1, 256)]",
+          "sample": true
+        },
+        {
+          "name": "nothing",
+          "args_py": "[b'']",
+          "expected_py": "[]",
+          "sample": false
+        },
+        {
+          "name": "mixed",
+          "args_py": "[b'\\x02\\x0bBRZ\\x00\\x00\\x00\\x01\\x00\\x00\\x01\\x00\\x01\\x07AXQ\\x00\\x00\\x00\\x05']",
+          "expected_py": "[('BRZ', 1, 256), ('AXQ', 5, None)]",
+          "sample": false
+        },
+        {
+          "name": "from the future",
+          "args_py": "[b'\\x03\\rCDL\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x03??\\x01\\x07AXQ\\x00\\x00\\x00\\x05']",
+          "expected_py": "[('CDL', 2, 3), ('AXQ', 5, None)]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "How many bytes does the whole message in the example have, and which byte tells you?",
+        "In the last test, find the place where the second message begins.",
+        "What does the length tell you that the version can't, if the version is newer than your program?"
+      ],
+      "followups": [
+        "Why must a later version never remove a field, or change the order?"
+      ],
+      "related": []
+    },
+    {
+      "id": "small-numbers-small-space",
+      "type": "code",
+      "title": "Small numbers, small space",
+      "minutes": 28,
+      "difficulty": "hard",
+      "optional": false,
+      "prompt": "Most numbers are small. Why spend 8 bytes on a 5? Many formats, such as Google's Protocol Buffers, use this trick:\n\n- Each byte carries only **7 bits** of the number, so a value from 0 to 127.\n- The highest bit, worth 128, is a signal: if it's on, more bytes follow for this number.\n- The **lowest** 7 bits come first.\n\n300 is `2 * 128 + 44`. So the first byte has the 44 and the signal, `44 + 128 = 172`. The second one is a 2 without the signal.\n\nWrite `read_small(data)`. The numbers stand one after the other. Return them all as a list.",
+      "examples": [
+        {
+          "input": "data = bytes([5, 172, 2])",
+          "output": "[5, 300]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`data` may be empty",
+        "The last number is always complete"
+      ],
+      "starter": "def read_small(data: bytes) -> list[int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_small"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one and two bytes",
+          "args_py": "[b'\\x05\\xac\\x02']",
+          "expected_py": "[5, 300]",
+          "sample": true
+        },
+        {
+          "name": "nothing",
+          "args_py": "[b'']",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "the largest single byte",
+          "args_py": "[b'\\x7f']",
+          "expected_py": "[127]",
+          "sample": false
+        },
+        {
+          "name": "the smallest with two",
+          "args_py": "[b'\\x80\\x01']",
+          "expected_py": "[128]",
+          "sample": false
+        },
+        {
+          "name": "three bytes",
+          "args_py": "[b'\\x80\\x80\\x01\\x00']",
+          "expected_py": "[16384, 0]",
+          "sample": false
+        },
+        {
+          "name": "a large one",
+          "args_py": "[b'\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\x7f']",
+          "expected_py": "[9223372036854775807]",
+          "sample": false
+        },
+        {
+          "name": "many small ones",
+          "args_py": "[b'\\x01\\x02\\x03']",
+          "expected_py": "[1, 2, 3]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, how do you know that the 5 is a whole number, and the 172 isn't?",
+        "Work out bytes([128, 128, 1]) by hand. What is each of the three bytes worth?",
+        "What do you have to remember while a number isn't finished, and when do you start afresh?"
+      ],
+      "followups": [
+        "How many bytes does a number of 64 bits need at worst?"
+      ],
+      "related": []
+    }
+  ],
+  "variations": [
+    {
+      "id": "write-a-number",
+      "type": "code",
+      "title": "Write a number as bytes",
+      "minutes": 12,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Write `write_number(number, size)`. Return the number as exactly `size` bytes in **little-endian** order: the ones come first. If the number doesn't fit, return `None`.\n\n`bytes([232, 3])` makes bytes from a list of numbers. Again, try it by hand first.",
+      "examples": [
+        {
+          "input": "number = 1000, size = 2",
+          "output": "b'\\xe8\\x03'",
+          "note": "232 and 3"
+        },
+        {
+          "input": "number = 1000, size = 1",
+          "output": "None",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`number` is at least 0",
+        "`size` is at least 1"
+      ],
+      "starter": "def write_number(number: int, size: int) -> bytes | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "write_number"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two bytes",
+          "args_py": "[1000, 2]",
+          "expected_py": "b'\\xe8\\x03'",
+          "sample": true
+        },
+        {
+          "name": "doesn't fit",
+          "args_py": "[1000, 1]",
+          "expected_py": "None",
+          "sample": true
+        },
+        {
+          "name": "zeros at the end",
+          "args_py": "[5, 4]",
+          "expected_py": "b'\\x05\\x00\\x00\\x00'",
+          "sample": false
+        },
+        {
+          "name": "zero",
+          "args_py": "[0, 1]",
+          "expected_py": "b'\\x00'",
+          "sample": false
+        },
+        {
+          "name": "just fits",
+          "args_py": "[65535, 2]",
+          "expected_py": "b'\\xff\\xff'",
+          "sample": false
+        },
+        {
+          "name": "just too large",
+          "args_py": "[65536, 2]",
+          "expected_py": "None",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "How many 256s are there in 1,000, and how much is left?",
+        "Do the same for 65,536. How many bytes do you need?",
+        "After you've taken off the lowest byte, what's left to write? How do you notice that it doesn't fit?"
+      ],
+      "followups": [
+        "How would you store numbers below 0?"
+      ],
+      "related": [],
+      "of": "read-a-number",
+      "stage": "interview"
+    },
+    {
+      "id": "unpack-a-trade",
+      "type": "code",
+      "title": "Unpack a trade",
+      "minutes": 12,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "A trade arrives as 16 bytes, everything in big-endian order:\n\n- 1 byte: the letter `B` for a buy or `S` for a sale\n- 3 bytes: the stock\n- 4 bytes: the number of shares\n- 8 bytes: the time\n\nWrite `unpack_trade(data)`. Return `(side, stock, shares, time)`, with `\"buy\"` or `\"sell\"` as the side.",
+      "examples": [
+        {
+          "input": "data = b'BAXQ\\x00\\x00\\x00\\x05\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00'",
+          "output": "('buy', 'AXQ', 5, 256)",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`data` always has exactly 16 bytes"
+      ],
+      "starter": "def unpack_trade(data: bytes) -> tuple[str, str, int, int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "unpack_trade"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "a buy",
+          "args_py": "[b'BAXQ\\x00\\x00\\x00\\x05\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00']",
+          "expected_py": "('buy', 'AXQ', 5, 256)",
+          "sample": true
+        },
+        {
+          "name": "a sale",
+          "args_py": "[b'SBRZ\\x00\\x00\\x01,\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00']",
+          "expected_py": "('sell', 'BRZ', 300, 0)",
+          "sample": true
+        },
+        {
+          "name": "a late time",
+          "args_py": "[b'BCDL\\x00\\x00\\x00\\x01\\x18\\x85J0E\\xa3@\\x00']",
+          "expected_py": "('buy', 'CDL', 1, 1766900000000000000)",
+          "sample": false
+        },
+        {
+          "name": "many shares",
+          "args_py": "[b'SAAA\\xff\\xff\\xff\\xff\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01']",
+          "expected_py": "('sell', 'AAA', 4294967295, 1)",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which bytes of the example belong to the time?",
+        "Cut the example into its four parts by hand.",
+        "Which of the four values still have to be changed after unpacking?"
+      ],
+      "followups": [
+        "What should happen if the first letter is neither B nor S?"
+      ],
+      "related": [],
+      "of": "pack-a-quote",
+      "stage": "interview"
+    },
+    {
+      "id": "keep-the-good-ones",
+      "type": "code",
+      "title": "Keep the good ones",
+      "minutes": 16,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Another format puts its check into the **last byte**: it's all the bytes before it, combined with `^`.\n\n`a ^ b` compares two numbers bit by bit, and sets every bit in which they differ. Beginning with 0, `0 ^ 5 ^ 3` is 6.\n\nWrite `good_messages(messages)`. Return the messages whose check is right, in the same order, and **without** the check byte. A message without any bytes is never good.",
+      "examples": [
+        {
+          "input": "messages = [bytes([5, 3, 6]), bytes([5, 3, 7])]",
+          "output": "[b'\\x05\\x03']",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "A message with only a single 0 is good, and its content is empty"
+      ],
+      "starter": "def good_messages(messages: list[bytes]) -> list[bytes]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "good_messages"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one of two",
+          "args_py": "[[b'\\x05\\x03\\x06', b'\\x05\\x03\\x07']]",
+          "expected_py": "[b'\\x05\\x03']",
+          "sample": true
+        },
+        {
+          "name": "no messages",
+          "args_py": "[[]]",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "text",
+          "args_py": "[[b'AB\\x03', b'AB\\x04', b'CC\\x00']]",
+          "expected_py": "[b'AB', b'CC']",
+          "sample": false
+        },
+        {
+          "name": "without content",
+          "args_py": "[[b'\\x00', b'\\x01', b'']]",
+          "expected_py": "[b'']",
+          "sample": false
+        },
+        {
+          "name": "one byte of content",
+          "args_py": "[[b'AA', b'AB']]",
+          "expected_py": "[b'A']",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which bytes of the first message are the content, and which one is the check?",
+        "Work out 65 ^ 66, first in binary and then as a number.",
+        "What do you get if you combine **all** the bytes of a good message, including the check?"
+      ],
+      "followups": [
+        "What's 5 ^ 5, and why does that help here?"
+      ],
+      "related": [],
+      "of": "was-it-damaged",
+      "stage": "interview"
+    },
+    {
+      "id": "two-kinds-of-message",
+      "type": "code",
+      "title": "Two kinds of messages",
+      "minutes": 22,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Now there are two kinds of messages in the same row of bytes. The first byte says which one it is:\n\n- `T`, a trade: 3 bytes for the stock, 4 bytes for the price. Together with the `T`, that's 8 bytes.\n- `H`, a halt, which means that trading has stopped: 3 bytes for the stock. That's 4 bytes.\n\nWrite `read_all(data)`. Return a list with `(\"trade\", stock, price)` and `(\"halt\", stock)`, in the same order. If you meet any other first byte, raise a `ValueError`, because you can't know where the next message begins. Leave out a message that isn't complete at the end.",
+      "examples": [
+        {
+          "input": "data = b'HBRZTAXQ\\x00\\x00\\x00\\x09'",
+          "output": "[('halt', 'BRZ'), ('trade', 'AXQ', 9)]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Prices are big-endian",
+        "`data` may be empty"
+      ],
+      "starter": "def read_all(data: bytes) -> list[tuple]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_all"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one of each",
+          "args_py": "[b'HBRZTAXQ\\x00\\x00\\x00\\t']",
+          "expected_py": "[('halt', 'BRZ'), ('trade', 'AXQ', 9)]",
+          "sample": true
+        },
+        {
+          "name": "nothing",
+          "args_py": "[b'']",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "something unknown",
+          "args_py": "[b'HBRZXAXQ']",
+          "raises": "ValueError",
+          "sample": false
+        },
+        {
+          "name": "not complete",
+          "args_py": "[b'HBRZTAXQ\\x00\\x00']",
+          "expected_py": "[('halt', 'BRZ')]",
+          "sample": false
+        },
+        {
+          "name": "a T inside a name",
+          "args_py": "[b'HTTTTHHH\\x00\\x00\\x01\\x00']",
+          "expected_py": "[('halt', 'TTT'), ('trade', 'HHH', 256)]",
+          "sample": false
+        },
+        {
+          "name": "only the first byte",
+          "args_py": "[b'HAXQH']",
+          "expected_py": "[('halt', 'AXQ')]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "After the first message of the example, how do you know where the next one begins?",
+        "Walk through b'HTTTTHHH...' by hand. Which T is the beginning of a message?",
+        "What has to change at every step, and by how much?"
+      ],
+      "followups": [
+        "How could the sender make it possible to skip messages of an unknown kind?"
+      ],
+      "related": [],
+      "of": "quotes-in-a-row",
+      "stage": "interview"
+    },
+    {
+      "id": "lines-in-pieces",
+      "type": "code",
+      "title": "Lines in pieces",
+      "minutes": 22,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "This time, the messages are lines of text. Each one ends with a new line, `b\"\\n\"`.\n\nWrite `read_lines(chunks, limit)`. For every chunk, return the list of lines that became complete with it, as text and without the new line. Leave out empty lines.\n\nSome lines are far too long, because something went wrong at the other end. If a line has more than `limit` bytes, return the text `\"too long\"` in its place.",
+      "examples": [
+        {
+          "input": "chunks = [b'buy AX', b'Q\\nsell', b' BRZ\\n\\n'], limit = 10",
+          "output": "[[], ['buy AXQ'], ['sell BRZ']]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "At the end, there may be an incomplete line. Leave it out",
+        "`limit` is at least 1, and doesn't count the new line"
+      ],
+      "starter": "def read_lines(chunks: list[bytes], limit: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_lines"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "cut anywhere",
+          "args_py": "[[b'buy AX', b'Q\\nsell', b' BRZ\\n\\n'], 10]",
+          "expected_py": "[[], ['buy AXQ'], ['sell BRZ']]",
+          "sample": true
+        },
+        {
+          "name": "no chunks",
+          "args_py": "[[], 5]",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "too long",
+          "args_py": "[[b'ABCDEF\\nAB\\n'], 3]",
+          "expected_py": "[['too long', 'AB']]",
+          "sample": false
+        },
+        {
+          "name": "exactly the limit",
+          "args_py": "[[b'ABC\\n'], 3]",
+          "expected_py": "[['ABC']]",
+          "sample": false
+        },
+        {
+          "name": "only the end arrives",
+          "args_py": "[[b'AB', b'\\n', b'\\n'], 5]",
+          "expected_py": "[[], ['AB'], []]",
+          "sample": false
+        },
+        {
+          "name": "too long in pieces",
+          "args_py": "[[b'AB', b'CD', b'EF\\nG\\n'], 3]",
+          "expected_py": "[[], [], ['too long', 'G']]",
+          "sample": false
+        },
+        {
+          "name": "no end",
+          "args_py": "[[b'AB'], 5]",
+          "expected_py": "[[]]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which line is still open after the first chunk?",
+        "After each chunk of the example, write down the lines that are complete and what's left.",
+        "If you split b'Q\\nsell' at the new line, which part is complete, and which isn't?"
+      ],
+      "followups": [
+        "A sender never sends a new line. How do you keep your memory from filling up?"
+      ],
+      "related": [],
+      "of": "messages-in-pieces",
+      "stage": "interview"
+    },
+    {
+      "id": "fields-with-labels",
+      "type": "code",
+      "title": "Fields with labels",
+      "minutes": 22,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Another way to stay open for changes: every field carries its own label. A message is a row of fields, and each one has:\n\n- 1 byte: the label\n- 1 byte: the number of bytes that follow\n- the value\n\nWrite `read_fields(data, known)`. `known` is a dictionary from label to `[name, kind]`, where the kind is `\"text\"` or `\"number\"`. Numbers are big-endian and can have any length. Return a dictionary from name to value. Skip labels that aren't in `known`.",
+      "examples": [
+        {
+          "input": "data = b'\\x01\\x03AXQ\\x09\\x01?\\x02\\x02\\x01\\x00', known = {1: ['stock', 'text'], 2: ['shares', 'number']}",
+          "output": "{'stock': 'AXQ', 'shares': 256}",
+          "note": "Label 9 is unknown."
+        }
+      ],
+      "constraints": [
+        "The fields can come in any order",
+        "If a label comes twice, the later value counts"
+      ],
+      "starter": "def read_fields(data: bytes, known: dict[int, list[str]]) -> dict:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "read_fields"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one unknown field",
+          "args_py": "[b'\\x01\\x03AXQ\\t\\x01?\\x02\\x02\\x01\\x00', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{'stock': 'AXQ', 'shares': 256}",
+          "sample": true
+        },
+        {
+          "name": "no fields",
+          "args_py": "[b'', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{}",
+          "sample": true
+        },
+        {
+          "name": "another order",
+          "args_py": "[b'\\x02\\x01\\x07\\x01\\x02AB', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{'shares': 7, 'stock': 'AB'}",
+          "sample": false
+        },
+        {
+          "name": "the later one counts",
+          "args_py": "[b'\\x02\\x01\\x07\\x02\\x01\\x08', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{'shares': 8}",
+          "sample": false
+        },
+        {
+          "name": "an unknown field with known labels inside",
+          "args_py": "[b'\\t\\x04\\x01\\x01AB\\x02\\x01\\x05', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{'shares': 5}",
+          "sample": false
+        },
+        {
+          "name": "a long number",
+          "args_py": "[b'\\x02\\x05\\x01\\x00\\x00\\x00\\x00', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{'shares': 4294967296}",
+          "sample": false
+        },
+        {
+          "name": "an empty text",
+          "args_py": "[b'\\x01\\x00', {1: ['stock', 'text'], 2: ['shares', 'number']}]",
+          "expected_py": "{'stock': ''}",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which bytes in the example belong to the unknown field?",
+        "Cut the example into its three fields by hand.",
+        "How do you get past a field that you know nothing about?"
+      ],
+      "followups": [
+        "Compared with fixed places, what do you win, and what do you pay?"
+      ],
+      "related": [],
+      "of": "old-and-new-orders",
+      "stage": "interview"
+    },
+    {
+      "id": "only-the-moves",
+      "type": "code",
+      "title": "Send only the moves",
+      "minutes": 30,
+      "difficulty": "hard",
+      "optional": false,
+      "prompt": "Prices jump about only a little. So you send the **first** price, and from then on just the difference from the one before.\n\nDifferences can be below 0, and that doesn't fit our trick with 7 bits. So each difference `d` is turned into a number that's never negative: `2 * d` if `d` is 0 or more, and `-2 * d - 1` if it's below 0. So 0, -1, 1, -2, 2 become 0, 1, 2, 3, 4.\n\nThen every number is written with 7 bits in each byte, the lowest first. All bytes except the last one of a number get 128 added.\n\nWrite `pack_prices(prices)`. Return the bytes. Treat the first price as the difference from 0.",
+      "examples": [
+        {
+          "input": "prices = [150, 149, 151]",
+          "output": "b'\\xac\\x02\\x01\\x04'",
+          "note": "150 becomes 300, and that is 172 and 2. The differences -1 and 2 become 1 and 4."
+        }
+      ],
+      "constraints": [
+        "`prices` may be empty",
+        "Prices are whole numbers and can be below 0"
+      ],
+      "starter": "def pack_prices(prices: list[int]) -> bytes:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "pack_prices"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three prices",
+          "args_py": "[[150, 149, 151]]",
+          "expected_py": "b'\\xac\\x02\\x01\\x04'",
+          "sample": true
+        },
+        {
+          "name": "no prices",
+          "args_py": "[[]]",
+          "expected_py": "b''",
+          "sample": true
+        },
+        {
+          "name": "no change",
+          "args_py": "[[0, 0, 0]]",
+          "expected_py": "b'\\x00\\x00\\x00'",
+          "sample": false
+        },
+        {
+          "name": "below 0",
+          "args_py": "[[-1, -3]]",
+          "expected_py": "b'\\x01\\x03'",
+          "sample": false
+        },
+        {
+          "name": "the edge of one byte",
+          "args_py": "[[63]]",
+          "expected_py": "b'~'",
+          "sample": false
+        },
+        {
+          "name": "just over the edge",
+          "args_py": "[[64]]",
+          "expected_py": "b'\\x80\\x01'",
+          "sample": false
+        },
+        {
+          "name": "a big jump",
+          "args_py": "[[0, -10000]]",
+          "expected_py": "b'\\x00\\x9f\\x9c\\x01'",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which three numbers have to be written in the example, after all the changes?",
+        "Write 300 with 7 bits in each byte. What do you do first, and what's left?",
+        "How do you know that a byte is the last one of its number?"
+      ],
+      "followups": [
+        "100 bytes for 100 prices, or 800. When isn't it worth the trouble?"
+      ],
+      "related": [],
+      "of": "small-numbers-small-space",
+      "stage": "interview"
+    }
+  ]
+}

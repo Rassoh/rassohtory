@@ -1,0 +1,3915 @@
+{
+ "id": "probability",
+ "title": "Probability",
+ "goal": "Say how likely something is, and change your mind by the right amount when you learn more.",
+ "proof": [
+  "exactly-one",
+  "is-the-coin-bent",
+  "best-of-the-series"
+ ],
+ "steps": [
+  {
+   "id": "watch-probability",
+   "type": "resources",
+   "title": "Watch: chance, and what a clue changes",
+   "minutes": 24,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Probability explained: Independent and dependent events",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=uzkc-qNVoOk",
+     "section": null,
+     "minutes": 8,
+     "optional": true,
+     "why": "The basics with a coin and a die. Skip it if you still remember them from school."
+    },
+    {
+     "kind": "video",
+     "title": "Bayes theorem, the geometry of changing beliefs",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+     "section": null,
+     "minutes": 15,
+     "optional": false,
+     "why": "The best picture there is of what a clue does to a chance."
+    },
+    {
+     "kind": "article",
+     "title": "Basic Probability",
+     "by": "Seeing Theory, Brown University",
+     "url": "https://seeing-theory.brown.edu/basic-probability/",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Flip coins and roll dice on the page, and watch the averages settle."
+    }
+   ]
+  },
+  {
+   "id": "count-the-cases",
+   "type": "lesson",
+   "title": "Count the cases",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Nobody knows what a price will do next. A trader doesn't have to know, either. It's enough to know how **likely** things are.\n\nA **probability** is a number between 0 (never) and 1 (always). If all cases are equally likely, it's only counting:\n\n**the cases you want, divided by all the cases**\n\nA die shows an even number in 3 of 6 cases, so the probability is 3/6 = 0.5.\n\n### And, or, not\n\n**And** means multiply, if the two things don't influence each other. Two sixes in a row: `1/6 * 1/6`, or 1/36. Things that don't influence each other are called **independent**.\n\n**Or** means add, if they can't happen together. A 5 or a 6: `1/6 + 1/6`, or 1/3.\n\n**Not** means take it away from 1. No six: `1 - 1/6`, or 5/6.\n\n### The long way round is often shorter\n\nHow likely is at least one six in four rolls? You could go through the cases with one, two, three and four sixes. The opposite is much quicker: no six at all."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "No six in four rolls",
+      "values": [
+       "5/6",
+       "5/6",
+       "5/6",
+       "5/6"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first roll isn't a six.",
+        "vars": {
+         "no six so far": 0.833
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "And the second isn't, either.",
+        "vars": {
+         "no six so far": 0.694
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Nor the third.",
+        "vars": {
+         "no six so far": 0.579
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "No six in four rolls: 0.482. So at least one: 1 - 0.482 = 0.518.",
+        "vars": {
+         "no six so far": 0.482
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So you'd win this bet slightly more often than not.\n\n### In code\n\nWrite probabilities as ordinary decimal numbers. Small rounding errors don't matter in this topic, because the tests compare with a little tolerance."
+    }
+   ]
+  },
+  {
+   "id": "a-clue-changes-it",
+   "type": "lesson",
+   "title": "A clue changes the chances",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "How likely is it that today is a Sunday? One in seven. And if you know that the shops are closed? Now it's much more likely, although the calendar hasn't changed. Only what you **know** has changed.\n\nThat's called a **conditional probability**. The trick is always the same: throw out all the cases that don't fit the clue, and count among the rest.\n\n### The classic trap\n\nA test finds an illness in 90 of 100 sick people. In 100 healthy people, it's wrong 10 times. Your test is positive. Are you 90% likely to be sick?\n\nThat depends on something the question didn't tell you: how common the illness is. Say 20 out of 1,000 people have it:\n\n| | sick | healthy | together |\n|---|---|---|---|\n| people | 20 | 980 | 1,000 |\n| positive | 18 | 98 | 116 |\n\nThere are 116 people with a positive test, and only 18 of them are sick. That's about 16%, not 90%. There are so many more healthy people that even a few mistakes among them are more than all the sick people together.\n\nThis way of thinking is called **Bayes' theorem**. You don't have to remember a formula. Just ask: in how many ways could this clue have come about, and how likely is each of them?\n\n### On the trading desk\n\nA **signal** is anything that's meant to tell you where the price is going. The same trap is waiting there. A signal that's right about most of the big rises can still be wrong nearly every time it appears, because big rises are rare."
+    }
+   ]
+  },
+  {
+   "id": "quiz-probability",
+   "type": "quiz",
+   "title": "Quick check: chances",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You roll two dice and add them. Which sum is the most likely?",
+     "code": null,
+     "options": [
+      "6",
+      "7",
+      "All are equally likely"
+     ],
+     "answer": 1,
+     "explain": "Six pairs give 7: 1+6, 2+5, 3+4 and the same the other way round. For 6, there are only five."
+    },
+    {
+     "id": "q2",
+     "prompt": "A fair coin has shown heads five times in a row. How likely is heads next?",
+     "code": null,
+     "options": [
+      "Less than 1/2",
+      "1/2",
+      "More than 1/2"
+     ],
+     "answer": 1,
+     "explain": "The coin has no memory. The flips are independent."
+    },
+    {
+     "id": "q3",
+     "prompt": "Three orders are each filled with a chance of 1/2, independently. How likely is it that at least one is filled?",
+     "code": null,
+     "options": [
+      "1/2",
+      "3/2",
+      "7/8"
+     ],
+     "answer": 2,
+     "explain": "None is filled in 1/2 * 1/2 * 1/2 = 1/8 of the cases. The rest is 7/8."
+    },
+    {
+     "id": "q4",
+     "prompt": "The market crashes on 1 of 100 days. An alarm rings on every crash day, but also on 10% of the other days. It's ringing. How likely is a crash?",
+     "code": null,
+     "options": [
+      "About 9%",
+      "About 50%",
+      "About 90%"
+     ],
+     "answer": 0,
+     "explain": "Out of 1,000 days, 10 are crash days, and the alarm rings on all of them. It also rings on 99 of the other 990. That's 10 out of 109."
+    }
+   ]
+  },
+  {
+   "id": "two-dice",
+   "type": "code",
+   "title": "Two dice",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You roll two ordinary dice with the numbers 1 to 6. Return the probability that they add up to `total`.",
+   "examples": [
+    {
+     "input": "total = 7",
+     "output": "0.1667",
+     "note": "Six of 36 pairs add up to 7."
+    },
+    {
+     "input": "total = 12",
+     "output": "0.0278",
+     "note": "Only one of 36 pairs."
+    }
+   ],
+   "constraints": [],
+   "starter": "def two_dice(total: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "two_dice"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "seven",
+     "args": [
+      7
+     ],
+     "expected": 0.16666666666666666,
+     "sample": true
+    },
+    {
+     "name": "two sixes",
+     "args": [
+      12
+     ],
+     "expected": 0.027777777777777776,
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      1
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      3
+     ],
+     "expected": 0.05555555555555555,
+     "sample": false
+    },
+    {
+     "name": "too high",
+     "args": [
+      13
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "eight",
+     "args": [
+      8
+     ],
+     "expected": 0.1388888888888889,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many pairs of numbers are there, if you can tell the two dice apart?",
+    "Write down all the pairs that add up to 5.",
+    "Is 1+4 the same case as 4+1, or do they count separately?"
+   ],
+   "followups": [
+    "What changes with three dice?"
+   ],
+   "related": []
+  },
+  {
+   "id": "at-least-one",
+   "type": "code",
+   "title": "At least one",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've sent the same order to several exchanges. An exchange is a place where shares are traded. `chances` holds the probability for each of them that your order is **filled**, which means that somebody trades with you. The exchanges don't influence one another.\n\nReturn the probability that at least one order is filled. Without any orders, it's 0.",
+   "examples": [
+    {
+     "input": "chances = [0.5, 0.2]",
+     "output": "0.6",
+     "note": "Neither is filled with a chance of 0.5 * 0.8 = 0.4."
+    },
+    {
+     "input": "chances = []",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def at_least_one(chances: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "at_least_one"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two exchanges",
+     "args": [
+      [
+       0.5,
+       0.2
+      ]
+     ],
+     "expected": 0.6,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args": [
+      [
+       0.3
+      ]
+     ],
+     "expected": 0.30000000000000004,
+     "sample": false
+    },
+    {
+     "name": "one is certain",
+     "args": [
+      [
+       0.1,
+       1,
+       0.1
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "many small chances",
+     "args": [
+      [
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01
+      ]
+     ],
+     "expected": 0.6339676587267707,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What has to happen so that **no** order is filled?",
+    "For the first example, write down the chance of no fill for each exchange.",
+    "Which is less work: all the cases with at least one fill, or the one case that's left?"
+   ],
+   "followups": [
+    "What if the exchanges do influence one another?"
+   ],
+   "related": []
+  },
+  {
+   "id": "after-the-signal",
+   "type": "code",
+   "title": "After the signal",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've written down for many days whether your signal appeared, and whether the price then went up. Each day is a pair `[signal, up]`.\n\nReturn the share of up days **among the days with a signal**. If there was never a signal, return `None`.",
+   "examples": [
+    {
+     "input": "days = [[True, True], [False, True], [True, False], [True, True]]",
+     "output": "0.6667",
+     "note": "Three days have a signal. The price went up on two of them."
+    },
+    {
+     "input": "days = [[False, True]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def up_after_signal(days: list[list[bool]]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "up_after_signal"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three signals",
+     "args": [
+      [
+       [
+        true,
+        true
+       ],
+       [
+        false,
+        true
+       ],
+       [
+        true,
+        false
+       ],
+       [
+        true,
+        true
+       ]
+      ]
+     ],
+     "expected": 0.6666666666666666,
+     "sample": true
+    },
+    {
+     "name": "never a signal",
+     "args": [
+      [
+       [
+        false,
+        true
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "always wrong",
+     "args": [
+      [
+       [
+        true,
+        false
+       ],
+       [
+        false,
+        true
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "always right",
+     "args": [
+      [
+       [
+        true,
+        true
+       ],
+       [
+        true,
+        true
+       ],
+       [
+        false,
+        false
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which days in the example does the question ask about?",
+    "Cross out all the days without a signal. What's left?",
+    "Which two numbers do you need at the end, and when might you not be able to divide them?"
+   ],
+   "followups": [
+    "The share is 0.6. What else do you need to know before you call the signal good?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-good-is-this-signal",
+   "type": "code",
+   "title": "How good is this signal?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Three numbers are known about a signal:\n\n- `up`: the share of all days on which the price goes up\n- `right`: the probability of the signal on a day that goes up\n- `wrong`: the probability of the signal on any other day\n\nThe signal has just appeared. Return the probability that the price goes up today. If the signal can never appear, return `None`.",
+   "examples": [
+    {
+     "input": "up = 0.1, right = 0.8, wrong = 0.2",
+     "output": "0.3077",
+     "note": "Of 1,000 days, 100 go up, and 80 of those have a signal. But 180 of the other 900 have one, too."
+    },
+    {
+     "input": "up = 0.5, right = 0.6, wrong = 0.4",
+     "output": "0.6",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def how_good(up: float, right: float, wrong: float) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "how_good"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "big rises are rare",
+     "args": [
+      0.1,
+      0.8,
+      0.2
+     ],
+     "expected": 0.30769230769230776,
+     "sample": true
+    },
+    {
+     "name": "half of the days",
+     "args": [
+      0.5,
+      0.6,
+      0.4
+     ],
+     "expected": 0.6,
+     "sample": true
+    },
+    {
+     "name": "it says nothing",
+     "args": [
+      0.3,
+      0.5,
+      0.5
+     ],
+     "expected": 0.3,
+     "sample": false
+    },
+    {
+     "name": "never a false alarm",
+     "args": [
+      0.05,
+      0.1,
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "never a signal",
+     "args": [
+      0.5,
+      0,
+      0
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "it only appears on other days",
+     "args": [
+      0.5,
+      0,
+      0.3
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "every day goes up",
+     "args": [
+      1,
+      0.4,
+      0.9
+     ],
+     "expected": 1.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Imagine 1,000 days. On how many of them does the price go up in the first example?",
+    "For the 1,000 days of the first example, count the signals on up days, and the signals on the other days.",
+    "Out of which days does the answer take its share?"
+   ],
+   "followups": [
+    "Your signal appears twice, on two independent sources. How sure are you now?"
+   ],
+   "related": []
+  },
+  {
+   "id": "exactly-this-many",
+   "type": "code",
+   "title": "Exactly this many",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have several orders, and each one has its own probability of being filled. They don't influence one another.\n\nReturn the probability that **exactly** `wanted` of them are filled.",
+   "examples": [
+    {
+     "input": "chances = [0.5, 0.2], wanted = 1",
+     "output": "0.5",
+     "note": null
+    },
+    {
+     "input": "chances = [0.5, 0.2], wanted = 0",
+     "output": "0.4",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Up to 12 orders"
+   ],
+   "starter": "def exactly(chances: list[float], wanted: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exactly"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args": [
+      [
+       0.5,
+       0.2
+      ],
+      1
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       0.5,
+       0.2
+      ],
+      0
+     ],
+     "expected": 0.4,
+     "sample": true
+    },
+    {
+     "name": "all",
+     "args": [
+      [
+       0.5,
+       0.2,
+       0.9
+      ],
+      3
+     ],
+     "expected": 0.09000000000000001,
+     "sample": false
+    },
+    {
+     "name": "more than there are",
+     "args": [
+      [
+       0.5
+      ],
+      2
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "two of four",
+     "args": [
+      [
+       0.1,
+       0.4,
+       0.6,
+       0.9
+      ],
+      2
+     ],
+     "expected": 0.4696,
+     "sample": false
+    },
+    {
+     "name": "certain ones",
+     "args": [
+      [
+       1,
+       1,
+       0,
+       0.5
+      ],
+      2
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "ten coins",
+     "args": [
+      [
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ],
+      5
+     ],
+     "expected": 0.24609375,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you know about the other orders if the last one is filled? And if it isn't?",
+    "For [0.5, 0.2, 0.9], write down the chances of 0, 1 and 2 fills among the first two. How does the third change them?",
+    "Many different ways lead to the same number of fills. Do you need to tell them apart?"
+   ],
+   "followups": [
+    "How would you get the chance of at least 50 fills out of 100?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Two hundred orders",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i/250 for i in range(200)], 80]",
+      "expected": 0.06513278532746941,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "which-die-was-it",
+   "type": "code",
+   "title": "Which die was it?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A bag holds several dice. `sides` says how many sides each of them has: a die with 8 sides shows the numbers 1 to 8, all equally likely. Somebody takes a die from the bag without looking, rolls it several times, and only tells you the results.\n\nReturn for each die, in the order of `sides`, the probability that it was this one.",
+   "examples": [
+    {
+     "input": "sides = [4, 6, 12], rolls = [5]",
+     "output": "[0.0, 0.6667, 0.3333]",
+     "note": "A die with 4 sides has no 5. With 6 sides, a 5 is twice as likely as with 12."
+    },
+    {
+     "input": "sides = [4, 6], rolls = []",
+     "output": "[0.5, 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one die can show all the results",
+    "Up to 2,000 rolls"
+   ],
+   "starter": "def which_die(sides: list[int], rolls: list[int]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "which_die"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a five",
+     "args": [
+      [
+       4,
+       6,
+       12
+      ],
+      [
+       5
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.6666666666666666,
+      0.3333333333333333
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rolls yet",
+     "args": [
+      [
+       4,
+       6
+      ],
+      []
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "small numbers",
+     "args": [
+      [
+       4,
+       6,
+       8
+      ],
+      [
+       1,
+       3,
+       2,
+       4
+      ]
+     ],
+     "expected": [
+      0.7936313533374159,
+      0.15676668707899566,
+      0.04960195958358849
+     ],
+     "sample": false
+    },
+    {
+     "name": "two dice alike",
+     "args": [
+      [
+       6,
+       6,
+       20
+      ],
+      [
+       6
+      ]
+     ],
+     "expected": [
+      0.43478260869565216,
+      0.43478260869565216,
+      0.13043478260869565
+     ],
+     "sample": false
+    },
+    {
+     "name": "only one is possible",
+     "args": [
+      [
+       4,
+       8,
+       20
+      ],
+      [
+       17,
+       2
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "two thousand rolls",
+     "args": [
+      [
+       6,
+       8,
+       20
+      ],
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the dice in the first example can't have been it?",
+    "How likely is a 5 with 6 sides, and how likely with 12? What does that say about the two?",
+    "What happens to a number if you divide it by 6 two thousand times? Do you need the tiny numbers themselves, or only how they compare?"
+   ],
+   "followups": [
+    "How would you do this if some dice came up more often in the bag than others?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "whose-die-wins",
+   "type": "code",
+   "title": "Whose die wins?",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two players each roll a die with unusual numbers. The lists hold the numbers on their sides. A number can appear on several sides, and the dice can have different numbers of sides. Each side of a die is equally likely.\n\nReturn the probability that the **first** player rolls the higher number. A draw doesn't count as a win.",
+   "examples": [
+    {
+     "input": "first = [1, 4], second = [2, 3]",
+     "output": "0.5",
+     "note": "4 beats both numbers, 1 beats neither. That's 2 of 4 pairs."
+    },
+    {
+     "input": "first = [5], second = [5]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_wins(first: list[int], second: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_wins"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two against two",
+     "args": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "a draw is not a win",
+     "args": [
+      [
+       5
+      ],
+      [
+       5
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "unusual dice",
+     "args": [
+      [
+       2,
+       2,
+       4,
+       4,
+       9,
+       9
+      ],
+      [
+       1,
+       1,
+       6,
+       6,
+       8,
+       8
+      ]
+     ],
+     "expected": 0.5555555555555556,
+     "sample": false
+    },
+    {
+     "name": "always",
+     "args": [
+      [
+       7,
+       8,
+       9
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       1
+      ],
+      [
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -1,
+       0
+      ],
+      [
+       -2,
+       -1,
+       0
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pairs are possible in the first example?",
+    "For each side of the first die in the first example, count the sides of the second that it beats.",
+    "How many equally likely cases are there altogether?"
+   ],
+   "followups": [
+    "There are three dice of which each beats the next one more than half the time, in a circle. Can you find such numbers?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Intransitive dice",
+     "url": "https://en.wikipedia.org/wiki/Intransitive_dice"
+    }
+   ],
+   "of": "two-dice",
+   "stage": "interview"
+  },
+  {
+   "id": "exactly-one",
+   "type": "code",
+   "title": "Exactly one",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two fills would be one too many, because then you'd own twice as much as you wanted.\n\n`chances` holds the probability for each order that it's filled. The orders don't influence one another. Return the probability that **exactly one** is filled.",
+   "examples": [
+    {
+     "input": "chances = [0.5, 0.2]",
+     "output": "0.5",
+     "note": "Only the first: 0.5 * 0.8. Only the second: 0.5 * 0.2."
+    },
+    {
+     "input": "chances = []",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def exactly_one(chances: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exactly_one"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two orders",
+     "args": [
+      [
+       0.5,
+       0.2
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args": [
+      [
+       0.7
+      ]
+     ],
+     "expected": 0.7,
+     "sample": false
+    },
+    {
+     "name": "three",
+     "args": [
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "expected": 0.375,
+     "sample": false
+    },
+    {
+     "name": "one is certain",
+     "args": [
+      [
+       1,
+       0.25
+      ]
+     ],
+     "expected": 0.75,
+     "sample": false
+    },
+    {
+     "name": "two are certain",
+     "args": [
+      [
+       1,
+       1,
+       0.5
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In how many ways can exactly one of two orders be filled?",
+    "For [0.5, 0.2], write down the chance of each way.",
+    "Going through the orders one by one, what do you need to know about the ones before?"
+   ],
+   "followups": [
+    "And exactly two?"
+   ],
+   "related": [],
+   "of": "at-least-one",
+   "stage": "interview"
+  },
+  {
+   "id": "two-from-the-pile",
+   "type": "code",
+   "title": "Two from the pile",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A pile has `red` red cards and `black` black ones, well shuffled. You take two cards, one after the other, and **don't** put the first one back.\n\nReturn the probability that both have the same colour.",
+   "examples": [
+    {
+     "input": "red = 2, black = 2",
+     "output": "0.3333",
+     "note": "Whatever you take first, only 1 of the 3 cards that are left has the same colour."
+    },
+    {
+     "input": "red = 26, black = 26",
+     "output": "0.4902",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least 2 cards"
+   ],
+   "starter": "def same_colour(red: int, black: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_colour"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of each",
+     "args": [
+      2,
+      2
+     ],
+     "expected": 0.3333333333333333,
+     "sample": true
+    },
+    {
+     "name": "a full deck",
+     "args": [
+      26,
+      26
+     ],
+     "expected": 0.49019607843137253,
+     "sample": true
+    },
+    {
+     "name": "only red",
+     "args": [
+      5,
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "one of each",
+     "args": [
+      1,
+      1
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "one black card",
+     "args": [
+      4,
+      1
+     ],
+     "expected": 0.6000000000000001,
+     "sample": false
+    },
+    {
+     "name": "many cards",
+     "args": [
+      700,
+      300
+     ],
+     "expected": 0.5795795795795795,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After you've taken a red card, how many red cards are left, and how many altogether?",
+    "For 2 red and 2 black cards, write down the chance for red and then red again.",
+    "Which two different ways lead to the same colour, and can they happen together?"
+   ],
+   "followups": [
+    "What if you put the first card back?"
+   ],
+   "related": [],
+   "of": "after-the-signal",
+   "stage": "interview"
+  },
+  {
+   "id": "is-the-coin-bent",
+   "type": "code",
+   "title": "Is the coin bent?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A coin is either fair, or it's bent. A bent coin shows heads with the probability `heads`. Before the first flip, you believe that it's bent with a probability of `before`.\n\n`flips` is what you've seen, such as `\"HHT\"`, with `H` for heads and `T` for tails. Return the probability that the coin is bent, now that you know this.",
+   "examples": [
+    {
+     "input": "before = 0.5, heads = 0.8, flips = 'HH'",
+     "output": "0.7191",
+     "note": "Two heads have a chance of 0.64 if it's bent, and 0.25 if it's fair."
+    },
+    {
+     "input": "before = 0.3, heads = 0.9, flips = ''",
+     "output": "0.3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`before` is above 0 and below 1",
+    "`heads` is above 0",
+    "Up to 30 flips"
+   ],
+   "starter": "def is_bent(before: float, heads: float, flips: str) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_bent"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two heads",
+     "args": [
+      0.5,
+      0.8,
+      "HH"
+     ],
+     "expected": 0.7191011235955057,
+     "sample": true
+    },
+    {
+     "name": "no flips yet",
+     "args": [
+      0.3,
+      0.9,
+      ""
+     ],
+     "expected": 0.3,
+     "sample": true
+    },
+    {
+     "name": "one tail",
+     "args": [
+      0.5,
+      0.8,
+      "T"
+     ],
+     "expected": 0.28571428571428564,
+     "sample": false
+    },
+    {
+     "name": "it was never tails",
+     "args": [
+      0.5,
+      1.0,
+      "HHHHH"
+     ],
+     "expected": 0.9696969696969697,
+     "sample": false
+    },
+    {
+     "name": "that rules it out",
+     "args": [
+      0.9,
+      1.0,
+      "HHT"
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "hardly any doubt",
+     "args": [
+      0.01,
+      0.6,
+      "HHHTHHHHTHHH"
+     ],
+     "expected": 0.03848685859089454,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How likely are two heads with a fair coin? And with the bent one in the example?",
+    "For the first example, write down the chance of \"bent, and then two heads\", and of \"fair, and then two heads\".",
+    "What changes with every flip, and what do you do at the end so that both add up to 1?"
+   ],
+   "followups": [
+    "How many heads in a row do you need until you're 95% sure?"
+   ],
+   "related": [],
+   "of": "how-good-is-this-signal",
+   "stage": "interview"
+  },
+  {
+   "id": "best-of-the-series",
+   "type": "code",
+   "title": "The best of the series",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two teams play until one of them has won `need` games. Your team wins each game with the probability `win`, whatever happened before. There are no draws.\n\nReturn the probability that your team wins the series.",
+   "examples": [
+    {
+     "input": "win = 0.6, need = 2",
+     "output": "0.648",
+     "note": "Win-win, win-loss-win and loss-win-win."
+    },
+    {
+     "input": "win = 0.3, need = 1",
+     "output": "0.3",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`need` is at least 1 and at most 40"
+   ],
+   "starter": "def series(win: float, need: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "series"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "first to two",
+     "args": [
+      0.6,
+      2
+     ],
+     "expected": 0.648,
+     "sample": true
+    },
+    {
+     "name": "a single game",
+     "args": [
+      0.3,
+      1
+     ],
+     "expected": 0.3,
+     "sample": true
+    },
+    {
+     "name": "evenly matched",
+     "args": [
+      0.5,
+      4
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "first to four",
+     "args": [
+      0.6,
+      4
+     ],
+     "expected": 0.710208,
+     "sample": false
+    },
+    {
+     "name": "never",
+     "args": [
+      0,
+      3
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "always",
+     "args": [
+      1,
+      5
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "a long series",
+     "args": [
+      0.55,
+      40
+     ],
+     "expected": 0.8143069883730076,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In a series to two wins, which orders of wins and losses end with your team ahead?",
+    "For the first example, write down the chance of each of those orders.",
+    "What do you still need to know in the middle of the series? Does the order of the earlier games matter?"
+   ],
+   "followups": [
+    "Why does the better team want a long series?"
+   ],
+   "related": [],
+   "of": "exactly-this-many",
+   "stage": "interview"
+  },
+  {
+   "id": "calm-or-wild",
+   "type": "code",
+   "title": "Calm or wild?",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A market is either **calm** or **wild**. You can't see which. You only see for each day whether there was a big move.\n\n- `start`: the probability that it was wild yesterday, before the first day in the list\n- `change`: the probability that it changes to the other mood overnight. This can happen before every day, the first one included.\n- `calm_big` and `wild_big`: the probability of a big move on a calm and on a wild day\n- `days`: for each day, whether there was a big move\n\nReturn for each day the probability that the market is wild on this day, using everything you've seen up to and including that day.",
+   "examples": [
+    {
+     "input": "start = 0.5, change = 0.1, calm_big = 0.1, wild_big = 0.4, days = [True]",
+     "output": "[0.8]",
+     "note": "Overnight, it stays at 0.5. A big move is four times as likely on a wild day."
+    },
+    {
+     "input": "start = 0.5, change = 0.1, calm_big = 0.1, wild_big = 0.4, days = [False, False]",
+     "output": "[0.4, 0.3256]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`calm_big` and `wild_big` are above 0 and below 1",
+    "Up to 1,000 days"
+   ],
+   "starter": "def wild_chances(start: float, change: float, calm_big: float, wild_big: float, days: list[bool]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "wild_chances"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one big move",
+     "args": [
+      0.5,
+      0.1,
+      0.1,
+      0.4,
+      [
+       true
+      ]
+     ],
+     "expected": [
+      0.8
+     ],
+     "sample": true
+    },
+    {
+     "name": "two quiet days",
+     "args": [
+      0.5,
+      0.1,
+      0.1,
+      0.4,
+      [
+       false,
+       false
+      ]
+     ],
+     "expected": [
+      0.39999999999999997,
+      0.3255813953488372
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      0.2,
+      0.1,
+      0.1,
+      0.4,
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "it never changes",
+     "args": [
+      0.5,
+      0,
+      0.2,
+      0.6,
+      [
+       true,
+       false,
+       true
+      ]
+     ],
+     "expected": [
+      0.7499999999999999,
+      0.5999999999999999,
+      0.8181818181818181
+     ],
+     "sample": false
+    },
+    {
+     "name": "quiet, then a storm",
+     "args": [
+      0.1,
+      0.05,
+      0.05,
+      0.5,
+      [
+       false,
+       false,
+       true,
+       true,
+       true,
+       false
+      ]
+     ],
+     "expected": [
+      0.07891770011273957,
+      0.06757160796507804,
+      0.5548129042688393,
+      0.9241807605160157,
+      0.9867682281851957,
+      0.888581648403988
+     ],
+     "sample": false
+    },
+    {
+     "name": "moves say nothing",
+     "args": [
+      0.9,
+      0.25,
+      0.3,
+      0.3,
+      [
+       true,
+       false
+      ]
+     ],
+     "expected": [
+      0.7000000000000001,
+      0.6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you believe in the morning, before you've seen today's move?",
+    "Work out the first day of the first example in two parts: overnight, and after the big move.",
+    "What's the only number from yesterday that you need today?"
+   ],
+   "followups": [
+    "How would you find out good values for `change` and the two chances from old prices?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Hidden Markov model",
+     "url": "https://en.wikipedia.org/wiki/Hidden_Markov_model"
+    }
+   ],
+   "of": "which-die-was-it",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-birthday",
+   "type": "code",
+   "title": "The same birthday",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Some people sit in one office. What's the chance that **at least two** of them have the same birthday? A year has `days` days, and each day is equally likely.\n\nMost people guess far too low.",
+   "examples": [
+    {
+     "input": "people = 3, days = 10",
+     "output": "0.28",
+     "note": "Nobody shares with a chance of 10/10 · 9/10 · 8/10 = 0.72."
+    },
+    {
+     "input": "people = 23, days = 365",
+     "output": "0.5073",
+     "note": "With 23 people, it's already more likely than not."
+    }
+   ],
+   "constraints": [],
+   "starter": "def shared_birthday(people: int, days: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shared_birthday"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three people, ten days",
+     "args": [
+      3,
+      10
+     ],
+     "expected": 0.2799999999999999,
+     "sample": true
+    },
+    {
+     "name": "a real office",
+     "args": [
+      23,
+      365
+     ],
+     "expected": 0.5072972343239857,
+     "sample": true
+    },
+    {
+     "name": "alone",
+     "args": [
+      1,
+      365
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "more people than days",
+     "args": [
+      8,
+      7
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "two people",
+     "args": [
+      2,
+      365
+     ],
+     "expected": 0.002739726027397249,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With ten days, what's the chance that the second person misses the birthday of the first one?",
+    "Is it easier to count the ways to share a day, or the ways not to?",
+    "What changes for each further person who comes in?"
+   ],
+   "followups": [
+    "A database gives out random numbers with 8 digits. After how many would you expect the first double?"
+   ],
+   "related": [],
+   "of": "at-least-one",
+   "stage": "interview"
+  },
+  {
+   "id": "open-another-door",
+   "type": "code",
+   "title": "Open another door",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This one comes up in many interviews. There's a prize behind one of several doors, and you choose a door. The host **knows** where the prize is. They open some of the other doors, always empty ones, and never yours. Then they ask whether you'd like to switch to one of the doors that are still closed.\n\nReturn the chance to win if you switch. The host opens `opened` doors, and leaves at least one other door closed.",
+   "examples": [
+    {
+     "input": "doors = 3, opened = 1",
+     "output": "0.6667",
+     "note": "If you stay, it's only one in three."
+    },
+    {
+     "input": "doors = 100, opened = 98",
+     "output": "0.99",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chance_after_switch(doors: int, opened: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_after_switch"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three doors",
+     "args": [
+      3,
+      1
+     ],
+     "expected": 0.6666666666666666,
+     "sample": true
+    },
+    {
+     "name": "a hundred doors",
+     "args": [
+      100,
+      98
+     ],
+     "expected": 0.99,
+     "sample": true
+    },
+    {
+     "name": "nothing opened",
+     "args": [
+      4,
+      0
+     ],
+     "expected": 0.25,
+     "sample": false
+    },
+    {
+     "name": "some of them",
+     "args": [
+      10,
+      3
+     ],
+     "expected": 0.15,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With three doors: how often is your first choice right?",
+    "If your first choice was wrong, where's the prize after the host has opened a door?",
+    "If several doors are still closed, how do they share the chance?"
+   ],
+   "followups": [
+    "And if the host doesn't know where the prize is, and just happens to open an empty door?"
+   ],
+   "related": [],
+   "of": "after-the-signal",
+   "stage": "interview"
+  }
+ ]
+}

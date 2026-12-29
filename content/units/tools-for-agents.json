@@ -1,0 +1,2229 @@
+{
+ "id": "tools-for-agents",
+ "title": "Giving a model tools",
+ "goal": "Let a model use your functions, and give it answers it can work with.",
+ "proof": [
+  "fix-the-input",
+  "try-it-once-more",
+  "in-the-right-order"
+ ],
+ "steps": [
+  {
+   "id": "watch-tools",
+   "type": "resources",
+   "title": "Watch: how a model uses a tool",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "LLM Tool Calling Explained in 4 Minutes",
+     "by": "TechPrep",
+     "url": "https://www.youtube.com/watch?v=NhB72P52sos",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "The whole round trip in four minutes."
+    },
+    {
+     "kind": "article",
+     "title": "Writing effective tools for agents",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "section": "Principles for writing effective tools",
+     "minutes": 6,
+     "optional": false,
+     "why": "What makes a tool easy to use for a model. Read the principles, and skip the part about tests for now."
+    },
+    {
+     "kind": "video",
+     "title": "How LLM Function Calling Works",
+     "by": "Cloud Explainers",
+     "url": "https://www.youtube.com/watch?v=5JKAp-gzk80",
+     "section": null,
+     "minutes": 9,
+     "optional": true,
+     "why": "The same again, more slowly."
+    }
+   ]
+  },
+  {
+   "id": "a-tool-is-a-function",
+   "type": "lesson",
+   "title": "A tool is a function with a good description",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A language model knows nothing about today. It has no clock, no prices, and no access to your files. **Tools** give it all of that. A tool is an ordinary function in your program, plus a description that the model can read:\n\n```\n{\n  \"name\": \"price_of\",\n  \"description\": \"The last price of a\n                  stock in dollars.\",\n  \"input_schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"stock\": {\"type\": \"string\"}\n    },\n    \"required\": [\"stock\"]\n  }\n}\n```\n\nYou send this along with the question. The part under `input_schema` says which inputs there are. The format is called **JSON Schema**, and all the big providers use it, with small differences in the names around it.\n\n### The model writes a wish\n\nIf the model needs a price, its reply holds a **call** instead of an answer:\n\n```\n{\"id\": \"c1\",\n \"name\": \"price_of\",\n \"input\": {\"stock\": \"AXQ\"}}\n```\n\nNothing has happened yet. Your program now looks for the function, checks the input, runs it, and sends the result back, together with the same `id`. Only then can the model go on.\n\n### What makes a good tool\n\n- **A clear name.** `price_of` is better than `get_data_2`\n- **A description for somebody new.** In which currency? What happens on a holiday?\n- **Few, larger tools.** One that finds a customer's last orders is better than three that have to be used one after the other\n- **Short results.** Everything it returns has to be read, and paid for, in every later round"
+    }
+   ]
+  },
+  {
+   "id": "round-trip",
+   "type": "lesson",
+   "title": "What can go wrong on the way",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Follow one call from the wish to the result. At each station, something can go wrong."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The way of a call",
+      "values": [
+       "wish",
+       "name",
+       "input",
+       "run",
+       "result"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The model wants to know a price.",
+        "vars": {
+         "call": "price_of(stock=5)"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Is there a tool with this name? Models sometimes make one up.",
+        "vars": {
+         "price_of": "found"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Does the input fit the schema? Here it doesn't: a name was expected, not a number.",
+        "vars": {
+         "stock": "must be a string"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "So the function doesn't run at all.",
+        "vars": {
+         "run": "skipped"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "But the model does get a result: a message that says what was wrong. In the next round, it can do better.",
+        "vars": {
+         "result": "stock must be a string"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Errors are answers\n\nThis is the most important idea in this topic. In normal programs, an error stops everything. For an agent, it's **information**. \"There's no stock called AXP. Did you mean AXQ?\" lets it correct itself.\n\nSo a good error message says what was wrong **and** what to do instead.\n\n### Each call gets exactly one result\n\nA model can ask for several tools at once. Each call has its own `id`, and each needs its own result, even if it has failed. If one is missing, most providers refuse the next question.\n\n### MCP in one sentence\n\nYou'll often see the letters **MCP** in job ads. It's a common language for tools, so that you write a tool once, and every assistant can use it. It gets its own topic later in this tree."
+    }
+   ]
+  },
+  {
+   "id": "quiz-tools",
+   "type": "quiz",
+   "title": "Quick check: tools",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The model's reply holds a call of `send_order`. Has an order been sent?",
+     "code": null,
+     "options": [
+      "Yes",
+      "No, not until your program runs the function"
+     ],
+     "answer": 1,
+     "explain": "The call is only a wish. That's the place for checks and approval."
+    },
+    {
+     "id": "q2",
+     "prompt": "A tool fails with an error. What do you do?",
+     "code": null,
+     "options": [
+      "Stop the agent",
+      "Send the error back as a result",
+      "Leave the result out"
+     ],
+     "answer": 1,
+     "explain": "The model can react to it. If a result is missing, the next question is refused."
+    },
+    {
+     "id": "q3",
+     "prompt": "A tool returns a table with 50,000 rows. What's the problem?",
+     "code": null,
+     "options": [
+      "The model has to read all of it in every later round",
+      "Python is too slow for it"
+     ],
+     "answer": 0,
+     "explain": "It costs money each time, and important things get lost in it."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "call = {'name': 'price_of', 'input': {'stock': 'AXQ'}}\nprint(call['input']['stock'])",
+     "options": [
+      "price_of",
+      "{'stock': 'AXQ'}",
+      "AXQ"
+     ],
+     "answer": 2,
+     "explain": "`input` is a normal dictionary by now."
+    },
+    {
+     "id": "q5",
+     "prompt": "Which description is best for a model?",
+     "code": null,
+     "options": [
+      "gets data",
+      "The closing price of a stock in dollars. On a holiday, it's the price of the day before."
+     ],
+     "answer": 1,
+     "explain": "It says what comes back, in which unit, and what happens in a special case."
+    }
+   ]
+  },
+  {
+   "id": "run-the-call",
+   "type": "code",
+   "title": "Run the call",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The model would like to use a tool. Its call has a `name`, and an `input` with the named inputs:\n\n```\n{\"name\": \"price_of\",\n \"input\": {\"stock\": \"AXQ\"}}\n```\n\n`tools` holds the functions by their names. Run the right one with these inputs, and return what it returns.",
+   "examples": [
+    {
+     "input": "tools = {'price_of': ...},\ncall = {'name': 'price_of',\n  'input': {'stock': 'AXQ'}}",
+     "output": "52",
+     "note": null
+    },
+    {
+     "input": "tools = {'cost': ..., 'gain': ...},\ncall = {'name': 'cost',\n  'input': {'price': 31, 'shares': 10}}",
+     "output": "310",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_call(tools: dict, call: dict):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_call"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a price",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock]}, {'name': 'price_of', 'input': {'stock': 'AXQ'}}]",
+     "expected": 52,
+     "sample": true
+    },
+    {
+     "name": "several inputs",
+     "args_py": "[{'cost': lambda shares, price: shares * price, 'gain': lambda a, b: a - b}, {'name': 'cost', 'input': {'price': 31, 'shares': 10}}]",
+     "expected": 310,
+     "sample": true
+    },
+    {
+     "name": "no inputs",
+     "args_py": "[{'is_open': lambda: True}, {'name': 'is_open', 'input': {}}]",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "the order doesn't matter",
+     "args_py": "[{'gain': lambda a, b: a - b}, {'name': 'gain', 'input': {'b': 3, 'a': 10}}]",
+     "expected": 7,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which function does the example mean, and what does it get?",
+    "How do you get from a name in a text to the function?",
+    "The inputs are in a dictionary, but the function wants them by name. What's in between?"
+   ],
+   "followups": [
+    "What happens if the model leaves out an input? Who should notice it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "check-the-input",
+   "type": "code",
+   "title": "Check the input",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before you run a tool, check what the model wants to give it. `schema` has two entries: `properties` says for each input which type it has, and `required` lists the ones that must be there.\n\nReturn a list of everything that's wrong. First the missing ones, in the order of `required`:\n\n- `stock is missing`\n\nThen go through what was given, in its order:\n\n- `colour is unknown` if the schema doesn't know it\n- `shares must be of type integer` if the type is wrong\n\nThere are four types: `string`, `boolean`, `integer`, and `number`, which may be a whole number or one with decimals. `True` and `False` are only booleans, and never numbers.",
+   "examples": [
+    {
+     "input": "schema = {'properties': {'stock': {'type': 'string'}, 'shares': {'type': 'integer'}, 'limit': {'type': 'number'}, 'today': {'type': 'boolean'}}, 'required': ['stock', 'shares']}, given = {'shares': '100', 'colour': 'red'}",
+     "output": "['stock is missing', 'shares must be of type integer', 'colour is unknown']",
+     "note": "`stock` is missing, `100` is a text here, and nobody knows a `colour`."
+    },
+    {
+     "input": "schema = {'properties': {'stock': {'type': 'string'}, 'shares': {'type': 'integer'}, 'limit': {'type': 'number'}, 'today': {'type': 'boolean'}}, 'required': ['stock', 'shares']}, given = {'stock': 'AXQ', 'shares': 100, 'limit': 52.5, 'today': True}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def problems(schema: dict, given: dict) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "problems"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two mistakes",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "shares": "100",
+       "colour": "red"
+      }
+     ],
+     "expected": [
+      "stock is missing",
+      "shares must be of type integer",
+      "colour is unknown"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "stock": "AXQ",
+       "shares": 100,
+       "limit": 52.5,
+       "today": true
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "true is not a number",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "stock": "AXQ",
+       "shares": true,
+       "limit": false
+      }
+     ],
+     "expected": [
+      "shares must be of type integer",
+      "limit must be of type number"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a whole number is a number",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "stock": "AXQ",
+       "shares": 5,
+       "limit": 52
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nothing given",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {}
+     ],
+     "expected": [
+      "stock is missing",
+      "shares is missing"
+     ],
+     "sample": false
+    },
+    {
+     "name": "decimals",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "stock": 7,
+       "shares": 2.5,
+       "today": 1
+      }
+     ],
+     "expected": [
+      "stock must be of type string",
+      "shares must be of type integer",
+      "today must be of type boolean"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's wrong with each input in the example?",
+    "Which mistakes can you find in the schema, and which ones only in what was given?",
+    "What does Python say if you ask whether `True` is a whole number?"
+   ],
+   "followups": [
+    "Which further rules would you want for an order: a highest number of shares? Only certain stocks?"
+   ],
+   "related": []
+  },
+  {
+   "id": "describe-a-function",
+   "type": "code",
+   "title": "Describe a function",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Writing schemas by hand is boring, and they soon stop matching the function. So let the function describe itself.\n\nFor the function in the example, return this:\n\n```\n{\"name\": \"price_of\",\n \"description\": \"The price of ...\",\n \"input_schema\": {\n   \"type\": \"object\",\n   \"properties\": {\n     \"stock\": {\"type\": \"string\"},\n     \"day\": {\"type\": \"integer\"}},\n   \"required\": [\"stock\"]}}\n```\n\n`description` is the text in triple quotes under the first line, without spaces around it, or `\"\"` if there's none. An input is required if it has no default.\n\nThe types are: `str` → `string`, `int` → `integer`, `float` → `number`, `bool` → `boolean`, `list` → `array`. The standard library has a module called `inspect`, which can tell you about a function's inputs.",
+   "examples": [
+    {
+     "input": "def price_of(stock: str, day: int = 0) -> float:\n    \"\"\"The price of a stock at the end of a day.\"\"\"\n    return 1.0",
+     "output": "{'name': 'price_of', 'description': 'The price of a stock at the end of a day.', 'input_schema': {'type': 'object', 'properties': {'stock': {'type': 'string'}, 'day': {'type': 'integer'}}, 'required': ['stock']}}",
+     "note": null
+    },
+    {
+     "input": "def is_open():\n    return True",
+     "output": "{'name': 'is_open', 'description': '', 'input_schema': {'type': 'object', 'properties': {}, 'required': []}}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def describe(function) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "describe"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a price",
+     "args_py": "[(lambda ns: (exec('def price_of(stock: str, day: int = 0) -> float:\\n    \"\"\"The price of a stock at the end of a day.\"\"\"\\n    return 1.0', ns), ns['price_of'])[1])({})]",
+     "expected": {
+      "name": "price_of",
+      "description": "The price of a stock at the end of a day.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "day": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "stock"
+       ]
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "no inputs",
+     "args_py": "[(lambda ns: (exec('def is_open():\\n    return True', ns), ns['is_open'])[1])({})]",
+     "expected": {
+      "name": "is_open",
+      "description": "",
+      "input_schema": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "all types",
+     "args_py": "[(lambda ns: (exec('def order(stock: str, shares: int, limit: float, today: bool = True, notes: list = None):\\n    \"\"\"\\n    Send an order.\\n    \"\"\"', ns), ns['order'])[1])({})]",
+     "expected": {
+      "name": "order",
+      "description": "Send an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        },
+        "notes": {
+         "type": "array"
+        }
+       },
+       "required": [
+        "stock",
+        "shares",
+        "limit"
+       ]
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which parts of the result can you read off the first line of the function?",
+    "How can you see that `day` may be left out?",
+    "Where does Python keep the name and the text of a function?"
+   ],
+   "followups": [
+    "How would you describe an input that may only be \"buy\" or \"sell\"?"
+   ],
+   "related": []
+  },
+  {
+   "id": "errors-are-answers",
+   "type": "code",
+   "title": "Errors are answers",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Whatever happens, the model gets a result. Run the call, and return a message with four entries:\n\n```\n{\"role\": \"tool\", \"id\": \"c1\",\n \"text\": \"52\", \"error\": False}\n```\n\n`id` is the one of the call. `text` depends on what happens:\n\n- It works: the result as a text, made with `str`\n- There's no such tool: `There is no tool called X. You can use: a, b`, with all the names in alphabetical order\n- The tool raises an error: the name of the error, `: `, and the error as a text, for example `ZeroDivisionError: division by zero`\n\n`error` is `True` in the last two cases.",
+   "examples": [
+    {
+     "input": "tools = {'price_of': ..., 'share': ...},\ncall = {'id': 'c1', 'name': 'price_of',\n  'input': {'stock': 'AXQ'}}",
+     "output": "{'role': 'tool', 'id': 'c1', 'text': '52', 'error': False}",
+     "note": null
+    },
+    {
+     "input": "tools = {'price_of': ..., 'share': ...},\ncall = {'id': 'c2', 'name': 'weather',\n  'input': {}}",
+     "output": "{'role': 'tool', 'id': 'c2', 'text': 'There is no tool called weather. You can use: price_of, share', 'error': True}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def safe_call(tools: dict, call: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "safe_call"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it works",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'share': lambda a, b: a / b}, {'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]",
+     "expected": {
+      "role": "tool",
+      "id": "c1",
+      "text": "52",
+      "error": false
+     },
+     "sample": true
+    },
+    {
+     "name": "no such tool",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'share': lambda a, b: a / b}, {'id': 'c2', 'name': 'weather', 'input': {}}]",
+     "expected": {
+      "role": "tool",
+      "id": "c2",
+      "text": "There is no tool called weather. You can use: price_of, share",
+      "error": true
+     },
+     "sample": true
+    },
+    {
+     "name": "division by zero",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'share': lambda a, b: a / b}, {'id': 'c3', 'name': 'share', 'input': {'a': 1, 'b': 0}}]",
+     "expected": {
+      "role": "tool",
+      "id": "c3",
+      "text": "ZeroDivisionError: division by zero",
+      "error": true
+     },
+     "sample": false
+    },
+    {
+     "name": "unknown stock",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'share': lambda a, b: a / b}, {'id': 'c4', 'name': 'price_of', 'input': {'stock': 'ZZZ'}}]",
+     "expected": {
+      "role": "tool",
+      "id": "c4",
+      "text": "KeyError: 'ZZZ'",
+      "error": true
+     },
+     "sample": false
+    },
+    {
+     "name": "an error with its own words",
+     "args_py": "[{'send': scripted(ValueError('The exchange is closed until 9:30.'))}, {'id': 'c5', 'name': 'send', 'input': {}}]",
+     "expected": {
+      "role": "tool",
+      "id": "c5",
+      "text": "ValueError: The exchange is closed until 9:30.",
+      "error": true
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing comes back",
+     "args_py": "[{'log': lambda text: None}, {'id': 'c6', 'name': 'log', 'input': {'text': 'hi'}}]",
+     "expected": {
+      "role": "tool",
+      "id": "c6",
+      "text": "None",
+      "error": false
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three ways through your function are there?",
+    "What could the model do better in the next round if it reads your message?",
+    "How do you find out the name of an error?"
+   ],
+   "followups": [
+    "An error message may hold a password or a path on your computer. What would you do about it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "several-calls-at-once",
+   "type": "code",
+   "title": "Several calls at once",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A model may ask for several tools in one reply. Each call has an `id`, a `name` and an `input`. Return **one result for each call**, in the same order:\n\n```\n{\"role\": \"tool\", \"id\": \"c1\", \"text\": \"52\"}\n```\n\n`text` is the result of the tool, made with `str`.\n\nSometimes the model asks for exactly the same thing twice. Then run the tool only **once**, and give both calls the same text. Two calls are the same if the name and all the inputs are equal. The order of the inputs doesn't matter.",
+   "examples": [
+    {
+     "input": "price_of returns 52, then 31\ncalls = c1: price_of('AXQ'),\n        c2: price_of('BRZ'),\n        c3: price_of('AXQ')",
+     "output": "[{'role': 'tool', 'id': 'c1', 'text': '52'}, {'role': 'tool', 'id': 'c2', 'text': '31'}, {'role': 'tool', 'id': 'c3', 'text': '52'}]",
+     "note": null
+    },
+    {
+     "input": "a returns 1, b returns 2\ncalls = x: a(), y: b()",
+     "output": "[{'role': 'tool', 'id': 'x', 'text': '1'}, {'role': 'tool', 'id': 'y', 'text': '2'}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_all(tools: dict, calls: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_all"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the same one twice",
+     "args_py": "[{'price_of': scripted(52, 31)}, [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}, {'id': 'c3', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]]",
+     "expected": [
+      {
+       "role": "tool",
+       "id": "c1",
+       "text": "52"
+      },
+      {
+       "role": "tool",
+       "id": "c2",
+       "text": "31"
+      },
+      {
+       "role": "tool",
+       "id": "c3",
+       "text": "52"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "two tools",
+     "args_py": "[{'a': scripted(1), 'b': scripted(2)}, [{'id': 'x', 'name': 'a', 'input': {}}, {'id': 'y', 'name': 'b', 'input': {}}]]",
+     "expected": [
+      {
+       "role": "tool",
+       "id": "x",
+       "text": "1"
+      },
+      {
+       "role": "tool",
+       "id": "y",
+       "text": "2"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "no calls",
+     "args_py": "[{}, []]",
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "another order of the inputs",
+     "args_py": "[{'cost': scripted(310)}, [{'id': '1', 'name': 'cost', 'input': {'shares': 10, 'price': 31}}, {'id': '2', 'name': 'cost', 'input': {'price': 31, 'shares': 10}}]]",
+     "expected": [
+      {
+       "role": "tool",
+       "id": "1",
+       "text": "310"
+      },
+      {
+       "role": "tool",
+       "id": "2",
+       "text": "310"
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "a list as input",
+     "args_py": "[{'total': scripted(6)}, [{'id': '1', 'name': 'total', 'input': {'of': [1, 2, 3]}}, {'id': '2', 'name': 'total', 'input': {'of': [1, 2, 3]}}]]",
+     "expected": [
+      {
+       "role": "tool",
+       "id": "1",
+       "text": "6"
+      },
+      {
+       "role": "tool",
+       "id": "2",
+       "text": "6"
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often does the tool run in the example, and how many results are there?",
+    "Which parts of two calls do you compare, and which one don't you?",
+    "A dictionary can't be a key of another dictionary. What could stand for it?"
+   ],
+   "followups": [
+    "For which tools would it be wrong to run the same call only once?"
+   ],
+   "related": []
+  },
+  {
+   "id": "too-long-to-read",
+   "type": "code",
+   "title": "Too long to read",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A tool returns a log with 40,000 lines. The model would have to read all of it, again in each round. So shorten it.\n\nIf the text has at most `most` lines, return it as it is. Otherwise, keep `most` lines: some from the beginning, and some from the end. If `most` is odd, the beginning gets one more. In between, put one line that says how many are missing, in exactly these words (also `1 lines`):\n\n```\n[4 lines left out]\n```",
+   "examples": [
+    {
+     "input": "text = 'start 9:00\\ntrade 1\\ntrade 2\\ntrade 3\\ntrade 4\\ntrade 5\\ntrade 6\\nerror: no price', most = 4",
+     "output": "'start 9:00\\ntrade 1\\n[4 lines left out]\\ntrade 6\\nerror: no price'",
+     "note": null
+    },
+    {
+     "input": "text = 'a\\nb', most = 2",
+     "output": "'a\\nb'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def shorten(text: str, most: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shorten"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a log",
+     "args": [
+      "start 9:00\ntrade 1\ntrade 2\ntrade 3\ntrade 4\ntrade 5\ntrade 6\nerror: no price",
+      4
+     ],
+     "expected": "start 9:00\ntrade 1\n[4 lines left out]\ntrade 6\nerror: no price",
+     "sample": true
+    },
+    {
+     "name": "short enough",
+     "args": [
+      "a\nb",
+      2
+     ],
+     "expected": "a\nb",
+     "sample": true
+    },
+    {
+     "name": "odd",
+     "args": [
+      "a\nb\nc\nd\ne\nf",
+      3
+     ],
+     "expected": "a\nb\n[3 lines left out]\nf",
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      "a\nb\nc",
+      1
+     ],
+     "expected": "a\n[2 lines left out]",
+     "sample": false
+    },
+    {
+     "name": "a single line",
+     "args": [
+      "hello",
+      5
+     ],
+     "expected": "hello",
+     "sample": false
+    },
+    {
+     "name": "one too many",
+     "args": [
+      "a\nb\nc\nd\ne",
+      4
+     ],
+     "expected": "a\nb\n[1 lines left out]\nd\ne",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines of the example stay, and which don't?",
+    "Why is the end of a log often the most important part?",
+    "What happens to your lines from the end if there should be none?"
+   ],
+   "followups": [
+    "Which lines would you keep if you knew what the model is looking for?"
+   ],
+   "related": []
+  },
+  {
+   "id": "calls-in-plain-text",
+   "type": "code",
+   "title": "Calls in plain text",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Small models that run on your own computer often can't send calls in a clean format. They write them into their text:\n\n```\nLet me check that first.\nCALL price_of(stock=\"AXQ\", day=3)\n```\n\nEvery line that begins with `CALL ` holds one call. Return all of them in order, each as `{\"name\": ..., \"input\": {...}}`. The other lines are ordinary text.\n\nThere are three kinds of values: whole numbers, numbers with decimals, and texts in double quotes. A text may hold **anything**, also commas, brackets and `=`. A quote inside a text is written as `\\\"`, and a backslash as `\\\\`.",
+   "examples": [
+    {
+     "input": "text = 'Let me check that first.\\nCALL price_of(stock=\"AXQ\", day=3)'",
+     "output": "[{'name': 'price_of', 'input': {'stock': 'AXQ', 'day': 3}}]",
+     "note": "The first line is ordinary text."
+    },
+    {
+     "input": "text = 'CALL note(text=\"buy (10, 20), or limit=5\", urgent=1)'",
+     "output": "[{'name': 'note', 'input': {'text': 'buy (10, 20), or limit=5', 'urgent': 1}}]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every call is written correctly"
+   ],
+   "starter": "def read_calls(text: str) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_calls"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one call",
+     "args": [
+      "Let me check that first.\nCALL price_of(stock=\"AXQ\", day=3)"
+     ],
+     "expected": [
+      {
+       "name": "price_of",
+       "input": {
+        "stock": "AXQ",
+        "day": 3
+       }
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tricky text",
+     "args": [
+      "CALL note(text=\"buy (10, 20), or limit=5\", urgent=1)"
+     ],
+     "expected": [
+      {
+       "name": "note",
+       "input": {
+        "text": "buy (10, 20), or limit=5",
+        "urgent": 1
+       }
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "no calls",
+     "args": [
+      "I would CALL it a day."
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no inputs",
+     "args": [
+      "CALL is_open()\nand then\nCALL balance( )"
+     ],
+     "expected": [
+      {
+       "name": "is_open",
+       "input": {}
+      },
+      {
+       "name": "balance",
+       "input": {}
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "quotes inside",
+     "args": [
+      "CALL note(text=\"he said \\\"no, thanks\\\"\", price=-2.5)"
+     ],
+     "expected": [
+      {
+       "name": "note",
+       "input": {
+        "text": "he said \"no, thanks\"",
+        "price": -2.5
+       }
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "a backslash at the end",
+     "args": [
+      "CALL save(path=\"C:\\\\\", n=1)"
+     ],
+     "expected": [
+      {
+       "name": "save",
+       "input": {
+        "path": "C:\\",
+        "n": 1
+       }
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "spaces around",
+     "args": [
+      "CALL order( stock = \"AXQ\" , shares = 10 )"
+     ],
+     "expected": [
+      {
+       "name": "order",
+       "input": {
+        "stock": "AXQ",
+        "shares": 10
+       }
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which name and which inputs does the example hold?",
+    "In the second example, which of the commas separate two inputs?",
+    "What do you have to know about each place in the text, to understand a comma or a bracket?"
+   ],
+   "followups": [
+    "Why is it dangerous to give this text to `eval`?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "nearly-the-right-name",
+   "type": "code",
+   "title": "Nearly the right name",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Models don't always hit the exact name of a tool. They write `PriceOf` or `price-of`, although it's called `price_of`.\n\nReturn the name of the tool that's meant:\n\n- If the exact name is in the list, return it\n- Otherwise, compare without looking at capital letters, spaces, `-` and `_`. If **exactly one** tool fits, return its name\n- Otherwise, return an empty text",
+   "examples": [
+    {
+     "input": "name = 'PriceOf', tools = ['price_of', 'send_order']",
+     "output": "'price_of'",
+     "note": null
+    },
+    {
+     "input": "name = 'PRICE-OF', tools = ['price_of', 'priceOf']",
+     "output": "''",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def find_tool(name: str, tools: list[str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_tool"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nearly right",
+     "args": [
+      "PriceOf",
+      [
+       "price_of",
+       "send_order"
+      ]
+     ],
+     "expected": "price_of",
+     "sample": true
+    },
+    {
+     "name": "two would fit",
+     "args": [
+      "PRICE-OF",
+      [
+       "price_of",
+       "priceOf"
+      ]
+     ],
+     "expected": "",
+     "sample": true
+    },
+    {
+     "name": "exact",
+     "args": [
+      "priceOf",
+      [
+       "price_of",
+       "priceOf"
+      ]
+     ],
+     "expected": "priceOf",
+     "sample": false
+    },
+    {
+     "name": "none",
+     "args": [
+      "weather",
+      [
+       "price_of"
+      ]
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "with a space",
+     "args": [
+      "send order",
+      [
+       "price_of",
+       "send_order"
+      ]
+     ],
+     "expected": "send_order",
+     "sample": false
+    },
+    {
+     "name": "no tools",
+     "args": [
+      "price_of",
+      []
+     ],
+     "expected": "",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's left of both names in the example if you ignore capitals and lines?",
+    "Why is it better to return nothing if two tools fit?",
+    "When do you have to look for the exact name?"
+   ],
+   "followups": [
+    "Would you run `delete_account` if the model wrote `DeleteAccount`? And `read_prices`?"
+   ],
+   "related": [],
+   "of": "run-the-call",
+   "stage": "interview"
+  },
+  {
+   "id": "fix-the-input",
+   "type": "code",
+   "title": "Fix the input",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Often the model means the right thing, but writes `\"100\"` instead of `100`. Repair what's certain, and leave the rest alone.\n\n`schema[\"properties\"]` gives the type of each input. If a value is a **text**, but another type is wanted, try to convert it:\n\n- `integer`: with `int`, so `\"100\"` becomes `100`\n- `number`: with `float`, so `\"52.5\"` becomes `52.5`\n- `boolean`: `\"true\"` and `\"false\"`, with capital letters or without\n\nIf that doesn't work, keep the value as it is. The same goes for everything that isn't a text, and for inputs that the schema doesn't know. Return a **new** dictionary.",
+   "examples": [
+    {
+     "input": "schema = {'properties': {'stock': {'type': 'string'}, 'shares': {'type': 'integer'}, 'limit': {'type': 'number'}, 'today': {'type': 'boolean'}}, 'required': ['stock', 'shares']}, given = {'stock': 'AXQ', 'shares': '100', 'limit': 'cheap', 'today': 'True'}",
+     "output": "{'stock': 'AXQ', 'shares': 100, 'limit': 'cheap', 'today': True}",
+     "note": null
+    },
+    {
+     "input": "schema = {'properties': {'stock': {'type': 'string'}, 'shares': {'type': 'integer'}, 'limit': {'type': 'number'}, 'today': {'type': 'boolean'}}, 'required': ['stock', 'shares']}, given = {'stock': '100', 'shares': 7}",
+     "output": "{'stock': '100', 'shares': 7}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def repaired(schema: dict, given: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "repaired"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "mixed",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "stock": "AXQ",
+       "shares": "100",
+       "limit": "cheap",
+       "today": "True"
+      }
+     ],
+     "expected": {
+      "stock": "AXQ",
+      "shares": 100,
+      "limit": "cheap",
+      "today": true
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "stock": "100",
+       "shares": 7
+      }
+     ],
+     "expected": {
+      "stock": "100",
+      "shares": 7
+     },
+     "sample": true
+    },
+    {
+     "name": "half a share",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "shares": "2.5",
+       "limit": "2.5"
+      }
+     ],
+     "expected": {
+      "shares": "2.5",
+      "limit": 2.5
+     },
+     "sample": false
+    },
+    {
+     "name": "unknown inputs",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "colour": "5",
+       "shares": "-3"
+      }
+     ],
+     "expected": {
+      "colour": "5",
+      "shares": -3
+     },
+     "sample": false
+    },
+    {
+     "name": "not a text",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {
+       "shares": 2.5,
+       "today": 1
+      }
+     ],
+     "expected": {
+      "shares": 2.5,
+      "today": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      {
+       "properties": {
+        "stock": {
+         "type": "string"
+        },
+        "shares": {
+         "type": "integer"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "today": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "stock",
+        "shares"
+       ]
+      },
+      {}
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the values in the example can you convert, and which one can't you?",
+    "The stock `\"100\"` looks like a number. Should it become one?",
+    "What does Python do if a text can't be converted?"
+   ],
+   "followups": [
+    "The model writes \"about 100\" as the number of shares. Why shouldn't you repair that?"
+   ],
+   "related": [],
+   "of": "check-the-input",
+   "stage": "interview"
+  },
+  {
+   "id": "read-the-description",
+   "type": "code",
+   "title": "A manual for the model",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Some models can't read schemas. For them, you write a short manual as a plain text, with one line for each tool:\n\n```\nsend_order(stock: string, limit?: number)\n```\n\nAfter the brackets come a space, a `-`, another space and the description. Inputs that aren't in `required` get a `?` after their name. Keep the inputs in their order, and sort the tools by name.\n\nEvery tool has a `name`, a `description` and an `input_schema`, which holds `properties` and `required`. Return the lines, joined with `\\n`.",
+   "examples": [
+    {
+     "input": "tools = [{'name': 'send_order', 'description': 'Buy or sell.', 'input_schema': {'properties': {'stock': {'type': 'string'}, 'shares': {'type': 'integer'}, 'limit': {'type': 'number'}}, 'required': ['stock', 'shares']}}, {'name': 'price_of', 'description': 'The last price.', 'input_schema': {'properties': {'stock': {'type': 'string'}}, 'required': ['stock']}}]",
+     "output": "'price_of(stock: string) - The last price.\\nsend_order(stock: string, shares: integer, limit?: number) - Buy or sell.'",
+     "note": "Two lines, and `price_of` comes first."
+    },
+    {
+     "input": "tools = [{'name': 'is_open', 'description': 'Is the exchange open?', 'input_schema': {'properties': {}, 'required': []}}]",
+     "output": "'is_open() - Is the exchange open?'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def manual(tools: list[dict]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "manual"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two tools",
+     "args": [
+      [
+       {
+        "name": "send_order",
+        "description": "Buy or sell.",
+        "input_schema": {
+         "properties": {
+          "stock": {
+           "type": "string"
+          },
+          "shares": {
+           "type": "integer"
+          },
+          "limit": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "stock",
+          "shares"
+         ]
+        }
+       },
+       {
+        "name": "price_of",
+        "description": "The last price.",
+        "input_schema": {
+         "properties": {
+          "stock": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "stock"
+         ]
+        }
+       }
+      ]
+     ],
+     "expected": "price_of(stock: string) - The last price.\nsend_order(stock: string, shares: integer, limit?: number) - Buy or sell.",
+     "sample": true
+    },
+    {
+     "name": "no inputs",
+     "args": [
+      [
+       {
+        "name": "is_open",
+        "description": "Is the exchange open?",
+        "input_schema": {
+         "properties": {},
+         "required": []
+        }
+       }
+      ]
+     ],
+     "expected": "is_open() - Is the exchange open?",
+     "sample": true
+    },
+    {
+     "name": "no tools",
+     "args": [
+      []
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "nothing required",
+     "args": [
+      [
+       {
+        "name": "b",
+        "description": "B.",
+        "input_schema": {
+         "properties": {
+          "x": {
+           "type": "integer"
+          },
+          "y": {
+           "type": "boolean"
+          }
+         },
+         "required": []
+        }
+       },
+       {
+        "name": "a",
+        "description": "A.",
+        "input_schema": {
+         "properties": {
+          "z": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "z"
+         ]
+        }
+       }
+      ]
+     ],
+     "expected": "a(z: string) - A.\nb(x?: integer, y?: boolean) - B.",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the line for `price_of` look like?",
+    "Which inputs of `send_order` get a question mark?",
+    "Why might it matter that the lines always come in the same order?"
+   ],
+   "followups": [
+    "With 80 tools, this text gets long. How could you show the model only a part of them?"
+   ],
+   "related": [],
+   "of": "describe-a-function",
+   "stage": "interview"
+  },
+  {
+   "id": "try-it-once-more",
+   "type": "code",
+   "title": "Try it once more",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some errors go away by themselves, and others don't. If the connection breaks, it's worth trying again. If the stock doesn't exist, it isn't.\n\nRun `tool` with the named inputs in `given`:\n\n- If it works, return `[result as a text, number of tries]`\n- For a `TimeoutError` or a `ConnectionError`, try again, but at most `most` times altogether. After the last try, return the error as a text, for example `TimeoutError: slow`, and the number of tries\n- For any other error, stop at once, and return it in the same way\n\nIn a real program, you'd wait a moment between the tries. Leave that out here.",
+   "examples": [
+    {
+     "input": "tool: first TimeoutError('slow'), then 52\ngiven = {'stock': 'AXQ'}, most = 3",
+     "output": "['52', 2]",
+     "note": null
+    },
+    {
+     "input": "tool: ValueError('no such stock')\ngiven = {'stock': 'ZZZ'}, most = 3",
+     "output": "['ValueError: no such stock', 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def call_with_retries(tool, given: dict, most: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "call_with_retries"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second try works",
+     "args_py": "[scripted(TimeoutError('slow'), 52), {'stock': 'AXQ'}, 3]",
+     "expected": [
+      "52",
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "hopeless",
+     "args_py": "[scripted(ValueError('no such stock'), 52), {'stock': 'ZZZ'}, 3]",
+     "expected": [
+      "ValueError: no such stock",
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args_py": "[scripted(7), {}, 1]",
+     "expected": [
+      "7",
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "never",
+     "args_py": "[scripted(ConnectionError('lost'), TimeoutError('slow')), {}, 2]",
+     "expected": [
+      "TimeoutError: slow",
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "two kinds",
+     "args_py": "[scripted(TimeoutError('slow'), ConnectionError('lost'), KeyError('AXQ'), 1), {}, 5]",
+     "expected": [
+      "KeyError: 'AXQ'",
+      3
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens in the first example, one try after the other?",
+    "Which errors are worth a second try, and why?",
+    "What do you have to keep if all the tries fail?"
+   ],
+   "followups": [
+    "The tool sends an order, and the answer is lost on the way. What would a second try do?"
+   ],
+   "related": [],
+   "of": "errors-are-answers",
+   "stage": "interview"
+  },
+  {
+   "id": "in-the-right-order",
+   "type": "code",
+   "title": "In the right order",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Calls that only **read** can run at the same time. But a call that **changes** something has to run alone: after everything before it, and before everything after it. If the model reads the balance, pays, and reads the balance again, the order matters.\n\n`only_read` holds the names of the tools that only read. Put the calls into groups that are run one after the other:\n\n- Neighbouring calls that only read go into the same group, but never more than `most` of them. Then a new group begins.\n- Every other call is a group of its own\n\nReturn the `id`s of the calls in each group.",
+   "examples": [
+    {
+     "input": "calls = [{'id': '1', 'name': 'balance'}, {'id': '2', 'name': 'price'}, {'id': '3', 'name': 'pay'}, {'id': '4', 'name': 'balance'}], only_read = ['balance', 'price'], most = 5",
+     "output": "[['1', '2'], ['3'], ['4']]",
+     "note": null
+    },
+    {
+     "input": "calls = [{'id': '0', 'name': 'price'}, {'id': '1', 'name': 'price'}, {'id': '2', 'name': 'price'}, {'id': '3', 'name': 'price'}, {'id': '4', 'name': 'price'}], only_read = ['price'], most = 2",
+     "output": "[['0', '1'], ['2', '3'], ['4']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def groups(calls: list[dict], only_read: list[str], most: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "groups"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "read, pay, read",
+     "args": [
+      [
+       {
+        "id": "1",
+        "name": "balance"
+       },
+       {
+        "id": "2",
+        "name": "price"
+       },
+       {
+        "id": "3",
+        "name": "pay"
+       },
+       {
+        "id": "4",
+        "name": "balance"
+       }
+      ],
+      [
+       "balance",
+       "price"
+      ],
+      5
+     ],
+     "expected": [
+      [
+       "1",
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "at most two",
+     "args": [
+      [
+       {
+        "id": "0",
+        "name": "price"
+       },
+       {
+        "id": "1",
+        "name": "price"
+       },
+       {
+        "id": "2",
+        "name": "price"
+       },
+       {
+        "id": "3",
+        "name": "price"
+       },
+       {
+        "id": "4",
+        "name": "price"
+       }
+      ],
+      [
+       "price"
+      ],
+      2
+     ],
+     "expected": [
+      [
+       "0",
+       "1"
+      ],
+      [
+       "2",
+       "3"
+      ],
+      [
+       "4"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only changes",
+     "args": [
+      [
+       {
+        "id": "a",
+        "name": "pay"
+       },
+       {
+        "id": "b",
+        "name": "pay"
+       }
+      ],
+      [
+       "price"
+      ],
+      3
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no calls",
+     "args": [
+      [],
+      [
+       "price"
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one at a time",
+     "args": [
+      [
+       {
+        "id": "a",
+        "name": "price"
+       },
+       {
+        "id": "b",
+        "name": "price"
+       }
+      ],
+      [
+       "price"
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which calls of the example may run at the same time, and why not all three that read?",
+    "When does a call join the last group?",
+    "What do you need to know about the last group?"
+   ],
+   "followups": [
+    "Two calls change two different accounts. Could they run at the same time after all? What would you need to know?"
+   ],
+   "related": [],
+   "of": "several-calls-at-once",
+   "stage": "interview"
+  },
+  {
+   "id": "page-by-page",
+   "type": "code",
+   "title": "Page by page",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Instead of throwing something away, a tool can return its result in pages. The model asks for the next one if it needs it.\n\nA page begins with the row at place `start`. Add rows as long as all of them together have at most `most` letters. The first row is always on the page, even if it's too long by itself.\n\nReturn `{\"rows\": [...], \"next\": ...}`. `next` is the place where the next page begins, or `None` if there's nothing left.",
+   "examples": [
+    {
+     "input": "rows = ['AXQ 52', 'BRZ 31', 'CLM 107', 'DVE 9'], start = 0, most = 14",
+     "output": "{'rows': ['AXQ 52', 'BRZ 31'], 'next': 2}",
+     "note": null
+    },
+    {
+     "input": "rows = ['AXQ 52', 'BRZ 31', 'CLM 107', 'DVE 9'], start = 2, most = 14",
+     "output": "{'rows': ['CLM 107', 'DVE 9'], 'next': None}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`start` is between 0 and the number of rows"
+   ],
+   "starter": "def page(rows: list[str], start: int, most: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "page"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the first page",
+     "args": [
+      [
+       "AXQ 52",
+       "BRZ 31",
+       "CLM 107",
+       "DVE 9"
+      ],
+      0,
+      14
+     ],
+     "expected": {
+      "rows": [
+       "AXQ 52",
+       "BRZ 31"
+      ],
+      "next": 2
+     },
+     "sample": true
+    },
+    {
+     "name": "the last page",
+     "args": [
+      [
+       "AXQ 52",
+       "BRZ 31",
+       "CLM 107",
+       "DVE 9"
+      ],
+      2,
+      14
+     ],
+     "expected": {
+      "rows": [
+       "CLM 107",
+       "DVE 9"
+      ],
+      "next": null
+     },
+     "sample": true
+    },
+    {
+     "name": "one that is too long",
+     "args": [
+      [
+       "a very long row",
+       "b"
+      ],
+      0,
+      5
+     ],
+     "expected": {
+      "rows": [
+       "a very long row"
+      ],
+      "next": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "after the end",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      2,
+      5
+     ],
+     "expected": {
+      "rows": [],
+      "next": null
+     },
+     "sample": false
+    },
+    {
+     "name": "no rows",
+     "args": [
+      [],
+      0,
+      5
+     ],
+     "expected": {
+      "rows": [],
+      "next": null
+     },
+     "sample": false
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      [
+       "abc",
+       "de",
+       "f"
+      ],
+      0,
+      5
+     ],
+     "expected": {
+      "rows": [
+       "abc",
+       "de"
+      ],
+      "next": 2
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many letters do the first two rows of the example have together, and the first three?",
+    "What would happen if a row that's too long never got onto a page?",
+    "How does the model know that there's more?"
+   ],
+   "followups": [
+    "Between two pages, a new row is added at the top. What goes wrong? What could you use instead of a place?"
+   ],
+   "related": [],
+   "of": "too-long-to-read",
+   "stage": "interview"
+  },
+  {
+   "id": "the-call-in-pieces",
+   "type": "code",
+   "title": "The call in pieces",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The model sends its reply in small pieces while it's still writing. You'd like to start each call as soon as it's **complete**, and not only at the very end.\n\nThe pieces, put together, are JSON objects one after the other, perhaps with spaces or new lines between them. An object can be spread over many pieces, and a piece can hold several objects.\n\nFor each object that becomes complete, return `[number of the piece in which it was finished, object]`. The first piece has the number 0. The last object may be incomplete. Leave it out then.\n\nObjects can hold other objects, and a text can hold anything, even `}` and `\\\"`.",
+   "examples": [
+    {
+     "input": "pieces = ['{\"name\": \"price_of\", \"inp', 'ut\": {\"stock\": \"AXQ\"}}', '{\"name\": \"is_open\", \"input\": {}}']",
+     "output": "[[1, {'name': 'price_of', 'input': {'stock': 'AXQ'}}], [2, {'name': 'is_open', 'input': {}}]]",
+     "note": "The first one is finished in piece 1, and the second one in piece 2."
+    },
+    {
+     "input": "pieces = ['{\"a\": 1}\\n{\"b\": 2} {\"c\"', ': 3}']",
+     "output": "[[0, {'a': 1}], [0, {'b': 2}], [1, {'c': 3}]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ready(pieces: list[str]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ready"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two calls",
+     "args": [
+      [
+       "{\"name\": \"price_of\", \"inp",
+       "ut\": {\"stock\": \"AXQ\"}}",
+       "{\"name\": \"is_open\", \"input\": {}}"
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       }
+      ],
+      [
+       2,
+       {
+        "name": "is_open",
+        "input": {}
+       }
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "several in one piece",
+     "args": [
+      [
+       "{\"a\": 1}\n{\"b\": 2} {\"c\"",
+       ": 3}"
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       {
+        "a": 1
+       }
+      ],
+      [
+       0,
+       {
+        "b": 2
+       }
+      ],
+      [
+       1,
+       {
+        "c": 3
+       }
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "brackets in a text",
+     "args": [
+      [
+       "{\"text\": \"a } b",
+       "\"}"
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       {
+        "text": "a } b"
+       }
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "cut off at the end",
+     "args": [
+      [
+       "{\"a\": 1}{\"b\": "
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       {
+        "a": 1
+       }
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "letter by letter",
+     "args": [
+      [
+       "{",
+       "\"",
+       "t",
+       "\"",
+       ":",
+       " ",
+       "\"",
+       "\\",
+       "\"",
+       "}",
+       "\\",
+       "\\",
+       "\"",
+       "}",
+       "{",
+       "}"
+      ]
+     ],
+     "expected": [
+      [
+       13,
+       {
+        "t": "\"}\\"
+       }
+      ],
+      [
+       15,
+       {}
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "empty pieces",
+     "args": [
+      [
+       "",
+       "{",
+       "",
+       "}",
+       ""
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       {}
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which piece of the example is the first call finished?",
+    "How can you see that an object is complete, without looking at what comes after it?",
+    "Which brackets don't count?"
+   ],
+   "followups": [
+    "When would you rather wait for the end of the whole reply before you run anything?"
+   ],
+   "related": [],
+   "of": "calls-in-plain-text",
+   "stage": "interview"
+  }
+ ]
+}

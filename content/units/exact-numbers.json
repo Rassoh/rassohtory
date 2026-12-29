@@ -1,0 +1,864 @@
+{
+ "id": "exact-numbers",
+ "title": "Why 0.1 + 0.2 is not 0.3",
+ "goal": "Work with money so that every cent adds up.",
+ "proof": [
+  "add-a-percentage",
+  "split-by-size"
+ ],
+ "steps": [
+  {
+   "id": "watch-floats",
+   "type": "resources",
+   "title": "Watch: why it goes wrong",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Floating Point Approximation",
+     "by": "b001",
+     "url": "https://www.youtube.com/watch?v=2gIxbTn7GSc",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "Why the computer gets it slightly wrong."
+    },
+    {
+     "kind": "docs",
+     "title": "Floating-Point Arithmetic: Issues and Limitations",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "The official explanation."
+    },
+    {
+     "kind": "docs",
+     "title": "decimal",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/decimal.html",
+     "section": "Quick-start tutorial",
+     "minutes": null,
+     "optional": true,
+     "why": "The exact alternative. Read the quick-start part."
+    }
+   ]
+  },
+  {
+   "id": "not-quite",
+   "type": "lesson",
+   "title": "Not quite a tenth",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "```python\n0.1 + 0.2            # 0.30000000000000004\n0.1 + 0.2 == 0.3     # False\n```\n\nYou can't write a third exactly in decimal: 0.333... never ends. A computer counts in twos, and has the same problem with a **tenth**. A `float` stores the closest number it can. The error is tiny, but it's there.\n\nFor most things, that doesn't matter. Nobody minds if a room is 0.00000001 millimetres too long. With money, it does: errors add up over a million trades, and a comparison with `==` fails for no visible reason.\n\n### Three ways out\n\n**Whole numbers.** Count in the smallest unit you have. Weigh flour in grams and not in kilos, and there's nothing to round. This is what most trading systems do.\n\n**Compare with some room.** If you must use floats, don't ask whether two are equal, but whether they're close:\n\n```python\nimport math\nmath.isclose(0.1 + 0.2, 0.3)     # True\n```\n\n**Decimal.** It counts in tens, as we do, and you choose how to round:\n\n```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\nweight = Decimal(\"2.675\")\nweight.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)   # Decimal('2.68')\n```\n\nMake a `Decimal` from **text**. `Decimal(2.675)` copies the error of the float along with it.\n\n### Sharing whole numbers\n\nIf three people share 10 sweets, nobody gets 3.33. Each gets 3, and one is left over. Somebody has to get it, and you have to decide who. `10 // 3` and `10 % 3` give you both numbers."
+    }
+   ]
+  },
+  {
+   "id": "quiz-floats",
+   "type": "quiz",
+   "title": "Quick check: exact numbers",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(0.1 + 0.1 + 0.1 == 0.3)",
+     "options": [
+      "`True`",
+      "`False`"
+     ],
+     "answer": 1,
+     "explain": "The sum is a tiny bit off."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print(int(1.15 * 100))",
+     "options": [
+      "`115`",
+      "`114`",
+      "`114.99`"
+     ],
+     "answer": 1,
+     "explain": "The product is 114.99999999999999, and `int` cuts off everything after the point."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "from decimal import Decimal\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))",
+     "options": [
+      "`0.3`",
+      "`0.30000000000000004`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "Made from text, both are exact."
+    }
+   ]
+  },
+  {
+   "id": "dollars-to-cents",
+   "type": "code",
+   "title": "Dollars to cents",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Prices come as text in dollars: `\"25.5\"`, `\"25\"` or `\"0.07\"`.\n\nWrite `to_cents(text)`. Return the price in whole cents, exactly.",
+   "examples": [
+    {
+     "input": "text = '1.15'",
+     "output": "115",
+     "note": null
+    },
+    {
+     "input": "text = '25.5'",
+     "output": "2550",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at most two digits after the point, and there may be no point at all",
+    "There is always at least one digit before the point, and the price is never below 0"
+   ],
+   "starter": "def to_cents(text: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "to_cents"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two digits",
+     "args": [
+      "1.15"
+     ],
+     "expected": 115,
+     "sample": true
+    },
+    {
+     "name": "one digit",
+     "args": [
+      "25.5"
+     ],
+     "expected": 2550,
+     "sample": true
+    },
+    {
+     "name": "no point",
+     "args": [
+      "25"
+     ],
+     "expected": 2500,
+     "sample": false
+    },
+    {
+     "name": "a small one",
+     "args": [
+      "0.07"
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "tricky for a float",
+     "args": [
+      "8.20"
+     ],
+     "expected": 820,
+     "sample": false
+    },
+    {
+     "name": "another one",
+     "args": [
+      "0.29"
+     ],
+     "expected": 29,
+     "sample": false
+    },
+    {
+     "name": "far too large for a float",
+     "args_py": "['90071992547409.93']",
+     "expected_py": "9007199254740993",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many cents is '25.5'? And which mistake is easy to make with the 5?",
+    "Take '25', '25.5' and '25.50' apart at the point. What do you get on the right?",
+    "How can you make sure that there are always two digits on the right?"
+   ],
+   "followups": [
+    "How would you deal with a minus in front?"
+   ],
+   "related": []
+  },
+  {
+   "id": "split-a-fee",
+   "type": "code",
+   "title": "Split a fee fairly",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Several traders share one fee. Nobody can pay a part of a cent, so some may have to pay one cent more than others.\n\nWrite `split_fee(cents, people)`. Return a list with what each person pays. The parts must add up to exactly `cents`, and differ by at most 1. Those who pay more come **first**.",
+   "examples": [
+    {
+     "input": "cents = 100, people = 3",
+     "output": "[34, 33, 33]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`cents` is 0 or more, and `people` is at least 1"
+   ],
+   "starter": "def split_fee(cents: int, people: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split_fee"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one cent left over",
+     "args": [
+      100,
+      3
+     ],
+     "expected": [
+      34,
+      33,
+      33
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits",
+     "args": [
+      90,
+      3
+     ],
+     "expected": [
+      30,
+      30,
+      30
+     ],
+     "sample": true
+    },
+    {
+     "name": "more people than cents",
+     "args": [
+      2,
+      4
+     ],
+     "expected": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing to pay",
+     "args": [
+      0,
+      2
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one person",
+     "args": [
+      7,
+      1
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "two left over",
+     "args": [
+      11,
+      3
+     ],
+     "expected": [
+      4,
+      4,
+      3
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does everybody pay at least?",
+    "Split 11 cents among 3 people. How many cents are left after everyone has paid the same?",
+    "The number left over tells you something about how many people pay more. What?"
+   ],
+   "followups": [
+    "How would you choose who pays more, so that it's fair over a year?"
+   ],
+   "related": []
+  },
+  {
+   "id": "exact-midpoint",
+   "type": "code",
+   "title": "Exact half-cent midpoints",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **bid** is what buyers offer for a stock, and the **ask** is what sellers want. Halfway between them is the **midpoint**, and it can fall on half a cent.\n\nWrite `midpoint(bid, ask)`. Both are in whole cents. Return the midpoint in dollars, as text with **exactly three** digits after the point.",
+   "examples": [
+    {
+     "input": "bid = 2550, ask = 2551",
+     "output": "'25.505'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both are 0 or more, and `bid` is not above `ask`"
+   ],
+   "starter": "def midpoint(bid: int, ask: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "midpoint"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half a cent",
+     "args": [
+      2550,
+      2551
+     ],
+     "expected": "25.505",
+     "sample": true
+    },
+    {
+     "name": "a whole cent",
+     "args": [
+      100,
+      102
+     ],
+     "expected": "1.010",
+     "sample": true
+    },
+    {
+     "name": "below one dollar",
+     "args": [
+      3,
+      4
+     ],
+     "expected": "0.035",
+     "sample": false
+    },
+    {
+     "name": "zero",
+     "args": [
+      0,
+      0
+     ],
+     "expected": "0.000",
+     "sample": false
+    },
+    {
+     "name": "the same price",
+     "args": [
+      999,
+      999
+     ],
+     "expected": "9.990",
+     "sample": false
+    },
+    {
+     "name": "huge, but exact",
+     "args_py": "[1000000000000000000, 1000000000000000001]",
+     "expected_py": "'10000000000000000.005'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is halfway between 2550 and 2551 cents?",
+    "Write that number in tenths of a cent. Is it a whole number now?",
+    "Which unit do you have to count in, so that no half is ever left?"
+   ],
+   "followups": [
+    "How would you return the average of three prices exactly?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "add-a-percentage",
+   "type": "code",
+   "title": "Add a percentage",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `add_percent(price, percent)`. Both come as text, such as `\"10.50\"` and `\"2.5\"`. Return the price with that percentage added, as text with **exactly two** digits after the point. Round to the nearest cent, and exactly half a cent goes **up**.",
+   "examples": [
+    {
+     "input": "price = '0.50', percent = '5'",
+     "output": "'0.53'",
+     "note": "5% of 0.50 is 0.025, which makes 0.525. Half a cent goes up."
+    }
+   ],
+   "constraints": [
+    "Both are 0 or more"
+   ],
+   "starter": "def add_percent(price: str, percent: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "add_percent"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half a cent goes up",
+     "args": [
+      "0.50",
+      "5"
+     ],
+     "expected": "0.53",
+     "sample": true
+    },
+    {
+     "name": "two digits, always",
+     "args": [
+      "10",
+      "0"
+     ],
+     "expected": "10.00",
+     "sample": true
+    },
+    {
+     "name": "a part of a percent",
+     "args": [
+      "10.50",
+      "2.5"
+     ],
+     "expected": "10.76",
+     "sample": false
+    },
+    {
+     "name": "goes down",
+     "args": [
+      "0.10",
+      "3"
+     ],
+     "expected": "0.10",
+     "sample": false
+    },
+    {
+     "name": "another half",
+     "args": [
+      "1.50",
+      "1"
+     ],
+     "expected": "1.52",
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "0",
+      "50"
+     ],
+     "expected": "0.00",
+     "sample": false
+    },
+    {
+     "name": "doubled",
+     "args": [
+      "19.99",
+      "100"
+     ],
+     "expected": "39.98",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is 5% of 0.50, exactly, on paper?",
+    "Work out ('1.50', '1') by hand. Where does a float go wrong?",
+    "The lesson shows a number type that counts in tens. What do you make it from, so that no error gets in?"
+   ],
+   "followups": [
+    "Why do banks often round half a cent to the even number instead?"
+   ],
+   "related": [],
+   "of": "dollars-to-cents",
+   "stage": "interview"
+  },
+  {
+   "id": "split-by-size",
+   "type": "code",
+   "title": "Split a fee by size",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now everybody pays according to how much they traded. Write `split_by_size(cents, sizes)`. The exact share of each is `cents * size / total of all sizes`.\n\nFirst, round every share **down**. Some cents are then left over. Give them out one at a time, first to the person whose share lost the **most** by rounding, then the next, and so on. If two lost the same, the earlier one in the list goes first.",
+   "examples": [
+    {
+     "input": "cents = 100, sizes = [1, 1, 4]",
+     "output": "[17, 17, 66]",
+     "note": "The exact shares are 16.67, 16.67 and 66.67. Two cents are left, and all three lost the same, so the first two get them."
+    }
+   ],
+   "constraints": [
+    "Sizes are whole numbers above 0, and there is at least one",
+    "`cents` is 0 or more",
+    "Leave `sizes` unchanged"
+   ],
+   "starter": "def split_by_size(cents: int, sizes: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split_by_size"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a tie",
+     "args": [
+      100,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     "expected": [
+      17,
+      17,
+      66
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits",
+     "args": [
+      60,
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      10,
+      20,
+      30
+     ],
+     "sample": true
+    },
+    {
+     "name": "the last one lost the most",
+     "args": [
+      10,
+      [
+       3,
+       3,
+       5
+      ]
+     ],
+     "expected": [
+      3,
+      3,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "one person",
+     "args": [
+      9,
+      [
+       5
+      ]
+     ],
+     "expected": [
+      9
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing to pay",
+     "args": [
+      0,
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "fewer cents than people",
+     "args": [
+      1,
+      [
+       1,
+       3,
+       1
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "exact for huge numbers",
+     "args_py": "[100000000000000000001, [1, 1]]",
+     "expected_py": "[50000000000000000001, 50000000000000000000]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For 10 cents and sizes 3, 3 and 5, what are the exact shares? And what does each lose by rounding down?",
+    "How many cents are left over in that case, and who gets them?",
+    "You can see what was lost without floats. What does the division leave behind?"
+   ],
+   "followups": [
+    "Why can there never be more cents left over than people?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "split-a-fee",
+   "stage": "interview"
+  },
+  {
+   "id": "equal-or-not",
+   "type": "code",
+   "title": "Equal, or only almost?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two systems worked out the same prices, and both used floats. You want to know where they **really** disagree.\n\nWrite `real_differences(ours, theirs)`. Return the positions at which the two prices differ by **more than half a cent**. All prices are in dollars, and both lists have the same length.",
+   "examples": [
+    {
+     "input": "ours = [0.3, 25.5, 7.0], theirs = [0.1 + 0.2, 25.51, 7.0]",
+     "output": "[1]",
+     "note": "The first two differ only in the 17th digit."
+    }
+   ],
+   "constraints": [
+    "No difference is ever close to exactly half a cent",
+    "The lists may be empty"
+   ],
+   "starter": "def real_differences(ours: list[float], theirs: list[float]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "real_differences"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one real difference",
+     "args_py": "[[0.3, 25.5, 7.0], [0.1 + 0.2, 25.51, 7.0]]",
+     "expected_py": "[1]",
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "either way round",
+     "args": [
+      [
+       1.0,
+       2.0
+      ],
+      [
+       1.02,
+       1.98
+      ]
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "tiny ones do not count",
+     "args": [
+      [
+       5.0,
+       100.1
+      ],
+      [
+       5.001,
+       100.1000001
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "large prices",
+     "args": [
+      [
+       123456.78
+      ],
+      [
+       123456.79
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Is 0.3 the same as 0.1 + 0.2 for Python? And for you?",
+    "For each position of the example, work out how far apart the two prices are.",
+    "It doesn't matter which of the two is larger. How do you leave that out?"
+   ],
+   "followups": [
+    "Would `math.isclose` with its usual settings give the same answer?"
+   ],
+   "related": [],
+   "of": "exact-midpoint",
+   "stage": "interview"
+  },
+  {
+   "id": "digits-without-end",
+   "type": "code",
+   "title": "Digits without end",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Write the fraction `top / bottom` as a decimal number, exactly. Some of them never end, but then they repeat: 1/6 is 0.16666... Put the part that repeats in brackets: `0.1(6)`.\n\nIf it's a whole number, return it without a point.",
+   "examples": [
+    {
+     "input": "top = 1, bottom = 6",
+     "output": "'0.1(6)'",
+     "note": null
+    },
+    {
+     "input": "top = 3, bottom = 4",
+     "output": "'0.75'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`top` is 0 or larger, and `bottom` is larger than 0"
+   ],
+   "starter": "def write_out(top: int, bottom: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "write_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it repeats",
+     "args": [
+      1,
+      6
+     ],
+     "expected": "0.1(6)",
+     "sample": true
+    },
+    {
+     "name": "it ends",
+     "args": [
+      3,
+      4
+     ],
+     "expected": "0.75",
+     "sample": true
+    },
+    {
+     "name": "a whole number",
+     "args": [
+      6,
+      3
+     ],
+     "expected": "2",
+     "sample": false
+    },
+    {
+     "name": "six digits",
+     "args": [
+      22,
+      7
+     ],
+     "expected": "3.(142857)",
+     "sample": false
+    },
+    {
+     "name": "zeros in between",
+     "args": [
+      1,
+      99
+     ],
+     "expected": "0.(01)",
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      0,
+      5
+     ],
+     "expected": "0",
+     "sample": false
+    },
+    {
+     "name": "larger than one",
+     "args": [
+      50,
+      8
+     ],
+     "expected": "6.25",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Divide 1 by 6 on paper. What's left after each step?",
+    "When exactly do you know that the digits repeat from now on?",
+    "Which place do you have to remember, so that you can put the bracket there later?"
+   ],
+   "followups": [
+    "Which numbers can `bottom` be, so that the decimal ends? What does that have to do with 0.1 + 0.2 in a computer?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 166: Fraction to Recurring Decimal",
+     "url": "https://leetcode.com/problems/fraction-to-recurring-decimal/"
+    }
+   ],
+   "of": "exact-midpoint",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,1768 @@
+{
+ "id": "time-value",
+ "title": "Money now or money later",
+ "goal": "Compare payments from different years, and read the interest rate out of a price.",
+ "proof": [
+  "the-same-every-year",
+  "is-the-project-worth-it",
+  "paying-back-a-loan"
+ ],
+ "steps": [
+  {
+   "id": "watch-time",
+   "type": "resources",
+   "title": "Watch: why money has a date",
+   "minutes": 18,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Time value of money",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=733mgqrzNKs",
+     "section": null,
+     "minutes": 8,
+     "optional": false,
+     "why": "Would you rather have $100 now, or $109 in a year?"
+    },
+    {
+     "kind": "video",
+     "title": "Introduction to present value",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=ks33lMoxst0",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "How to compare payments from different years."
+    },
+    {
+     "kind": "video",
+     "title": "Introduction to interest",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=GtaoP0skPWc",
+     "section": null,
+     "minutes": 10,
+     "optional": true,
+     "why": "Simple and compound interest. Skip it if you know what interest is."
+    }
+   ]
+  },
+  {
+   "id": "money-has-a-date",
+   "type": "lesson",
+   "title": "Money has a date",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Would you rather have $100 today, or $100 in a year? Today, of course. You could put it in the bank, and have more in a year.\n\nWhat the bank pays you for waiting is called **interest**. With an **interest rate** of 5% a year, $100 today becomes $105 in a year. So for you, $100 today and $105 in a year are worth the same.\n\n### Forwards you multiply, backwards you divide\n\nEvery year forwards is a multiplication by `1 + rate`. Every year backwards is a division by the same number. How much is $121 in two years worth today, if the rate is 10%?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "$121 in two years, at 10%",
+      "values": [
+       121,
+       110,
+       100
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "In two years, you get $121.",
+        "vars": {
+         "value": 121
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "One year earlier, that's worth 121 / 1.1.",
+        "vars": {
+         "value": 110
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "And today, 110 / 1.1.",
+        "vars": {
+         "value": 100
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So $121 in two years has a **present value** of $100. Working this out is called **discounting**.\n\n### The most important rule\n\nNever add or compare amounts of money from different years. Bring them all to the **same date** first. Which date doesn't matter, but today is usual.\n\n### Which rate?\n\nUse the rate that you could get elsewhere with the same risk. The higher it is, the less later payments are worth. That's why the prices of many things fall when interest rates rise."
+    }
+   ]
+  },
+  {
+   "id": "what-is-a-bond",
+   "type": "lesson",
+   "title": "What's a bond?",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A state needs money and borrows it from many people. Each of them gets a **bond**: a promise to pay the money back, with interest.\n\nA bond has:\n\n- a **face value**, such as $100, which is paid back at the end\n- a **coupon**, such as $3, which is paid every year\n- a number of **years** until the end\n\nA bond with $100, a coupon of $3 and 2 years pays $3 in a year, and $103 in two years. That's all. It's only a row of payments.\n\n### Why does its price change?\n\nThe payments are fixed. But the interest rate elsewhere changes every day. If the bank suddenly pays 5%, nobody wants to pay $100 for a bond that brings only $3 a year. So its price has to fall until buying it is as good as the bank.\n\nRemember: when interest rates **rise**, bond prices **fall**.\n\n### And the other way round\n\nOn the market, you see the price of a bond, not its rate. If you ask \"which rate fits this price?\", there's usually no neat formula. But you know in which direction to look: if the price that you work out is too high, your rate was too low."
+    }
+   ]
+  },
+  {
+   "id": "quiz-time",
+   "type": "quiz",
+   "title": "Quick check: now or later?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The rate is 10%. What's $110 in a year worth today?",
+     "code": null,
+     "options": [
+      "$99",
+      "$100",
+      "$121"
+     ],
+     "answer": 1,
+     "explain": "110 / 1.1 = 100. Taking away 10% would be wrong, because the 10% are added to today's amount."
+    },
+    {
+     "id": "q2",
+     "prompt": "Interest rates rise. What happens to the price of a bond that pays $3 a year?",
+     "code": null,
+     "options": [
+      "It rises",
+      "It falls",
+      "Nothing, because its payments are fixed"
+     ],
+     "answer": 1,
+     "explain": "The payments stay the same, but they're worth less compared to the bank."
+    },
+    {
+     "id": "q3",
+     "prompt": "A bank pays 12% a year, 1% each month. What do you really get in a year?",
+     "code": null,
+     "options": [
+      "Exactly 12%",
+      "A little more than 12%",
+      "A little less than 12%"
+     ],
+     "answer": 1,
+     "explain": "The interest of the first months earns interest as well. It's about 12.7%."
+    },
+    {
+     "id": "q4",
+     "prompt": "You can have $50 today, or $60 in three years. Which one is better?",
+     "code": null,
+     "options": [
+      "$60",
+      "$50",
+      "It depends on the interest rate"
+     ],
+     "answer": 2,
+     "explain": "At 5%, $60 in three years is worth about $52 today. At 10%, only $45."
+    }
+   ]
+  },
+  {
+   "id": "hundred-dollars-next-year",
+   "type": "code",
+   "title": "A hundred dollars next year",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You'll get `amount` dollars in `years` years. In the bank, money grows by `rate` every year, such as `0.05` for 5%.\n\nReturn what this is worth today: the amount you'd have to put in the bank now to have the same then.",
+   "examples": [
+    {
+     "input": "amount = 121, rate = 0.1, years = 2",
+     "output": "100.0",
+     "note": "100 * 1.1 * 1.1 = 121."
+    },
+    {
+     "input": "amount = 50, rate = 0.05, years = 0",
+     "output": "50.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`rate` is at least 0"
+   ],
+   "starter": "def value_today(amount: float, rate: float, years: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "value_today"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two years",
+     "args": [
+      121,
+      0.1,
+      2
+     ],
+     "expected": 99.99999999999999,
+     "sample": true
+    },
+    {
+     "name": "today",
+     "args": [
+      50,
+      0.05,
+      0
+     ],
+     "expected": 50.0,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      0,
+      10
+     ],
+     "expected": 100.0,
+     "sample": false
+    },
+    {
+     "name": "one year",
+     "args": [
+      100,
+      0.25,
+      1
+     ],
+     "expected": 80.0,
+     "sample": false
+    },
+    {
+     "name": "thirty years",
+     "args": [
+      1000,
+      0.07,
+      30
+     ],
+     "expected": 131.3671171545896,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you put $100 in the bank at 10%, what do you have after a year? And after two?",
+    "How do you get from the $121 back to one year earlier?",
+    "What do you do for every year that you go back?"
+   ],
+   "followups": [
+    "What if the rate is different every year?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-row-of-payments",
+   "type": "code",
+   "title": "A row of payments",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You'll get a payment at the end of every year. `payments` holds the amounts: the first one comes in **one** year, the second in two years, and so on. In the bank, money grows by `rate` every year.\n\nReturn what all of them together are worth today.",
+   "examples": [
+    {
+     "input": "payments = [110, 121], rate = 0.1",
+     "output": "200.0",
+     "note": "Each of the two is worth $100 today."
+    },
+    {
+     "input": "payments = [], rate = 0.1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`rate` is at least 0"
+   ],
+   "starter": "def payments_today(payments: list[float], rate: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "payments_today"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two payments",
+     "args": [
+      [
+       110,
+       121
+      ],
+      0.1
+     ],
+     "expected": 199.99999999999997,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      0.1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      0
+     ],
+     "expected": 60.0,
+     "sample": false
+    },
+    {
+     "name": "one is 0",
+     "args": [
+      [
+       0,
+       0,
+       133.1
+      ],
+      0.1
+     ],
+     "expected": 99.99999999999997,
+     "sample": false
+    },
+    {
+     "name": "you also have to pay",
+     "args": [
+      [
+       100,
+       -50,
+       20
+      ],
+      0.05
+     ],
+     "expected": 67.16337328582227,
+     "sample": false
+    },
+    {
+     "name": "ten years",
+     "args": [
+      [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ],
+      0.07
+     ],
+     "expected": 702.35815409326,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many years away is the first payment?",
+    "For the example, work out today's value of each payment.",
+    "May you add up the values once they all belong to the same date?"
+   ],
+   "followups": [
+    "What if the payments went on forever?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-price-of-a-bond",
+   "type": "code",
+   "title": "The price of a bond",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A bond pays you `coupon` dollars at the end of every year, for `years` years. At the end of the last year, you also get the face value of `face` dollars. In the bank, money grows by `rate` every year.\n\nReturn the price at which the bond is exactly as good as the bank.",
+   "examples": [
+    {
+     "input": "face = 100, coupon = 10, rate = 0.1, years = 2",
+     "output": "100.0",
+     "note": "The coupon is just as high as the interest of the bank."
+    },
+    {
+     "input": "face = 100, coupon = 3, rate = 0.05, years = 2",
+     "output": "96.2812",
+     "note": "3 / 1.05, plus 103 / 1.05 twice."
+    }
+   ],
+   "constraints": [
+    "`rate` is at least 0",
+    "`years` is at least 1"
+   ],
+   "starter": "def bond_price(face: float, coupon: float, rate: float, years: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bond_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two years",
+     "args": [
+      100,
+      10,
+      0.1,
+      2
+     ],
+     "expected": 100.0,
+     "sample": true
+    },
+    {
+     "name": "the bank pays more",
+     "args": [
+      100,
+      3,
+      0.05,
+      2
+     ],
+     "expected": 96.281179138322,
+     "sample": true
+    },
+    {
+     "name": "one year",
+     "args": [
+      100,
+      5,
+      0.05,
+      1
+     ],
+     "expected": 100.0,
+     "sample": false
+    },
+    {
+     "name": "no coupon",
+     "args": [
+      100,
+      0,
+      0.25,
+      2
+     ],
+     "expected": 64.0,
+     "sample": false
+    },
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      2,
+      0,
+      5
+     ],
+     "expected": 110.0,
+     "sample": false
+    },
+    {
+     "name": "thirty years",
+     "args": [
+      1000,
+      40,
+      0.03,
+      30
+     ],
+     "expected": 1196.004413494697,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the bond in the second example pay in the first year, and what in the second?",
+    "Bring each of these payments back to today.",
+    "What's special about the last year?"
+   ],
+   "followups": [
+    "The rate goes up by 1%. Which bond loses more: one with 2 years, or one with 30?"
+   ],
+   "related": []
+  },
+  {
+   "id": "interest-on-interest",
+   "type": "code",
+   "title": "Interest on interest",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A bank offers `rate` per year, but it splits the interest into `times` equal parts, and pays one of them after each part of the year. With 12% and 12 times, it pays 1% every month. You leave everything in the account.\n\nReturn the return that you really get in a year.",
+   "examples": [
+    {
+     "input": "rate = 0.1, times = 2",
+     "output": "0.1025",
+     "note": "1.05 * 1.05 = 1.1025."
+    },
+    {
+     "input": "rate = 0.1, times = 1",
+     "output": "0.1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`times` is at least 1"
+   ],
+   "starter": "def real_rate(rate: float, times: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "real_rate"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "twice a year",
+     "args": [
+      0.1,
+      2
+     ],
+     "expected": 0.10250000000000004,
+     "sample": true
+    },
+    {
+     "name": "once",
+     "args": [
+      0.1,
+      1
+     ],
+     "expected": 0.10000000000000009,
+     "sample": true
+    },
+    {
+     "name": "every month",
+     "args": [
+      0.12,
+      12
+     ],
+     "expected": 0.12682503013196977,
+     "sample": false
+    },
+    {
+     "name": "every day",
+     "args": [
+      0.05,
+      365
+     ],
+     "expected": 0.05126749646744733,
+     "sample": false
+    },
+    {
+     "name": "no interest",
+     "args": [
+      0,
+      4
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With 10%, paid twice a year, how much is added to $100 after the first six months?",
+    "Work out the second six months. What does the interest work with now?",
+    "Which factor does each part of the year have, and how often is it used?"
+   ],
+   "followups": [
+    "What do you get if the bank pays every second? Does it grow without end?"
+   ],
+   "related": []
+  },
+  {
+   "id": "find-the-interest-rate",
+   "type": "code",
+   "title": "Find the interest rate",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On the market, you see the **price** of a bond, and want to know which interest rate it stands for. This rate is called the **yield**.\n\nThe bond pays `coupon` dollars at the end of every year for `years` years, and in the last year also `face` dollars. Return the rate per year at which all the payments together are worth exactly `price` today.",
+   "examples": [
+    {
+     "input": "price = 95, face = 100, coupon = 5, years = 3",
+     "output": "0.069",
+     "note": "At 5%, it would be worth $100. So the rate has to be higher."
+    },
+    {
+     "input": "price = 100, face = 100, coupon = 4, years = 5",
+     "output": "0.04",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The rate is between 0 and 1",
+    "`years` is at least 1"
+   ],
+   "starter": "def bond_rate(price: float, face: float, coupon: float, years: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bond_rate"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "cheaper than its face value",
+     "args": [
+      95,
+      100,
+      5,
+      3
+     ],
+     "expected": 0.06901842451827933,
+     "sample": true
+    },
+    {
+     "name": "the same as its face value",
+     "args": [
+      100,
+      100,
+      4,
+      5
+     ],
+     "expected": 0.039999999999999925,
+     "sample": true
+    },
+    {
+     "name": "no coupon",
+     "args": [
+      64,
+      100,
+      0,
+      2
+     ],
+     "expected": 0.2499999999999999,
+     "sample": false
+    },
+    {
+     "name": "more expensive",
+     "args": [
+      110,
+      100,
+      5,
+      10
+     ],
+     "expected": 0.03780524135063368,
+     "sample": false
+    },
+    {
+     "name": "one year",
+     "args": [
+      100,
+      100,
+      25,
+      1
+     ],
+     "expected": 0.2499999999999999,
+     "sample": false
+    },
+    {
+     "name": "thirty years",
+     "args": [
+      60,
+      100,
+      2,
+      30
+     ],
+     "expected": 0.044376904357011804,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you guess 5% for the first example, which price do you get? Is it too high or too low?",
+    "Try 6% and 7% as well. What do you see?",
+    "With a guess, you know in which direction to go on. How do you use that so that you're quickly there?"
+   ],
+   "followups": [
+    "Why does nobody quote bonds only by their price?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 69: Sqrt(x)",
+     "url": "https://leetcode.com/problems/sqrtx/"
+    }
+   ]
+  },
+  {
+   "id": "a-dollar-in-every-year",
+   "type": "code",
+   "title": "A dollar in every year",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Until now, the rate was the same for all years. Really, one year has a different rate from ten years. The market tells you, but hidden in the prices of bonds.\n\n`bonds` holds pairs `[price, coupon]`. The first bond runs for 1 year, the second for 2 years, and so on. Each one pays its coupon at the end of every year, and in its last year also $100.\n\nReturn for each year what **one dollar** at the end of that year is worth today. With these numbers, all the bonds have to have exactly the right price.",
+   "examples": [
+    {
+     "input": "bonds = [[100, 25], [108, 20]]",
+     "output": "[0.8, 0.7667]",
+     "note": "125 dollars in a year cost $100, so one costs $0.80. The second bond: 108 - 20 * 0.8 = 92, and 92 / 120 = 0.7667."
+    },
+    {
+     "input": "bonds = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def dollar_values(bonds: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "dollar_values"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two bonds",
+     "args": [
+      [
+       [
+        100,
+        25
+       ],
+       [
+        108,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      0.8,
+      0.7666666666666667
+     ],
+     "sample": true
+    },
+    {
+     "name": "no bonds",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no coupons",
+     "args": [
+      [
+       [
+        95,
+        0
+       ],
+       [
+        90,
+        0
+       ],
+       [
+        84,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      0.95,
+      0.9,
+      0.84
+     ],
+     "sample": false
+    },
+    {
+     "name": "three years",
+     "args": [
+      [
+       [
+        101,
+        4
+       ],
+       [
+        99,
+        3
+       ],
+       [
+        104,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      0.9711538461538461,
+      0.9328790141896939,
+      0.89980795903126
+     ],
+     "sample": false
+    },
+    {
+     "name": "always the face value",
+     "args": [
+      [
+       [
+        100,
+        5
+       ],
+       [
+        100,
+        5
+       ],
+       [
+        100,
+        5
+       ],
+       [
+        100,
+        5
+       ],
+       [
+        100,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      0.9523809523809523,
+      0.9070294784580499,
+      0.863837598531476,
+      0.822702474791882,
+      0.7835261664684591
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The first bond pays only once. What does its price tell you about a dollar in one year?",
+    "The second bond of the example pays $20 and then $120. Which part of its price do you already know?",
+    "What do you need from the earlier years when you come to the next bond?"
+   ],
+   "followups": [
+    "How do you get the interest rate for year 3 from the value of a dollar in year 3?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-better-offer",
+   "type": "code",
+   "title": "The better offer",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Several people want to buy your old computer, but they want to pay at different times. Each offer is a pair `[amount, years]`: so many dollars, in so many years. In the bank, money grows by `rate` every year.\n\nReturn the place of the offer that's worth the most to you, counted from 0. If two are worth the same, return the first one.",
+   "examples": [
+    {
+     "input": "offers = [[100, 0], [108, 1], [130, 3]], rate = 0.1",
+     "output": "0",
+     "note": "Today, $108 in a year is worth $98.18, and $130 in three years $97.67."
+    },
+    {
+     "input": "offers = [[5, 2]], rate = 0.05",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one offer"
+   ],
+   "starter": "def better_offer(offers: list[list[float]], rate: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "better_offer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "now or later",
+     "args": [
+      [
+       [
+        100,
+        0
+       ],
+       [
+        108,
+        1
+       ],
+       [
+        130,
+        3
+       ]
+      ],
+      0.1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       [
+        5,
+        2
+       ]
+      ],
+      0.05
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "patience pays",
+     "args": [
+      [
+       [
+        100,
+        0
+       ],
+       [
+        108,
+        1
+       ],
+       [
+        130,
+        3
+       ]
+      ],
+      0.05
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "no interest",
+     "args": [
+      [
+       [
+        10,
+        0
+       ],
+       [
+        11,
+        20
+       ]
+      ],
+      0
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "twice the same offer",
+     "args": [
+      [
+       [
+        10,
+        1
+       ],
+       [
+        10,
+        1
+       ]
+      ],
+      0.03
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which offer has the highest number, and why isn't it the best?",
+    "For the first example, work out what each offer is worth today.",
+    "To what date do you bring them all, so that you can compare them?"
+   ],
+   "followups": [
+    "At which rate would the second and the third offer be equally good?"
+   ],
+   "related": [],
+   "of": "hundred-dollars-next-year",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-every-year",
+   "type": "code",
+   "title": "The same every year",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You borrow `loan` dollars. The bank wants `rate` interest per year. You want to pay back **the same amount** at the end of every year, so that after `years` years, everything is paid, including the interest.\n\nReturn this amount.",
+   "examples": [
+    {
+     "input": "loan = 100, rate = 0.1, years = 1",
+     "output": "110.0",
+     "note": "The $100 and $10 interest."
+    },
+    {
+     "input": "loan = 100, rate = 0, years = 4",
+     "output": "25.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`rate` is at least 0",
+    "`years` is at least 1"
+   ],
+   "starter": "def yearly_payment(loan: float, rate: float, years: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "yearly_payment"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one year",
+     "args": [
+      100,
+      0.1,
+      1
+     ],
+     "expected": 110.0,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      0,
+      4
+     ],
+     "expected": 25.0,
+     "sample": true
+    },
+    {
+     "name": "two years",
+     "args": [
+      210,
+      0.1,
+      2
+     ],
+     "expected": 121.0,
+     "sample": false
+    },
+    {
+     "name": "a house",
+     "args": [
+      500000,
+      0.05,
+      30
+     ],
+     "expected": 32525.71754013831,
+     "sample": false
+    },
+    {
+     "name": "a high rate",
+     "args": [
+      1000,
+      0.5,
+      3
+     ],
+     "expected": 710.5263157894736,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the bank, what do all your payments together have to be worth today?",
+    "If you paid $1 every year for two years at 10%, how much would that be worth today?",
+    "If you know what $1 a year is worth, how many of them do you need?"
+   ],
+   "followups": [
+    "How much interest do you pay altogether for the house?"
+   ],
+   "related": [],
+   "of": "a-row-of-payments",
+   "stage": "interview"
+  },
+  {
+   "id": "paying-back-a-loan",
+   "type": "code",
+   "title": "Paying back a loan",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've borrowed `loan` dollars. At the end of every year, the bank first adds the interest: `rate` times what you still owe. Right after that, you pay `payment` dollars. In the last year, you only pay what's left.\n\nReturn what you still owe after each payment. The last number is always 0.",
+   "examples": [
+    {
+     "input": "loan = 100, rate = 0.1, payment = 50",
+     "output": "[60.0, 16.0, 0]",
+     "note": "100 becomes 110, and 60 are left. That becomes 66, and 16 are left. The last payment is 17.60."
+    },
+    {
+     "input": "loan = 100, rate = 0.1, payment = 200",
+     "output": "[0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The payment is higher than the interest of the first year"
+   ],
+   "starter": "def loan_left(loan: float, rate: float, payment: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "loan_left"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three years",
+     "args": [
+      100,
+      0.1,
+      50
+     ],
+     "expected": [
+      60.000000000000014,
+      16.000000000000014,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "paid at once",
+     "args": [
+      100,
+      0.1,
+      200
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no debt",
+     "args": [
+      0,
+      0.1,
+      10
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      0,
+      40
+     ],
+     "expected": [
+      60,
+      20,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a slow one",
+     "args": [
+      1000,
+      0.05,
+      80
+     ],
+     "expected": [
+      970.0,
+      938.5,
+      905.4250000000001,
+      870.6962500000001,
+      834.2310625000001,
+      795.9426156250001,
+      755.7397464062502,
+      713.5267337265627,
+      669.2030704128908,
+      622.6632239335354,
+      573.7963851302122,
+      522.4862043867229,
+      468.61051460605904,
+      412.041040336362,
+      352.6430923531801,
+      290.27524697083913,
+      224.78900931938108,
+      156.02845978535015,
+      83.82988277461766,
+      8.021376913348547,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much do you owe at the end of the first year, before and after you've paid?",
+    "Go on with the example until nothing is left.",
+    "How do you make sure that you don't pay too much in the last year?"
+   ],
+   "followups": [
+    "What happens if the payment is smaller than the interest?"
+   ],
+   "related": [],
+   "of": "the-price-of-a-bond",
+   "stage": "interview"
+  },
+  {
+   "id": "the-best-account",
+   "type": "code",
+   "title": "The best account",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Several banks advertise their accounts. For each name, you get a pair `[rate, times]`: the rate per year, and into how many equal parts it's split. Each part is added to the account as soon as it's due, and earns interest from then on.\n\nReturn the name of the account with which you have the most after a year.",
+   "examples": [
+    {
+     "input": "accounts = {'AXQ Bank': [0.0505, 1], 'BRZ Bank': [0.05, 12]}",
+     "output": "'BRZ Bank'",
+     "note": "5% in twelve parts really makes 5.12%."
+    },
+    {
+     "input": "accounts = {'CDL Bank': [0.01, 4]}",
+     "output": "'CDL Bank'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one account",
+    "No two are equally good"
+   ],
+   "starter": "def best_account(accounts: dict[str, list[float]]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_account"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the lower rate wins",
+     "args": [
+      {
+       "AXQ Bank": [
+        0.0505,
+        1
+       ],
+       "BRZ Bank": [
+        0.05,
+        12
+       ]
+      }
+     ],
+     "expected": "BRZ Bank",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "CDL Bank": [
+        0.01,
+        4
+       ]
+      }
+     ],
+     "expected": "CDL Bank",
+     "sample": true
+    },
+    {
+     "name": "the higher rate wins",
+     "args": [
+      {
+       "A": [
+        0.05,
+        365
+       ],
+       "B": [
+        0.052,
+        1
+       ]
+      }
+     ],
+     "expected": "B",
+     "sample": false
+    },
+    {
+     "name": "three banks",
+     "args": [
+      {
+       "A": [
+        0.03,
+        1
+       ],
+       "B": [
+        0.0299,
+        2
+       ],
+       "C": [
+        0.0298,
+        12
+       ]
+      }
+     ],
+     "expected": "C",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much do you have with AXQ Bank after a year, if you begin with $100?",
+    "And with BRZ Bank, after the first two months?",
+    "What do you have to know about each account before you can compare them?"
+   ],
+   "followups": [
+    "One bank charges $5 a year. For which amounts does it still pay off?"
+   ],
+   "related": [],
+   "of": "interest-on-interest",
+   "stage": "interview"
+  },
+  {
+   "id": "is-the-project-worth-it",
+   "type": "code",
+   "title": "Is the project worth it?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You put money into a project today, and get something back in the years after. `payments` holds all of it, year by year. The first number is **today**, and it's negative, because you pay. All the others are 0 or higher, and together they're more than what you paid.\n\nReturn the yearly interest rate that a bank would have to pay so that it's exactly as good as the project.",
+   "examples": [
+    {
+     "input": "payments = [-100, 110]",
+     "output": "0.1",
+     "note": null
+    },
+    {
+     "input": "payments = [-100, 0, 121]",
+     "output": "0.1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The rate is between 0 and 10"
+   ],
+   "starter": "def project_rate(payments: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "project_rate"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one year",
+     "args": [
+      [
+       -100,
+       110
+      ]
+     ],
+     "expected": 0.09999999999999998,
+     "sample": true
+    },
+    {
+     "name": "two years",
+     "args": [
+      [
+       -100,
+       0,
+       121
+      ]
+     ],
+     "expected": 0.09999999999999998,
+     "sample": true
+    },
+    {
+     "name": "a little every year",
+     "args": [
+      [
+       -100,
+       30,
+       30,
+       30,
+       30
+      ]
+     ],
+     "expected": 0.07713847295208354,
+     "sample": false
+    },
+    {
+     "name": "late",
+     "args": [
+      [
+       -50,
+       0,
+       0,
+       0,
+       0,
+       100
+      ]
+     ],
+     "expected": 0.148698354997035,
+     "sample": false
+    },
+    {
+     "name": "very good",
+     "args": [
+      [
+       -10,
+       30
+      ]
+     ],
+     "expected": 1.9999999999999996,
+     "sample": false
+    },
+    {
+     "name": "different amounts",
+     "args": [
+      [
+       -1000,
+       100,
+       500,
+       300,
+       400
+      ]
+     ],
+     "expected": 0.10112100915676792,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would the bank have to pay in the first example?",
+    "For the third example, try a rate of 10%. What are all the payments together worth today?",
+    "If the sum is above 0, is the bank paying too much or too little in your guess?"
+   ],
+   "followups": [
+    "Two projects have the same rate, but one is a hundred times larger. Which one do you take?"
+   ],
+   "related": [],
+   "of": "find-the-interest-rate",
+   "stage": "interview"
+  },
+  {
+   "id": "the-fair-coupon",
+   "type": "code",
+   "title": "The fair coupon",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You know for each year what one dollar at the end of that year is worth today: `values` begins with year 1.\n\nA state wants to sell new bonds for exactly $100 each. A bond pays its coupon at the end of every year, and in the last year also $100. One bond runs for 1 year, the next for 2 years, and so on, up to the last year in `values`.\n\nReturn the coupon that each of these bonds must have.",
+   "examples": [
+    {
+     "input": "values = [0.8, 0.6]",
+     "output": "[25.0, 28.5714]",
+     "note": "One year: (100 + 25) * 0.8 = 100. Two years: $40 are missing, and a coupon of $1 is worth $1.40."
+    },
+    {
+     "input": "values = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the values are above 0"
+   ],
+   "starter": "def fair_coupons(values: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fair_coupons"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two years",
+     "args": [
+      [
+       0.8,
+       0.6
+      ]
+     ],
+     "expected": [
+      24.999999999999993,
+      28.571428571428573
+     ],
+     "sample": true
+    },
+    {
+     "name": "no years",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one year",
+     "args": [
+      [
+       0.5
+      ]
+     ],
+     "expected": [
+      100.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a dollar stays a dollar",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "five years",
+     "args": [
+      [
+       0.97,
+       0.93,
+       0.9,
+       0.86,
+       0.81
+      ]
+     ],
+     "expected": [
+      3.092783505154642,
+      3.6842105263157867,
+      3.571428571428571,
+      3.8251366120218586,
+      4.2505592841163296
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The bond for one year pays its coupon and $100 in a year. For which coupon is that worth $100 today?",
+    "For two years: what are the $100 at the end worth today, and how much is missing?",
+    "The missing part has to come from the coupons. What is $1 of coupon in every year worth today?"
+   ],
+   "followups": [
+    "How can you check your answer with \"A dollar in every year\"?"
+   ],
+   "related": [],
+   "of": "a-dollar-in-every-year",
+   "stage": "interview"
+  },
+  {
+   "id": "when-does-the-money-come",
+   "type": "code",
+   "title": "When does the money come?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A bond pays you something every year, and most of it at the end. How long do you wait for your money **on average**?\n\n`payments` holds what you get after 1 year, 2 years, and so on. Each payment counts with its value **today**: divide it by `(1 + rate)` for every year. Return the average number of years, weighted by these values.\n\nThis number is called the **duration**. It also shows how strongly the price of the bond reacts when interest rates change.",
+   "examples": [
+    {
+     "input": "payments = [10, 10, 110], rate = 0.1",
+     "output": "2.7355",
+     "note": null
+    },
+    {
+     "input": "payments = [0, 0, 0, 100], rate = 0.05",
+     "output": "4.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one payment is larger than 0"
+   ],
+   "starter": "def average_wait(payments: list[float], rate: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_wait"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three years",
+     "args": [
+      [
+       10,
+       10,
+       110
+      ],
+      0.1
+     ],
+     "expected": 2.735537190082645,
+     "sample": true
+    },
+    {
+     "name": "only at the end",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       100
+      ],
+      0.05
+     ],
+     "expected": 4.0,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      [
+       50,
+       50
+      ],
+      0.0
+     ],
+     "expected": 1.5,
+     "sample": false
+    },
+    {
+     "name": "one payment",
+     "args": [
+      [
+       100
+      ],
+      0.03
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "a long one",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       104
+      ],
+      0.04
+     ],
+     "expected": 8.43533161052923,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's each payment of the example worth today?",
+    "If 90% of the value comes after 3 years and the rest sooner, is the average close to 3?",
+    "You know an average with weights from the average price of several trades. What are the weights here?"
+   ],
+   "followups": [
+    "If rates rise by one percentage point, about how much does the price fall? Compare it with the duration."
+   ],
+   "related": [],
+   "of": "the-price-of-a-bond",
+   "stage": "interview"
+  },
+  {
+   "id": "the-rate-in-between",
+   "type": "code",
+   "title": "The rate in between",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A bank offers 4% a year if you save for one year, and 5% a year if you save for two. So what does the **second** year alone pay?\n\n`rates[0]` is the yearly rate for one year, `rates[1]` the yearly rate for two years, and so on. Return for each single year how much it pays, so that both ways lead to the same amount of money.",
+   "examples": [
+    {
+     "input": "rates = [0.04, 0.05]",
+     "output": "[0.04, 0.0601]",
+     "note": "1.05 · 1.05 / 1.04 is 1.0601. So the second year pays a bit more than 6%."
+    },
+    {
+     "input": "rates = [0.03, 0.03, 0.03]",
+     "output": "[0.03, 0.03, 0.03]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def yearly_rates(rates: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "yearly_rates"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two years",
+     "args": [
+      [
+       0.04,
+       0.05
+      ]
+     ],
+     "expected": [
+      0.040000000000000036,
+      0.060096153846153744
+     ],
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       0.03,
+       0.03,
+       0.03
+      ]
+     ],
+     "expected": [
+      0.030000000000000027,
+      0.030000000000000027,
+      0.030000000000000027
+     ],
+     "sample": true
+    },
+    {
+     "name": "no years",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "falling",
+     "args": [
+      [
+       0.05,
+       0.045,
+       0.04
+      ]
+     ],
+     "expected": [
+      0.050000000000000044,
+      0.04002380952380924,
+      0.030071655868684655
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much do $100 become after one year in the example, and after two?",
+    "If you know both amounts, how much has the second year added?",
+    "Which earlier results do you need for the third year?"
+   ],
+   "followups": [
+    "What do people expect if these numbers fall from year to year?"
+   ],
+   "related": [],
+   "of": "find-the-interest-rate",
+   "stage": "interview"
+  }
+ ]
+}

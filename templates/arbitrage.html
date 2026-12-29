@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aegis Quant terminal</title>
+  <link rel="icon" href="{{ url_for('static', filename='shield.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='arbitrage.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='shield.svg') }}" alt="" width="24" height="28">
+      <h1>AEGIS QUANT</h1>
+      <a class="back" href="/#/desk">Back to the desk</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Date</dt><dd>November 1998</dd></div>
+      <div><dt>Stock</dt><dd>AXQ</dd></div>
+      <div><dt>Seed</dt><dd id="fact-seed">–</dd></div>
+      <div><dt>Simulated time</dt><dd id="fact-time">–</dd></div>
+      <div><dt>Orders from</dt><dd id="fact-mode" class="badge">–</dd></div>
+    </dl>
+  </header>
+
+  <section class="controls" aria-label="Replay controls">
+    <div class="group">
+      <button id="play" class="primary">Play</button>
+      <button id="step">Step</button>
+      <button id="reset">Reset</button>
+      <button id="end">Skip to end</button>
+    </div>
+    <label>Speed
+      <select id="speed">
+        <option value="1">1 row / sec</option>
+        <option value="4">4 rows / sec</option>
+        <option value="20">20 rows / sec</option>
+        <option value="100">100 rows / sec</option>
+      </select>
+    </label>
+    <label title="Simulated time between seeing a price and the order arriving. One row is one simulated millisecond.">Order delay
+      <select id="delay">
+        <option value="0">0 ms</option>
+        <option value="1">1 ms</option>
+        <option value="2">2 ms</option>
+        <option value="5">5 ms</option>
+      </select>
+    </label>
+    <label>Market
+      <select id="scenario">
+        <option value="tutorial">Tutorial, 4 rows</option>
+        <option value="session">Session, seeded</option>
+      </select>
+    </label>
+    <div class="group right">
+      <button id="run-demo">Scripted demo</button>
+      <button id="run-bot" class="primary">Run my bot</button>
+    </div>
+  </section>
+
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <main>
+    <div class="column">
+      <section class="panel" aria-label="Best prices">
+        <div class="venues">
+          <div class="venue">
+            <h2>Exchange A</h2>
+            <div class="quote" id="a-bid"><span>Bid</span><b>–</b></div>
+            <div class="quote" id="a-ask"><span>Ask</span><b>–</b></div>
+          </div>
+          <div class="wire" id="wire">
+            <svg viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
+              <line id="wire-line" x1="0" y1="0" x2="200" y2="0"></line>
+            </svg>
+            <p id="wire-text"></p>
+          </div>
+          <div class="venue">
+            <h2>Exchange B</h2>
+            <div class="quote" id="b-bid"><span>Bid</span><b>–</b></div>
+            <div class="quote" id="b-ask"><span>Ask</span><b>–</b></div>
+          </div>
+        </div>
+        <p class="footnote">Best prices, in cents. You sell at a bid and buy at an ask.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Realised profit</h2>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="chart" id="chart">
+          <svg id="chart-svg" role="img" aria-label="Cumulative realised profit in cents"></svg>
+          <div id="tooltip" class="tooltip" hidden></div>
+        </div>
+      </section>
+
+      <div class="orders">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Event log</h2>
+          <label class="inline"><input type="checkbox" id="missed-only"> Missed only</label>
+        </div>
+        <div class="log-scroll">
+          <table class="log">
+            <thead><tr>
+              <th>Signal</th><th>Arrival</th><th>Order</th><th>Outcome</th><th class="num">Net</th>
+            </tr></thead>
+            <tbody id="log"></tbody>
+          </table>
+          <p id="log-empty" class="empty"></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Order inspector</h2>
+        <div id="inspector"></div>
+      </section>
+      </div>
+    </div>
+
+    <div class="column side">
+      <section class="panel mission">
+        <div class="panel-head">
+          <h2>Ticket 01: Crossed wires</h2>
+          <span id="mission-status" class="badge">–</span>
+        </div>
+        <p>AXQ trades on two exchanges. Scan the quotes and report every row where buying on one
+          and selling on the other makes money after fees.</p>
+        <dl class="kv">
+          <dt>File</dt><dd><code>player/mission_01.py</code></dd>
+          <dt>Function</dt><dd><code>scan_crosses</code></dd>
+          <dt>Check</dt><dd><code>python -m pytest -q tests/test_mission_01.py</code></dd>
+        </dl>
+        <p class="next"><b>Next:</b> <span id="next-action"></span></p>
+        <button id="run-checks">Run checks</button>
+        <details id="check-details" hidden>
+          <summary>Check output</summary>
+          <pre id="check-output"></pre>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2>Delay comparison</h2>
+        <div id="comparison"></div>
+        <p class="footnote">Teaching simplification: both legs fill or neither does, with enough
+          shares and no price impact. Real exchanges can fill one leg and leave the other.
+          These results do not predict real profits.</p>
+      </section>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='arbitrage.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,1484 @@
+{
+ "id": "dates-and-times",
+ "title": "Dates, times and time zones",
+ "goal": "Work with trading days, clocks and time zones without surprises.",
+ "proof": [
+  "count-the-trading-days",
+  "is-new-york-open",
+  "since-1970"
+ ],
+ "steps": [
+  {
+   "id": "watch-time-zones",
+   "type": "resources",
+   "title": "Watch: why time is so difficult",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "The Problem with Time & Timezones",
+     "by": "Computerphile",
+     "url": "https://www.youtube.com/watch?v=-5wpm-gesOY",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "A programmer slowly loses their mind. Very entertaining, and all of it is true."
+    },
+    {
+     "kind": "docs",
+     "title": "datetime",
+     "by": "Python docs",
+     "url": "https://docs.python.org/3/library/datetime.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Look up the table of format codes at the end when you need it."
+    },
+    {
+     "kind": "video",
+     "title": "Python Tutorial: Datetime Module",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=eirjjyP2qcQ",
+     "section": null,
+     "minutes": 28,
+     "optional": true,
+     "why": "If you'd like to see everything on the screen."
+    }
+   ]
+  },
+  {
+   "id": "points-and-lengths",
+   "type": "lesson",
+   "title": "Points and lengths",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "\"The third of March\" and \"three days\" are two different things. One is a **point** on the line of time, and the other is a **length**. Python keeps them apart:\n\n| Type | Meaning | Example |\n|---|---|---|\n| `date` | a day | 3 March 2026 |\n| `time` | a clock | 09:30 |\n| `datetime` | both together | 3 March 2026, 09:30 |\n| `timedelta` | a length | 3 days |\n\nAnd you can calculate with them, as you'd expect:\n\n- point - point = length\n- point + length = point\n- length * 2 = length\n- point + point makes no sense, and Python refuses\n\n```python\nfrom datetime import date, timedelta\n\nstart = date(2026, 2, 27)\nprint(start + timedelta(days=3))        # 2026-03-02\nprint((date(2026, 3, 2) - start).days)  # 3\n```\n\n### Text in, text out\n\nThe form `2026-03-02` is a worldwide standard called ISO 8601. `date.fromisoformat(text)` reads it, and `.isoformat()` writes it. It has a pleasant side effect: if you sort such texts by the alphabet, they're also in order of time.\n\nFor other forms, there are `strptime`, which reads a text by a pattern, and `strftime`, which writes one.\n\n### Trading days\n\n`weekday()` gives you 0 for Monday up to 6 for Sunday. On Saturdays and Sundays, stock markets are closed, and also on public holidays. Those are different for each country, so every trading firm keeps a list."
+    }
+   ]
+  },
+  {
+   "id": "one-moment-many-clocks",
+   "type": "lesson",
+   "title": "One moment, many clocks",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Somebody calls you: \"The meeting is at 9.\" You ask: \"At **your** 9, or at mine?\" A clock without a place is only half of the information.\n\nAll the clocks of the world show the same **moment** differently:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The same moment, four clocks",
+      "values": [
+       "UTC 14:30",
+       "New York 09:30",
+       "London 14:30",
+       "Sydney 01:30"
+      ],
+      "frames": [
+       {
+        "active": [
+         1
+        ],
+        "caption": "It's a day in January, and New York opens."
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "UTC is the reference. New York is 5 hours behind it in winter."
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "In winter, London shows the same as UTC."
+       },
+       {
+        "active": [
+         0,
+         3
+        ],
+        "caption": "In Sydney, it's already the next day."
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Summer time\n\nTwice a year, many countries move their clocks by an hour, but **not on the same day**. In March, New York changes about three weeks before London. In these weeks, there are only 4 hours between them instead of 5. Every year, programs break because of that.\n\n### The rule that keeps you sane\n\n1. As soon as a time comes in, turn it into **UTC**.\n2. Store and calculate everything in UTC.\n3. Only turn it into a local time when a person wants to see it, or when a rule is about a local clock, such as \"New York opens at 9:30\".\n\n```python\nfrom datetime import datetime\nfrom zoneinfo import ZoneInfo\n\nt = datetime(2026, 1, 5, 9, 30, tzinfo=ZoneInfo(\"America/New_York\"))\nprint(t.astimezone(ZoneInfo(\"Australia/Sydney\")))\n# 2026-01-06 01:30:00+11:00\n```\n\nUse names such as `America/New_York`, not a fixed number of hours. The name knows about summer time.\n\n### Computers count seconds\n\nInside, most systems only count the seconds since 1 January 1970, 0:00 UTC. Exchanges count nanoseconds. Such a number has no time zone, and that's the beauty of it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-times",
+   "type": "quiz",
+   "title": "Quick check: clocks and calendars",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "from datetime import date, timedelta\nprint(date(2026, 2, 28) + timedelta(days=1))",
+     "options": [
+      "2026-02-29",
+      "2026-03-01"
+     ],
+     "answer": 1,
+     "explain": "2026 isn't a leap year, so February has 28 days."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "from datetime import date\nprint((date(2026, 3, 4) - date(2026, 3, 3)).days)",
+     "options": [
+      "1",
+      "2"
+     ],
+     "answer": 0,
+     "explain": "4 March minus 3 March is one day."
+    },
+    {
+     "id": "q3",
+     "prompt": "In which form do you store the time of a trade?",
+     "code": null,
+     "options": [
+      "In the time of the exchange",
+      "In UTC"
+     ],
+     "answer": 1,
+     "explain": "Then all the trades of the world can be compared, and no hour appears twice in autumn."
+    },
+    {
+     "id": "q4",
+     "prompt": "Why isn't \"New York is always 5 hours behind London\" true?",
+     "code": null,
+     "options": [
+      "They change to summer time on different days",
+      "The earth turns unevenly"
+     ],
+     "answer": 0,
+     "explain": "For a few weeks each year, it's only 4 hours."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "print(\"2026-09-30\" < \"2026-10-01\")",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0,
+     "explain": "With the year first, then the month, then the day, the alphabet and the calendar agree."
+    }
+   ]
+  },
+  {
+   "id": "how-many-days-between",
+   "type": "code",
+   "title": "How many days between?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Both dates are written like `\"2026-03-02\"`: year, month, day.\n\nReturn how many days you have to go on from `first` to get to `second`. If the second one is earlier, the number is negative.",
+   "examples": [
+    {
+     "input": "first = '2026-02-27', second = '2026-03-02'",
+     "output": "3",
+     "note": "28 February, 1 March, 2 March."
+    },
+    {
+     "input": "first = '2026-01-10', second = '2026-01-01'",
+     "output": "-9",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def days_between(first: str, second: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "days_between"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "over the end of February",
+     "args": [
+      "2026-02-27",
+      "2026-03-02"
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "backwards",
+     "args": [
+      "2026-01-10",
+      "2026-01-01"
+     ],
+     "expected": -9,
+     "sample": true
+    },
+    {
+     "name": "the same day",
+     "args": [
+      "2026-05-05",
+      "2026-05-05"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a leap year",
+     "args": [
+      "2028-02-28",
+      "2028-03-01"
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "a whole year",
+     "args": [
+      "2026-01-01",
+      "2027-01-01"
+     ],
+     "expected": 365,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which days lie between the two in the example?",
+    "Who already knows how long each month is?",
+    "What do you get if you subtract one date from another?"
+   ],
+   "followups": [
+    "How many **trading** days are there in between?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-next-trading-day",
+   "type": "code",
+   "title": "The next trading day",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return the first day after `day` on which there's trading. There's none on Saturdays and Sundays, and none on the `holidays`.",
+   "examples": [
+    {
+     "input": "day = '2026-04-02', holidays = ['2026-04-03', '2026-12-25']",
+     "output": "'2026-04-06'",
+     "note": "Friday is a holiday, and then comes the weekend. So it's Monday."
+    },
+    {
+     "input": "day = '2026-03-03', holidays = []",
+     "output": "'2026-03-04'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def next_trading_day(day: str, holidays: list[str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "next_trading_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "over a long weekend",
+     "args": [
+      "2026-04-02",
+      [
+       "2026-04-03",
+       "2026-12-25"
+      ]
+     ],
+     "expected": "2026-04-06",
+     "sample": true
+    },
+    {
+     "name": "the very next day",
+     "args": [
+      "2026-03-03",
+      []
+     ],
+     "expected": "2026-03-04",
+     "sample": true
+    },
+    {
+     "name": "from Friday",
+     "args": [
+      "2026-03-06",
+      []
+     ],
+     "expected": "2026-03-09",
+     "sample": false
+    },
+    {
+     "name": "from a Saturday",
+     "args": [
+      "2026-03-07",
+      []
+     ],
+     "expected": "2026-03-09",
+     "sample": false
+    },
+    {
+     "name": "two holidays in a row",
+     "args": [
+      "2026-12-24",
+      [
+       "2026-12-25",
+       "2026-12-28"
+      ]
+     ],
+     "expected": "2026-12-29",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "2 April 2026 is a Thursday. Why isn't the answer the next day?",
+    "How do you find out which day of the week it is?",
+    "How many days do you have to go on? Do you know that in advance?"
+   ],
+   "followups": [
+    "And the trading day before?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-third-friday",
+   "type": "code",
+   "title": "The third Friday",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Many options end on the third Friday of a month. An option is the right to buy or sell a stock at a fixed price, up to a certain day.\n\nReturn the date of the third Friday in this month.",
+   "examples": [
+    {
+     "input": "year = 2026, month = 3",
+     "output": "'2026-03-20'",
+     "note": "The Fridays are the 6th, 13th and 20th."
+    },
+    {
+     "input": "year = 2026, month = 5",
+     "output": "'2026-05-15'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def expiry(year: int, month: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "expiry"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "March 2026",
+     "args": [
+      2026,
+      3
+     ],
+     "expected": "2026-03-20",
+     "sample": true
+    },
+    {
+     "name": "it begins with a Friday",
+     "args": [
+      2026,
+      5
+     ],
+     "expected": "2026-05-15",
+     "sample": true
+    },
+    {
+     "name": "it begins with a Saturday",
+     "args": [
+      2026,
+      8
+     ],
+     "expected": "2026-08-21",
+     "sample": false
+    },
+    {
+     "name": "December",
+     "args": [
+      2026,
+      12
+     ],
+     "expected": "2026-12-18",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "March 2026 begins on a Sunday. When is the first Friday?",
+    "How far is it from the first Friday to the third one?",
+    "Between which two days of a month must the third Friday lie?"
+   ],
+   "followups": [
+    "If this day is a holiday, the option ends one trading day earlier. Can you build that in?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-long-was-it-open",
+   "type": "code",
+   "title": "How long was it open?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two times on the clock, written like `\"09:30:00\"`. Return how many seconds it is from `opened` to `closed`.\n\nSome markets close after midnight. If `closed` is earlier on the clock than `opened`, it's meant for the next day. It's never longer than a day, and if both are equal, the answer is 0.",
+   "examples": [
+    {
+     "input": "opened = '09:30:00', closed = '16:00:00'",
+     "output": "23400",
+     "note": null
+    },
+    {
+     "input": "opened = '22:00:00', closed = '01:30:00'",
+     "output": "12600",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def seconds_open(opened: str, closed: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "seconds_open"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a normal day",
+     "args": [
+      "09:30:00",
+      "16:00:00"
+     ],
+     "expected": 23400,
+     "sample": true
+    },
+    {
+     "name": "over midnight",
+     "args": [
+      "22:00:00",
+      "01:30:00"
+     ],
+     "expected": 12600,
+     "sample": true
+    },
+    {
+     "name": "the same",
+     "args": [
+      "05:00:00",
+      "05:00:00"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one second",
+     "args": [
+      "23:59:59",
+      "00:00:00"
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many seconds are 6 and a half hours?",
+    "What do you get for the second example if you simply subtract?",
+    "How long is a whole day in seconds?"
+   ],
+   "followups": [
+    "On the night when summer time begins, what goes wrong here?"
+   ],
+   "related": []
+  },
+  {
+   "id": "what-time-is-it-there",
+   "type": "code",
+   "title": "What time is it there?",
+   "minutes": 10,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`time` is what the clock shows in the zone `here`, written like `\"2026-01-05 09:30\"`. The zones have names such as `\"America/New_York\"`.\n\nReturn what the clock shows in the zone `away` at the same moment, written in the same way.",
+   "examples": [
+    {
+     "input": "time = '2026-01-05 09:30', here = 'America/New_York', away = 'Australia/Sydney'",
+     "output": "'2026-01-06 01:30'",
+     "note": "It's already the next day in Sydney."
+    },
+    {
+     "input": "time = '2026-07-06 09:30', here = 'America/New_York', away = 'Australia/Sydney'",
+     "output": "'2026-07-06 23:30'",
+     "note": "Now New York has summer time, and Sydney doesn't."
+    }
+   ],
+   "constraints": [],
+   "starter": "def there(time: str, here: str, away: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "there"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "New York opens in winter",
+     "args": [
+      "2026-01-05 09:30",
+      "America/New_York",
+      "Australia/Sydney"
+     ],
+     "expected": "2026-01-06 01:30",
+     "sample": true
+    },
+    {
+     "name": "and in summer",
+     "args": [
+      "2026-07-06 09:30",
+      "America/New_York",
+      "Australia/Sydney"
+     ],
+     "expected": "2026-07-06 23:30",
+     "sample": true
+    },
+    {
+     "name": "there and here the same",
+     "args": [
+      "2026-01-05 12:00",
+      "UTC",
+      "Europe/London"
+     ],
+     "expected": "2026-01-05 12:00",
+     "sample": false
+    },
+    {
+     "name": "between the changes",
+     "args": [
+      "2026-03-16 09:30",
+      "America/New_York",
+      "Europe/London"
+     ],
+     "expected": "2026-03-16 13:30",
+     "sample": false
+    },
+    {
+     "name": "half an hour",
+     "args": [
+      "2026-05-01 10:00",
+      "UTC",
+      "Asia/Kolkata"
+     ],
+     "expected": "2026-05-01 15:30",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why do the two examples have different answers, although it's 9:30 in both?",
+    "What's missing in the text, so that it says which moment is meant?",
+    "Who knows when each country changes its clocks?"
+   ],
+   "followups": [
+    "One hour in autumn appears twice on the clock. Which one does your function take?"
+   ],
+   "related": []
+  },
+  {
+   "id": "into-bars",
+   "type": "code",
+   "title": "Into bars",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A chart doesn't show every single trade. It puts all the trades of a few minutes together into one **bar**.\n\nEach trade is `[clock, price]`, such as `[\"09:31:05\", 100]`, and they're in order of time. A bar covers so many `minutes`. The bars begin at whole multiples, counted from midnight: with 5 minutes, that's 09:30, 09:35, and so on.\n\nReturn a list of bars. Each one is `[start, first, highest, lowest, last]`, with the start as `\"09:30\"` and the four prices of its trades. Leave out bars without trades.",
+   "examples": [
+    {
+     "input": "trades = [['09:31:05', 100], ['09:33:00', 104], ['09:34:59', 99], ['09:35:00', 101]], minutes = 5",
+     "output": "[['09:30', 100, 104, 99, 99], ['09:35', 101, 101, 101, 101]]",
+     "note": "The last trade begins a new bar."
+    },
+    {
+     "input": "trades = [], minutes = 1",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "60 is a multiple of `minutes`"
+   ],
+   "starter": "def bars(trades: list, minutes: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bars"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two bars",
+     "args": [
+      [
+       [
+        "09:31:05",
+        100
+       ],
+       [
+        "09:33:00",
+        104
+       ],
+       [
+        "09:34:59",
+        99
+       ],
+       [
+        "09:35:00",
+        101
+       ]
+      ],
+      5
+     ],
+     "expected": [
+      [
+       "09:30",
+       100,
+       104,
+       99,
+       99
+      ],
+      [
+       "09:35",
+       101,
+       101,
+       101,
+       101
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      1
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one trade",
+     "args": [
+      [
+       [
+        "23:59:59",
+        7
+       ]
+      ],
+      60
+     ],
+     "expected": [
+      [
+       "23:00",
+       7,
+       7,
+       7,
+       7
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one minute each",
+     "args": [
+      [
+       [
+        "10:00:01",
+        1
+       ],
+       [
+        "10:01:01",
+        2
+       ],
+       [
+        "10:03:01",
+        3
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "10:00",
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       "10:01",
+       2,
+       2,
+       2,
+       2
+      ],
+      [
+       "10:03",
+       3,
+       3,
+       3,
+       3
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "quarter hours",
+     "args": [
+      [
+       [
+        "09:14:59",
+        5
+       ],
+       [
+        "09:15:00",
+        6
+       ],
+       [
+        "09:29:59",
+        4
+       ]
+      ],
+      15
+     ],
+     "expected": [
+      [
+       "09:00",
+       5,
+       5,
+       5,
+       5
+      ],
+      [
+       "09:15",
+       6,
+       6,
+       4,
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which bar does the trade at 09:35:00 belong?",
+    "How do you find the start of the bar for a certain clock?",
+    "What changes in a bar when one more trade arrives? What never changes?"
+   ],
+   "followups": [
+    "How would you also show empty bars, with the last price in all four places?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "so-many-days-later",
+   "type": "code",
+   "title": "So many days later",
+   "minutes": 5,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return the date that's `days` days after `day`, written in the same way. If `days` is negative, go back.",
+   "examples": [
+    {
+     "input": "day = '2026-01-15', days = 90",
+     "output": "'2026-04-15'",
+     "note": null
+    },
+    {
+     "input": "day = '2026-01-01', days = -1",
+     "output": "'2025-12-31'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def later(day: str, days: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "later"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "90 days",
+     "args": [
+      "2026-01-15",
+      90
+     ],
+     "expected": "2026-04-15",
+     "sample": true
+    },
+    {
+     "name": "back",
+     "args": [
+      "2026-01-01",
+      -1
+     ],
+     "expected": "2025-12-31",
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      "2026-07-07",
+      0
+     ],
+     "expected": "2026-07-07",
+     "sample": false
+    },
+    {
+     "name": "a leap day",
+     "args": [
+      "2028-02-28",
+      1
+     ],
+     "expected": "2028-02-29",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which month does the example end?",
+    "What's a number of days: a point in time, or a length?",
+    "How do you write a date with zeros in front, such as 07?"
+   ],
+   "followups": [
+    "And \"one month later\"? Why is that a much harder question?"
+   ],
+   "related": [],
+   "of": "how-many-days-between",
+   "stage": "interview"
+  },
+  {
+   "id": "count-the-trading-days",
+   "type": "code",
+   "title": "Count the trading days",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return on how many days there's trading from `first` to `last`, both included. There's none on Saturdays and Sundays, and none on the `holidays`. If `last` is before `first`, the answer is 0.",
+   "examples": [
+    {
+     "input": "first = '2026-03-30', last = '2026-04-05', holidays = ['2026-04-03', '2026-12-25']",
+     "output": "4",
+     "note": "Five weekdays, but Friday is a holiday."
+    },
+    {
+     "input": "first = '2026-03-08', last = '2026-03-08', holidays = []",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No holiday is in the list twice"
+   ],
+   "starter": "def trading_days(first: str, last: str, holidays: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trading_days"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a week with a holiday",
+     "args": [
+      "2026-03-30",
+      "2026-04-05",
+      [
+       "2026-04-03",
+       "2026-12-25"
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "one Sunday",
+     "args": [
+      "2026-03-08",
+      "2026-03-08",
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "the wrong way round",
+     "args": [
+      "2026-03-08",
+      "2026-03-01",
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a holiday on a Saturday",
+     "args": [
+      "2026-03-02",
+      "2026-03-08",
+      [
+       "2026-03-07"
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a whole year",
+     "args": [
+      "2026-01-01",
+      "2026-12-31",
+      [
+       "2026-04-03",
+       "2026-12-25"
+      ]
+     ],
+     "expected": 259,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The example begins on a Monday. Which days fall away?",
+    "Can a holiday fall on a Sunday? What then?",
+    "How many trading days does a full week have?"
+   ],
+   "followups": [
+    "How would you answer a million of these questions quickly?"
+   ],
+   "related": [],
+   "of": "the-next-trading-day",
+   "stage": "interview"
+  },
+  {
+   "id": "the-last-trading-day",
+   "type": "code",
+   "title": "The last trading day",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Many reports are due on the last trading day of the month. There's no trading on Saturdays and Sundays, and none on the `holidays`.\n\nReturn its date.",
+   "examples": [
+    {
+     "input": "year = 2026, month = 5, holidays = []",
+     "output": "'2026-05-29'",
+     "note": null
+    },
+    {
+     "input": "year = 2026, month = 12, holidays = ['2026-12-31']",
+     "output": "'2026-12-30'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def month_end(year: int, month: int, holidays: list[str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "month_end"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it ends with a weekend",
+     "args": [
+      2026,
+      5,
+      []
+     ],
+     "expected": "2026-05-29",
+     "sample": true
+    },
+    {
+     "name": "December",
+     "args": [
+      2026,
+      12,
+      [
+       "2026-12-31"
+      ]
+     ],
+     "expected": "2026-12-30",
+     "sample": true
+    },
+    {
+     "name": "an ordinary month",
+     "args": [
+      2026,
+      3,
+      []
+     ],
+     "expected": "2026-03-31",
+     "sample": false
+    },
+    {
+     "name": "February in a leap year",
+     "args": [
+      2028,
+      2,
+      []
+     ],
+     "expected": "2028-02-29",
+     "sample": false
+    },
+    {
+     "name": "a holiday on the Friday",
+     "args": [
+      2026,
+      1,
+      [
+       "2026-01-30"
+      ]
+     ],
+     "expected": "2026-01-29",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "31 May 2026 is a Sunday. Which day is it then?",
+    "How do you find the last day of a month without a table?",
+    "Which month comes after December, and in which year?"
+   ],
+   "followups": [
+    "And the first trading day of the next month?"
+   ],
+   "related": [],
+   "of": "the-third-friday",
+   "stage": "interview"
+  },
+  {
+   "id": "holes-in-the-recording",
+   "type": "code",
+   "title": "Holes in the recording",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A program has written down when each price arrived. Every text looks like `\"2026-03-02 09:30:00.250\"`, and the list is in order.\n\nIf there are more than `most` milliseconds between two of them, something may be missing. Return all these holes as `[before, after]`, with the original texts.",
+   "examples": [
+    {
+     "input": "times = ['2026-03-02 09:30:00.000', '2026-03-02 09:30:00.250', '2026-03-02 09:30:02.000'], most = 1000",
+     "output": "[['2026-03-02 09:30:00.250', '2026-03-02 09:30:02.000']]",
+     "note": "Between the last two, there are 1,750 milliseconds."
+    },
+    {
+     "input": "times = [], most = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def holes(times: list[str], most: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "holes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one hole",
+     "args": [
+      [
+       "2026-03-02 09:30:00.000",
+       "2026-03-02 09:30:00.250",
+       "2026-03-02 09:30:02.000"
+      ],
+      1000
+     ],
+     "expected": [
+      [
+       "2026-03-02 09:30:00.250",
+       "2026-03-02 09:30:02.000"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing recorded",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       "2026-03-02 09:30:00.000"
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "exactly allowed",
+     "args": [
+      [
+       "2026-03-02 09:30:00.000",
+       "2026-03-02 09:30:01.000"
+      ],
+      1000
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "over midnight",
+     "args": [
+      [
+       "2026-03-02 23:59:59.900",
+       "2026-03-03 00:00:00.000",
+       "2026-03-03 00:00:00.200"
+      ],
+      150
+     ],
+     "expected": [
+      [
+       "2026-03-03 00:00:00.000",
+       "2026-03-03 00:00:00.200"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long are the two gaps in the example?",
+    "Which part of the text would give you trouble if you calculated by hand?",
+    "How do you compare a length of time with a number of milliseconds?"
+   ],
+   "followups": [
+    "The clock of the program was set back by a second in between. What does your function say?"
+   ],
+   "related": [],
+   "of": "how-long-was-it-open",
+   "stage": "interview"
+  },
+  {
+   "id": "is-new-york-open",
+   "type": "code",
+   "title": "Is New York open?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`moment` is a time in **UTC**, written like `\"2026-01-05 14:30:00\"`.\n\nThe stock market in New York is open from Monday to Friday, from 9:30 up to, but not including, 16:00 on the New York clock. Return whether it's open at this moment. Ignore the holidays.",
+   "examples": [
+    {
+     "input": "moment = '2026-01-05 14:30:00'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "moment = '2026-01-05 13:30:00'",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def is_open(moment: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_open"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "winter, it opens",
+     "args": [
+      "2026-01-05 14:30:00"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "winter, an hour before",
+     "args": [
+      "2026-01-05 13:30:00"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "summer, it opens",
+     "args": [
+      "2026-07-06 13:30:00"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "it has just closed",
+     "args": [
+      "2026-07-06 20:00:00"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a Saturday",
+     "args": [
+      "2026-07-11 15:00:00"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "one second before the end",
+     "args": [
+      "2026-01-05 20:59:59"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "already Saturday in UTC",
+     "args": [
+      "2026-01-10 00:30:00"
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the clock in New York show in each example?",
+    "The rule is about a clock. Which one?",
+    "Can it be another day there than in UTC?"
+   ],
+   "followups": [
+    "How would you find out when it opens next?"
+   ],
+   "related": [],
+   "of": "what-time-is-it-there",
+   "stage": "interview"
+  },
+  {
+   "id": "both-markets-at-once",
+   "type": "code",
+   "title": "Both markets at once",
+   "minutes": 20,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A market is described by its zone and by the times at which it opens and closes on its own clock, such as `[\"Europe/London\", \"08:00\", \"16:30\"]`. It always closes on the same day.\n\nReturn for how many minutes both markets are open at the same time on this `day`. The day is the same date for both.",
+   "examples": [
+    {
+     "input": "day = '2026-01-05', first = ['America/New_York', '09:30', '16:00'], second = ['Europe/London', '08:00', '16:30']",
+     "output": "120",
+     "note": "New York opens when it's 14:30 in London. That leaves 120 minutes."
+    },
+    {
+     "input": "day = '2026-03-16', first = ['America/New_York', '09:30', '16:00'], second = ['Europe/London', '08:00', '16:30']",
+     "output": "180",
+     "note": "New York already has summer time, and London doesn't."
+    }
+   ],
+   "constraints": [],
+   "starter": "def common_minutes(day: str, first: list[str], second: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "common_minutes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in winter",
+     "args": [
+      "2026-01-05",
+      [
+       "America/New_York",
+       "09:30",
+       "16:00"
+      ],
+      [
+       "Europe/London",
+       "08:00",
+       "16:30"
+      ]
+     ],
+     "expected": 120,
+     "sample": true
+    },
+    {
+     "name": "in the strange weeks of March",
+     "args": [
+      "2026-03-16",
+      [
+       "America/New_York",
+       "09:30",
+       "16:00"
+      ],
+      [
+       "Europe/London",
+       "08:00",
+       "16:30"
+      ]
+     ],
+     "expected": 180,
+     "sample": true
+    },
+    {
+     "name": "never together",
+     "args": [
+      "2026-01-05",
+      [
+       "Asia/Tokyo",
+       "09:00",
+       "15:00"
+      ],
+      [
+       "Europe/London",
+       "08:00",
+       "16:30"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the same market",
+     "args": [
+      "2026-01-05",
+      [
+       "Europe/London",
+       "08:00",
+       "16:30"
+      ],
+      [
+       "Europe/London",
+       "08:00",
+       "16:30"
+      ]
+     ],
+     "expected": 510,
+     "sample": false
+    },
+    {
+     "name": "one inside the other",
+     "args": [
+      "2026-01-05",
+      [
+       "UTC",
+       "10:00",
+       "11:15"
+      ],
+      [
+       "Europe/London",
+       "08:00",
+       "16:30"
+      ]
+     ],
+     "expected": 75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In winter, what does the London clock show when New York opens?",
+    "Which of the two openings counts, and which of the two closings?",
+    "How do you make two clocks comparable?"
+   ],
+   "followups": [
+    "On which days of the year does the answer change?"
+   ],
+   "related": [],
+   "of": "what-time-is-it-there",
+   "stage": "interview"
+  },
+  {
+   "id": "since-1970",
+   "type": "code",
+   "title": "Since 1970",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Exchanges write times as a single number: the **nanoseconds** since 1 January 1970, 0:00 UTC. A nanosecond is a billionth of a second.\n\nReturn the time as text in UTC, such as `\"2026-03-02 14:30:00.000000001\"`, with all nine digits after the dot.",
+   "examples": [
+    {
+     "input": "nanoseconds = 1772461800000000001",
+     "output": "'2026-03-02 14:30:00.000000001'",
+     "note": null
+    },
+    {
+     "input": "nanoseconds = 0",
+     "output": "'1970-01-01 00:00:00.000000000'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def readable(nanoseconds: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "readable"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one nanosecond after half past two",
+     "args": [
+      1772461800000000001
+     ],
+     "expected": "2026-03-02 14:30:00.000000001",
+     "sample": true
+    },
+    {
+     "name": "the very beginning",
+     "args": [
+      0
+     ],
+     "expected": "1970-01-01 00:00:00.000000000",
+     "sample": true
+    },
+    {
+     "name": "nearly a whole second",
+     "args": [
+      999999999
+     ],
+     "expected": "1970-01-01 00:00:00.999999999",
+     "sample": false
+    },
+    {
+     "name": "every digit counts",
+     "args": [
+      1772461800123456789
+     ],
+     "expected": "2026-03-02 14:30:00.123456789",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many of the digits belong to parts of a second?",
+    "A `float` has about 16 exact digits. Is that enough here?",
+    "Which part can `datetime` do for you, and which part do you have to write yourself?"
+   ],
+   "followups": [
+    "And the way back, from the text to the number?"
+   ],
+   "related": [],
+   "of": "into-bars",
+   "stage": "interview"
+  }
+ ]
+}

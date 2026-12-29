@@ -1,0 +1,1161 @@
+{
+ "id": "loops-and-state",
+ "title": "Loops and what to remember",
+ "goal": "Walk through a list once, and carry just enough along to answer the question.",
+ "proof": [
+  "longest-flat",
+  "longest-wait"
+ ],
+ "steps": [
+  {
+   "id": "watch-loops",
+   "type": "resources",
+   "title": "Watch or skip: loops",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Loops and Iterations",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=6iF8Xb7Z3wQ",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "A refresher on for and while loops, with break and continue."
+    },
+    {
+     "kind": "docs",
+     "title": "for Statements",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+     "section": "for Statements",
+     "minutes": null,
+     "optional": true,
+     "why": "The official short version."
+    }
+   ]
+  },
+  {
+   "id": "what-to-remember",
+   "type": "lesson",
+   "title": "What do you have to remember?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Most loops you write in interviews do the same thing: walk through a list once, and carry a little knowledge along. That knowledge is the **state**. Before you write any code, ask what you'd need to remember if somebody read the numbers out loud to you, one at a time.\n\nYou are hiking, and note your height every hour. How much did you climb in total, if only the uphill parts count? You need two things: the height an hour ago, and the total so far."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Height every hour",
+      "values": [
+       300,
+       450,
+       400,
+       600
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first height. Nothing has been climbed yet, but we remember it.",
+        "vars": {
+         "before": 300,
+         "climbed": 0
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "450 is 150 higher than before. Add it.",
+        "vars": {
+         "before": 450,
+         "climbed": 150
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "400 is lower, so nothing is added. We still remember it.",
+        "vars": {
+         "before": 400,
+         "climbed": 150
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "600 is 200 higher than 400.",
+        "vars": {
+         "before": 600,
+         "climbed": 350
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "```python\nclimbed = 0\nbefore = heights[0]\nfor height in heights[1:]:\n    if height > before:\n        climbed += height - before\n    before = height\n```\n\nThe last line runs every time, not only on the way up. That's the line people forget.\n\n### Three traps\n\n| Trap | What to do |\n|---|---|\n| The first item has nothing before it | Start with it as your state, or check for it |\n| The list is empty, so `heights[0]` fails | Deal with that before the loop |\n| Something was still going on when the list ended | Look at the state once more after the loop, or update the answer at every step |\n\n### Positions\n\nIf you need the position as well, `enumerate` gives you both:\n\n```python\nfor hour, height in enumerate(heights):\n    ...\n```"
+    }
+   ]
+  },
+  {
+   "id": "quiz-loops",
+   "type": "quiz",
+   "title": "Quick check: loops and state",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "for i, x in enumerate(['a', 'b']):\n    print(i, x)",
+     "options": [
+      "`0 a` and `1 b`",
+      "`1 a` and `2 b`",
+      "`a 0` and `b 1`"
+     ],
+     "answer": 0,
+     "explain": "`enumerate` counts from 0 and gives the position first."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "best = 0\nfor n in [-5, -9, -2]:\n    if n > best:\n        best = n\nprint(best)",
+     "options": [
+      "`9`",
+      "`0`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "All the numbers are below 0, so none of them beats the 0 it started with. Starting with the first item would be right."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the longest row of rainy days. Someone reads out the weather day by day. What do you need to remember?",
+     "code": null,
+     "options": [
+      "Every day so far",
+      "Only how long the current row is",
+      "The current row and the longest so far"
+     ],
+     "answer": 2,
+     "explain": "The current row may still grow, and the longest one is your answer."
+    }
+   ]
+  },
+  {
+   "id": "up-ticks",
+   "type": "code",
+   "title": "Count the up ticks",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Every time the price changes, traders call it a **tick**: an up tick if it is higher than the price just before, and a down tick if it's lower.\n\nWrite `up_ticks(prices)`. Return how many prices are higher than the one just before them.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 11, 11, 15]",
+     "output": "2",
+     "note": "12 and 15"
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty"
+   ],
+   "starter": "def up_ticks(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "up_ticks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of them",
+     "args": [
+      [
+       10,
+       12,
+       11,
+       11,
+       15
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "always up",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "always down",
+     "args": [
+      [
+       4,
+       3,
+       2
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "standing still",
+     "args": [
+      [
+       7,
+       7,
+       7
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which price has nothing to be compared with?",
+    "Trace [10, 12, 11, 11, 15]. For each price, which one do you compare it with?",
+    "What do you have to remember from one step to the next?"
+   ],
+   "followups": [
+    "Can you write it in one line with `zip`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "highest-so-far",
+   "type": "code",
+   "title": "Highest price so far",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `highs(prices)`. Return a list of the same length that says, for each price, what the **highest price up to then** was, including that price itself.",
+   "examples": [
+    {
+     "input": "prices = [5, 3, 8, 6]",
+     "output": "[5, 5, 8, 8]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty, and prices can be below 0",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def highs(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "highs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one new high",
+     "args": [
+      [
+       5,
+       3,
+       8,
+       6
+      ]
+     ],
+     "expected": [
+      5,
+      5,
+      8,
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "always rising",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "all below 0",
+     "args": [
+      [
+       -4,
+       -9,
+       -2
+      ]
+     ],
+     "expected": [
+      -4,
+      -4,
+      -2
+     ],
+     "sample": false
+    },
+    {
+     "name": "always falling",
+     "args": [
+      [
+       9,
+       5,
+       1
+      ]
+     ],
+     "expected": [
+      9,
+      9,
+      9
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When the 3 arrives in the example, what is the answer for it? How do you know?",
+    "Trace [-4, -9, -2]. What did you start with?",
+    "One number is enough to remember. When does it change?"
+   ],
+   "followups": [
+    "How would you do the same from the back of the list?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "winning-streak",
+   "type": "code",
+   "title": "Longest winning streak",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have the profit or loss of every trade, in order. Write `longest_streak(results)`. Return the length of the longest row of trades that all made money. A result of 0 doesn't count as making money.",
+   "examples": [
+    {
+     "input": "results = [5, 2, -1, 4, 3, 6]",
+     "output": "3",
+     "note": "4, 3 and 6"
+    }
+   ],
+   "constraints": [
+    "`results` may be empty"
+   ],
+   "starter": "def longest_streak(results: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_streak"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "at the end",
+     "args": [
+      [
+       5,
+       2,
+       -1,
+       4,
+       3,
+       6
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no wins",
+     "args": [
+      [
+       -1,
+       0,
+       -5
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "at the start",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       -1,
+       1
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "0 breaks it",
+     "args": [
+      [
+       3,
+       0,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       2,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens to the current streak when a loss comes?",
+    "Trace the example, and write down the current streak and the longest one after each trade.",
+    "The longest streak can end with the list. Does your answer notice it?"
+   ],
+   "followups": [
+    "How would you return the total profit of that streak?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 485: Max Consecutive Ones",
+     "url": "https://leetcode.com/problems/max-consecutive-ones/"
+    }
+   ]
+  },
+  {
+   "id": "biggest-fall",
+   "type": "code",
+   "title": "Biggest fall from a high",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Traders ask of every strategy: at the worst moment, how far was it below its best? This is called the **drawdown**.\n\nWrite `biggest_fall(values)`. For every value, look at how far it is below the highest value up to then. Return the largest of these falls, or 0 if it never fell.",
+   "examples": [
+    {
+     "input": "values = [100, 120, 90, 130, 110]",
+     "output": "30",
+     "note": "From 120 down to 90."
+    }
+   ],
+   "constraints": [
+    "`values` may be empty, and values can be below 0"
+   ],
+   "starter": "def biggest_fall(values: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "biggest_fall"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the first fall is bigger",
+     "args": [
+      [
+       100,
+       120,
+       90,
+       130,
+       110
+      ]
+     ],
+     "expected": 30,
+     "sample": true
+    },
+    {
+     "name": "it never fell",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no values",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the high must come first",
+     "args": [
+      [
+       10,
+       50,
+       45
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "several steps down",
+     "args": [
+      [
+       9,
+       7,
+       8,
+       2
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -1,
+       -6,
+       -2
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the 110 at the end of the example, how far has it fallen, and from where?",
+    "Trace [9, 7, 8, 2]. After each value, what are the high and the biggest fall?",
+    "Two things to remember. Which one do you need to work out the other?"
+   ],
+   "followups": [
+    "How would you turn it into a percentage of the high?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "biggest-jump",
+   "type": "code",
+   "title": "The biggest jump",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `biggest_jump(prices)`. Return the largest change from one price to the next, no matter whether it went up or down. If there are fewer than two prices, return 0.",
+   "examples": [
+    {
+     "input": "prices = [10, 13, 8, 9]",
+     "output": "5",
+     "note": "From 13 down to 8."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty"
+   ],
+   "starter": "def biggest_jump(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "biggest_jump"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "downwards",
+     "args": [
+      [
+       10,
+       13,
+       8,
+       9
+      ]
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "upwards",
+     "args": [
+      [
+       1,
+       9,
+       8
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "standing still",
+     "args": [
+      [
+       3,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "at the very end",
+     "args": [
+      [
+       5,
+       6,
+       0
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How big is the change from 13 to 8, if the direction doesn't matter?",
+    "Write down the change at each step of the example.",
+    "You carry two things along. Which two?"
+   ],
+   "followups": [
+    "How would you also return where it happened?"
+   ],
+   "related": [],
+   "of": "up-ticks",
+   "stage": "interview"
+  },
+  {
+   "id": "new-highs",
+   "type": "code",
+   "title": "When was there a new high?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "News sites love to write about a **new high**, a price that is higher than every price before it.\n\nWrite `new_highs(prices)`. Return the positions of all the new highs. The first price always counts as one.",
+   "examples": [
+    {
+     "input": "prices = [5, 3, 8, 8, 9]",
+     "output": "[0, 2, 4]",
+     "note": "The second 8 only equals the high."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty, and prices can be below 0"
+   ],
+   "starter": "def new_highs(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "new_highs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of them",
+     "args": [
+      [
+       5,
+       3,
+       8,
+       8,
+       9
+      ]
+     ],
+     "expected": [
+      0,
+      2,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only the first",
+     "args": [
+      [
+       9,
+       8,
+       7
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -5,
+       -7,
+       -1
+      ]
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "every one",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is the second 8 not a new high?",
+    "Trace [-5, -7, -1]. What do you compare each price with?",
+    "The first price has nothing before it. How do you make sure it counts?"
+   ],
+   "followups": [
+    "How would you count how long each high lasted?"
+   ],
+   "related": [],
+   "of": "highest-so-far",
+   "stage": "interview"
+  },
+  {
+   "id": "longest-flat",
+   "type": "code",
+   "title": "The longest time without a change",
+   "minutes": 13,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "When a price doesn't move for a while, something may be wrong with the connection.\n\nWrite `longest_flat(prices)`. Return the length of the longest row of prices that are all **equal**. A single price is a row of 1.",
+   "examples": [
+    {
+     "input": "prices = [7, 7, 5, 5, 5, 7]",
+     "output": "3",
+     "note": "The three 5s. The last 7 starts a new row."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty, and then the answer is 0"
+   ],
+   "starter": "def longest_flat(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_flat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       7,
+       7,
+       5,
+       5,
+       5,
+       7
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "always moving",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       1,
+       2,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "all equal",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "a row of zeros",
+     "args": [
+      [
+       0,
+       0,
+       1
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When the last 7 arrives in the example, how long is its row?",
+    "Trace the example with two numbers: the current row, and the longest so far.",
+    "A new price either continues the row or begins one. What is the length of a row that has just begun?"
+   ],
+   "followups": [
+    "How would you return where it began?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1446: Consecutive Characters",
+     "url": "https://leetcode.com/problems/consecutive-characters/"
+    }
+   ],
+   "of": "winning-streak",
+   "stage": "interview"
+  },
+  {
+   "id": "longest-wait",
+   "type": "code",
+   "title": "The longest wait for a new high",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How long would you have had to be patient? Write `longest_wait(values)`. Return the largest number of values **in a row** that were all **below** the highest value up to then.",
+   "examples": [
+    {
+     "input": "values = [5, 4, 3, 5, 9, 8]",
+     "output": "2",
+     "note": "4 and 3. The second 5 is level with the high, so the wait is over."
+    }
+   ],
+   "constraints": [
+    "`values` may be empty, and values can be below 0"
+   ],
+   "starter": "def longest_wait(values: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_wait"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two in a row",
+     "args": [
+      [
+       5,
+       4,
+       3,
+       5,
+       9,
+       8
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no wait at all",
+     "args": [
+      [
+       1,
+       2,
+       2,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no values",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "still waiting at the end",
+     "args": [
+      [
+       5,
+       6,
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "up a little is not enough",
+     "args": [
+      [
+       9,
+       1,
+       2,
+       3,
+       9
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      [
+       -3,
+       -4,
+       -3
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When the second 5 arrives, is it below the high?",
+    "Trace [9, 1, 2, 3, 9]. After each value, note the high, the current wait and the longest one.",
+    "This is two problems you have already solved, in one. Which two?"
+   ],
+   "followups": [
+    "How would you return the first and the last position of that wait?"
+   ],
+   "related": [],
+   "of": "biggest-fall",
+   "stage": "interview"
+  },
+  {
+   "id": "more-than-half",
+   "type": "code",
+   "title": "More than half",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several computers vote on which one of them is in charge. Whoever gets **more than half** of all the votes has won.\n\nReturn the winner, or `None` if there isn't one. Once that works, try it with only two or three variables, however many names there are.",
+   "examples": [
+    {
+     "input": "votes = ['A', 'B', 'A', 'A', 'C']",
+     "output": "'A'",
+     "note": null
+    },
+    {
+     "input": "votes = ['A', 'B', 'A', 'B']",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def winner(votes: list[str]) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "winner"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "A wins",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "A",
+       "C"
+      ]
+     ],
+     "expected": "A",
+     "sample": true
+    },
+    {
+     "name": "exactly half",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "B"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no votes",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "one vote",
+     "args": [
+      [
+       "X"
+      ]
+     ],
+     "expected": "X",
+     "sample": false
+    },
+    {
+     "name": "late but clear",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "C",
+       "C"
+      ]
+     ],
+     "expected": "C",
+     "sample": false
+    },
+    {
+     "name": "nobody",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many votes does somebody need in the example?",
+    "If one vote for A and one vote for somebody else leave the room together, does that change who has more than half?",
+    "You're left with one name in the end. Does that mean that it has won?"
+   ],
+   "followups": [
+    "And if you look for everybody with more than a third?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 169: Majority Element",
+     "url": "https://leetcode.com/problems/majority-element/"
+    }
+   ],
+   "of": "winning-streak",
+   "stage": "interview"
+  }
+ ]
+}

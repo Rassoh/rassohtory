@@ -1,0 +1,855 @@
+{
+ "id": "files-and-history",
+ "title": "Files and trading history",
+ "goal": "Load history from a file, and save results that are still there tomorrow.",
+ "proof": [
+  "totals-from-a-file",
+  "settings-that-stay"
+ ],
+ "steps": [
+  {
+   "id": "watch-files",
+   "type": "resources",
+   "title": "Watch or skip: files, CSV and JSON",
+   "minutes": 25,
+   "items": [
+    {
+     "kind": "video",
+     "title": "File Objects: Reading and Writing to Files",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=Uh2ebFW8OYM",
+     "section": null,
+     "minutes": 25,
+     "optional": false,
+     "why": "Opening, reading and writing files with `with`."
+    },
+    {
+     "kind": "video",
+     "title": "CSV Module",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=q5uM4VKywbA",
+     "section": null,
+     "minutes": 16,
+     "optional": true,
+     "why": "Reading and writing tables."
+    },
+    {
+     "kind": "video",
+     "title": "Working with JSON Data",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=9N6a-VLBa2I",
+     "section": null,
+     "minutes": 21,
+     "optional": true,
+     "why": "Saving lists and dictionaries as text."
+    },
+    {
+     "kind": "docs",
+     "title": "Reading and Writing Files",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files",
+     "section": "Reading and Writing Files",
+     "minutes": null,
+     "optional": true,
+     "why": "The official short version, with JSON at the end."
+    }
+   ]
+  },
+  {
+   "id": "open-read-close",
+   "type": "lesson",
+   "title": "Open it, use it, let go",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "```python\nwith open(\"recipes.txt\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(line.strip())\n```\n\n`with` closes the file when the block ends, even if something goes wrong inside. A loop over a file gives you one line at a time, so even a huge file fits into memory. Every line still has its line break at the end, and `strip` takes that off.\n\n| Mode | |\n|---|---|\n| `open(path)` | read. If there's no such file, you get a `FileNotFoundError` |\n| `open(path, \"w\")` | write, and **wipe** whatever was in there |\n| `open(path, \"a\")` | write at the end |\n\n### Tables: CSV\n\nIn a **CSV** file, each line is a row, with commas between the columns. The first line often holds their names:\n\n```text\ndish,minutes,note\nsoup,25,\"hot, not spicy\"\n```\n\nLook at the last part: it has a comma **inside** the quotes. `line.split(\",\")` would cut it in two. The `csv` module knows the rules:\n\n```python\nimport csv\n\nwith open(\"recipes.csv\", newline=\"\", encoding=\"utf-8\") as file:\n    for row in csv.DictReader(file):\n        print(row[\"dish\"], int(row[\"minutes\"]))\n```\n\nEvery value arrives as **text**. Turning it into a number is up to you.\n\n### Whole objects: JSON\n\n**JSON** stores lists, dictionaries, texts and numbers just as they are:\n\n```python\nimport json\n\nwith open(\"menu.json\", \"w\", encoding=\"utf-8\") as file:\n    json.dump({\"soup\": 25}, file)\n\nwith open(\"menu.json\", encoding=\"utf-8\") as file:\n    menu = json.load(file)\n```\n\nTwo things change on the way: tuples come back as lists, and keys that were numbers come back as text."
+    }
+   ]
+  },
+  {
+   "id": "quiz-files",
+   "type": "quiz",
+   "title": "Quick check: files",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A file holds a year of notes. You open it with `open(path, \"w\")` and close it again. What is in it now?",
+     "code": null,
+     "options": [
+      "The notes",
+      "Nothing",
+      "The notes, twice"
+     ],
+     "answer": 1,
+     "explain": "`\"w\"` wipes the file as soon as it is opened."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print('a,\"b, c\"'.split(','))",
+     "options": [
+      "`['a', 'b, c']`",
+      "`['a', '\"b', ' c\"']`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "`split` knows nothing about quotes. That's what the `csv` module is for."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "import json\nprint(json.loads(json.dumps((1, 2))))",
+     "options": [
+      "`(1, 2)`",
+      "`[1, 2]`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "JSON has no tuples, so they come back as a list."
+    }
+   ]
+  },
+  {
+   "id": "count-the-trades",
+   "type": "code",
+   "title": "Count the trades in a file",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A file holds one trade in each line. The very first line holds the names of the columns and is not a trade. Some lines are empty.\n\nWrite `count_trades(path)`. `path` is the place of the file, as text. Return the number of trades.",
+   "examples": [
+    {
+     "input": "stock,shares\nAXQ,10\n\nBRZ,5",
+     "output": "2",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The file may be completely empty. Then there are no trades"
+   ],
+   "starter": "def count_trades(path: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_trades"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two trades",
+     "args_py": "[(lambda f: (f.write_text('stock,shares\\nAXQ,10\\n\\nBRZ,5\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-count-1.csv')]",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "only the first line",
+     "args_py": "[(lambda f: (f.write_text('stock,shares\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-count-2.csv')]",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "an empty file",
+     "args_py": "[(lambda f: (f.write_text('',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-count-3.csv')]",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "no line break at the end",
+     "args_py": "[(lambda f: (f.write_text('stock,shares\\nAXQ,1\\nAXQ,2\\nAXQ,3',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-count-4.csv')]",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "lines with only spaces",
+     "args_py": "[(lambda f: (f.write_text('stock,shares\\n   \\nAXQ,1\\n \\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-count-5.csv')]",
+     "expected_py": "1",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is in an empty line when you read it from a file?",
+    "Go through the four lines of the example. Which ones count?",
+    "What happens to your answer if there isn't even a first line?"
+   ],
+   "followups": [
+    "Would your code cope with a file of 50 gigabytes?"
+   ],
+   "related": []
+  },
+  {
+   "id": "load-a-day",
+   "type": "code",
+   "title": "Load a day of trades",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "At the end of each day, the exchange sends a CSV file. Its first line names the columns: `stock`, `shares`, `price` and `note`. The columns can be in **any order**, and there may be others that you don't need. A note may contain commas, and is then in quotes.\n\nWrite `load_day(path)`. Return one tuple `(stock, shares, price, note)` for each row, with shares and price as whole numbers.",
+   "examples": [
+    {
+     "input": "stock,note,price,shares\nAXQ,\"late, but fine\",2550,10",
+     "output": "[('AXQ', 10, 2550, 'late, but fine')]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The four columns are always there",
+    "The file may have no rows"
+   ],
+   "starter": "def load_day(path: str) -> list[tuple[str, int, int, str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "load_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a comma in the note",
+     "args_py": "[(lambda f: (f.write_text('stock,note,price,shares\\nAXQ,\"late, but fine\",2550,10\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-day-1.csv')]",
+     "expected_py": "[('AXQ', 10, 2550, 'late, but fine')]",
+     "sample": true
+    },
+    {
+     "name": "no rows",
+     "args_py": "[(lambda f: (f.write_text('stock,shares,price,note\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-day-2.csv')]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "another column",
+     "args_py": "[(lambda f: (f.write_text('id,stock,shares,price,note\\n1,BRZ,5,900,\\n2,AXQ,1,2550,first\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-day-3.csv')]",
+     "expected_py": "[('BRZ', 5, 900, ''), ('AXQ', 1, 2550, 'first')]",
+     "sample": false
+    },
+    {
+     "name": "quotes inside a note",
+     "args_py": "[(lambda f: (f.write_text('stock,shares,price,note\\nAXQ,1,2,\"said \"\"no\"\", twice\"\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-day-4.csv')]",
+     "expected_py": "[('AXQ', 1, 2, 'said \"no\", twice')]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, in which column is the price? How do you know?",
+    "Cut the second line of the example at every comma. What goes wrong?",
+    "You need each value by the name of its column, not by its position. Which reader from the lesson gives you that?"
+   ],
+   "followups": [
+    "What should happen if a price is broken?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-journal-that-stays",
+   "type": "code",
+   "title": "A journal that stays",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "When you close a program, everything in its memory is gone. A file stays.\n\nWrite a class `Journal`, made with the path of a file.\n\n- `load()` returns the list of trades saved in the file, or an empty list if there is **no such file yet**.\n- `save(trades)` writes the list to the file, in place of whatever was there, and returns nothing.\n- `add(trade)` puts one trade at the end of the saved ones, and returns how many there are now.\n\nThe file holds JSON. `load` always reads the file, because another program may have changed it.",
+   "examples": [
+    {
+     "input": "# no file yet\nload()\nadd([\"AXQ\", 10])\nadd([\"BRZ\", 5])\nload()",
+     "output": "[], 1, 2, [['AXQ', 10], ['BRZ', 5]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each trade is a list with a name and a number"
+   ],
+   "starter": "class Journal:\n    def __init__(self, path: str):\n        raise NotImplementedError\n\n    def load(self) -> list:\n        raise NotImplementedError\n\n    def save(self, trades: list) -> None:\n        raise NotImplementedError\n\n    def add(self, trade: list) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Journal"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no file yet",
+     "init_py": "[(lambda f: (f.unlink(missing_ok=True), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-jr-1.json')]",
+     "calls": [
+      [
+       "load",
+       [],
+       []
+      ],
+      [
+       "add",
+       [
+        [
+         "AXQ",
+         10
+        ]
+       ],
+       1
+      ],
+      [
+       "add",
+       [
+        [
+         "BRZ",
+         5
+        ]
+       ],
+       2
+      ],
+      [
+       "load",
+       [],
+       [
+        [
+         "AXQ",
+         10
+        ],
+        [
+         "BRZ",
+         5
+        ]
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "something is there already",
+     "init_py": "[(lambda f: (f.write_text('[[\"CDL\", 1]]',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-jr-2.json')]",
+     "calls": [
+      [
+       "load",
+       [],
+       [
+        [
+         "CDL",
+         1
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        [
+         "AXQ",
+         2
+        ]
+       ],
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "replace everything",
+     "init_py": "[(lambda f: (f.write_text('[[\"CDL\", 1], [\"CDL\", 2]]',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-jr-3.json')]",
+     "calls": [
+      [
+       "save",
+       [
+        [
+         [
+          "X",
+          9
+         ]
+        ]
+       ],
+       null
+      ],
+      [
+       "load",
+       [],
+       [
+        [
+         "X",
+         9
+        ]
+       ]
+      ],
+      [
+       "save",
+       [
+        []
+       ],
+       null
+      ],
+      [
+       "load",
+       [],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "loading changes nothing",
+     "init_py": "[(lambda f: (f.write_text('[[\"A\", 1]]',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-jr-4.json')]",
+     "calls": [
+      [
+       "load",
+       [],
+       [
+        [
+         "A",
+         1
+        ]
+       ]
+      ],
+      [
+       "load",
+       [],
+       [
+        [
+         "A",
+         1
+        ]
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does Python do if you open a file that isn't there?",
+    "Follow two calls of `add` on a file that doesn't exist yet. What is in the file after each?",
+    "`add` is made of two things that you already have. Which ones?"
+   ],
+   "followups": [
+    "What if the program stops in the middle of writing? How could you protect the old file?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "find-the-line",
+   "type": "code",
+   "title": "Where does it say that?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Something went wrong at night, and you're looking for it in the **log**, a file in which a program writes down what it does.\n\nWrite `find_line(path, word)`. Return the number of the first line that contains `word`, counting from 1. Capital letters don't matter. If no line has it, return `None`.",
+   "examples": [
+    {
+     "input": "word = 'error'\n# the file:\nstarted\nError: no price\nerror again",
+     "output": "2",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`word` is never empty"
+   ],
+   "starter": "def find_line(path: str, word: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_line"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second line",
+     "args_py": "[(lambda f: (f.write_text('started\\nError: no price\\nerror again\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-log-1.txt'), 'error']",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args_py": "[(lambda f: (f.write_text('started\\nstopped\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-log-2.txt'), 'error']",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "an empty file",
+     "args_py": "[(lambda f: (f.write_text('',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-log-3.txt'), 'x']",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "the word has capitals",
+     "args_py": "[(lambda f: (f.write_text('a\\nb\\naxq sold',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-log-4.txt'), 'AXQ']",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "inside another word",
+     "args_py": "[(lambda f: (f.write_text('unsold\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-log-5.txt'), 'sold']",
+     "expected_py": "1",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines of the example contain the word, if capitals don't matter?",
+    "How do 'Error' and 'error' become the same?",
+    "You need the text of each line and its number. Where do you begin counting?"
+   ],
+   "followups": [
+    "How would you return the two lines before it as well?"
+   ],
+   "related": [],
+   "of": "count-the-trades",
+   "stage": "interview"
+  },
+  {
+   "id": "totals-from-a-file",
+   "type": "code",
+   "title": "Totals from a file",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `totals(path)`. The CSV file has a first line with column names, among them `stock`, `side` and `shares`, in any order. `side` is `buy` or `sell`.\n\nReturn a dictionary from each stock to the shares you own at the end: everything bought, minus everything sold. Leave out stocks that end at 0.",
+   "examples": [
+    {
+     "input": "side,stock,shares\nbuy,AXQ,10\nsell,AXQ,4\nbuy,BRZ,5",
+     "output": "{'AXQ': 6, 'BRZ': 5}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A value may be in quotes",
+    "You can sell more than you own, and then the number is below 0"
+   ],
+   "starter": "def totals(path: str) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "totals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args_py": "[(lambda f: (f.write_text('side,stock,shares\\nbuy,AXQ,10\\nsell,AXQ,4\\nbuy,BRZ,5\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-tot-1.csv')]",
+     "expected_py": "{'AXQ': 6, 'BRZ': 5}",
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args_py": "[(lambda f: (f.write_text('stock,side,shares\\nAXQ,buy,3\\nAXQ,sell,3\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-tot-2.csv')]",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "no rows",
+     "args_py": "[(lambda f: (f.write_text('stock,side,shares\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-tot-3.csv')]",
+     "expected_py": "{}",
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args_py": "[(lambda f: (f.write_text('shares,stock,side\\n7,CDL,sell\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-tot-4.csv')]",
+     "expected_py": "{'CDL': -7}",
+     "sample": false
+    },
+    {
+     "name": "names with a comma",
+     "args_py": "[(lambda f: (f.write_text('stock,side,shares\\n\"Axel, Queen\",buy,\"2\"\\n',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-tot-5.csv')]",
+     "expected_py": "{'Axel, Queen': 2}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the row 'sell,AXQ,4' do to the number of AXQ shares?",
+    "Go through the example, and write down what you own after each row.",
+    "This is two jobs: reading the rows, and keeping count. Where do you decide about plus or minus?"
+   ],
+   "followups": [
+    "How would you add up twelve files, one for each month?"
+   ],
+   "related": [],
+   "of": "load-a-day",
+   "stage": "interview"
+  },
+  {
+   "id": "settings-that-stay",
+   "type": "code",
+   "title": "Settings that stay",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `Settings`, made with the path of a JSON file. The file holds one dictionary, and may not exist yet.\n\n- `get(name, default)` returns the saved value, or `default` if there is none.\n- `set(name, value)` saves the value in the file **at once**. It returns the old value, or `None` if there was none.\n- `reset(name)` removes the setting. It returns `True` if it was there, and `False` if not.",
+   "examples": [
+    {
+     "input": "# no file yet\nget(\"window\", 20)\nset(\"window\", 5)\nget(\"window\", 20)\nreset(\"window\")",
+     "output": "20, None, 5, True",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Names are text, and values are numbers or text"
+   ],
+   "starter": "class Settings:\n    def __init__(self, path: str):\n        raise NotImplementedError\n\n    def get(self, name: str, default):\n        raise NotImplementedError\n\n    def set(self, name: str, value):\n        raise NotImplementedError\n\n    def reset(self, name: str) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Settings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no file yet",
+     "init_py": "[(lambda f: (f.unlink(missing_ok=True), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-st-1.json')]",
+     "calls": [
+      [
+       "get",
+       [
+        "window",
+        20
+       ],
+       20
+      ],
+      [
+       "set",
+       [
+        "window",
+        5
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "window",
+        20
+       ],
+       5
+      ],
+      [
+       "reset",
+       [
+        "window"
+       ],
+       true
+      ],
+      [
+       "get",
+       [
+        "window",
+        20
+       ],
+       20
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a saved value",
+     "init_py": "[(lambda f: (f.write_text('{\"limit\": 3, \"name\": \"slow\"}',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-st-2.json')]",
+     "calls": [
+      [
+       "get",
+       [
+        "limit",
+        9
+       ],
+       3
+      ],
+      [
+       "set",
+       [
+        "limit",
+        4
+       ],
+       3
+      ],
+      [
+       "get",
+       [
+        "name",
+        "x"
+       ],
+       "slow"
+      ],
+      [
+       "get",
+       [
+        "limit",
+        9
+       ],
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "reset what is not there",
+     "init_py": "[(lambda f: (f.write_text('{\"a\": 1}',encoding='utf-8'), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-st-3.json')]",
+     "calls": [
+      [
+       "reset",
+       [
+        "b"
+       ],
+       false
+      ],
+      [
+       "get",
+       [
+        "a",
+        0
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "zero is a value",
+     "init_py": "[(lambda f: (f.unlink(missing_ok=True), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-st-4.json')]",
+     "calls": [
+      [
+       "set",
+       [
+        "fee",
+        0
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "fee",
+        7
+       ],
+       0
+      ],
+      [
+       "set",
+       [
+        "fee",
+        2
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should `get` do if the file doesn't exist?",
+    "Follow `set` step by step: what must you know before you write, and what do you write?",
+    "Every method begins with the same job. Where do you put it, so that you write it once?"
+   ],
+   "followups": [
+    "When would it be wrong to read the file only once, in `__init__`?"
+   ],
+   "related": [],
+   "of": "a-journal-that-stays",
+   "stage": "interview"
+  },
+  {
+   "id": "only-what-is-new",
+   "type": "code",
+   "title": "Only what's new",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Another program keeps on writing lines at the end of a file. From time to time, you look at what's new. You don't want to read the whole file again.\n\n`position` says how many **bytes** you've already read. Read everything after that, and return `[lines, new position]`. The lines come without their line break.\n\nSometimes, the other program is just in the middle of a line. If the last line doesn't end with a line break yet, leave it for the next time.",
+   "examples": [
+    {
+     "input": "the file holds \"one\\ntwo\\nthr\", position = 0",
+     "output": "[['one', 'two'], 8]",
+     "note": "The two lines have 8 bytes together. The half line is left for later."
+    },
+    {
+     "input": "the file holds \"one\\ntwo\\nthree\\n\", position = 8",
+     "output": "[['three'], 14]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_new(path: str, position: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_new"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half a line at the end",
+     "args_py": "[(lambda f: (f.write_bytes('one\\ntwo\\nthr'.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-1.log'), 0]",
+     "expected": [
+      [
+       "one",
+       "two"
+      ],
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "go on from there",
+     "args_py": "[(lambda f: (f.write_bytes('one\\ntwo\\nthree\\n'.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-2.log'), 8]",
+     "expected": [
+      [
+       "three"
+      ],
+      14
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing new",
+     "args_py": "[(lambda f: (f.write_bytes('one\\n'.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-3.log'), 4]",
+     "expected": [
+      [],
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty file",
+     "args_py": "[(lambda f: (f.write_bytes(''.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-4.log'), 0]",
+     "expected": [
+      [],
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "letters with two bytes",
+     "args_py": "[(lambda f: (f.write_bytes('café\\nréné\\nx'.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-5.log'), 0]",
+     "expected": [
+      [
+       "café",
+       "réné"
+      ],
+      13
+     ],
+     "sample": false
+    },
+    {
+     "name": "only half a line",
+     "args_py": "[(lambda f: (f.write_bytes('a\\nbc'.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-6.log'), 2]",
+     "expected": [
+      [],
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty line",
+     "args_py": "[(lambda f: (f.write_bytes('a\\n\\nb\\n'.encode('utf-8')), str(f))[1])(__import__('pathlib').Path(__import__('tempfile').gettempdir())/'aegis-new-7.log'), 2]",
+     "expected": [
+      [
+       "",
+       "b"
+      ],
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many bytes are the two complete lines of the example, with their line breaks?",
+    "How do you know whether the last line is finished?",
+    "How many bytes does an é have? What does that mean for counting?"
+   ],
+   "followups": [
+    "Every night, the file is emptied, and starts again. How would you notice that?"
+   ],
+   "related": [],
+   "of": "load-a-day",
+   "stage": "interview"
+  }
+ ]
+}

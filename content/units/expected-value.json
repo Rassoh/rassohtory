@@ -1,0 +1,1655 @@
+{
+ "id": "expected-value",
+ "title": "Odds and expected value",
+ "goal": "Work out what a bet is worth before you take it, and stop at the right moment.",
+ "proof": [
+  "how-often-must-it-win",
+  "pay-to-roll-again",
+  "the-weakest-die"
+ ],
+ "steps": [
+  {
+   "id": "watch-expected",
+   "type": "resources",
+   "title": "Watch: what a bet is worth",
+   "minutes": 24,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Expected Value: E(X)",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=j__Kredt7vY",
+     "section": null,
+     "minutes": 15,
+     "optional": false,
+     "why": "Where the formula comes from, with an ordinary average as the starting point."
+    },
+    {
+     "kind": "video",
+     "title": "Expected profit from lottery ticket",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=6vlBOHckmzU",
+     "section": null,
+     "minutes": 9,
+     "optional": false,
+     "why": "The same idea for a real decision: should you buy the ticket?"
+    },
+    {
+     "kind": "article",
+     "title": "Law of Large Numbers",
+     "by": "University of Illinois",
+     "url": "https://discovery.cs.illinois.edu/learn/Simulation-and-Distributions/Law-of-Large-Numbers/",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "A simulation in Python that gets closer and closer to the right answer."
+    }
+   ]
+  },
+  {
+   "id": "what-is-it-worth",
+   "type": "lesson",
+   "title": "What is a bet worth?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Somebody offers you a game. You flip a coin. For heads you get $10, and for tails you pay $4. Would you play?\n\nIn a single game, anything can happen. But imagine 100 games: about 50 times you get $10, and about 50 times you pay $4. That's $500 minus $200, so $300 for 100 games, or $3 for each.\n\nThose $3 are the **expected value**. You don't need the 100 games to work it out. Multiply every result by its probability, and add them all up:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "0.5 * 10 + 0.5 * (-4)",
+      "values": [
+       "0.5 * 10",
+       "0.5 * -4"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Heads: half of the time, you get $10.",
+        "vars": {
+         "expected": 5
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Tails: half of the time, you pay $4.",
+        "vars": {
+         "expected": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "If you had to pay $3 for each game, you'd win nothing and lose nothing in the long run. So $3 is the **fair price**. If the game costs less, it's a good one for you.\n\nA trade is just such a bet. The price may go up or down, with different probabilities and different profits.\n\n### Two helpful rules\n\n- The expected value of a **sum** is the sum of the expected values. That's always true, even if the parts influence one another.\n- For a **maximum**, it isn't true. The best of two dice isn't as good as the best of two averages. It's better.\n\n### It's not the most likely result\n\nThe expected value is an average. You'll never win exactly $3 in this game."
+    }
+   ]
+  },
+  {
+   "id": "good-decision-bad-result",
+   "type": "lesson",
+   "title": "A good decision with a bad result",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "You play the coin game, and lose $4. Was it wrong to play?\n\nNo. It was a good decision with a bad result. The other one exists, too: somebody spends their rent on a lottery ticket and wins. That's a bad decision with a good result.\n\nYou can't choose the result. You can only choose the bet. That's why trading firms ask about the decision: what did you know, and was the expected value positive?\n\n### Why once isn't enough\n\nAfter 10 games, luck still decides nearly everything. After 10,000, it hardly matters. The average comes closer and closer to the expected value. This is called the **law of large numbers**.\n\nYou can use that for games that are too complicated for a formula. Let the computer play them 10,000 times and take the average. This is called a **simulation**.\n\n### You have to survive until then\n\nA game doubles your money with a chance of 60%, and otherwise you lose what you've bet. The expected value is great. But if you bet everything every time, you've lost it all after the first unlucky game.\n\nSo a good bet needs two things: a positive expected value, and a size that you can afford to lose many times in a row."
+    }
+   ]
+  },
+  {
+   "id": "quiz-expected",
+   "type": "quiz",
+   "title": "Quick check: would you play?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You pay $1 for a ticket. It wins $10 with a chance of 5%. What's the expected value, after the price of the ticket?",
+     "code": null,
+     "options": [
+      "-$0.50",
+      "$0.50",
+      "$9"
+     ],
+     "answer": 0,
+     "explain": "0.05 * 10 = 0.50, minus the $1 you've paid."
+    },
+    {
+     "id": "q2",
+     "prompt": "You take a bet with a positive expected value, and lose. What does that say about your decision?",
+     "code": null,
+     "options": [
+      "It was wrong",
+      "Not much",
+      "You should bet more next time"
+     ],
+     "answer": 1,
+     "explain": "A single result is mostly luck. Judge the decision by what you knew."
+    },
+    {
+     "id": "q3",
+     "prompt": "What's the expected sum of two dice?",
+     "code": null,
+     "options": [
+      "6",
+      "7",
+      "It depends on whether they influence each other"
+     ],
+     "answer": 1,
+     "explain": "It's 3.5 + 3.5. For sums, that's right in any case."
+    },
+    {
+     "id": "q4",
+     "prompt": "A simulation has played a game 100 times. How do you get a more reliable average?",
+     "code": null,
+     "options": [
+      "Play it many more times",
+      "Leave out the unusual results",
+      "Repeat it until the result looks right"
+     ],
+     "answer": 0,
+     "explain": "More rounds make luck less important. The other two only make the answer look nicer."
+    }
+   ]
+  },
+  {
+   "id": "the-fair-price",
+   "type": "code",
+   "title": "The fair price of a dice game",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You may roll a die once. `payouts` says how much you get for each side. All the sides are equally likely. A negative number means that you have to pay.\n\nReturn the price for one game at which nobody wins or loses in the long run.",
+   "examples": [
+    {
+     "input": "payouts = [1, 2, 3, 4, 5, 6]",
+     "output": "3.5",
+     "note": "(1 + 2 + 3 + 4 + 5 + 6) / 6"
+    },
+    {
+     "input": "payouts = [10, -4]",
+     "output": "3.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fair_price(payouts: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fair_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an ordinary die",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     ],
+     "expected": 3.5,
+     "sample": true
+    },
+    {
+     "name": "sometimes you pay",
+     "args": [
+      [
+       10,
+       -4
+      ]
+     ],
+     "expected": 3.0,
+     "sample": true
+    },
+    {
+     "name": "only one side",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7.0,
+     "sample": false
+    },
+    {
+     "name": "mostly nothing",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       0,
+       100
+      ]
+     ],
+     "expected": 20.0,
+     "sample": false
+    },
+    {
+     "name": "a bad game",
+     "args": [
+      [
+       -1,
+       -1,
+       1
+      ]
+     ],
+     "expected": -0.3333333333333333,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you play the first game 600 times, how often does each side come up?",
+    "What do you get altogether in those 600 games?",
+    "What does that make for one game?"
+   ],
+   "followups": [
+    "The game costs $3, and you have $30. Would you play?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-best-trade",
+   "type": "code",
+   "title": "Is this trade worth it?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You can make one of several trades. For each name, `trades` holds all the possible results as pairs `[probability, profit]`. The probabilities of a trade add up to 1, and a loss is a negative profit.\n\nReturn the name of the trade with the highest expected value. If none has an expected value **above 0**, return `None`: then it's better to do nothing.",
+   "examples": [
+    {
+     "input": "trades = {'AXQ': [[0.5, 10], [0.5, -4]], 'BRZ': [[0.1, 100], [0.9, -10]]}",
+     "output": "'AXQ'",
+     "note": "AXQ is worth 5 - 2 = 3 on average. BRZ is worth 10 - 9 = 1."
+    },
+    {
+     "input": "trades = {'AXQ': [[0.5, 1], [0.5, -2]]}",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def best_trade(trades: dict[str, list[list[float]]]) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_trade"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the larger prize isn't the better one",
+     "args": [
+      {
+       "AXQ": [
+        [
+         0.5,
+         10
+        ],
+        [
+         0.5,
+         -4
+        ]
+       ],
+       "BRZ": [
+        [
+         0.1,
+         100
+        ],
+        [
+         0.9,
+         -10
+        ]
+       ]
+      }
+     ],
+     "expected": "AXQ",
+     "sample": true
+    },
+    {
+     "name": "better not",
+     "args": [
+      {
+       "AXQ": [
+        [
+         0.5,
+         1
+        ],
+        [
+         0.5,
+         -2
+        ]
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      {}
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "it adds up to zero",
+     "args": [
+      {
+       "A": [
+        [
+         0.5,
+         5
+        ],
+        [
+         0.5,
+         -5
+        ]
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "three results",
+     "args": [
+      {
+       "A": [
+        [
+         0.25,
+         8
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.25,
+         -4
+        ]
+       ],
+       "B": [
+        [
+         1,
+         1.5
+        ]
+       ],
+       "C": [
+        [
+         0.75,
+         2
+        ],
+        [
+         0.25,
+         -1
+        ]
+       ]
+      }
+     ],
+     "expected": "B",
+     "sample": false
+    },
+    {
+     "name": "all bad",
+     "args": [
+      {
+       "A": [
+        [
+         1,
+         -1
+        ]
+       ],
+       "B": [
+        [
+         1,
+         -2
+        ]
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you get on average from AXQ in the first example?",
+    "Do the same for BRZ. Which one is better?",
+    "What's the expected value of doing nothing?"
+   ],
+   "followups": [
+    "Two trades have the same expected value. What else would you look at?"
+   ],
+   "related": []
+  },
+  {
+   "id": "play-it-many-times",
+   "type": "code",
+   "title": "Play it 10,000 times",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`game` is a function without arguments. Each call plays one game and returns the profit, by chance.\n\nPlay it exactly `rounds` times, and return the average profit.",
+   "examples": [
+    {
+     "input": "game returns 5, -1, 2 and -2, one after the other, rounds = 4",
+     "output": "1.0",
+     "note": null
+    },
+    {
+     "input": "game returns 7, rounds = 1",
+     "output": "7.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`rounds` is at least 1"
+   ],
+   "starter": "def average_result(game, rounds: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_result"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four games",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([5,-1,2,-2])),__repr__=lambda s:'5, -1, 2, -2'))(), 4]",
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "one game",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([7])),__repr__=lambda s:'7'))(), 1]",
+     "expected": 7.0,
+     "sample": true
+    },
+    {
+     "name": "it always loses",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([-1]*50)),__repr__=lambda s:'-1 each time'))(), 50]",
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "exactly this many",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([1,2,3])),__repr__=lambda s:'1, 2, 3, then an error'))(), 3]",
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "ten thousand coins",
+     "args_py": "[type('F',(),dict(__call__=(lambda r: lambda s: 10 if r.random()<.5 else -4)(__import__('random').Random(5)),__repr__=lambda s:'win 10 or lose 4'))(), 10_000]",
+     "expected": 2.986,
+     "sample": false
+    },
+    {
+     "name": "ten thousand dice",
+     "args_py": "[type('F',(),dict(__call__=(lambda r: lambda s: r.randint(1,6))(__import__('random').Random(8)),__repr__=lambda s:'a die'))(), 10_000]",
+     "expected": 3.4886,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you have to do again and again, and how often?",
+    "For the first example, write down the total after each game.",
+    "What do you have to remember between two games?"
+   ],
+   "followups": [
+    "How sure are you of the answer after 100 games? And after 10,000?"
+   ],
+   "related": []
+  },
+  {
+   "id": "roll-again",
+   "type": "code",
+   "title": "Roll again?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This one is a favourite in interviews at trading firms.\n\nYou roll a die with the numbers 1 to `sides`. You can take the number in dollars, and the game is over. Or you give it up and roll again, but you can roll at most `rolls` times altogether. After the last roll, you have to take what you get.\n\nYou play as well as possible. Return the expected value of the game.",
+   "examples": [
+    {
+     "input": "sides = 6, rolls = 2",
+     "output": "4.25",
+     "note": "Keep a 4, 5 or 6. Otherwise, roll again and get 3.5 on average."
+    },
+    {
+     "input": "sides = 6, rolls = 1",
+     "output": "3.5",
+     "note": "You have to take what you get."
+    }
+   ],
+   "constraints": [
+    "At least 1 roll, and at most 50"
+   ],
+   "starter": "def roll_again(sides: int, rolls: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "roll_again"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rolls",
+     "args": [
+      6,
+      2
+     ],
+     "expected": 4.25,
+     "sample": true
+    },
+    {
+     "name": "one roll",
+     "args": [
+      6,
+      1
+     ],
+     "expected": 3.5,
+     "sample": true
+    },
+    {
+     "name": "three rolls",
+     "args": [
+      6,
+      3
+     ],
+     "expected": 4.666666666666667,
+     "sample": false
+    },
+    {
+     "name": "a coin with 1 and 2",
+     "args": [
+      2,
+      2
+     ],
+     "expected": 1.75,
+     "sample": false
+    },
+    {
+     "name": "only one side",
+     "args": [
+      1,
+      5
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "many sides",
+     "args": [
+      100,
+      4
+     ],
+     "expected": 74.671,
+     "sample": false
+    },
+    {
+     "name": "many rolls",
+     "args": [
+      6,
+      50
+     ],
+     "expected": 5.999762015854149,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you have only one roll left, how much is the game worth?",
+    "You have two rolls, and the first one is a 3. What do you get on average if you roll again? And if it's a 4?",
+    "How does the value of a game with 2 rolls help you with 3 rolls?"
+   ],
+   "followups": [
+    "With three rolls, which numbers should you keep on the first one?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-highest-of-several",
+   "type": "code",
+   "title": "The highest of several",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You roll `dice` dice at once, each with the numbers 1 to `sides`. You get the **highest** number in dollars.\n\nReturn the expected value.",
+   "examples": [
+    {
+     "input": "sides = 6, dice = 2",
+     "output": "4.4722",
+     "note": null
+    },
+    {
+     "input": "sides = 6, dice = 1",
+     "output": "3.5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Up to 5 dice with 6 sides, or 3 dice with 40"
+   ],
+   "starter": "def highest_of(sides: int, dice: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "highest_of"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two dice",
+     "args": [
+      6,
+      2
+     ],
+     "expected": 4.472222222222222,
+     "sample": true
+    },
+    {
+     "name": "one die",
+     "args": [
+      6,
+      1
+     ],
+     "expected": 3.5,
+     "sample": true
+    },
+    {
+     "name": "two coins with 1 and 2",
+     "args": [
+      2,
+      2
+     ],
+     "expected": 1.75,
+     "sample": false
+    },
+    {
+     "name": "only one side",
+     "args": [
+      1,
+      4
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "five dice",
+     "args": [
+      6,
+      5
+     ],
+     "expected": 5.4309413580246915,
+     "sample": false
+    },
+    {
+     "name": "many sides",
+     "args": [
+      40,
+      3
+     ],
+     "expected": 30.49375,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With two dice that show 1 or 2, which four results are possible, and what's the highest number in each?",
+    "For two ordinary dice, how many of the 36 pairs have 3 as their highest number?",
+    "What has to be true of every single die so that the highest number is at most 4?"
+   ],
+   "followups": [
+    "You could have the highest of 2 dice, or roll one die and then decide whether to roll again. Which is better?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A thousand dice",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[1000, 1000]",
+      "expected": 999.4190184432687,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "red-and-black",
+   "type": "code",
+   "title": "Red and black",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Another favourite in interviews.\n\nA shuffled pile has `red` red cards and `black` black ones. You take cards from the top, one by one. For every red card you get $1, and for every black one you pay $1. After each card, you can **stop**, and you may even stop before the first one. The game also ends when the pile is empty.\n\nYou know how many cards of each colour the pile holds at the start. You play as well as possible. Return the expected value of the game.",
+   "examples": [
+    {
+     "input": "red = 1, black = 1",
+     "output": "0.5",
+     "note": "Red first: stop with $1. Black first: go on, and end at $0. That's $0.50 on average."
+    },
+    {
+     "input": "red = 0, black = 3",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Up to 26 cards of each colour"
+   ],
+   "starter": "def card_game(red: int, black: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "card_game"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of each",
+     "args": [
+      1,
+      1
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "only black",
+     "args": [
+      0,
+      3
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "two of each",
+     "args": [
+      2,
+      2
+     ],
+     "expected": 0.6666666666666666,
+     "sample": false
+    },
+    {
+     "name": "only red",
+     "args": [
+      4,
+      0
+     ],
+     "expected": 4.0,
+     "sample": false
+    },
+    {
+     "name": "more black than red",
+     "args": [
+      2,
+      3
+     ],
+     "expected": 0.2,
+     "sample": false
+    },
+    {
+     "name": "hopeless",
+     "args": [
+      1,
+      5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a full deck",
+     "args": [
+      26,
+      26
+     ],
+     "expected": 2.6244755489939244,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With one card of each colour: what do you do if the first one is red? And if it's black?",
+    "For one red and two black cards, write down what can happen, and when you'd stop.",
+    "What do you need to know in the middle of the game to decide? Does it matter how much you've won so far?"
+   ],
+   "followups": [
+    "With a full deck, at which point would you stop?"
+   ],
+   "related": [],
+   "stage": "production",
+   "speed": {
+    "title": "Five hundred of each",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[500, 500]",
+      "expected": 11.6515228045164,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-often-must-it-win",
+   "type": "code",
+   "title": "How often must it win?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A trade can end in two ways. Either you win `win` dollars, or you lose `loss` dollars. Both are written as positive numbers.\n\nReturn the probability of winning at which you neither win nor lose in the long run. If your trades win more often than that, they're worth it.",
+   "examples": [
+    {
+     "input": "win = 30, loss = 10",
+     "output": "0.25",
+     "note": "One win of $30 pays for three losses of $10."
+    },
+    {
+     "input": "win = 5, loss = 5",
+     "output": "0.5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`win` is above 0"
+   ],
+   "starter": "def needed_chance(win: float, loss: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "needed_chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three to one",
+     "args": [
+      30,
+      10
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "the same",
+     "args": [
+      5,
+      5
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "small wins, a large loss",
+     "args": [
+      1,
+      99
+     ],
+     "expected": 0.99,
+     "sample": false
+    },
+    {
+     "name": "no risk",
+     "args": [
+      10,
+      0
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a decimal number",
+     "args": [
+      2.5,
+      7.5
+     ],
+     "expected": 0.75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you win $30 or lose $10, how many losses does a single win pay for?",
+    "Play the first example 4 times. How many wins do you need so that the sum is 0?",
+    "What do you win on average, and what do you lose on average? How do the two compare at the border?"
+   ],
+   "followups": [
+    "Many strategies win on 90% of all days, and still lose money. How is that possible?"
+   ],
+   "related": [],
+   "of": "the-fair-price",
+   "stage": "interview"
+  },
+  {
+   "id": "bet-on-everything",
+   "type": "code",
+   "title": "Bet on everything",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Exactly one of several results will come true. `odds` holds for each of them how many dollars you get back for each dollar that you bet on it. If you bet on the wrong one, your dollar is gone.\n\nYou split **one dollar** over all the results, so that you get the same amount back whatever happens. Return your profit. If you lose, it's negative.",
+   "examples": [
+    {
+     "input": "odds = [2.5, 2.0]",
+     "output": "0.1111",
+     "note": "To get back $1 for sure, you bet $0.40 and $0.50. That's $1 for only $0.90."
+    },
+    {
+     "input": "odds = [2, 2]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the odds are above 1"
+   ],
+   "starter": "def sure_result(odds: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sure_result"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two results",
+     "args": [
+      [
+       2.5,
+       2.0
+      ]
+     ],
+     "expected": 0.11111111111111116,
+     "sample": true
+    },
+    {
+     "name": "a fair coin",
+     "args": [
+      [
+       2,
+       2
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "the bookmaker earns",
+     "args": [
+      [
+       1.9,
+       1.9
+      ]
+     ],
+     "expected": -0.04999999999999993,
+     "sample": false
+    },
+    {
+     "name": "three results",
+     "args": [
+      [
+       3.0,
+       4.0,
+       5.0
+      ]
+     ],
+     "expected": 0.27659574468085113,
+     "sample": false
+    },
+    {
+     "name": "only one result",
+     "args": [
+      [
+       1.5
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "a favourite",
+     "args": [
+      [
+       1.1,
+       8,
+       20,
+       50
+      ]
+     ],
+     "expected": -0.09427748044462736,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much do you have to bet at odds of 2.5 to get $1 back? And at 2.0?",
+    "What do both bets of the first example cost together, and what do you get back for certain?",
+    "You don't have exactly that amount, but $1. What changes?"
+   ],
+   "followups": [
+    "What do the odds say about the probabilities the bookmaker believes in?"
+   ],
+   "related": [],
+   "of": "the-best-trade",
+   "stage": "interview"
+  },
+  {
+   "id": "the-longest-bad-run",
+   "type": "code",
+   "title": "The longest bad run",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Even a good strategy sometimes loses many times in a row. You want to know beforehand what you'll have to live with.\n\n`game` is a function without arguments. Each call plays one game and returns the profit. Play it exactly `rounds` times, and return the largest number of losses **in a row**. A profit of 0 isn't a loss.",
+   "examples": [
+    {
+     "input": "game returns -1, -2, 5, -1, -1, -1 and 3, one after the other, rounds = 7",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "game returns -1, 0 and -1, one after the other, rounds = 3",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def longest_bad_run(game, rounds: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_bad_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two, then three",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([-1,-2,5,-1,-1,-1,3])),__repr__=lambda s:'-1, -2, 5, -1, -1, -1, 3'))(), 7]",
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "zero is not a loss",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([-1,0,-1])),__repr__=lambda s:'-1, 0, -1'))(), 3]",
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no games",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([])),__repr__=lambda s:'an error'))(), 0]",
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "until the end",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([3,-1,-1])),__repr__=lambda s:'3, -1, -1'))(), 3]",
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "it never loses",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([1]*20)),__repr__=lambda s:'1 each time'))(), 20]",
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a good game, a thousand times",
+     "args_py": "[type('F',(),dict(__call__=(lambda r: lambda s: 1 if r.random()<.6 else -1)(__import__('random').Random(3)),__repr__=lambda s:'wins 6 times out of 10'))(), 1000]",
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where in the first example does a run of losses end?",
+    "For each game of the first example, write down how many losses in a row there have been up to now.",
+    "Which two numbers do you need, and which of them is set back to 0?"
+   ],
+   "followups": [
+    "A strategy wins 6 times out of 10. How long will the longest bad run in 1,000 trades be, roughly?"
+   ],
+   "related": [],
+   "of": "play-it-many-times",
+   "stage": "interview"
+  },
+  {
+   "id": "pay-to-roll-again",
+   "type": "code",
+   "title": "Pay to roll again",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This time, the die has unusual `numbers` on its sides, all equally likely. The first roll is free, and every further one costs `fee` dollars. You can roll at most `rolls` times altogether, and you only get the number of the roll at which you stop.\n\nYou play as well as possible. Return the expected profit, after all the fees.",
+   "examples": [
+    {
+     "input": "numbers = [1, 2, 3, 4, 5, 6], rolls = 2, fee = 1",
+     "output": "3.8333",
+     "note": "Rolling again is worth 3.5 - 1 = 2.5. So keep everything from 3 on."
+    },
+    {
+     "input": "numbers = [1, 2, 3], rolls = 5, fee = 10",
+     "output": "2.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least 1 roll, and at most 50"
+   ],
+   "starter": "def pay_again(numbers: list[float], rolls: int, fee: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pay_again"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rolls for $1",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      2,
+      1
+     ],
+     "expected": 3.8333333333333335,
+     "sample": true
+    },
+    {
+     "name": "too expensive",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      5,
+      10
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "one roll",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1,
+      1
+     ],
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "no fee",
+     "args": [
+      [
+       0,
+       10
+      ],
+      3,
+      0
+     ],
+     "expected": 8.75,
+     "sample": false
+    },
+    {
+     "name": "all or nothing",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       100
+      ],
+      4,
+      5
+     ],
+     "expected": 59.6875,
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args": [
+      [
+       -10,
+       2
+      ],
+      2,
+      1
+     ],
+     "expected": -1.5,
+     "sample": false
+    },
+    {
+     "name": "many rolls",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      40,
+      0.25
+     ],
+     "expected": 4.999999828309628,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With two rolls for $1, what's rolling again worth, after the fee?",
+    "Which numbers do you keep on the first roll of the first example?",
+    "You've already paid $3 in fees. Does that change what you should do now?"
+   ],
+   "followups": [
+    "How many rolls would you buy if you could buy as many as you like?"
+   ],
+   "related": [],
+   "of": "roll-again",
+   "stage": "interview"
+  },
+  {
+   "id": "the-weakest-die",
+   "type": "code",
+   "title": "The weakest die",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You roll several different dice at once. `dice` holds the number of sides for each of them. A die with 8 sides shows the numbers 1 to 8, all equally likely.\n\nYou only get the **lowest** number in dollars. Return the expected value.",
+   "examples": [
+    {
+     "input": "dice = [2, 6]",
+     "output": "1.4167",
+     "note": "It's 2 in 5 of the 12 cases, and otherwise 1."
+    },
+    {
+     "input": "dice = [6]",
+     "output": "3.5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Up to 6 dice"
+   ],
+   "starter": "def lowest_of(dice: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lowest_of"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a coin and an ordinary die",
+     "args": [
+      [
+       2,
+       6
+      ]
+     ],
+     "expected": 1.4166666666666667,
+     "sample": true
+    },
+    {
+     "name": "one die",
+     "args": [
+      [
+       6
+      ]
+     ],
+     "expected": 3.5,
+     "sample": true
+    },
+    {
+     "name": "two ordinary dice",
+     "args": [
+      [
+       6,
+       6
+      ]
+     ],
+     "expected": 2.5277777777777777,
+     "sample": false
+    },
+    {
+     "name": "one that's always 1",
+     "args": [
+      [
+       1,
+       20
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "three dice",
+     "args": [
+      [
+       4,
+       6,
+       8
+      ]
+     ],
+     "expected": 1.875,
+     "sample": false
+    },
+    {
+     "name": "many",
+     "args": [
+      [
+       6,
+       6,
+       6,
+       6,
+       6,
+       6
+      ]
+     ],
+     "expected": 1.4397076474622772,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, when is the lowest number a 2?",
+    "Write down the lowest number for each of the 12 results of the first example.",
+    "What has to be true of every single die so that the lowest number is at least 3?"
+   ],
+   "followups": [
+    "Four exchanges answer after a random time, and you take the first answer. What does this problem tell you about that?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Three hundred dice",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[400 + i for i in range(300)]]",
+      "expected": 2.325581395348836,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-highest-of-several",
+   "stage": "interview"
+  },
+  {
+   "id": "roll-or-bust",
+   "type": "code",
+   "title": "Roll or bust",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You roll a die with the numbers 1 to `sides`, as often as you like. Every number is added to your points, except for the 1. If you roll a **1, you lose all your points**, and the game is over.\n\nAfter every roll, you can stop, and get your points in dollars. You play as well as possible. Return the expected value of the game.",
+   "examples": [
+    {
+     "input": "sides = 3",
+     "output": "2.2593",
+     "note": "From 5 points on, stop. With fewer points, roll again."
+    },
+    {
+     "input": "sides = 6",
+     "output": "8.1418",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At most 12 sides"
+   ],
+   "starter": "def roll_or_bust(sides: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "roll_or_bust"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three sides",
+     "args": [
+      3
+     ],
+     "expected": 2.259259259259259,
+     "sample": true
+    },
+    {
+     "name": "an ordinary die",
+     "args": [
+      6
+     ],
+     "expected": 8.141794893727033,
+     "sample": true
+    },
+    {
+     "name": "two sides",
+     "args": [
+      2
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "only a 1",
+     "args": [
+      1
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "four sides",
+     "args": [
+      4
+     ],
+     "expected": 3.8564453125,
+     "sample": false
+    },
+    {
+     "name": "ten sides",
+     "args": [
+      10
+     ],
+     "expected": 21.13239733344465,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You have 20 points and an ordinary die. What do you win on average with one more roll, and what do you risk?",
+    "With a die with 3 sides, how many points are too many to roll again?",
+    "From which number of points on is it always right to stop? What does that do for your program?"
+   ],
+   "followups": [
+    "You've already rolled 8 times without a 1. Should you be more careful now?"
+   ],
+   "related": [],
+   "of": "red-and-black",
+   "stage": "interview"
+  },
+  {
+   "id": "all-the-faces",
+   "type": "code",
+   "title": "All the faces",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You roll a fair die again and again, until you've seen **every** face at least once. How many rolls does that take on average?",
+   "examples": [
+    {
+     "input": "sides = 2",
+     "output": "3.0",
+     "note": "One flip for the first side, and two more on average for the other one."
+    },
+    {
+     "input": "sides = 6",
+     "output": "14.7",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def rolls_for_all(sides: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rolls_for_all"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a coin",
+     "args": [
+      2
+     ],
+     "expected": 3.0,
+     "sample": true
+    },
+    {
+     "name": "a normal die",
+     "args": [
+      6
+     ],
+     "expected": 14.7,
+     "sample": true
+    },
+    {
+     "name": "only one side",
+     "args": [
+      1
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "twenty sides",
+     "args": [
+      20
+     ],
+     "expected": 71.95479314287364,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With a coin: how long do you wait for the first side, and then for the other one?",
+    "If you've seen four of six faces, what's the chance that the next roll shows a new one?",
+    "If something happens with a chance of one third, how long do you wait for it on average?"
+   ],
+   "followups": [
+    "A shop puts one of 50 pictures into each packet. How many packets until you have them all?"
+   ],
+   "related": [],
+   "of": "roll-again",
+   "stage": "interview"
+  },
+  {
+   "id": "the-best-offer",
+   "type": "code",
+   "title": "The best offer",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You sell your flat, and a known number of buyers come one after the other, in random order. After each one, you have to say yes or no at once. You can't go back. You only want the **best** offer of all.\n\nYour plan: let the first `skip` buyers pass, whatever they offer. After that, take the first one who offers more than everybody before. If nobody does, you've lost.\n\nReturn the chance that you get the best offer.",
+   "examples": [
+    {
+     "input": "offers = 3, skip = 1",
+     "output": "0.5",
+     "note": "You win in three of six orders: 2 1 3, 2 3 1 and 1 3 2, with 3 as the best offer."
+    },
+    {
+     "input": "offers = 4, skip = 0",
+     "output": "0.25",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chance_of_best(offers: int, skip: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_of_best"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three buyers, one passes",
+     "args": [
+      3,
+      1
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "take the first one",
+     "args": [
+      4,
+      0
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "a hundred buyers",
+     "args": [
+      100,
+      37
+     ],
+     "expected": 0.371042778712643,
+     "sample": false
+    },
+    {
+     "name": "one buyer",
+     "args": [
+      1,
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "only the last one",
+     "args": [
+      5,
+      4
+     ],
+     "expected": 0.2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With three buyers there are six orders. In which ones do you win if you let one pass?",
+    "Suppose that the best one comes at a certain place. What mustn't happen before that?",
+    "Where must the best one of all the earlier buyers stand, so that you're not tempted too soon?"
+   ],
+   "followups": [
+    "How many should you let pass? Try out all the numbers for 10, 100 and 1,000 buyers. What do you notice?"
+   ],
+   "related": [],
+   "of": "red-and-black",
+   "stage": "interview"
+  }
+ ]
+}

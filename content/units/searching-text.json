@@ -1,0 +1,1330 @@
+{
+ "id": "searching-text",
+ "title": "Searching for a pattern",
+ "goal": "Find a pattern in a long stream without ever going back.",
+ "proof": [
+  "the-smallest-building-block",
+  "the-same-circle",
+  "how-many-mirrors"
+ ],
+ "steps": [
+  {
+   "id": "watch-rolling",
+   "type": "resources",
+   "title": "Watch: a number for each window",
+   "minutes": 7,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Rolling Hash Function Tutorial, used by Rabin-Karp",
+     "by": "Stable Sort",
+     "url": "https://www.youtube.com/watch?v=BfUejqd07yo",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "How a window full of letters becomes a single number that you can update."
+    },
+    {
+     "kind": "video",
+     "title": "Knuth-Morris-Pratt Algorithm Visually Explained",
+     "by": "ByteQuest",
+     "url": "https://www.youtube.com/watch?v=ynv7bbcSLKE",
+     "section": null,
+     "minutes": 6,
+     "optional": true,
+     "why": "How to search without ever going back. It gives away one of the later problems, so watch it after that."
+    }
+   ]
+  },
+  {
+   "id": "looking-for-a-song",
+   "type": "lesson",
+   "title": "Looking for a melody",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "You're listening to the radio, and waiting for a certain melody: da da da **dum**. You hear \"da da da da\". Now what? You don't start all over again. The last three notes could already be the beginning of your melody, so you wait for the \"dum\".\n\nA simple search doesn't know that. It puts the pattern at the first place, and compares until something doesn't fit. Then it pushes the pattern on by **one** place, and begins again from the first letter. With a text of a million letters and a pattern of a thousand, that can take up to a billion comparisons.\n\n### Two better ideas\n\n**Learn from the pattern.** If a part of it has fitted, you know exactly what you've just read. So you can work out in advance how far you may push the pattern on without missing anything. For that, you only have to look at the pattern itself: does its beginning come again somewhere inside?\n\n**Compare numbers instead of letters.** Turn each window into a number, a **hash**. If the numbers differ, the texts differ too, and you don't have to look at them. If the window moves on by one letter, you can calculate the new number from the old one, just as you do with a running sum.\n\n### What it's good for\n\nIt isn't only about text. The moves of a price are a sequence too: up, up, down, up. The same methods find a pattern there, a repeated part in a file, or a stretch that somebody has copied."
+    }
+   ]
+  },
+  {
+   "id": "rolling-along",
+   "type": "lesson",
+   "title": "A number that rolls along",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Take the digits 3, 1, 4, 1, 5 and windows of three. Read each window as an ordinary number: 314, 141, 415.\n\nHow do you get from 314 to 141, without reading all three digits again?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "From one window to the next",
+      "values": [
+       3,
+       1,
+       4,
+       1,
+       5
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The first window is 314.",
+        "vars": {
+         "number": 314
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "Take away the 3 at the front: 314 - 300 = 14.",
+        "vars": {
+         "number": 14
+        }
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "Push everything one place to the left, and add the new digit: 14 * 10 + 1.",
+        "vars": {
+         "number": 141
+        }
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "Once more: take away 100, times 10, plus 5.",
+        "vars": {
+         "number": 415
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "That's always three calculations, whether the window has 3 digits or 3,000.\n\nWith letters, it works in the same way, only with a larger base than 10, because there are more letters than digits. And since the numbers would get enormous, only the **remainder** of a division is kept.\n\nBecause of that, two different windows can have the same number by accident. It's rare, but it happens. So if two numbers are equal, have a look at the real letters before you believe it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-search",
+   "type": "quiz",
+   "title": "Quick check: searching",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The numbers of two windows are different. What do you know?",
+     "code": null,
+     "options": [
+      "The windows are different",
+      "Nothing for sure"
+     ],
+     "answer": 0,
+     "explain": "The same letters always give the same number."
+    },
+    {
+     "id": "q2",
+     "prompt": "The numbers of two windows are equal. What do you know?",
+     "code": null,
+     "options": [
+      "The windows are equal",
+      "They're probably equal, but you should check"
+     ],
+     "answer": 1,
+     "explain": "Two different windows can share a number by accident."
+    },
+    {
+     "id": "q3",
+     "prompt": "The window 562 moves on, and the next digit is 9. What's the new number?",
+     "code": null,
+     "options": [
+      "629",
+      "5629",
+      "569"
+     ],
+     "answer": 0,
+     "explain": "562 - 500 = 62, and 62 * 10 + 9."
+    },
+    {
+     "id": "q4",
+     "prompt": "You've read \"abcab\", and the pattern is \"abcabd\". The next letter is a \"c\". What do you do?",
+     "code": null,
+     "options": [
+      "Begin again at the second letter",
+      "Go on: \"abc\" is already the beginning of the pattern"
+     ],
+     "answer": 1,
+     "explain": "The last \"ab\" together with the \"c\" fits the beginning."
+    }
+   ]
+  },
+  {
+   "id": "every-place-it-appears",
+   "type": "code",
+   "title": "Every place where it appears",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Return all the places in `text` at which `word` begins, counted from 0. Two finds may overlap.",
+   "examples": [
+    {
+     "input": "text = 'buybuybuy', word = 'buybuy'",
+     "output": "[0, 3]",
+     "note": "The second one begins in the middle of the first."
+    },
+    {
+     "input": "text = 'abc', word = 'x'",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`word` has at least one letter"
+   ],
+   "starter": "def places(text: str, word: str) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "places"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "they overlap",
+     "args": [
+      "buybuybuy",
+      "buybuy"
+     ],
+     "expected": [
+      0,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args": [
+      "abc",
+      "x"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "empty text",
+     "args": [
+      "",
+      "a"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "aaa",
+      "a"
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer than the text",
+     "args": [
+      "ab",
+      "abc"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      "xxab",
+      "ab"
+     ],
+     "expected": [
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At which places does \"buybuy\" begin in the first example?",
+    "After you've found it once, where do you go on?",
+    "What's the last place at which it could still fit?"
+   ],
+   "followups": [
+    "How often does the pattern appear if finds may **not** overlap?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-far-back",
+   "type": "code",
+   "title": "The end looks like the beginning",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "For each place in `word`, look at the part from the beginning **up to and including** this place. How long is the longest piece that's both at the beginning and at the end of this part? The whole part itself doesn't count.\n\nReturn this length for each place.",
+   "examples": [
+    {
+     "input": "word = 'abcab'",
+     "output": "[0, 0, 0, 1, 2]",
+     "note": "For the whole word, it's \"ab\"."
+    },
+    {
+     "input": "word = 'abc'",
+     "output": "[0, 0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def borders(word: str) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "borders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two at the end",
+     "args": [
+      "abcab"
+     ],
+     "expected": [
+      0,
+      0,
+      0,
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing repeats",
+     "args": [
+      "abc"
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaaa"
+     ],
+     "expected": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "up and down again",
+     "args": [
+      "aabaaab"
+     ],
+     "expected": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "abacabab"
+     ],
+     "expected": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      2,
+      3,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do the first two and the last two letters of \"abcab\" have in common?",
+    "For the part \"abca\", the answer is 1. What does the next letter have to be, so that it becomes 2?",
+    "And if it doesn't fit? Is there a shorter piece that could still work?"
+   ],
+   "followups": [
+    "How would this table help you to search for `word` in a long text?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1392: Longest Happy Prefix",
+     "url": "https://leetcode.com/problems/longest-happy-prefix/"
+    }
+   ],
+   "speed": {
+    "title": "A long word",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[\"a\" * 15_000 + \"b\" + \"a\" * 15_000]",
+      "sample": false,
+      "expected_py": "list(range(0, 15000, 1)) + list(range(0, 15001, 1))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "the-pattern-on-the-tape",
+   "type": "code",
+   "title": "The pattern on the tape",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The tape holds the moves of a price: 1 for up, 0 for unchanged, and -1 for down. You're looking for a certain pattern of moves in a row.\n\nReturn the first place at which `pattern` begins on the tape, or `None` if it doesn't appear.",
+   "examples": [
+    {
+     "input": "tape = [1, 1, 0, 1, 1, -1, 1], pattern = [1, 1, -1]",
+     "output": "3",
+     "note": "At place 3."
+    },
+    {
+     "input": "tape = [1, -1], pattern = [0]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The pattern has at least one move"
+   ],
+   "starter": "def first_place(tape: list[int], pattern: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_place"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       1,
+       1,
+       0,
+       1,
+       1,
+       -1,
+       1
+      ],
+      [
+       1,
+       1,
+       -1
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args": [
+      [
+       1,
+       -1
+      ],
+      [
+       0
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "longer than the tape",
+     "args": [
+      [
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "empty tape",
+     "args": [
+      [],
+      [
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the whole tape",
+     "args": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a false start",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1,
+       -1
+      ],
+      [
+       1,
+       1,
+       -1
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At place 0 of the first example, how many moves fit before one doesn't?",
+    "You've read 1, 1, 1 and look for 1, 1, -1. Which of these moves can still be useful?",
+    "What could you find out about the pattern before you look at the tape at all?"
+   ],
+   "followups": [
+    "The tape is endless, and arrives move by move. Does your solution still work?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 28: Find the Index of the First Occurrence in a String",
+     "url": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
+    }
+   ],
+   "speed": {
+    "title": "A nasty tape",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[0] * 300_000 + [1], [0] * 40_000 + [1]]",
+      "expected": 260000,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "seen-more-than-once",
+   "type": "code",
+   "title": "Seen more than once",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody might have sent the same sequence of messages twice. Each letter stands for a message.\n\nReturn all the pieces of exactly `size` letters that appear **more than once** in the text, in alphabetical order and each only once. They may overlap.",
+   "examples": [
+    {
+     "input": "text = 'abcabcd', size = 3",
+     "output": "['abc']",
+     "note": "Only \"abc\" comes twice. \"bca\" and \"cab\" and \"bcd\" come once."
+    },
+    {
+     "input": "text = 'abc', size = 2",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "def repeated(text: str, size: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "repeated"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two pieces",
+     "args": [
+      "abcabcd",
+      3
+     ],
+     "expected": [
+      "abc"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "abc",
+      2
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      "a",
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "overlapping",
+     "args": [
+      "aaaa",
+      3
+     ],
+     "expected": [
+      "aaa"
+     ],
+     "sample": false
+    },
+    {
+     "name": "single letters",
+     "args": [
+      "banana",
+      1
+     ],
+     "expected": [
+      "a",
+      "n"
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "bsbsxbsbsy",
+      4
+     ],
+     "expected": [
+      "bsbs"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pieces of three letters are there in the example?",
+    "What do you have to remember about the pieces you've already seen?",
+    "If the pieces are very long, what takes the most time?"
+   ],
+   "followups": [
+    "With pieces of 10,000 letters, how do you avoid storing all of them?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 187: Repeated DNA Sequences",
+     "url": "https://leetcode.com/problems/repeated-dna-sequences/"
+    }
+   ]
+  },
+  {
+   "id": "the-longest-mirror",
+   "type": "code",
+   "title": "The longest mirror",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A mirror text reads the same forwards and backwards, such as `\"abba\"` or `\"level\"`.\n\nReturn the longest piece of the text that's a mirror text. If several are equally long, take the one that begins first.",
+   "examples": [
+    {
+     "input": "text = 'xlevelb'",
+     "output": "'level'",
+     "note": null
+    },
+    {
+     "input": "text = 'cabbad'",
+     "output": "'abba'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mirror(text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mirror"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five letters",
+     "args": [
+      "xlevelb"
+     ],
+     "expected": "level",
+     "sample": true
+    },
+    {
+     "name": "two in the middle",
+     "args": [
+      "cabbad"
+     ],
+     "expected": "abba",
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "nothing longer than one",
+     "args": [
+      "abc"
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaaa"
+     ],
+     "expected": "aaaa",
+     "sample": false
+    },
+    {
+     "name": "equally long",
+     "args": [
+      "abacdc"
+     ],
+     "expected": "aba",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which piece is it in the first example, and where's its middle?",
+    "Where's the middle of \"abba\"?",
+    "If you stand in the middle, how do you find out how far the mirror reaches?"
+   ],
+   "followups": [
+    "Can you find it in a single pass? That's hard, and has a name: Manacher."
+   ],
+   "related": [
+    {
+     "title": "LeetCode 5: Longest Palindromic Substring",
+     "url": "https://leetcode.com/problems/longest-palindromic-substring/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-smallest-building-block",
+   "type": "code",
+   "title": "The smallest building block",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Some texts consist of the same block again and again: `\"abcabcabc\"` is three times `\"abc\"`.\n\nReturn the shortest block from which you can build the whole `text` by repeating it. If nothing repeats, that's the text itself.",
+   "examples": [
+    {
+     "input": "text = 'abcabcabc'",
+     "output": "'abc'",
+     "note": null
+    },
+    {
+     "input": "text = 'abcab'",
+     "output": "'abcab'",
+     "note": "The last block would be cut off."
+    }
+   ],
+   "constraints": [],
+   "starter": "def block(text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "block"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three times",
+     "args": [
+      "abcabcabc"
+     ],
+     "expected": "abc",
+     "sample": true
+    },
+    {
+     "name": "nothing repeats",
+     "args": [
+      "abcab"
+     ],
+     "expected": "abcab",
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "aaaa"
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "a block with a repeat inside",
+     "args": [
+      "aabaab"
+     ],
+     "expected": "aab",
+     "sample": false
+    },
+    {
+     "name": "almost",
+     "args": [
+      "ababa"
+     ],
+     "expected": "ababa",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why isn't \"ab\" a block of \"abcab\"?",
+    "Which lengths are possible at all for a text with 9 letters?",
+    "If you push the text on by one block, what does it look like?"
+   ],
+   "followups": [
+    "The price moves of a day repeat every 60 seconds. Who might be behind that?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 459: Repeated Substring Pattern",
+     "url": "https://leetcode.com/problems/repeated-substring-pattern/"
+    }
+   ],
+   "of": "every-place-it-appears",
+   "stage": "interview"
+  },
+  {
+   "id": "how-much-like-the-beginning",
+   "type": "code",
+   "title": "How much like the beginning?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "For each place in `word`, read on from there, and compare it with the **beginning** of the word, letter by letter. How many letters are equal before the first difference, or before the word ends?\n\nReturn this number for each place. At place 0, it's the whole length.",
+   "examples": [
+    {
+     "input": "word = 'abcabd'",
+     "output": "[6, 0, 0, 2, 0, 0]",
+     "note": "From place 3: a, b, and then a d instead of the c."
+    },
+    {
+     "input": "word = 'abc'",
+     "output": "[3, 0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def like_the_start(word: str) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "like_the_start"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two at the end",
+     "args": [
+      "abcabd"
+     ],
+     "expected": [
+      6,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "abc"
+     ],
+     "expected": [
+      3,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaa"
+     ],
+     "expected": [
+      3,
+      2,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "aabcaabxaaz"
+     ],
+     "expected": [
+      11,
+      1,
+      0,
+      0,
+      3,
+      1,
+      0,
+      0,
+      2,
+      1,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At place 3 of the example, how many letters look like the beginning?",
+    "What about the letters inside this stretch? Have you seen them before?",
+    "If you already know that a stretch looks like the beginning, which answers can you copy?"
+   ],
+   "followups": [
+    "Write a pattern, a separator and a text behind one another. What does the list tell you now?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A long word",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[\"a\" * 25_000]",
+      "sample": false,
+      "expected_py": "list(range(25000, 0, -1))"
+     }
+    ]
+   },
+   "of": "how-far-back",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-circle",
+   "type": "code",
+   "title": "The same circle",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two people have written down the same circle of numbers, but perhaps they didn't begin at the same place.\n\nReturn how many places you have to go on in `first`, so that you can read `second` from there, once around the circle. If there are several possibilities, take the smallest number. If it isn't the same circle, return `None`.",
+   "examples": [
+    {
+     "input": "first = [1, 2, 3, 4], second = [3, 4, 1, 2]",
+     "output": "2",
+     "note": "3, 4, and then 1, 2."
+    },
+    {
+     "input": "first = [1, 2, 3], second = [3, 2, 1]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def turned(first: list[int], second: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turned"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "begin at place 2",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       3,
+       4,
+       1,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "not the same",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "both empty",
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "different lengths",
+     "args": [
+      [
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no turn needed",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       2
+      ],
+      [
+       1,
+       2,
+       1,
+       2
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "repeats",
+     "args": [
+      [
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       1
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where in the first list does the second one begin?",
+    "What does the circle look like if you write it down twice?",
+    "Which question that you already know is hidden in there?"
+   ],
+   "followups": [
+    "And if the other person might also have read the circle backwards?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 796: Rotate String",
+     "url": "https://leetcode.com/problems/rotate-string/"
+    }
+   ],
+   "speed": {
+    "title": "A large circle",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[0] * 40_000 + [1] + [0] * 40_000, [0] * 79_999 + [1, 0]]",
+      "expected": 40002,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-pattern-on-the-tape",
+   "stage": "interview"
+  },
+  {
+   "id": "the-longest-that-comes-twice",
+   "type": "code",
+   "title": "The longest that comes twice",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Return the length of the longest piece that appears **at least twice** in the text. The two finds may overlap, but they have to begin at different places. If nothing repeats, return 0.",
+   "examples": [
+    {
+     "input": "text = 'banana'",
+     "output": "3",
+     "note": "\"ana\", at places 1 and 3."
+    },
+    {
+     "input": "text = 'abcd'",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def longest_twice(text: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_twice"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three letters",
+     "args": [
+      "banana"
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "abcd"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaaa"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "two letters",
+     "args": [
+      "abxaby"
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "mississippi"
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which piece comes twice in \"banana\"?",
+    "If a piece of 5 letters comes twice, what about pieces of 4 letters?",
+    "How could you find the right length without trying all of them?"
+   ],
+   "followups": [
+    "How do you also return the piece itself?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1044: Longest Duplicate Substring",
+     "url": "https://leetcode.com/problems/longest-duplicate-substring/"
+    }
+   ],
+   "of": "seen-more-than-once",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-mirrors",
+   "type": "code",
+   "title": "How many mirrors?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return how many pieces of the text read the same forwards and backwards. Pieces at different places count separately, even if they look the same. A single letter counts as well.",
+   "examples": [
+    {
+     "input": "text = 'aba'",
+     "output": "4",
+     "note": "a, b, a and aba."
+    },
+    {
+     "input": "text = 'aaa'",
+     "output": "6",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def count_mirrors(text: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_mirrors"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one longer one",
+     "args": [
+      "aba"
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "aaa"
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only single ones",
+     "args": [
+      "abc"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      "abbaabba"
+     ],
+     "expected": 16,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pieces of \"aba\" are mirrors?",
+    "If \"bab\" is a mirror, what about \"b\" and \"a\" inside it?",
+    "How many mirrors have the same middle?"
+   ],
+   "followups": [
+    "How many can there be at most in a text with n letters?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 647: Palindromic Substrings",
+     "url": "https://leetcode.com/problems/palindromic-substrings/"
+    }
+   ],
+   "of": "the-longest-mirror",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,2057 @@
+{
+ "id": "tries",
+ "title": "Tries",
+ "goal": "Find names by their first letters, and share the work between names that begin alike.",
+ "proof": [
+  "count-by-beginning",
+  "shortest-unique-start"
+ ],
+ "steps": [
+  {
+   "id": "watch-tries",
+   "type": "resources",
+   "title": "Watch: what a trie is",
+   "minutes": 2,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Trie Data Structure Explained: Prefix Trees for Beginners",
+     "by": "CodeLucky",
+     "url": "https://www.youtube.com/watch?v=v39yngMYf9s",
+     "section": "0:00 - 1:28",
+     "minutes": 2,
+     "optional": false,
+     "why": "Only the first minute and a half, for the picture. What comes after gives away a problem."
+    }
+   ]
+  },
+  {
+   "id": "letter-by-letter",
+   "type": "lesson",
+   "title": "A tree of letters",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "You type \"ca\" into your phone, and it offers \"cat\", \"car\" and \"cake\". It has a hundred thousand words. How does it find those so quickly?\n\nIt could go through all of them and check how each one begins. But words that begin alike can **share** their beginning. That's the idea of a **trie** (say \"try\"), a tree with a letter on every branch:\n\n```\n      c\n      |\n      a\n    / | \\\n   t  r  k\n      |  |\n      d  e\n```\n\nThis holds cat, car, card and cake. To find everything that starts with \"ca\", walk down two steps, and take what's below.\n\n### In Python\n\nA node only has to know which letters lead on from it. A dictionary can do that, with one more dictionary for each letter:\n\n```python\ntrie = {\"c\": {\"a\": {\"t\": {}, \"r\": {\"d\": {}}, \"k\": {\"e\": {}}}}}\ntrie[\"c\"][\"a\"].keys()      # t, r and k can come next\n```\n\n### Is it a word, or only the way to one?\n\n\"car\" is a word, and also the way to \"card\". But \"cak\" is only the way to \"cake\". The letters alone don't tell you that. So every node needs a **mark** that says whether a word ends here."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Which of these are words? Only \"car\", \"card\" and \"cake\" have been put in.",
+      "values": [
+       "c",
+       "ca",
+       "car",
+       "card",
+       "cak",
+       "cake"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Follow c and then a. We are at \"ca\", and there is no mark. It is not a word.",
+        "vars": {
+         "mark": "no"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Follow r. Here is a mark, so \"car\" is a word.",
+        "vars": {
+         "mark": "yes"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "There is a way on, too. Follow d to \"card\".",
+        "vars": {
+         "mark": "yes"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         4
+        ],
+        "caption": "Back at \"ca\", follow k. There is a node, but no mark. \"cak\" is not a word.",
+        "vars": {
+         "mark": "no"
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "What about \"cab\"? There is no b below \"ca\". Nothing that begins like that was ever put in.",
+        "vars": {
+         "b": "missing"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### What it costs\n\nLooking up a word with 5 letters takes 5 steps, no matter whether there are ten words or a million. For the question \"is this exact word there?\", a set is just as good. A trie is worth it when you ask about **beginnings**.\n\nThe price is memory: a small dictionary for every letter."
+    }
+   ]
+  },
+  {
+   "id": "quiz-tries",
+   "type": "quiz",
+   "title": "Quick check: tries",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A trie holds \"to\", \"ton\" and \"tea\". How many nodes does it have, without the empty one at the top?",
+     "code": null,
+     "options": [
+      "5",
+      "6",
+      "8"
+     ],
+     "answer": 0,
+     "explain": "t, to, ton, te and tea. The t and the to are shared."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "trie = {'t': {'o': {'n': {}}, 'e': {'a': {}}}}\nprint(sorted(trie['t']))",
+     "options": [
+      "`['a', 'o']`",
+      "`['e', 'o']`",
+      "`['t']`"
+     ],
+     "answer": 1,
+     "explain": "After \"t\", you can go on with \"o\" or with \"e\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "You look for \"tone\" in this trie. After \"ton\", there is no \"e\". What do you know?",
+     "code": null,
+     "options": [
+      "\"tone\" is not in it, and nothing that begins with \"tone\"",
+      "\"tone\" might still be somewhere else"
+     ],
+     "answer": 0,
+     "explain": "There is only one way for every beginning."
+    }
+   ]
+  },
+  {
+   "id": "names-that-begin-with",
+   "type": "code",
+   "title": "Names that begin with this",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "First without a trie. Write `begins_with(names, start)`. Return all the names that begin with `start`, in alphabetical order.",
+   "examples": [
+    {
+     "input": "names = ['BRZ', 'AXQ', 'AXA', 'AB'], start = 'AX'",
+     "output": "['AXA', 'AXQ']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`start` may be empty. Then all the names fit",
+    "`names` may be empty"
+   ],
+   "starter": "def begins_with(names: list[str], start: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "begins_with"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two names",
+     "args": [
+      [
+       "BRZ",
+       "AXQ",
+       "AXA",
+       "AB"
+      ],
+      "AX"
+     ],
+     "expected": [
+      "AXA",
+      "AXQ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       "BRZ"
+      ],
+      "Z"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "an empty start",
+     "args": [
+      [
+       "B",
+       "A"
+      ],
+      ""
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no names",
+     "args": [
+      [],
+      "A"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the start is longer than the name",
+     "args": [
+      [
+       "AX"
+      ],
+      "AXQ"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "not at the start",
+     "args": [
+      [
+       "ZAX",
+       "AX"
+      ],
+      "AX"
+     ],
+     "expected": [
+      "AX"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of each name do you compare with `start`?",
+    "Go through the example. Why is ZAX not an answer for AX?",
+    "What should happen when a name is shorter than `start`?"
+   ],
+   "followups": [
+    "If somebody asks a million times, what is wasted here?"
+   ],
+   "related": []
+  },
+  {
+   "id": "build-a-trie",
+   "type": "code",
+   "title": "Build a tree of letters",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `Names`, made without arguments, that stores the names in a trie.\n\n- `add(name)` puts a name in, and returns nothing.\n- `has(name)` returns `True` if exactly this name has been put in.\n- `any_with(start)` returns `True` if at least one name begins with `start`.",
+   "examples": [
+    {
+     "input": "add(\"AXQ\")\nhas(\"AXQ\")\nhas(\"AX\")\nany_with(\"AX\")",
+     "output": "None, True, False, True",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Names and starts have at least one letter"
+   ],
+   "starter": "class Names:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, name: str) -> None:\n        raise NotImplementedError\n\n    def has(self, name: str) -> bool:\n        raise NotImplementedError\n\n    def any_with(self, start: str) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Names"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a name and its beginning",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "AXQ"
+       ],
+       null
+      ],
+      [
+       "has",
+       [
+        "AXQ"
+       ],
+       true
+      ],
+      [
+       "has",
+       [
+        "AX"
+       ],
+       false
+      ],
+      [
+       "any_with",
+       [
+        "AX"
+       ],
+       true
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [],
+     "calls": [
+      [
+       "has",
+       [
+        "A"
+       ],
+       false
+      ],
+      [
+       "any_with",
+       [
+        "A"
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one inside the other",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "CARD"
+       ],
+       null
+      ],
+      [
+       "has",
+       [
+        "CAR"
+       ],
+       false
+      ],
+      [
+       "add",
+       [
+        "CAR"
+       ],
+       null
+      ],
+      [
+       "has",
+       [
+        "CAR"
+       ],
+       true
+      ],
+      [
+       "has",
+       [
+        "CARD"
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a name is its own beginning",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "AB"
+       ],
+       null
+      ],
+      [
+       "any_with",
+       [
+        "AB"
+       ],
+       true
+      ],
+      [
+       "any_with",
+       [
+        "ABC"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two branches",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "AB"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "AC"
+       ],
+       null
+      ],
+      [
+       "any_with",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "has",
+       [
+        "AC"
+       ],
+       true
+      ],
+      [
+       "any_with",
+       [
+        "B"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice the same",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "has",
+       [
+        "A"
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After adding AXQ, which nodes are there, and which one has the mark?",
+    "Add CARD and then CAR on paper. What is new when you add CAR?",
+    "`has` and `any_with` walk the same way. What's the only difference at the end?"
+   ],
+   "followups": [
+    "How would you share the walk between the two methods?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 208: Implement Trie (Prefix Tree)",
+     "url": "https://leetcode.com/problems/implement-trie-prefix-tree/"
+    },
+    {
+     "title": "Video: Implement Trie, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=oobqoCJlHA0"
+    }
+   ]
+  },
+  {
+   "id": "ticker-autocomplete",
+   "type": "code",
+   "title": "Suggestions while you type",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On every trading screen, suggestions appear while you type a **ticker**, the short name of a stock.\n\nWrite `suggestions(tickers, typed)`. After **each letter** of `typed`, return up to three tickers that begin with what has been typed so far: the first three in alphabetical order. So the result is a list with one list for every letter.",
+   "examples": [
+    {
+     "input": "tickers = ['AXQ', 'AB', 'AXA', 'BRZ', 'AXL', 'AXZ'], typed = 'AX'",
+     "output": "[['AB', 'AXA', 'AXL'], ['AXA', 'AXL', 'AXQ']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No ticker appears twice",
+    "`typed` has at least one letter"
+   ],
+   "starter": "def suggestions(tickers: list[str], typed: str) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "suggestions"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two letters",
+     "args": [
+      [
+       "AXQ",
+       "AB",
+       "AXA",
+       "BRZ",
+       "AXL",
+       "AXZ"
+      ],
+      "AX"
+     ],
+     "expected": [
+      [
+       "AB",
+       "AXA",
+       "AXL"
+      ],
+      [
+       "AXA",
+       "AXL",
+       "AXQ"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing fits any more",
+     "args": [
+      [
+       "AB"
+      ],
+      "AXA"
+     ],
+     "expected": [
+      [
+       "AB"
+      ],
+      [],
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "no tickers",
+     "args": [
+      [],
+      "A"
+     ],
+     "expected": [
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "fewer than three",
+     "args": [
+      [
+       "B",
+       "BA"
+      ],
+      "BA"
+     ],
+     "expected": [
+      [
+       "B",
+       "BA"
+      ],
+      [
+       "BA"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "short ones first",
+     "args": [
+      [
+       "AAA",
+       "AA",
+       "A"
+      ],
+      "A"
+     ],
+     "expected": [
+      [
+       "A",
+       "AA",
+       "AAA"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one letter after the other",
+     "args": [
+      [
+       "CDL",
+       "CDX",
+       "CEL"
+      ],
+      "CDX"
+     ],
+     "expected": [
+      [
+       "CDL",
+       "CDX",
+       "CEL"
+      ],
+      [
+       "CDL",
+       "CDX"
+      ],
+      [
+       "CDX"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which tickers fit after the A? And which of them still fit after AX?",
+    "Go through the example, letter by letter, with the tickers in alphabetical order. What do you notice about where the fitting ones stand?",
+    "For each letter typed, how can you go on from the letter before, without starting from scratch?"
+   ],
+   "followups": [
+    "What would you store so that the answer is ready at once, even for a million tickers?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1268: Search Suggestions System",
+     "url": "https://leetcode.com/problems/search-suggestions-system/"
+    },
+    {
+     "title": "Video: Search Suggestions System, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=D4T2N0yAr20"
+    }
+   ]
+  },
+  {
+   "id": "search-with-a-missing-letter",
+   "type": "code",
+   "title": "Search with a missing letter",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You only remember a part of a ticker. A dot stands for **any single letter**.\n\nWrite a class `TickerSearch`, made without arguments.\n\n- `add(ticker)` puts a ticker in, and returns nothing.\n- `find(pattern)` returns `True` if one of the tickers fits the whole pattern.",
+   "examples": [
+    {
+     "input": "add(\"AXQ\")\nfind(\"A.Q\")\nfind(\"A.\")\nfind(\"..Z\")",
+     "output": "None, True, False, False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Tickers are made of capital letters. Patterns may also have dots, any number of them",
+    "Both have at least one character"
+   ],
+   "starter": "class TickerSearch:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, ticker: str) -> None:\n        raise NotImplementedError\n\n    def find(self, pattern: str) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "TickerSearch"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a dot in the middle",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "AXQ"
+       ],
+       null
+      ],
+      [
+       "find",
+       [
+        "A.Q"
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        "A."
+       ],
+       false
+      ],
+      [
+       "find",
+       [
+        "..Z"
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [],
+     "calls": [
+      [
+       "find",
+       [
+        "."
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "without dots",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "AB"
+       ],
+       null
+      ],
+      [
+       "find",
+       [
+        "AB"
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        "A"
+       ],
+       false
+      ],
+      [
+       "find",
+       [
+        "ABC"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "only dots",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "ABC"
+       ],
+       null
+      ],
+      [
+       "find",
+       [
+        "..."
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        ".."
+       ],
+       false
+      ],
+      [
+       "find",
+       [
+        "...."
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first way is a dead end",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "ABX"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "ACY"
+       ],
+       null
+      ],
+      [
+       "find",
+       [
+        "A.Y"
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        "A.Z"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a dot at the start",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "BRZ"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "AXQ"
+       ],
+       null
+      ],
+      [
+       "find",
+       [
+        ".XQ"
+       ],
+       true
+      ],
+      [
+       "find",
+       [
+        ".RQ"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At a normal letter, there's one way to go on. How many are there at a dot?",
+    "Put in ABX and ACY, and look for A.Y. What happens if you go to B first?",
+    "After a dot, the rest of the pattern has to fit below one of the branches. Which smaller question is that?"
+   ],
+   "followups": [
+    "Which pattern takes the longest to search?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 211: Design Add and Search Words Data Structure",
+     "url": "https://leetcode.com/problems/design-add-and-search-words-data-structure/"
+    },
+    {
+     "title": "Video: Design Add and Search Words, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=BTf05gs_8iU"
+    }
+   ]
+  },
+  {
+   "id": "tickers-without-spaces",
+   "type": "code",
+   "title": "Tickers without spaces",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A broken feed sends tickers without spaces between them, such as `AXQAB`. In how many ways can you read such a text?\n\nWrite `ways_to_read(text, tickers)`. Return the number of ways to cut `text` into pieces that are all in `tickers`. Tickers can be used several times.",
+   "examples": [
+    {
+     "input": "text = 'ABAB', tickers = ['AB', 'A', 'BAB']",
+     "output": "2",
+     "note": "AB AB, and A BAB"
+    }
+   ],
+   "constraints": [
+    "`text` may be empty. Then there is exactly one way",
+    "No ticker appears twice, and none is empty",
+    "In the correctness tests, `text` has at most 200 letters"
+   ],
+   "starter": "def ways_to_read(text: str, tickers: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ways_to_read"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two ways",
+     "args": [
+      "ABAB",
+      [
+       "AB",
+       "A",
+       "BAB"
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      "ABC",
+      [
+       "AB",
+       "A"
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      [
+       "A"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "no tickers",
+     "args": [
+      "A",
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three A",
+     "args": [
+      "AAA",
+      [
+       "A",
+       "AA"
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "many ways",
+     "args": [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      [
+       "A",
+       "AA"
+      ]
+     ],
+     "expected": 1346269,
+     "sample": false
+    },
+    {
+     "name": "it only fails at the end",
+     "args": [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+      [
+       "A",
+       "AA"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which tickers can the example text begin with? What is left after each of them?",
+    "Work out the number of ways for every ending of the text: '', 'B', 'AB', 'BAB', 'ABAB'.",
+    "You'll get to the same rest of the text in different ways. How can you avoid counting it again? And how do you find all the tickers that begin at one place in a single walk?"
+   ],
+   "followups": [
+    "How would you return the pieces themselves?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 139: Word Break",
+     "url": "https://leetcode.com/problems/word-break/"
+    },
+    {
+     "title": "Video: Word Break, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=Sx9NNgInc3A"
+    }
+   ],
+   "speed": {
+    "title": "a text with 3,000 letters",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "['AB'*1500,['AB']+['AB'*k+'X' for k in range(1,60)]]",
+      "expected_py": "1",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-same-beginning",
+   "type": "code",
+   "title": "The longest beginning they share",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `shared_start(names)`. Return the longest text with which **all** the names begin. If they have nothing in common, return an empty text.",
+   "examples": [
+    {
+     "input": "names = ['AXQL', 'AXQ', 'AXB']",
+     "output": "'AX'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one name",
+    "A name may be empty"
+   ],
+   "starter": "def shared_start(names: list[str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shared_start"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two letters",
+     "args": [
+      [
+       "AXQL",
+       "AXQ",
+       "AXB"
+      ]
+     ],
+     "expected": "AX",
+     "sample": true
+    },
+    {
+     "name": "nothing in common",
+     "args": [
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": "",
+     "sample": true
+    },
+    {
+     "name": "one name",
+     "args": [
+      [
+       "CDL"
+      ]
+     ],
+     "expected": "CDL",
+     "sample": false
+    },
+    {
+     "name": "one is the beginning of the other",
+     "args": [
+      [
+       "AB",
+       "ABC"
+      ]
+     ],
+     "expected": "AB",
+     "sample": false
+    },
+    {
+     "name": "an empty name",
+     "args": [
+      [
+       "AB",
+       ""
+      ]
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       "AA",
+       "AA"
+      ]
+     ],
+     "expected": "AA",
+     "sample": false
+    },
+    {
+     "name": "equal letters later on",
+     "args": [
+      [
+       "ABC",
+       "AXC"
+      ]
+     ],
+     "expected": "A",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long can the answer be at most?",
+    "Compare the first letters of all three names, then the second ones, and so on. When do you stop?",
+    "What are the two reasons to stop?"
+   ],
+   "followups": [
+    "If the names were sorted, which two would you have to compare?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 14: Longest Common Prefix",
+     "url": "https://leetcode.com/problems/longest-common-prefix/"
+    }
+   ],
+   "of": "names-that-begin-with",
+   "stage": "interview"
+  },
+  {
+   "id": "count-by-beginning",
+   "type": "code",
+   "title": "Count by beginning",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `NameCounter`, made without arguments. The same name can be in it several times.\n\n- `add(name)` puts a name in, and returns nothing.\n- `remove(name)` takes it out **once**. It returns `True`, or `False` if the name isn't in there.\n- `count(start)` returns how many names begin with `start`. Names that are in there several times count each time.\n\nTry to make `count` as quick as walking down the letters of `start`.",
+   "examples": [
+    {
+     "input": "add(\"AXQ\")\nadd(\"AXA\")\ncount(\"AX\")\nremove(\"AXA\")\ncount(\"AX\")",
+     "output": "None, None, 2, True, 1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`name` has at least one letter",
+    "`start` may be empty. Then all names count"
+   ],
+   "starter": "class NameCounter:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, name: str) -> None:\n        raise NotImplementedError\n\n    def remove(self, name: str) -> bool:\n        raise NotImplementedError\n\n    def count(self, start: str) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "NameCounter"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "add and remove",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "AXQ"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "AXA"
+       ],
+       null
+      ],
+      [
+       "count",
+       [
+        "AX"
+       ],
+       2
+      ],
+      [
+       "remove",
+       [
+        "AXA"
+       ],
+       true
+      ],
+      [
+       "count",
+       [
+        "AX"
+       ],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "not in there",
+     "init": [],
+     "calls": [
+      [
+       "remove",
+       [
+        "A"
+       ],
+       false
+      ],
+      [
+       "count",
+       [
+        "A"
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only a beginning",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "ABC"
+       ],
+       null
+      ],
+      [
+       "remove",
+       [
+        "AB"
+       ],
+       false
+      ],
+      [
+       "count",
+       [
+        "AB"
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice the same",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "count",
+       [
+        "A"
+       ],
+       2
+      ],
+      [
+       "remove",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "count",
+       [
+        "A"
+       ],
+       1
+      ],
+      [
+       "remove",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "remove",
+       [
+        "A"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty start",
+     "init": [],
+     "calls": [
+      [
+       "count",
+       [
+        ""
+       ],
+       0
+      ],
+      [
+       "add",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "count",
+       [
+        ""
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one inside the other",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "CAR"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "CARD"
+       ],
+       null
+      ],
+      [
+       "count",
+       [
+        "CAR"
+       ],
+       2
+      ],
+      [
+       "remove",
+       [
+        "CAR"
+       ],
+       true
+      ],
+      [
+       "count",
+       [
+        "CAR"
+       ],
+       1
+      ],
+      [
+       "count",
+       [
+        "CARD"
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What could a node remember, so that `count` doesn't have to look at anything below it?",
+    "Add AXQ and AXA, and write down that number at every node.",
+    "Before you change any numbers in `remove`, what do you have to be sure of?"
+   ],
+   "followups": [
+    "When could you throw nodes away?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1804: Implement Trie II (Prefix Tree)",
+     "url": "https://leetcode.com/problems/implement-trie-ii-prefix-tree/"
+    }
+   ],
+   "of": "build-a-trie",
+   "stage": "interview"
+  },
+  {
+   "id": "shortest-unique-start",
+   "type": "code",
+   "title": "As few letters as possible",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How many letters do you have to type before only one ticker is left?\n\nWrite `shortest_starts(tickers)`. For every ticker, return its shortest beginning that **no other** ticker begins with, in the same order. If there's none, because the ticker is itself the beginning of another one, return the whole ticker.",
+   "examples": [
+    {
+     "input": "tickers = ['AXQ', 'AB', 'BRZ']",
+     "output": "['AX', 'AB', 'B']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No ticker appears twice, and each has at least one letter"
+   ],
+   "starter": "def shortest_starts(tickers: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortest_starts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three tickers",
+     "args": [
+      [
+       "AXQ",
+       "AB",
+       "BRZ"
+      ]
+     ],
+     "expected": [
+      "AX",
+      "AB",
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "one is the beginning of another",
+     "args": [
+      [
+       "AX",
+       "AXQ"
+      ]
+     ],
+     "expected": [
+      "AX",
+      "AXQ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       "CDL"
+      ]
+     ],
+     "expected": [
+      "C"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no tickers",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "different at the end",
+     "args": [
+      [
+       "ABCD",
+       "ABCE"
+      ]
+     ],
+     "expected": [
+      "ABCD",
+      "ABCE"
+     ],
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args": [
+      [
+       "A",
+       "AB",
+       "ABC"
+      ]
+     ],
+     "expected": [
+      "A",
+      "AB",
+      "ABC"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is 'A' not enough for AXQ?",
+    "For every beginning in the example, write down how many tickers have it.",
+    "Which number tells you that you can stop?"
+   ],
+   "followups": [
+    "How would you do it by sorting?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 tickers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[f'{i:05d}' for i in range(20000)]]",
+      "expected_py": "[f'{i:05d}' for i in range(20000)]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "ticker-autocomplete",
+   "stage": "interview"
+  },
+  {
+   "id": "one-letter-wrong",
+   "type": "code",
+   "title": "One letter wrong",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody mistyped a ticker. Write a class `TypoFinder`, made with a list of tickers.\n\n- `close(typed)` returns, in alphabetical order, all the tickers that differ from `typed` in **exactly one** letter. They must have the same length.",
+   "examples": [
+    {
+     "input": "TypoFinder([\"AXQ\", \"AXL\", \"BXQ\", \"AX\"])\nclose(\"AXQ\")",
+     "output": "['AXL', 'BXQ']",
+     "note": "AXQ itself differs in no letter."
+    }
+   ],
+   "constraints": [
+    "No ticker appears twice",
+    "The list may be empty"
+   ],
+   "starter": "class TypoFinder:\n    def __init__(self, tickers: list[str]):\n        raise NotImplementedError\n\n    def close(self, typed: str) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "TypoFinder"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are close",
+     "init": [
+      [
+       "AXQ",
+       "AXL",
+       "BXQ",
+       "AX"
+      ]
+     ],
+     "calls": [
+      [
+       "close",
+       [
+        "AXQ"
+       ],
+       [
+        "AXL",
+        "BXQ"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing close",
+     "init": [
+      [
+       "AB"
+      ]
+     ],
+     "calls": [
+      [
+       "close",
+       [
+        "CD"
+       ],
+       []
+      ],
+      [
+       "close",
+       [
+        "AB"
+       ],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no tickers",
+     "init": [
+      []
+     ],
+     "calls": [
+      [
+       "close",
+       [
+        "A"
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a single letter",
+     "init": [
+      [
+       "C",
+       "A",
+       "B"
+      ]
+     ],
+     "calls": [
+      [
+       "close",
+       [
+        "B"
+       ],
+       [
+        "A",
+        "C"
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "other lengths do not count",
+     "init": [
+      [
+       "ABC",
+       "AB"
+      ]
+     ],
+     "calls": [
+      [
+       "close",
+       [
+        "ABX"
+       ],
+       [
+        "ABC"
+       ]
+      ],
+      [
+       "close",
+       [
+        "AX"
+       ],
+       [
+        "AB"
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two letters wrong is too much",
+     "init": [
+      [
+       "ABCD",
+       "ABXY"
+      ]
+     ],
+     "calls": [
+      [
+       "close",
+       [
+        "ABCE"
+       ],
+       [
+        "ABCD"
+       ]
+      ],
+      [
+       "close",
+       [
+        "ABXD"
+       ],
+       [
+        "ABCD",
+        "ABXY"
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Compare AXQ with each ticker. At how many places are they different?",
+    "While you walk down a trie, what else do you have to remember besides the node?",
+    "When can you stop on one branch, because it can't become an answer any more?"
+   ],
+   "followups": [
+    "How would you also allow a letter that is missing?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 676: Implement Magic Dictionary",
+     "url": "https://leetcode.com/problems/implement-magic-dictionary/"
+    }
+   ],
+   "of": "search-with-a-missing-letter",
+   "stage": "interview"
+  },
+  {
+   "id": "made-from-others",
+   "type": "code",
+   "title": "Made from the others",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Write `made_from_others(tickers)`. Return the tickers that can be put together from **two or more** tickers of the list, in alphabetical order. The same ticker can be used several times, but not a ticker for itself as a whole.",
+   "examples": [
+    {
+     "input": "tickers = ['A', 'AB', 'B', 'ABA', 'CAB']",
+     "output": "['AB', 'ABA']",
+     "note": "AB is A and B. ABA is AB and A."
+    }
+   ],
+   "constraints": [
+    "No ticker appears twice, and none is empty",
+    "A ticker has at most 30 letters"
+   ],
+   "starter": "def made_from_others(tickers: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "made_from_others"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of five",
+     "args": [
+      [
+       "A",
+       "AB",
+       "B",
+       "ABA",
+       "CAB"
+      ]
+     ],
+     "expected": [
+      "AB",
+      "ABA"
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       "AX",
+       "BX"
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no tickers",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same one twice",
+     "args": [
+      [
+       "AX",
+       "AXAX"
+      ]
+     ],
+     "expected": [
+      "AXAX"
+     ],
+     "sample": false
+    },
+    {
+     "name": "built from built ones",
+     "args": [
+      [
+       "A",
+       "AA",
+       "AAAA"
+      ]
+     ],
+     "expected": [
+      "AA",
+      "AAAA"
+     ],
+     "sample": false
+    },
+    {
+     "name": "almost",
+     "args": [
+      [
+       "AB",
+       "ABC",
+       "CD"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a trap for slow ones",
+     "args": [
+      [
+       "A",
+       "AA",
+       "AAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAB"
+      ]
+     ],
+     "expected": [
+      "AA",
+      "AAA"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pieces can ABA be made of?",
+    "Look at 'a trap for slow ones'. In how many ways can you cut up the A's before you find out that the B doesn't fit?",
+    "For one ticker, this is a question you know. What do you have to leave out, so that it isn't simply made of itself?"
+   ],
+   "followups": [
+    "Does it help to begin with the shortest tickers?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 472: Concatenated Words",
+     "url": "https://leetcode.com/problems/concatenated-words/"
+    }
+   ],
+   "of": "tickers-without-spaces",
+   "stage": "interview"
+  },
+  {
+   "id": "names-in-the-grid",
+   "type": "code",
+   "title": "Names in the grid",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Names are hidden in a grid of letters. You read a name from cell to cell, always going to a neighbour above, below, left or right. No cell may be used twice for the same name.\n\nReturn the names that are in the grid, each once, in alphabetical order. `grid` is a list of rows, and all the rows are equally long.",
+   "examples": [
+    {
+     "input": "grid = ['AXQ', 'BRZ'], names = ['AXR', 'ZQX', 'AZ']",
+     "output": "['AXR', 'ZQX']",
+     "note": "A, X, and then down to R. Z, Q, X goes up and to the left. A and Z do not touch."
+    },
+    {
+     "input": "grid = ['AB'], names = ['BB', 'ABA']",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def hidden(grid: list[str], names: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hidden"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       "AXQ",
+       "BRZ"
+      ],
+      [
+       "AXR",
+       "ZQX",
+       "AZ"
+      ]
+     ],
+     "expected": [
+      "AXR",
+      "ZQX"
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       "AB"
+      ],
+      [
+       "BB",
+       "ABA"
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "round the corner",
+     "args": [
+      [
+       "CAT",
+       "XXO"
+      ],
+      [
+       "CATO",
+       "TAC",
+       "OT"
+      ]
+     ],
+     "expected": [
+      "CATO",
+      "OT",
+      "TAC"
+     ],
+     "sample": false
+    },
+    {
+     "name": "one cell",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "A",
+       "AA"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same beginning",
+     "args": [
+      [
+       "ABC",
+       "FED"
+      ],
+      [
+       "ABC",
+       "ABE",
+       "ABCD",
+       "ABED"
+      ]
+     ],
+     "expected": [
+      "ABC",
+      "ABCD",
+      "ABE",
+      "ABED"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How do you read AXR in the example?",
+    "If ten names begin with the same letters, how often do you walk the same way?",
+    "How do you know early that no name can come out of the way that you're on?"
+   ],
+   "followups": [
+    "What does it save you to remove a name as soon as you've found it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 212: Word Search II",
+     "url": "https://leetcode.com/problems/word-search-ii/"
+    }
+   ],
+   "of": "search-with-a-missing-letter",
+   "stage": "interview"
+  }
+ ]
+}

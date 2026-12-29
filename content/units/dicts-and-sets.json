@@ -1,0 +1,2943 @@
+{
+ "id": "dicts-and-sets",
+ "title": "Dictionaries and sets",
+ "goal": "Look things up in one step, count and group them, and choose a key that does the hard work for you.",
+ "steps": [
+  {
+   "id": "watch-dicts",
+   "type": "resources",
+   "title": "Watch: keys and values",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Dictionaries: Working with Key-Value Pairs",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=daefaLgNkw0",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "Making, reading and changing a dictionary, and what to do when a key is missing."
+    }
+   ]
+  },
+  {
+   "id": "look-it-up",
+   "type": "lesson",
+   "title": "Look it up instead of searching",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "To find a word in a paper dictionary, you don't read from page one. You go straight to it. Python's **dictionary** does the same: you store a **value** under a **key**, and later the key takes you straight there.\n\n```python\nages = {\"Ivy\": 31, \"Kai\": 28}\nages[\"Ivy\"]            # 31\nages[\"Lea\"] = 45       # add, or replace what was there\n\"Kai\" in ages          # True: `in` looks at the keys\ndel ages[\"Kai\"]        # remove\n```\n\nReading a key that isn't there raises a `KeyError`. When a missing key is normal, say what you want instead:\n\n```python\nages.get(\"Max\")        # None\nages.get(\"Max\", 0)     # 0\n```\n\n### Counting\n\n`get` with a `0` makes counting easy. You're on a walk and want to know how many of each bird you've seen:\n\n```python\nseen = {}\nfor bird in [\"gull\", \"wren\", \"gull\", \"crow\", \"gull\"]:\n    seen[bird] = seen.get(bird, 0) + 1\n```"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Birds, in the order you saw them",
+      "values": [
+       "gull",
+       "wren",
+       "gull",
+       "crow",
+       "gull"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first gull. There is no count yet, so get gives 0, and we store 1.",
+        "vars": {
+         "gull": 1
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A wren is new too.",
+        "vars": {
+         "gull": 1,
+         "wren": 1
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Another gull. get gives 1 this time, and we store 2.",
+        "vars": {
+         "gull": 2,
+         "wren": 1
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "A crow.",
+        "vars": {
+         "gull": 2,
+         "wren": 1,
+         "crow": 1
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "The last gull makes three.",
+        "vars": {
+         "gull": 3,
+         "wren": 1,
+         "crow": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Going through a dictionary\n\n```python\nfor bird, count in seen.items():\n    print(bird, count)\n```\n\n`items()` gives keys and values together, `keys()` only the keys, and `values()` only the values. They come out in the order they were first added.\n\n### What it costs\n\nReading, writing and `in` each take about the same time whether the dictionary holds ten things or ten million. That's `O(1)`. It is the reason dictionaries turn up in so many fast solutions."
+    }
+   ]
+  },
+  {
+   "id": "quiz-dicts",
+   "type": "quiz",
+   "title": "Quick check: dictionaries",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "d = {'a': 1}\nprint(d.get('b', 0))",
+     "options": [
+      "`0`",
+      "`None`",
+      "A `KeyError`"
+     ],
+     "answer": 0,
+     "explain": "`get` returns its second argument when the key is missing. It does not add the key."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "d = {'a': 1, 'b': 2}\nd['a'] = 5\nprint(len(d))",
+     "options": [
+      "`2`",
+      "`3`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "Writing to a key that exists replaces its value. There are still two keys."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "d = {'a': 1, 'b': 2}\nprint(1 in d)",
+     "options": [
+      "`True`",
+      "`False`"
+     ],
+     "answer": 1,
+     "explain": "`in` checks the keys. To look through the values you would write `1 in d.values()`, which has to search."
+    }
+   ]
+  },
+  {
+   "id": "shares-held",
+   "type": "code",
+   "title": "Shares held per stock",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You've been buying shares all day. Each purchase is a tuple of the stock's name and the number of shares.\n\nWrite `shares_held(buys)`. Return a dictionary with the total number of shares for each stock.",
+   "examples": [
+    {
+     "input": "buys = [(\"AXQ\", 10), (\"BRZ\", 5), (\"AXQ\", 20)]",
+     "output": "{\"AXQ\": 30, \"BRZ\": 5}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`buys` may be empty"
+   ],
+   "starter": "def shares_held(buys: list[tuple[str, int]]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares_held"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args_py": "[[('AXQ', 10), ('BRZ', 5), ('AXQ', 20)]]",
+     "sample": true,
+     "expected": {
+      "AXQ": 30,
+      "BRZ": 5
+     }
+    },
+    {
+     "name": "nothing bought",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": {}
+    },
+    {
+     "name": "one purchase",
+     "args_py": "[[('AXQ', 7)]]",
+     "sample": false,
+     "expected": {
+      "AXQ": 7
+     }
+    },
+    {
+     "name": "many small ones",
+     "args_py": "[[('A', 1), ('A', 1), ('B', 2), ('A', 1)]]",
+     "sample": false,
+     "expected": {
+      "A": 3,
+      "B": 2
+     }
+    }
+   ],
+   "hints": [
+    "How many AXQ shares do you have after the third purchase, and what did you need to know to work that out?",
+    "Trace [(A, 1), (A, 1)]. What is in the dictionary after each one?",
+    "What should happen the first time you meet a stock?"
+   ],
+   "followups": [
+    "How would you handle sales as well? What should happen to a stock when you have sold every share?"
+   ],
+   "related": []
+  },
+  {
+   "id": "sizes-by-stock",
+   "type": "code",
+   "title": "Sort trades into piles",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `sizes_by_stock(trades)`. Each trade is a stock and a size. Return a dictionary that gives each stock a list of its trade sizes, in the order they happened.",
+   "examples": [
+    {
+     "input": "trades = [(\"AXQ\", 10), (\"BRZ\", 5), (\"AXQ\", 20)]",
+     "output": "{\"AXQ\": [10, 20], \"BRZ\": [5]}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`trades` may be empty"
+   ],
+   "starter": "def sizes_by_stock(trades: list[tuple[str, int]]) -> dict[str, list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sizes_by_stock"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args_py": "[[('AXQ', 10), ('BRZ', 5), ('AXQ', 20)]]",
+     "sample": true,
+     "expected": {
+      "AXQ": [
+       10,
+       20
+      ],
+      "BRZ": [
+       5
+      ]
+     }
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": {}
+    },
+    {
+     "name": "all one stock",
+     "args_py": "[[('A', 3), ('A', 1), ('A', 2)]]",
+     "sample": false,
+     "expected": {
+      "A": [
+       3,
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "name": "same size twice",
+     "args_py": "[[('A', 4), ('B', 4), ('A', 4)]]",
+     "sample": false,
+     "expected": {
+      "A": [
+       4,
+       4
+      ],
+      "B": [
+       4
+      ]
+     }
+    }
+   ],
+   "hints": [
+    "What does the value for AXQ look like after the first trade?",
+    "Trace [(A, 3), (A, 1)]. When is a new list made, and when is an old one used?",
+    "Before you can add to a stock's list, the list has to be there. How do you make sure of that?"
+   ],
+   "followups": [
+    "How would you find the stock with the most trades?"
+   ],
+   "related": []
+  },
+  {
+   "id": "watch-sets",
+   "type": "resources",
+   "title": "Watch: sets",
+   "minutes": 19,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Sets: Set Methods and Operations",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=r3R3h5ly_8g",
+     "section": null,
+     "minutes": 19,
+     "optional": true,
+     "why": "What a set is, and how to compare two of them. The last few minutes show why `in` is quicker on a set."
+    }
+   ]
+  },
+  {
+   "id": "sets",
+   "type": "lesson",
+   "title": "Have I seen this before?",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A **set** is a bag of things with no repeats and no order. Think of it as a dictionary with keys and no values.\n\n```python\nguests = {\"Ivy\", \"Kai\"}\nguests.add(\"Lea\")\nguests.add(\"Ivy\")        # already there, so nothing happens\nlen(guests)              # 3\n\"Kai\" in guests          # True\nset([3, 1, 3, 3])        # {1, 3}\n```\n\nAn empty set is `set()`. `{}` is an empty dictionary.\n\n### Comparing two groups\n\n```python\nfriday = {\"Ivy\", \"Kai\", \"Lea\"}\nsaturday = {\"Kai\", \"Max\"}\n\nfriday & saturday        # {'Kai'}            on both nights\nfriday | saturday        # all four           on at least one night\nfriday - saturday        # {'Ivy', 'Lea'}     on Friday only\n```\n\n### Why not a list?\n\n`\"Max\" in some_list` starts at the front and checks each item until it finds a match. With a set, Python goes straight to the right spot.\n\nImagine a bouncer with a guest list of 10,000 names, and 10,000 people arriving. Reading down a paper list each time takes up to 100 million checks. With a set, it takes about 10,000."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Who is on both nights? Go through Saturday and look each name up in Friday.",
+      "values": [
+       "Kai",
+       "Max"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Friday is stored as a set: Ivy, Kai, Lea. Is Kai in it? One look: yes.",
+        "vars": {
+         "both": [
+          "Kai"
+         ],
+         "looks": 1
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Is Max in it? One look: no. It did not matter how many people came on Friday.",
+        "vars": {
+         "both": [
+          "Kai"
+         ],
+         "looks": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The price is some memory for the set, and losing the order. If you need the order, keep a list **as well as** a set, and use each for what it does best."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sets",
+   "type": "quiz",
+   "title": "Quick check: sets",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(len(set([5, 7, 5, 5])))",
+     "options": [
+      "`4`",
+      "`3`",
+      "`2`"
+     ],
+     "answer": 2,
+     "explain": "Repeats collapse, so only 5 and 7 are left."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print(sorted({1, 2, 3} - {3, 4}))",
+     "options": [
+      "`[1, 2]`",
+      "`[3]`",
+      "`[1, 2, 3, 4]`"
+     ],
+     "answer": 0,
+     "explain": "`-` keeps what is in the first set and not in the second."
+    },
+    {
+     "id": "q3",
+     "prompt": "What kind of thing is `{}`?",
+     "code": null,
+     "options": [
+      "An empty set",
+      "An empty dictionary"
+     ],
+     "answer": 1,
+     "explain": "Write `set()` for an empty set."
+    }
+   ]
+  },
+  {
+   "id": "repeated-id",
+   "type": "code",
+   "title": "Spot a repeated ID",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Every trade gets its own ID. If the same ID turns up twice, something has gone wrong.\n\nWrite `has_repeat(ids)`. Return `True` if any ID appears more than once, and `False` otherwise.",
+   "examples": [
+    {
+     "input": "ids = [104, 101, 104]",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "ids = [1, 2, 3]",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`ids` may be empty"
+   ],
+   "starter": "def has_repeat(ids: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "has_repeat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one repeat",
+     "args": [
+      [
+       104,
+       101,
+       104
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "all different",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "no IDs",
+     "args": [
+      []
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "one ID",
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "side by side",
+     "args": [
+      [
+       1,
+       2,
+       2
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When you reach the last ID in the first example, what do you need to know about the ones before it?",
+    "Trace [1, 2, 2]. What do you know after each ID?",
+    "How do you remember what you've met, in a way that makes it quick to check?"
+   ],
+   "followups": [
+    "Can you do it by comparing two lengths?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 217: Contains Duplicate",
+     "url": "https://leetcode.com/problems/contains-duplicate/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 different IDs",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000))]",
+      "expected_py": "False",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "echoes",
+   "type": "code",
+   "title": "Echoes: remove duplicate trades",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A shaky connection sometimes sends the same trade twice. Each trade is an ID and a size.\n\nWrite `remove_echoes(trades)`. Return the trades with every repeat taken out. Keep the first one for each ID, and keep the order.",
+   "examples": [
+    {
+     "input": "trades = [(7, 100), (8, 50), (7, 100), (9, 20)]",
+     "output": "[(7, 100), (8, 50), (9, 20)]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Two trades with the same ID are always the same trade",
+    "`trades` may be empty",
+    "Leave `trades` unchanged"
+   ],
+   "starter": "def remove_echoes(trades: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "remove_echoes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one echo",
+     "args_py": "[[(7, 100), (8, 50), (7, 100), (9, 20)]]",
+     "sample": true,
+     "expected_py": "[(7, 100), (8, 50), (9, 20)]"
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[]]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "all the same",
+     "args_py": "[[(1, 5), (1, 5), (1, 5)]]",
+     "sample": false,
+     "expected_py": "[(1, 5)]"
+    },
+    {
+     "name": "same size, different trades",
+     "args_py": "[[(1, 5), (2, 5)]]",
+     "sample": false,
+     "expected_py": "[(1, 5), (2, 5)]"
+    },
+    {
+     "name": "order is kept",
+     "args_py": "[[(9, 1), (3, 1), (9, 1), (1, 1), (3, 1)]]",
+     "sample": false,
+     "expected_py": "[(9, 1), (3, 1), (1, 1)]"
+    }
+   ],
+   "hints": [
+    "Two different trades can have the same size. What tells you that a trade is an echo?",
+    "Trace [(9, 1), (3, 1), (9, 1)]. What have you kept, and what do you remember?",
+    "A set has no order, and the answer needs one. What should each of the things you store do for you?"
+   ],
+   "followups": [
+    "The stream never ends, so your memory of old IDs keeps growing. What could you do about that?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "50,000 trades, each sent twice",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i, 1) for i in range(50000)] * 2]",
+      "expected_py": "[(i, 1) for i in range(50000)]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "reconcile",
+   "type": "code",
+   "title": "Do our records match theirs?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "At the end of the day, two firms compare their records of the trades between them. This is called **reconciliation**.\n\nWrite `mismatches(ours, theirs)`. Both are dictionaries from trade ID to size. Return a sorted list of the IDs that don't match, either because one side doesn't have the trade or because the sizes are different.",
+   "examples": [
+    {
+     "input": "ours = {1: 100, 2: 50, 3: 70}, theirs = {1: 100, 2: 55, 4: 10}",
+     "output": "[2, 3, 4]",
+     "note": "Trade 2 has different sizes, they don't have 3, and we don't have 4."
+    }
+   ],
+   "constraints": [
+    "Sizes are never 0",
+    "Either one may be empty",
+    "Don't change either dictionary"
+   ],
+   "starter": "def mismatches(ours: dict[int, int], theirs: dict[int, int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mismatches"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three problems",
+     "args_py": "[{1: 100, 2: 50, 3: 70}, {1: 100, 2: 55, 4: 10}]",
+     "sample": true,
+     "expected": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "name": "all good",
+     "args_py": "[{1: 5, 2: 6}, {2: 6, 1: 5}]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "they have nothing",
+     "args_py": "[{5: 1, 2: 1}, {}]",
+     "sample": false,
+     "expected": [
+      2,
+      5
+     ]
+    },
+    {
+     "name": "we have nothing",
+     "args_py": "[{}, {9: 3}]",
+     "sample": false,
+     "expected": [
+      9
+     ]
+    },
+    {
+     "name": "both empty",
+     "args_py": "[{}, {}]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "only a size is wrong",
+     "args_py": "[{1: 5}, {1: 6}]",
+     "sample": false,
+     "expected": [
+      1
+     ]
+    }
+   ],
+   "hints": [
+    "Trade 4 isn't in `ours` at all. If you only went through `ours`, what would you miss?",
+    "Trace ours = {1: 5} and theirs = {2: 5}. Which IDs do you have to look at?",
+    "First think about which IDs need checking. Then, for one ID, what are the ways it can fail?"
+   ],
+   "followups": [
+    "How would you say what is wrong with each one?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "good-keys",
+   "type": "lesson",
+   "title": "What can be a key?",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Keys have to be **hashable**. In practice, that means they can't change: numbers, strings, `True`/`False`, `None`, and tuples of those all work. Lists, sets and dictionaries don't.\n\n```python\nboard = {}\nboard[(2, 3)] = \"knight\"      # a tuple is fine\nboard[[2, 3]] = \"knight\"      # TypeError: unhashable type: 'list'\n```\n\nWhy? Python uses the key to work out where to store the value. If the key changed later, Python would look in the wrong place.\n\nThe same goes for things you put in a set.\n\n### Tuples as keys\n\nA tuple lets you look something up by two facts at once. A cinema stores its bookings by row and seat:\n\n```python\nbookings = {(\"C\", 4): \"Ivy\", (\"C\", 5): \"Kai\"}\nbookings.get((\"C\", 6), \"free\")        # 'free'\n```\n\n### Choosing a key\n\nOften the whole trick is to pick the right key. Ask: **which things should count as the same?** Then find something that comes out equal for exactly those things.\n\nSay you want to match people to their emails, but some were typed as `Ivy@Mail.com` and others as `ivy@mail.com`. The email itself is a poor key. `email.lower()` is a good one."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Emails, and the key each one gets",
+      "values": [
+       "Ivy@Mail.com",
+       "kai@mail.com",
+       "ivy@mail.com"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first one becomes ivy@mail.com.",
+        "vars": {
+         "keys": [
+          "ivy@mail.com"
+         ]
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A different person, and a different key.",
+        "vars": {
+         "keys": [
+          "ivy@mail.com",
+          "kai@mail.com"
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "Typed differently from the first, but it gets the same key. It is Ivy again.",
+        "vars": {
+         "keys": [
+          "ivy@mail.com",
+          "kai@mail.com"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Look back, not forward\n\nDictionaries are also good for remembering **where** you saw something, and not only that you did. Store it as you go, and each new item can check everything that came before it in one look."
+    }
+   ]
+  },
+  {
+   "id": "quiz-keys",
+   "type": "quiz",
+   "title": "Quick check: keys",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Which of these can be a dictionary key?",
+     "code": null,
+     "options": [
+      "`[1, 2]`",
+      "`(1, 2)`",
+      "`{1, 2}`"
+     ],
+     "answer": 1,
+     "explain": "A tuple of numbers can never change. A list and a set can."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "d = {}\nd[(1, 2)] = 'a'\nd[(1, 2)] = 'b'\nprint(len(d))",
+     "options": [
+      "`1`",
+      "`2`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "The two tuples are equal, so they are the same key, and the second line replaces the first value."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print(sorted('bale'))",
+     "options": [
+      "`abel`",
+      "`bale`",
+      "`['a', 'b', 'e', 'l']`"
+     ],
+     "answer": 2,
+     "explain": "`sorted` always returns a list, even when you give it a string."
+    }
+   ]
+  },
+  {
+   "id": "two-orders-that-fit",
+   "type": "code",
+   "title": "Two orders that fill the request",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A client wants to buy exactly `target` shares. You have a list of sell orders, and you want to fill the request with exactly two of them.\n\nWrite `find_two(sizes, target)`. Return the positions of the two orders as a tuple, smaller position first. If no two orders fit, return `None`.",
+   "examples": [
+    {
+     "input": "sizes = [300, 700, 200, 500], target = 900",
+     "output": "(1, 2)",
+     "note": "700 + 200"
+    },
+    {
+     "input": "sizes = [50, 50], target = 100",
+     "output": "(0, 1)",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at most one pair that fits",
+    "Sizes are above 0",
+    "You can't use the same order twice"
+   ],
+   "starter": "def find_two(sizes: list[int], target: int) -> tuple[int, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_two"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args_py": "[[300, 700, 200, 500], 900]",
+     "expected_py": "(1, 2)",
+     "sample": true
+    },
+    {
+     "name": "two of the same",
+     "args_py": "[[50, 50], 100]",
+     "expected_py": "(0, 1)",
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      100
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "half the target, but only once",
+     "args": [
+      [
+       50,
+       20,
+       30
+      ],
+      100
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "first and last",
+     "args_py": "[[4, 9, 9, 6], 10]",
+     "expected_py": "(0, 3)",
+     "sample": false
+    },
+    {
+     "name": "only one order",
+     "args": [
+      [
+       10
+      ],
+      10
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You're looking at the 200, and the target is 900. Which size would complete it?",
+    "Trace [4, 9, 6] with a target of 10. When you reach the 6, what do you want to know about the sizes before it?",
+    "What do you need to store about each size as you pass it, so that a later one can find it in a single look?"
+   ],
+   "followups": [
+    "How would you find **every** pair, if there could be many?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1: Two Sum",
+     "url": "https://leetcode.com/problems/two-sum/"
+    },
+    {
+     "title": "Video: Two Sum, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=KLlXCFG5TnA"
+    }
+   ],
+   "speed": {
+    "title": "50,000 orders, and the last two fit",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(1, 50001)), 99999]",
+      "expected_py": "(49998, 49999)",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "partial-fills",
+   "type": "code",
+   "title": "Fills that arrive in pieces",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A big order is rarely filled all at once. It gets **partial fills**: 200 shares now, 300 more later.\n\nWrite `completed(orders, fills)`. `orders` is a dictionary from order ID to the number of shares wanted. `fills` is a list of tuples, each with an order ID and a number of shares, in the order they arrived.\n\nReturn a list of the order IDs that were completely filled, in the order they were completed. Ignore fills for an ID that isn't in `orders`.",
+   "examples": [
+    {
+     "input": "orders = {\"A\": 500, \"B\": 100}, fills = [(\"A\", 200), (\"B\", 100), (\"A\", 300)]",
+     "output": "[\"B\", \"A\"]",
+     "note": "B is finished first, although A started earlier."
+    }
+   ],
+   "constraints": [
+    "Fills for an order never add up to more than it wants",
+    "Every order wants at least 1 share",
+    "Don't change `orders`"
+   ],
+   "starter": "def completed(orders: dict[str, int], fills: list[tuple[str, int]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "completed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two orders",
+     "args_py": "[{'A': 500, 'B': 100}, [('A', 200), ('B', 100), ('A', 300)]]",
+     "sample": true,
+     "expected": [
+      "B",
+      "A"
+     ]
+    },
+    {
+     "name": "not finished",
+     "args_py": "[{'A': 500}, [('A', 499)]]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "no fills",
+     "args_py": "[{'A': 5}, []]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "unknown order",
+     "args_py": "[{'A': 5}, [('Z', 5), ('A', 5)]]",
+     "sample": false,
+     "expected": [
+      "A"
+     ]
+    },
+    {
+     "name": "one share at a time",
+     "args_py": "[{'A': 3, 'B': 2}, [('A', 1), ('B', 1), ('A', 1), ('B', 1), ('A', 1)]]",
+     "sample": false,
+     "expected": [
+      "B",
+      "A"
+     ]
+    }
+   ],
+   "hints": [
+    "After the first fill, how many shares does A still want?",
+    "Trace A wanting 3, with fills of 1, 1 and 1. At which moment is it complete?",
+    "What number do you keep for each order while the fills come in? `orders` itself has to stay as it was."
+   ],
+   "followups": [
+    "Real fills can arrive twice. How would you guard against that?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "same-basket",
+   "type": "code",
+   "title": "Same basket, different order",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Clients send in baskets of stocks. Two baskets are the same if they hold the same stocks, whatever order they're written in. A stock can appear in a basket more than once, and then the number of times matters.\n\nWrite `group_baskets(baskets)`. Return a list of groups. Each group is a list of the **positions** of baskets that are the same. Put the groups in the order their first basket appears.",
+   "examples": [
+    {
+     "input": "baskets = [[\"A\",\"B\"], [\"C\"], [\"B\",\"A\"]]",
+     "output": "[[0, 2], [1]]",
+     "note": null
+    },
+    {
+     "input": "baskets = [[\"A\",\"A\"], [\"A\"]]",
+     "output": "[[0], [1]]",
+     "note": "Two As are not the same as one."
+    }
+   ],
+   "constraints": [
+    "`baskets` may be empty, and so may a basket",
+    "Leave `baskets` unchanged"
+   ],
+   "starter": "def group_baskets(baskets: list[list[str]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "group_baskets"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two the same",
+     "args": [
+      [
+       [
+        "A",
+        "B"
+       ],
+       [
+        "C"
+       ],
+       [
+        "B",
+        "A"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the number matters",
+     "args": [
+      [
+       [
+        "A",
+        "A"
+       ],
+       [
+        "A"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no baskets",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "empty baskets match",
+     "args": [
+      [
+       [],
+       [
+        "A"
+       ],
+       []
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        "C"
+       ],
+       [
+        "C",
+        "B",
+        "A"
+       ],
+       [
+        "B",
+        "C",
+        "A"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "same stocks, different numbers",
+     "args": [
+      [
+       [
+        "A",
+        "A",
+        "B"
+       ],
+       [
+        "A",
+        "B",
+        "B"
+       ],
+       [
+        "B",
+        "A",
+        "A"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why should [A, B] and [B, A] be together, but not [A, A] and [A]?",
+    "Write [B, A] and [A, B] in a form where they look identical. Does your form also keep [A, A] and [A] apart?",
+    "You need something that comes out the same for matching baskets and different for all others. Can what you have in mind be a key?"
+   ],
+   "followups": [
+    "What is the cost if baskets are very long? Is there a form that is quicker to make?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 49: Group Anagrams",
+     "url": "https://leetcode.com/problems/group-anagrams/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "longest-run-of-ids",
+   "type": "code",
+   "title": "The longest unbroken run",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Trade IDs count up by one, but they reach you in a jumble and some never arrive. To see how healthy the connection was, find the longest stretch with nothing missing.\n\nWrite `longest_run(ids)`. Return the length of the longest run of consecutive IDs.\n\nSorting works. For the speed trial, any quick way will do, but see whether you can manage it **without** sorting.",
+   "examples": [
+    {
+     "input": "ids = [104, 7, 102, 8, 103, 101]",
+     "output": "4",
+     "note": "101, 102, 103, 104"
+    }
+   ],
+   "constraints": [
+    "`ids` may be empty",
+    "The same ID can appear more than once",
+    "IDs are whole numbers",
+    "Leave `ids` unchanged"
+   ],
+   "starter": "def longest_run(ids: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       104,
+       7,
+       102,
+       8,
+       103,
+       101
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "no IDs",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "repeats do not count twice",
+     "args": [
+      [
+       1,
+       2,
+       2,
+       3
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "nothing next to anything",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "two runs",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       10,
+       11,
+       12,
+       13
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "backwards",
+     "args": [
+      [
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "crossing zero",
+     "args": [
+      [
+       -1,
+       1,
+       0
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which ID could a run begin with? How can you tell that 103 isn't the beginning of one?",
+    "Trace [3, 1, 2]. Starting from 1, what do you look for next?",
+    "You can ask whether any ID exists in a single look. How do you avoid counting the same run again from its middle?"
+   ],
+   "followups": [
+    "Your loop might have another loop inside it. Why is it still quick?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 128: Longest Consecutive Sequence",
+     "url": "https://leetcode.com/problems/longest-consecutive-sequence/"
+    },
+    {
+     "title": "Video: Longest Consecutive Sequence, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=P6RZZMu_maU"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "100,000 IDs in one long run, backwards",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(99999, -1, -1))]",
+      "expected_py": "100000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "two-feeds-one-stream",
+   "type": "code",
+   "title": "Two feeds, one stream",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": true,
+   "prompt": "A **feed** is a stream of live prices. The exchange sends the same prices on two feeds, in case one of them is slow or loses something. Every price has a number: 1, 2, 3 and so on. The desk listens to both feeds, and must use each price only **once**.\n\nWrite a class `PriceFilter`, made without arguments. `is_new(number)` is called each time a price arrives on either feed. Return `True` if a price with that number hasn't arrived before, and `False` if it's the second copy.\n\nOnce it passes, your class can run on the Desk.",
+   "examples": [
+    {
+     "input": "is_new(1), is_new(1), is_new(2), is_new(4), is_new(3), is_new(4)",
+     "output": "True, False, True, True, True, False",
+     "note": "Price 3 got lost on one feed, so it arrives late on the other. It is still new."
+    }
+   ],
+   "constraints": [
+    "Numbers are 1 or higher",
+    "A price can be missing from one feed or from both"
+   ],
+   "starter": "class PriceFilter:\n    def __init__(self):\n        raise NotImplementedError\n\n    def is_new(self, number: int) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "PriceFilter"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one arrives late",
+     "init": [],
+     "calls": [
+      [
+       "is_new",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        1
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        2
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        4
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        3
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        4
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one feed is far behind",
+     "init": [],
+     "calls": [
+      [
+       "is_new",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        2
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        3
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        1
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        2
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        3
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "it begins in the middle",
+     "init": [],
+     "calls": [
+      [
+       "is_new",
+       [
+        7
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        7
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        8
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a long gap",
+     "init": [],
+     "calls": [
+      [
+       "is_new",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        100
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        50
+       ],
+       true
+      ],
+      [
+       "is_new",
+       [
+        50
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        100
+       ],
+       false
+      ],
+      [
+       "is_new",
+       [
+        1
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When price 3 arrives in the example, 4 has already been here. How can you still tell that 3 is new?",
+    "Trace 1, 2, 3, 1, 2, 3. What does your object know after each call?",
+    "Two filters must not share what they know. Where does each object keep its own memory?"
+   ],
+   "followups": [
+    "The desk runs all day. How could you avoid remembering every number forever?"
+   ],
+   "related": [],
+   "stage": "production",
+   "desk": "filter"
+  }
+ ],
+ "variations": [
+  {
+   "id": "still-held",
+   "type": "code",
+   "title": "What do you still own?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "This time you have sold some shares as well. Each order is a stock and a number of shares: above 0 if you bought, and below 0 if you sold.\n\nWrite `still_held(orders)`. Return a dictionary with the number of shares left for each stock. Leave out every stock where nothing is left.",
+   "examples": [
+    {
+     "input": "orders = [('AXQ', 10), ('BRZ', 5), ('AXQ', -10)]",
+     "output": "{'BRZ': 5}",
+     "note": "The AXQ shares are all gone."
+    }
+   ],
+   "constraints": [
+    "You never sell more than you own",
+    "`orders` may be empty"
+   ],
+   "starter": "def still_held(orders: list[tuple[str, int]]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "still_held"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one sold out",
+     "args_py": "[[('AXQ', 10), ('BRZ', 5), ('AXQ', -10)]]",
+     "expected_py": "{'BRZ': 5}",
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args_py": "[[]]",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "sold in parts",
+     "args_py": "[[('CDL', 9), ('CDL', -4), ('CDL', -3)]]",
+     "expected_py": "{'CDL': 2}",
+     "sample": false
+    },
+    {
+     "name": "bought again after selling out",
+     "args_py": "[[('AXQ', 5), ('AXQ', -5), ('AXQ', 3)]]",
+     "expected_py": "{'AXQ': 3}",
+     "sample": false
+    },
+    {
+     "name": "all gone",
+     "args_py": "[[('AXQ', 5), ('BRZ', 2), ('BRZ', -2), ('AXQ', -5)]]",
+     "expected_py": "{}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After the last order in the example, what does your record say about AXQ?",
+    "Trace buying 5, selling 5, then buying 3 of the same stock. What do you have after each order?",
+    "When can you be sure that a stock is really finished? After one order, or after all of them?"
+   ],
+   "followups": [
+    "What happens if you delete keys from a dictionary while you loop over it?"
+   ],
+   "related": [],
+   "of": "shares-held",
+   "stage": "interview"
+  },
+  {
+   "id": "open-and-close",
+   "type": "code",
+   "title": "First and last price",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The first price of the day is called the **open**, and the last one the **close**. Newspapers print both for every stock.\n\nWrite `open_and_close(trades)`. Each trade is a stock and a price, in the order they happened. Return a dictionary from each stock to a tuple with its open and its close.",
+   "examples": [
+    {
+     "input": "trades = [('AXQ', 50), ('BRZ', 20), ('AXQ', 53)]",
+     "output": "{'AXQ': (50, 53), 'BRZ': (20, 20)}",
+     "note": "BRZ traded once, so both are the same."
+    }
+   ],
+   "constraints": [
+    "`trades` may be empty"
+   ],
+   "starter": "def open_and_close(trades: list[tuple[str, int]]) -> dict[str, tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "open_and_close"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args_py": "[[('AXQ', 50), ('BRZ', 20), ('AXQ', 53)]]",
+     "expected_py": "{'AXQ': (50, 53), 'BRZ': (20, 20)}",
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[]]",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "the middle ones are forgotten",
+     "args_py": "[[('CDL', 5), ('CDL', 9), ('CDL', 1), ('CDL', 6)]]",
+     "expected_py": "{'CDL': (5, 6)}",
+     "sample": false
+    },
+    {
+     "name": "mixed together",
+     "args_py": "[[('AXQ', 1), ('BRZ', 2), ('BRZ', 3), ('AXQ', 4), ('BRZ', 5)]]",
+     "expected_py": "{'AXQ': (1, 4), 'BRZ': (2, 5)}",
+     "sample": false
+    },
+    {
+     "name": "back where it began",
+     "args_py": "[[('AXQ', 7), ('AXQ', 8), ('AXQ', 7)]]",
+     "expected_py": "{'AXQ': (7, 7)}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When a trade arrives, how can you tell whether it is the first one for its stock?",
+    "Trace the prices 5, 9, 1, 6 for one stock. What do you store after each one?",
+    "One of the two numbers is set once. The other changes with every trade. Which is which?"
+   ],
+   "followups": [
+    "How would you add the highest and the lowest price of the day?"
+   ],
+   "related": [],
+   "of": "sizes-by-stock",
+   "stage": "interview"
+  },
+  {
+   "id": "first-to-come-back",
+   "type": "code",
+   "title": "The first ID to come back",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Knowing that an ID was repeated is not enough. The support team wants to know which one, and where it went wrong first.\n\nWrite `first_repeat(ids)`. Go through the list from the start, and return the first ID that you have already seen. If there is none, return `None`.",
+   "examples": [
+    {
+     "input": "ids = [4, 7, 9, 7, 4]",
+     "output": "7",
+     "note": "The second 7 comes before the second 4."
+    }
+   ],
+   "constraints": [
+    "`ids` may be empty"
+   ],
+   "starter": "def first_repeat(ids: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_repeat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second 7 comes first",
+     "args": [
+      [
+       4,
+       7,
+       9,
+       7,
+       4
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "no repeats",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no IDs",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "right away",
+     "args": [
+      [
+       5,
+       5,
+       6,
+       6
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "at the very end",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "an ID of 0",
+     "args": [
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, 4 comes before 7 in the list. Why isn't it the answer?",
+    "Trace [1, 2, 3, 1]. What do you know when you reach each ID?",
+    "At each ID there's one question to ask, and then one thing to remember."
+   ],
+   "followups": [
+    "What if you wanted the ID whose first appearance is earliest instead?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "50,000 IDs without a repeat",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(50000))]",
+      "expected_py": "None",
+      "sample": false
+     }
+    ]
+   },
+   "of": "repeated-id",
+   "stage": "interview"
+  },
+  {
+   "id": "newest-version",
+   "type": "code",
+   "title": "Only the newest version",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Sometimes a trade is sent again on purpose, because its size was wrong. The newest version is the one that counts.\n\nWrite `newest_versions(trades)`. Each trade is an ID and a size. Return one trade for each ID, with its **last** size. Keep the IDs in the order they **first** appeared.",
+   "examples": [
+    {
+     "input": "trades = [(1, 50), (2, 30), (1, 45)]",
+     "output": "[(1, 45), (2, 30)]",
+     "note": "Trade 1 was corrected to 45, and keeps its place at the front."
+    }
+   ],
+   "constraints": [
+    "`trades` may be empty",
+    "Leave `trades` unchanged"
+   ],
+   "starter": "def newest_versions(trades: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "newest_versions"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one correction",
+     "args_py": "[[(1, 50), (2, 30), (1, 45)]]",
+     "expected_py": "[(1, 45), (2, 30)]",
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "corrected twice",
+     "args_py": "[[(9, 1), (9, 2), (9, 3)]]",
+     "expected_py": "[(9, 3)]",
+     "sample": false
+    },
+    {
+     "name": "nothing corrected",
+     "args_py": "[[(3, 10), (1, 20), (2, 30)]]",
+     "expected_py": "[(3, 10), (1, 20), (2, 30)]",
+     "sample": false
+    },
+    {
+     "name": "all corrected",
+     "args_py": "[[(5, 1), (4, 2), (4, 3), (5, 4)]]",
+     "expected_py": "[(5, 4), (4, 3)]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what is the answer after two trades? What changes with the third?",
+    "Trace [(5, 1), (4, 2), (4, 3), (5, 4)]. Which IDs keep their place, and which sizes change?",
+    "The order comes from the first time you see an ID, and the size from the last. What happens in a dictionary when you set a key that is already there?"
+   ],
+   "followups": [
+    "How would you put them in the order of their last correction instead?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "echoes",
+   "stage": "interview"
+  },
+  {
+   "id": "what-changed",
+   "type": "code",
+   "title": "What changed overnight?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have a record of how many shares you owned last night, and another from this morning.\n\nWrite `changes(before, after)`. Both are dictionaries from a stock to a number of shares. Return a dictionary with the change for each stock, above 0 if you now own more, and below 0 if you own fewer. Leave out stocks that didn't change.",
+   "examples": [
+    {
+     "input": "before = {'AXQ': 10, 'BRZ': 5}, after = {'AXQ': 12, 'CDL': 3}",
+     "output": "{'AXQ': 2, 'BRZ': -5, 'CDL': 3}",
+     "note": "A stock that is missing means that you own 0 of it."
+    }
+   ],
+   "constraints": [
+    "A stock may be listed with 0 shares",
+    "Either one may be empty",
+    "Don't change either dictionary"
+   ],
+   "starter": "def changes(before: dict[str, int], after: dict[str, int]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "changes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up, gone and new",
+     "args": [
+      {
+       "AXQ": 10,
+       "BRZ": 5
+      },
+      {
+       "AXQ": 12,
+       "CDL": 3
+      }
+     ],
+     "expected": {
+      "AXQ": 2,
+      "BRZ": -5,
+      "CDL": 3
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing changed",
+     "args": [
+      {
+       "AXQ": 4
+      },
+      {
+       "AXQ": 4
+      }
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "both empty",
+     "args": [
+      {},
+      {}
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "0 is the same as missing",
+     "args": [
+      {
+       "AXQ": 0
+      },
+      {
+       "BRZ": 0
+      }
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "all sold",
+     "args": [
+      {
+       "AXQ": 3,
+       "BRZ": 1
+      },
+      {}
+     ],
+     "expected": {
+      "AXQ": -3,
+      "BRZ": -1
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stocks in the example are in only one of the two records?",
+    "Compare {'AXQ': 0} with an empty record. Has anything changed?",
+    "You need to visit every stock that is in either record. What number do you use when one of them doesn't have it?"
+   ],
+   "followups": [
+    "How is this like finding what changed between two versions of a file?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "reconcile",
+   "stage": "interview"
+  },
+  {
+   "id": "count-the-pairs",
+   "type": "code",
+   "title": "How many pairs would fit?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now the client wants to know how much choice there is.\n\nWrite `count_pairs(sizes, target)`. Return how many different pairs of orders add up to exactly `target`. Two orders of the same size are still two different orders.",
+   "examples": [
+    {
+     "input": "sizes = [3, 7, 3, 5, 5], target = 10",
+     "output": "3",
+     "note": "Each 3 goes with the 7, and the two 5s go together."
+    }
+   ],
+   "constraints": [
+    "Sizes are above 0",
+    "You can't use an order with itself"
+   ],
+   "starter": "def count_pairs(sizes: list[int], target: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_pairs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       3,
+       7,
+       3,
+       5,
+       5
+      ],
+      10
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "only one half",
+     "args": [
+      [
+       5
+      ],
+      10
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      4
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three the same",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ],
+      4
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several of each",
+     "args": [
+      [
+       1,
+       9,
+       1,
+       9
+      ],
+      10
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "no pair fits",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      100
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pairs can the 7 in the example be part of?",
+    "Trace [2, 2, 2] with a target of 4. How many new pairs does each order make with those before it?",
+    "For each order, you know exactly which size would complete it. Is it enough to know that you have seen that size?"
+   ],
+   "followups": [
+    "How do you make sure that no pair is counted twice?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 orders of the same size",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 20000, 2]",
+      "expected_py": "199990000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "two-orders-that-fit",
+   "stage": "interview"
+  },
+  {
+   "id": "still-waiting",
+   "type": "code",
+   "title": "Which orders are still waiting?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The desk gets a stream of events, and has to know at any time what is still open. Each event is a kind, an order ID and a number of shares.\n\n- `\"new\"`: a new order for that many shares.\n- `\"fill\"`: that many shares of the order were traded.\n- `\"cancel\"`: the order was called off. Its number of shares is 0 and means nothing.\n\nWrite `still_waiting(events)`. Return a dictionary from each order that is still open to the shares it's still waiting for. An order that is completely filled or cancelled is not open.",
+   "examples": [
+    {
+     "input": "events = [('new', 'A', 100), ('new', 'B', 50), ('fill', 'A', 60), ('cancel', 'B', 0)]",
+     "output": "{'A': 40}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every ID is used for one order only",
+    "Ignore a fill or a cancel for an order that is not open: messages can be late",
+    "A fill is never for more than the order is waiting for"
+   ],
+   "starter": "def still_waiting(events: list[tuple[str, str, int]]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "still_waiting"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one filled in part, one cancelled",
+     "args_py": "[[('new', 'A', 100), ('new', 'B', 50), ('fill', 'A', 60), ('cancel', 'B', 0)]]",
+     "expected_py": "{'A': 40}",
+     "sample": true
+    },
+    {
+     "name": "no events",
+     "args_py": "[[]]",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "completely filled",
+     "args_py": "[[('new', 'A', 10), ('fill', 'A', 4), ('fill', 'A', 6)]]",
+     "expected_py": "{}",
+     "sample": false
+    },
+    {
+     "name": "a cancel that is too late",
+     "args_py": "[[('new', 'A', 10), ('fill', 'A', 10), ('cancel', 'A', 0), ('new', 'B', 5)]]",
+     "expected_py": "{'B': 5}",
+     "sample": false
+    },
+    {
+     "name": "a fill after a cancel",
+     "args_py": "[[('new', 'A', 10), ('cancel', 'A', 0), ('fill', 'A', 3)]]",
+     "expected_py": "{}",
+     "sample": false
+    },
+    {
+     "name": "an ID nobody knows",
+     "args_py": "[[('fill', 'Z', 3), ('cancel', 'Y', 0), ('new', 'A', 1)]]",
+     "expected_py": "{'A': 1}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After each event in the example, which orders are open?",
+    "Trace an order for 10 that is filled with 4 and then with 6. What should be left at the end?",
+    "For each kind of event, what changes in your record? And when does an order leave it?"
+   ],
+   "followups": [
+    "How would you also report the total traded for each order, open or not?"
+   ],
+   "related": [],
+   "of": "partial-fills",
+   "stage": "interview"
+  },
+  {
+   "id": "two-feeds",
+   "type": "code",
+   "title": "Two feeds, two sets of names",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two companies send you the same trades, but each has its own names for the stocks. You want to check that they agree.\n\nWrite `same_feed(ours, theirs)`. Both are lists of names with the same length, one for each trade. Return `True` if every name in `ours` always lines up with the same name in `theirs`, **and** the other way round.",
+   "examples": [
+    {
+     "input": "ours = ['AXQ', 'BRZ', 'AXQ'], theirs = ['x1', 'x7', 'x1']",
+     "output": "True",
+     "note": "AXQ is always x1, and BRZ is always x7."
+    },
+    {
+     "input": "ours = ['AXQ', 'BRZ'], theirs = ['x1', 'x1']",
+     "output": "False",
+     "note": "x1 would have to be both of them."
+    }
+   ],
+   "constraints": [
+    "The lists may be empty",
+    "A name in one list may also be used in the other, for a different stock"
+   ],
+   "starter": "def same_feed(ours: list[str], theirs: list[str]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_feed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "they agree",
+     "args": [
+      [
+       "AXQ",
+       "BRZ",
+       "AXQ"
+      ],
+      [
+       "x1",
+       "x7",
+       "x1"
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "two of ours are one of theirs",
+     "args": [
+      [
+       "AXQ",
+       "BRZ"
+      ],
+      [
+       "x1",
+       "x1"
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "one of ours is two of theirs",
+     "args": [
+      [
+       "AXQ",
+       "AXQ"
+      ],
+      [
+       "x1",
+       "x2"
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      []
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "names swapped",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "A",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "goes wrong at the end",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "A"
+      ],
+      [
+       "1",
+       "2",
+       "3",
+       "2"
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the second example, each name in `ours` has one partner. So what is wrong?",
+    "Trace ours = [A, B, C, A] and theirs = [1, 2, 3, 2]. Write down each partner as you meet it.",
+    "A dictionary remembers partners in one direction. How do you check the other?"
+   ],
+   "followups": [
+    "Can you solve it by counting different names, pairs of names, and nothing else?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 205: Isomorphic Strings",
+     "url": "https://leetcode.com/problems/isomorphic-strings/"
+    }
+   ],
+   "of": "same-basket",
+   "stage": "interview"
+  },
+  {
+   "id": "steady-climb",
+   "type": "code",
+   "title": "The longest steady climb",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You suspect that somebody raises the price in steps of the same size. Their trades are mixed in with everyone else's.\n\nWrite `longest_climb(prices, step)`. Pick prices from the list **in order**, so that each one is exactly `step` above the one you picked before it. You may skip as many as you like. Return how many you can pick at most.",
+   "examples": [
+    {
+     "input": "prices = [10, 50, 12, 14, 11, 16], step = 2",
+     "output": "4",
+     "note": "10, 12, 14, 16"
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "`step` is a whole number, and can be 0 or negative"
+   ],
+   "starter": "def longest_climb(prices: list[int], step: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_climb"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       10,
+       50,
+       12,
+       14,
+       11,
+       16
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "the order matters",
+     "args": [
+      [
+       16,
+       14,
+       12,
+       10
+      ],
+      2
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a step of 0",
+     "args": [
+      [
+       5,
+       7,
+       5,
+       5
+      ],
+      0
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "going down",
+     "args": [
+      [
+       9,
+       8,
+       6,
+       7,
+       6
+      ],
+      -1
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "the same price twice",
+     "args": [
+      [
+       1,
+       1,
+       2,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the 14 in the example, which price has to come just before it?",
+    "Trace [1, 1, 2, 2, 3] with a step of 1. What is the longest climb that ends at each price?",
+    "Suppose you know the longest climb that ends at every price so far. How do you find it for the next one?"
+   ],
+   "followups": [
+    "How would you find the climb itself, not just its length?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1218: Longest Arithmetic Subsequence of Given Difference",
+     "url": "https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/"
+    }
+   ],
+   "speed": {
+    "title": "20,000 rising prices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(20000)), 1]",
+      "expected_py": "20000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "longest-run-of-ids",
+   "stage": "interview"
+  },
+  {
+   "id": "missing-prices",
+   "type": "code",
+   "title": "Which prices are missing?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This time the desk wants to know how much it has lost.\n\nWrite a class `GapFinder`, made without arguments. Prices are numbered 1, 2, 3 and so on. `arrive(number)` is called for each price that comes in. Return how many numbers **below the highest one so far** have not arrived yet.",
+   "examples": [
+    {
+     "input": "arrive(1), arrive(4), arrive(3), arrive(4), arrive(2)",
+     "output": "0, 2, 1, 1, 0",
+     "note": "After 4, the prices 2 and 3 are missing."
+    }
+   ],
+   "constraints": [
+    "Numbers are 1 or higher, and the same one may arrive twice"
+   ],
+   "starter": "class GapFinder:\n    def __init__(self):\n        raise NotImplementedError\n\n    def arrive(self, number: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "GapFinder"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "arrive",
+       [
+        1
+       ],
+       0
+      ],
+      [
+       "arrive",
+       [
+        4
+       ],
+       2
+      ],
+      [
+       "arrive",
+       [
+        3
+       ],
+       1
+      ],
+      [
+       "arrive",
+       [
+        4
+       ],
+       1
+      ],
+      [
+       "arrive",
+       [
+        2
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first ones are missing",
+     "init": [],
+     "calls": [
+      [
+       "arrive",
+       [
+        3
+       ],
+       2
+      ],
+      [
+       "arrive",
+       [
+        1
+       ],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing is missing",
+     "init": [],
+     "calls": [
+      [
+       "arrive",
+       [
+        1
+       ],
+       0
+      ],
+      [
+       "arrive",
+       [
+        2
+       ],
+       0
+      ],
+      [
+       "arrive",
+       [
+        3
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "only repeats",
+     "init": [],
+     "calls": [
+      [
+       "arrive",
+       [
+        2
+       ],
+       1
+      ],
+      [
+       "arrive",
+       [
+        2
+       ],
+       1
+      ],
+      [
+       "arrive",
+       [
+        2
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a big jump",
+     "init": [],
+     "calls": [
+      [
+       "arrive",
+       [
+        1000
+       ],
+       999
+      ],
+      [
+       "arrive",
+       [
+        1001
+       ],
+       999
+      ],
+      [
+       "arrive",
+       [
+        1
+       ],
+       998
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the highest number so far is 4, how many prices should have arrived?",
+    "Trace 1, 4, 3, 4, 2. How many different numbers have arrived after each one?",
+    "You don't have to know which ones are missing, only how many. Which two numbers are enough for that?"
+   ],
+   "followups": [
+    "How would you list the missing numbers?"
+   ],
+   "related": [],
+   "of": "two-feeds-one-stream",
+   "stage": "interview"
+  },
+  {
+   "id": "only-the-names-are-different",
+   "type": "code",
+   "title": "Only the names are different",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody has replaced all the names in a list: the same name always became the same new name, and two different names never became the same one.\n\nReturn whether `second` could have come from `first` in this way.",
+   "examples": [
+    {
+     "input": "first = ['A', 'B', 'A'], second = ['X', 'Y', 'X']",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "first = ['A', 'A'], second = ['X', 'Y']",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def same_pattern(first: list[str], second: list[str]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_pattern"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it fits",
+     "args": [
+      [
+       "A",
+       "B",
+       "A"
+      ],
+      [
+       "X",
+       "Y",
+       "X"
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "one becomes two",
+     "args": [
+      [
+       "A",
+       "A"
+      ],
+      [
+       "X",
+       "Y"
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "two become one",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "X",
+       "X"
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "another length",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "X",
+       "Y"
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "to itself",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "A"
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which name became which one in the example?",
+    "What do you have to check when a name comes for the second time?",
+    "Two different names became the same one. Would you notice?"
+   ],
+   "followups": [
+    "How would you find out which lists out of thousands have the same pattern?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 205: Isomorphic Strings",
+     "url": "https://leetcode.com/problems/isomorphic-strings/"
+    }
+   ],
+   "of": "same-basket",
+   "stage": "interview"
+  },
+  {
+   "id": "four-desks-to-zero",
+   "type": "code",
+   "title": "Four desks to zero",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Four desks each have a list of results. In how many ways can you take **one** result from each desk, so that the four add up to exactly 0? The same number at another place counts as another way.",
+   "examples": [
+    {
+     "input": "a = [1, 2], b = [-2, -1], c = [-1, 2], d = [0, 2]",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "a = [], b = [1], c = [1], d = [1]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Going through all the ways works for the tests"
+   ],
+   "starter": "def four_to_zero(a: list[int], b: list[int], c: list[int], d: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "four_to_zero"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two ways",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       -2,
+       -1
+      ],
+      [
+       -1,
+       2
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "one list is empty",
+     "args": [
+      [],
+      [
+       1
+      ],
+      [
+       1
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "all zeros",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       0
+      ],
+      [
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      [
+       1
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two ways are there in the example?",
+    "With 200 results for each desk, how many ways are there altogether?",
+    "If the first two desks add up to 5, what do the other two need?"
+   ],
+   "followups": [
+    "And with six desks?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 454: 4Sum II",
+     "url": "https://leetcode.com/problems/4sum-ii/"
+    }
+   ],
+   "of": "two-orders-that-fit",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "what-changed",
+  "still-waiting",
+  "count-the-pairs"
+ ]
+}

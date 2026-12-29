@@ -1,0 +1,1823 @@
+{
+ "id": "web-apis",
+ "title": "Talking to a web service",
+ "goal": "Ask other programs for data, and give clear answers yourself.",
+ "proof": [
+  "follow-the-path",
+  "the-same-request-twice",
+  "a-ticket-that-expires"
+ ],
+ "steps": [
+  {
+   "id": "watch-rest",
+   "type": "resources",
+   "title": "Watch: how programs talk to each other",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "What Is REST API? Examples And How To Use It",
+     "by": "ByteByteGo",
+     "url": "https://www.youtube.com/watch?v=-mN3VyJuCjM",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "Short, with clear pictures."
+    },
+    {
+     "kind": "video",
+     "title": "What is a REST API?",
+     "by": "IBM Technology",
+     "url": "https://www.youtube.com/watch?v=lsMQRaeKNDk",
+     "section": null,
+     "minutes": 9,
+     "optional": true,
+     "why": "The same with an ice cream shop."
+    },
+    {
+     "kind": "docs",
+     "title": "HTTP overview",
+     "by": "MDN",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "For looking things up."
+    }
+   ]
+  },
+  {
+   "id": "the-waiter",
+   "type": "lesson",
+   "title": "The waiter",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "In a restaurant, you don't walk into the kitchen. You tell the waiter what you want, and they bring it, or tell you why not. You don't need to know how the kitchen works.\n\nFor programs, this waiter is called an **API**. On the web, they usually speak **HTTP**, the language that your browser speaks as well. A request looks like this:\n\n```\nGET /orders/7?details=yes\nHost: api.example.com\n```\n\nAnd the answer:\n\n```\n200 OK\n\n{\"id\": 7, \"stock\": \"AXQ\"}\n```\n\n### What do you want to do?\n\n| Method | Meaning |\n|---|---|\n| `GET` | show me something, and change nothing |\n| `POST` | create something new |\n| `PUT` | replace something |\n| `DELETE` | take it away |\n\n### How did it go?\n\nThe number in the answer tells you. The first digit is the most important one:\n\n| Number | Meaning |\n|---|---|\n| 2xx | it worked |\n| 3xx | look somewhere else |\n| 4xx | **you** made a mistake |\n| 5xx | **we** made a mistake |\n\nYou'll often meet these: 200 fine, 201 created, 400 I don't understand you, 401 who are you, 403 you may not, 404 not found, 409 that contradicts something, 429 too many requests, 500 something broke here.\n\n### JSON\n\nThe content is usually **JSON**, a text that looks almost like Python. `json.loads(text)` turns it into dictionaries and lists, and `json.dumps(data)` turns them back into text. `true`, `false` and `null` become `True`, `False` and `None`."
+    }
+   ]
+  },
+  {
+   "id": "what-can-go-wrong",
+   "type": "lesson",
+   "title": "Everything that can go wrong",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "The line breaks down. The answer comes late, or twice, or only in half. If you write programs that send **orders**, you have to think about that before anything else.\n\n### The most dangerous silence\n\nYou send \"buy 100\", and no answer comes. Did the order arrive, or not? If you send it again, you might have bought 200."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "An order, a lost answer, and a second try",
+      "values": [
+       "you",
+       "line",
+       "broker"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "You send the order, together with a key that you've made up: k1."
+       },
+       {
+        "active": [
+         2,
+         1
+        ],
+        "caption": "The broker carries it out, and remembers k1. But the answer gets lost."
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "You hear nothing, and send the same order with the same key again."
+       },
+       {
+        "active": [
+         2,
+         1,
+         0
+        ],
+        "caption": "The broker knows k1. It buys nothing, and only repeats its answer."
+       }
+      ]
+     }
+    },
+    {
+     "md": "Such a key is called an **idempotency key**. \"Idempotent\" means: doing it twice has the same effect as doing it once. `GET` and `DELETE` are like that by nature. `POST` isn't.\n\n### Page after page\n\nIf there are a million orders, no service sends you all of them at once. You get a **page**, and with it a note on how to get the next one. Go on until there's no such note any more.\n\n### Who are you?\n\nYou sign your requests with a **secret** that only you and the service know. The secret itself is never sent, only something that has been worked out from it, together with the message. If anybody changes the message on the way, the signature doesn't fit any more.\n\n### Three rules\n\n1. Never wait for ever. Always set a time limit.\n2. Try again with growing pauses, but only when that makes sense. A 404 stays a 404.\n3. Don't trust what arrives. Check every value before you use it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-http",
+   "type": "quiz",
+   "title": "Quick check: ask and answer",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You get a 404. Should you try again at once?",
+     "code": null,
+     "options": [
+      "Yes, it may work now",
+      "No, the address is wrong or the thing doesn't exist"
+     ],
+     "answer": 1,
+     "explain": "4xx means that the request itself is the problem."
+    },
+    {
+     "id": "q2",
+     "prompt": "You get a 503. What now?",
+     "code": null,
+     "options": [
+      "Wait a little, and try again",
+      "Change the request"
+     ],
+     "answer": 0,
+     "explain": "5xx is a problem on the other side, and often only a short one."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "import json\nprint(json.loads('{\"a\": null, \"b\": true}'))",
+     "options": [
+      "{'a': None, 'b': True}",
+      "{'a': null, 'b': true}"
+     ],
+     "answer": 0,
+     "explain": "JSON's `null` and `true` become `None` and `True`."
+    },
+    {
+     "id": "q4",
+     "prompt": "You've sent an order, and no answer has come. What helps?",
+     "code": null,
+     "options": [
+      "Send it again with the same key",
+      "Send it again with a new key"
+     ],
+     "answer": 0,
+     "explain": "With the same key, the broker notices that it's the same order."
+    },
+    {
+     "id": "q5",
+     "prompt": "Which method must never change anything?",
+     "code": null,
+     "options": [
+      "`GET`",
+      "`POST`",
+      "`PUT`"
+     ],
+     "answer": 0,
+     "explain": "Browsers and search engines call GET addresses whenever they like."
+    }
+   ]
+  },
+  {
+   "id": "what-does-the-number-mean",
+   "type": "code",
+   "title": "What does the number mean?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Return what a status number means:\n\n- from 200 to 299: `\"fine\"`\n- from 300 to 399: `\"look elsewhere\"`\n- from 400 to 499: `\"your mistake\"`\n- from 500 to 599: `\"their mistake\"`\n- anything else: `\"unknown\"`",
+   "examples": [
+    {
+     "input": "status = 404",
+     "output": "'your mistake'",
+     "note": null
+    },
+    {
+     "input": "status = 201",
+     "output": "'fine'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def meaning(status: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "meaning"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "not found",
+     "args": [
+      404
+     ],
+     "expected": "your mistake",
+     "sample": true
+    },
+    {
+     "name": "created",
+     "args": [
+      201
+     ],
+     "expected": "fine",
+     "sample": true
+    },
+    {
+     "name": "broken",
+     "args": [
+      503
+     ],
+     "expected": "their mistake",
+     "sample": false
+    },
+    {
+     "name": "moved",
+     "args": [
+      301
+     ],
+     "expected": "look elsewhere",
+     "sample": false
+    },
+    {
+     "name": "strange",
+     "args": [
+      999
+     ],
+     "expected": "unknown",
+     "sample": false
+    },
+    {
+     "name": "the last of its kind",
+     "args": [
+      299
+     ],
+     "expected": "fine",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which family does 404 belong?",
+    "Which part of the number decides?",
+    "What about numbers that belong to no family?"
+   ],
+   "followups": [
+    "Why do people group errors by who is to blame?"
+   ],
+   "related": []
+  },
+  {
+   "id": "take-the-address-apart",
+   "type": "code",
+   "title": "Take the address apart",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A web address has several parts:\n\n```\nhttps://api.example.com/orders?side=buy&size=5\n```\n\nReturn a dictionary with\n\n- `host`: what's between `://` and the next slash\n- `path`: from this slash up to the question mark. If there's none, it's `\"/\"`\n- `query`: a dictionary with the names and values after the question mark. They're separated by `&`. If there are none, it's empty",
+   "examples": [
+    {
+     "input": "address = 'https://api.example.com/orders?side=buy&size=5'",
+     "output": "{'host': 'api.example.com', 'path': '/orders', 'query': {'side': 'buy', 'size': '5'}}",
+     "note": null
+    },
+    {
+     "input": "address = 'https://example.com'",
+     "output": "{'host': 'example.com', 'path': '/', 'query': {}}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are no encoded signs, such as `%20`"
+   ],
+   "starter": "def parts(address: str) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "parts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "everything",
+     "args": [
+      "https://api.example.com/orders?side=buy&size=5"
+     ],
+     "expected": {
+      "host": "api.example.com",
+      "path": "/orders",
+      "query": {
+       "side": "buy",
+       "size": "5"
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "only a host",
+     "args": [
+      "https://example.com"
+     ],
+     "expected": {
+      "host": "example.com",
+      "path": "/",
+      "query": {}
+     },
+     "sample": true
+    },
+    {
+     "name": "no question",
+     "args": [
+      "http://a.b/c/d"
+     ],
+     "expected": {
+      "host": "a.b",
+      "path": "/c/d",
+      "query": {}
+     },
+     "sample": false
+    },
+    {
+     "name": "an empty value",
+     "args": [
+      "https://x.y/z?a=&b=1"
+     ],
+     "expected": {
+      "host": "x.y",
+      "path": "/z",
+      "query": {
+       "a": "",
+       "b": "1"
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "a question without a path",
+     "args": [
+      "https://x.y?a=1"
+     ],
+     "expected": {
+      "host": "x.y",
+      "path": "/",
+      "query": {
+       "a": "1"
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three parts of the example?",
+    "Which sign ends each part?",
+    "Which parts can be missing?"
+   ],
+   "followups": [
+    "What if a value contains an `&` itself?"
+   ],
+   "related": []
+  },
+  {
+   "id": "read-the-answer",
+   "type": "code",
+   "title": "Read the answer",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A service sends you a text. It should be JSON with a list of entries such as `{\"stock\": \"AXQ\", \"price\": 2510}`. But you can't rely on it.\n\nReturn a dictionary with the price of each stock.\n\n- If the text isn't JSON at all, or not a list, return `None`\n- Leave out entries that aren't dictionaries, or in which the stock isn't a text or the price isn't a whole number\n- Entries may have more fields. Ignore them\n- If a stock comes twice, the later price counts",
+   "examples": [
+    {
+     "input": "text = '[{\"stock\": \"AXQ\", \"price\": 2510}, {\"stock\": \"BRZ\", \"price\": \"high\"}]'",
+     "output": "{'AXQ': 2510}",
+     "note": null
+    },
+    {
+     "input": "text = '<html>Error 500</html>'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def prices(text: str) -> dict[str, int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of them is broken",
+     "args": [
+      "[{\"stock\": \"AXQ\", \"price\": 2510}, {\"stock\": \"BRZ\", \"price\": \"high\"}]"
+     ],
+     "expected": {
+      "AXQ": 2510
+     },
+     "sample": true
+    },
+    {
+     "name": "not JSON",
+     "args": [
+      "<html>Error 500</html>"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "an empty list",
+     "args": [
+      "[]"
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "not a list",
+     "args": [
+      "{\"stock\": \"AXQ\", \"price\": 1}"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "all kinds of things",
+     "args": [
+      "[5, null, {}, {\"stock\": 3, \"price\": 4}, {\"stock\": \"C\", \"price\": true}, {\"stock\": \"D\", \"price\": 1, \"x\": 0}, {\"stock\": \"D\", \"price\": 2}, {\"stock\": \"E\", \"price\": 1.5}]"
+     ],
+     "expected": {
+      "D": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why isn't BRZ in the answer?",
+    "Which things can go wrong before you've even seen the first entry?",
+    "What can be wrong with a single entry?"
+   ],
+   "followups": [
+    "Is it better to leave out broken entries quietly, or to complain loudly?"
+   ],
+   "related": []
+  },
+  {
+   "id": "page-after-page",
+   "type": "code",
+   "title": "Page after page",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A service doesn't send all the orders at once, but page by page.\n\n`get` is a function. You give it a token, and it returns a dictionary with `items`, the list of orders on this page, and `next`, the token for the next page. On the last page, `next` is `None`. For the first page, use `None` as the token.\n\nReturn all the items of all the pages in one list.",
+   "examples": [
+    {
+     "input": "get(None) returns {'items': [1, 2], 'next': 'p2'}\nget('p2') returns {'items': [3], 'next': None}",
+     "output": "[1, 2, 3]",
+     "note": null
+    },
+    {
+     "input": "get(None) returns {'items': ['a'], 'next': None}",
+     "output": "['a']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def everything(get) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "everything"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two pages",
+     "args_py": "[(lambda pages: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda token: pages[token]))({None: {'items': [1, 2], 'next': 'p2'}, 'p2': {'items': [3], 'next': None}})]",
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "one page",
+     "args_py": "[(lambda pages: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda token: pages[token]))({None: {'items': ['a'], 'next': None}})]",
+     "expected": [
+      "a"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing at all",
+     "args_py": "[(lambda pages: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda token: pages[token]))({None: {'items': [], 'next': None}})]",
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "an empty page in between",
+     "args_py": "[(lambda pages: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda token: pages[token]))({None: {'items': [1], 'next': 0}, 0: {'items': [], 'next': 7}, 7: {'items': [2], 'next': None}})]",
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which calls do you make in the example?",
+    "How do you know that there's another page?",
+    "Can you know in advance how many calls you need?"
+   ],
+   "followups": [
+    "How would you hand out the items one at a time, without loading all the pages first?"
+   ],
+   "related": []
+  },
+  {
+   "id": "answer-the-requests",
+   "type": "code",
+   "title": "Answer the requests",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now you're the service. Write a class `OrderDesk` with one method: `handle(method, path, body)` returns `[status, content]`.\n\n| Request | Answer |\n|---|---|\n| `GET /orders` | 200 and a list of all the orders |\n| `POST /orders` | 201 and the new order |\n| `GET /orders/3` | 200 and order number 3 |\n| `DELETE /orders/3` | 204 and `None` |\n\nAn order is a dictionary with `id`, `stock` and `shares`. The ids count up from 1, and are never used twice. The `body` of a `POST` holds `stock`, a text, and `shares`, a whole number of at least 1.\n\nIf something's wrong, the content is `None`, and the status is\n\n- 404 if there's no such path or no such order\n- 405 if the path is right, but the method doesn't fit\n- 400 if the body of a `POST` isn't correct",
+   "examples": [
+    {
+     "input": "handle('POST', '/orders', {'stock': 'AXQ', 'shares': 5})\nhandle('GET', '/orders/1', None)\nhandle('DELETE', '/orders/1', None)\nhandle('GET', '/orders/1', None)",
+     "output": "[201, {'id': 1, 'stock': 'AXQ', 'shares': 5}], [200, {'id': 1, 'stock': 'AXQ', 'shares': 5}], [204, None], [404, None]",
+     "note": "After it has been deleted, there's no order 1 any more."
+    }
+   ],
+   "constraints": [],
+   "starter": "class OrderDesk:\n    def __init__(self):\n        raise NotImplementedError\n\n    def handle(self, method: str, path: str, body: dict | None) -> list:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "OrderDesk"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one order",
+     "init": [],
+     "calls": [
+      [
+       "handle",
+       [
+        "POST",
+        "/orders",
+        {
+         "stock": "AXQ",
+         "shares": 5
+        }
+       ],
+       [
+        201,
+        {
+         "id": 1,
+         "stock": "AXQ",
+         "shares": 5
+        }
+       ]
+      ],
+      [
+       "handle",
+       [
+        "GET",
+        "/orders/1",
+        null
+       ],
+       [
+        200,
+        {
+         "id": 1,
+         "stock": "AXQ",
+         "shares": 5
+        }
+       ]
+      ],
+      [
+       "handle",
+       [
+        "DELETE",
+        "/orders/1",
+        null
+       ],
+       [
+        204,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "GET",
+        "/orders/1",
+        null
+       ],
+       [
+        404,
+        null
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "mistakes",
+     "init": [],
+     "calls": [
+      [
+       "handle",
+       [
+        "GET",
+        "/orders",
+        null
+       ],
+       [
+        200,
+        []
+       ]
+      ],
+      [
+       "handle",
+       [
+        "POST",
+        "/orders",
+        {
+         "stock": "AXQ"
+        }
+       ],
+       [
+        400,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "POST",
+        "/orders",
+        {
+         "stock": "AXQ",
+         "shares": 0
+        }
+       ],
+       [
+        400,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "POST",
+        "/orders",
+        null
+       ],
+       [
+        400,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "PUT",
+        "/orders",
+        null
+       ],
+       [
+        405,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "GET",
+        "/trades",
+        null
+       ],
+       [
+        404,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "GET",
+        "/orders/abc",
+        null
+       ],
+       [
+        404,
+        null
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "ids aren't used again",
+     "init": [],
+     "calls": [
+      [
+       "handle",
+       [
+        "POST",
+        "/orders",
+        {
+         "stock": "A",
+         "shares": 1
+        }
+       ],
+       [
+        201,
+        {
+         "id": 1,
+         "stock": "A",
+         "shares": 1
+        }
+       ]
+      ],
+      [
+       "handle",
+       [
+        "DELETE",
+        "/orders/1",
+        null
+       ],
+       [
+        204,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "POST",
+        "/orders",
+        {
+         "stock": "B",
+         "shares": 2
+        }
+       ],
+       [
+        201,
+        {
+         "id": 2,
+         "stock": "B",
+         "shares": 2
+        }
+       ]
+      ],
+      [
+       "handle",
+       [
+        "GET",
+        "/orders",
+        null
+       ],
+       [
+        200,
+        [
+         {
+          "id": 2,
+          "stock": "B",
+          "shares": 2
+         }
+        ]
+       ]
+      ],
+      [
+       "handle",
+       [
+        "PUT",
+        "/orders/2",
+        null
+       ],
+       [
+        405,
+        null
+       ]
+      ],
+      [
+       "handle",
+       [
+        "PUT",
+        "/orders/1",
+        null
+       ],
+       [
+        404,
+        null
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens to order 1 in the example, step by step?",
+    "Which question comes first: does the path exist, or does the method fit?",
+    "What can be wrong with a body?"
+   ],
+   "followups": [
+    "How would you add a filter, such as `GET /orders?stock=AXQ`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "sign-the-message",
+   "type": "code",
+   "title": "Is it genuine?",
+   "minutes": 18,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A broker sends messages to your program. How do you know that they're really from the broker, and that nobody has changed them? You both know a `secret`, and each message comes with a **signature**.\n\nIt's worked out from the text `time.message`: the time in seconds, a dot, and the message. The method is called HMAC with SHA-256:\n\n```python\nimport hashlib, hmac\n\nhmac.new(secret_bytes, text_bytes,\n         hashlib.sha256).hexdigest()\n```\n\nBoth have to be bytes, so use `.encode()` on the texts.\n\nReturn `True` if the signature is correct, and `time` isn't more than 30 seconds away from `now`, in either direction. Otherwise, return `False`.",
+   "examples": [
+    {
+     "input": "secret = 'key', time = 100, message = 'filled', signature = '870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8', now = 110",
+     "output": "True",
+     "note": "The text is `100.filled`."
+    },
+    {
+     "input": "secret = 'key', time = 100, message = 'filled 9', signature = '870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8', now = 110",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def is_genuine(secret: str, time: int, message: str, signature: str, now: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_genuine"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "genuine",
+     "args": [
+      "key",
+      100,
+      "filled",
+      "870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8",
+      110
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "changed on the way",
+     "args": [
+      "key",
+      100,
+      "filled 9",
+      "870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8",
+      110
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "too old",
+     "args": [
+      "key",
+      100,
+      "filled",
+      "870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8",
+      131
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "just in time",
+     "args": [
+      "key",
+      100,
+      "filled",
+      "870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8",
+      130
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "another secret",
+     "args": [
+      "key",
+      100,
+      "filled",
+      "6bd31c80c4a7e4d12ac56106aefddd0538a715c59fd03605304073a722147219",
+      110
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "an old message with a new time",
+     "args": [
+      "key",
+      200,
+      "filled",
+      "870bf9eaf27f133df5303de69fb63b2781610e83264347a5fe6c13e75025b7a8",
+      200
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "from the future",
+     "args": [
+      "key",
+      200,
+      "filled",
+      "fc985858e98222870d194a57a26390d70496ea10e394ea6291bea82e894debab",
+      100
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which text is signed in the example?",
+    "Why does the time belong to the signed text, and not only the message?",
+    "What do you compare with what?"
+   ],
+   "followups": [
+    "Look up `hmac.compare_digest`. Why isn't `==` good enough?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "may-i-try-again",
+   "type": "code",
+   "title": "May I try again?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A request has failed. Should you try again, and if so, after how many seconds?\n\n- Only try again after a 429 (too many requests), or after a number from 500 on. For anything else, return `None`\n- `attempt` says how many times you've already tried. After the 5th attempt, give up, and return `None`\n- If the service has told you how many seconds to wait, `asked` holds this number. Then do exactly that\n- Otherwise, wait 1 second after the 1st attempt, 2 after the 2nd, then 4, and so on, always twice as long",
+   "examples": [
+    {
+     "input": "status = 503, attempt = 3, asked = None",
+     "output": "4",
+     "note": null
+    },
+    {
+     "input": "status = 404, attempt = 1, asked = None",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def wait(status: int, attempt: int, asked: int | None) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "wait"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the third time",
+     "args": [
+      503,
+      3,
+      null
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "not found",
+     "args": [
+      404,
+      1,
+      null
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "it says how long",
+     "args": [
+      429,
+      1,
+      30
+     ],
+     "expected": 30,
+     "sample": false
+    },
+    {
+     "name": "give up",
+     "args": [
+      500,
+      5,
+      null
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the fourth time",
+     "args": [
+      502,
+      4,
+      null
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "zero seconds",
+     "args": [
+      503,
+      2,
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "it says so, but too late",
+     "args": [
+      429,
+      5,
+      3
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long do you wait after the third attempt?",
+    "In which order do you check the rules? Which one is the strictest?",
+    "How do you tell apart 'wait 0 seconds' and 'nothing was said'?"
+   ],
+   "followups": [
+    "A thousand programs all fail at the same moment. Why should each one wait a slightly different time?"
+   ],
+   "related": [],
+   "of": "what-does-the-number-mean",
+   "stage": "interview"
+  },
+  {
+   "id": "build-the-address",
+   "type": "code",
+   "title": "Build the address",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build an address that starts with `https://`, from a `host`, a `path` such as `\"/orders\"`, and a `query`.\n\n- The pairs of the query stand behind a question mark, as `name=value`, with `&` in between, in alphabetical order of the names. If there are none, leave out the question mark too\n- In names and values, only letters from A to Z, digits and `-._~` may stay as they are. Everything else has to be **encoded**: a space becomes `%20`, and `&` becomes `%26`",
+   "examples": [
+    {
+     "input": "host = 'a.com', path = '/find', query = {'q': 'buy & hold', 'n': '5'}",
+     "output": "'https://a.com/find?n=5&q=buy%20%26%20hold'",
+     "note": null
+    },
+    {
+     "input": "host = 'a.com', path = '/', query = {}",
+     "output": "'https://a.com/'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def address(host: str, path: str, query: dict[str, str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "address"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a sentence",
+     "args": [
+      "a.com",
+      "/find",
+      {
+       "q": "buy & hold",
+       "n": "5"
+      }
+     ],
+     "expected": "https://a.com/find?n=5&q=buy%20%26%20hold",
+     "sample": true
+    },
+    {
+     "name": "no query",
+     "args": [
+      "a.com",
+      "/",
+      {}
+     ],
+     "expected": "https://a.com/",
+     "sample": true
+    },
+    {
+     "name": "a slash in a value",
+     "args": [
+      "a.com",
+      "/x",
+      {
+       "p": "a/b=c"
+      }
+     ],
+     "expected": "https://a.com/x?p=a%2Fb%3Dc",
+     "sample": false
+    },
+    {
+     "name": "other letters",
+     "args": [
+      "a.com",
+      "/x",
+      {
+       "k": "é"
+      }
+     ],
+     "expected": "https://a.com/x?k=%C3%A9",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would the service understand if the & in the example stayed as it is?",
+    "In which order do the names come?",
+    "Where do you put the signs between the pairs, so that there's none too many?"
+   ],
+   "followups": [
+    "Why should a secret never be part of an address?"
+   ],
+   "related": [],
+   "of": "take-the-address-apart",
+   "stage": "interview"
+  },
+  {
+   "id": "follow-the-path",
+   "type": "code",
+   "title": "Follow the path",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`data` is something that came out of JSON: dictionaries and lists inside each other. A path such as `\"orders.0.price\"` says where to go: into `\"orders\"`, then to place 0 of the list, then to `\"price\"`.\n\nReturn what's there. If the path leads nowhere, return `None`.",
+   "examples": [
+    {
+     "input": "data = {'orders': [{'stock': 'AXQ', 'price': 5}, {'stock': 'BRZ', 'price': 7}], 'next': None}, path = 'orders.1.price'",
+     "output": "7",
+     "note": null
+    },
+    {
+     "input": "data = {'orders': [{'stock': 'AXQ', 'price': 5}, {'stock': 'BRZ', 'price': 7}], 'next': None}, path = 'orders.5.price'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The path has at least one piece"
+   ],
+   "starter": "def pick(data, path: str):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pick"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "into a list",
+     "args": [
+      {
+       "orders": [
+        {
+         "stock": "AXQ",
+         "price": 5
+        },
+        {
+         "stock": "BRZ",
+         "price": 7
+        }
+       ],
+       "next": null
+      },
+      "orders.1.price"
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "no such place",
+     "args": [
+      {
+       "orders": [
+        {
+         "stock": "AXQ",
+         "price": 5
+        },
+        {
+         "stock": "BRZ",
+         "price": 7
+        }
+       ],
+       "next": null
+      },
+      "orders.5.price"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no such name",
+     "args": [
+      {
+       "orders": [
+        {
+         "stock": "AXQ",
+         "price": 5
+        },
+        {
+         "stock": "BRZ",
+         "price": 7
+        }
+       ],
+       "next": null
+      },
+      "total"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "deeper than it goes",
+     "args": [
+      {
+       "orders": [
+        {
+         "stock": "AXQ",
+         "price": 5
+        },
+        {
+         "stock": "BRZ",
+         "price": 7
+        }
+       ],
+       "next": null
+      },
+      "orders.0.price.x"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a whole part",
+     "args": [
+      {
+       "orders": [
+        {
+         "stock": "AXQ",
+         "price": 5
+        },
+        {
+         "stock": "BRZ",
+         "price": 7
+        }
+       ],
+       "next": null
+      },
+      "orders.0"
+     ],
+     "expected": {
+      "stock": "AXQ",
+      "price": 5
+     },
+     "sample": false
+    },
+    {
+     "name": "a word for a list",
+     "args": [
+      {
+       "orders": [
+        {
+         "stock": "AXQ",
+         "price": 5
+        },
+        {
+         "stock": "BRZ",
+         "price": 7
+        }
+       ],
+       "next": null
+      },
+      "orders.first"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a number as a name",
+     "args": [
+      {
+       "0": "zero"
+      },
+      "0"
+     ],
+     "expected": "zero",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which steps does the example take, and what do you hold after each one?",
+    "What does a piece of the path mean in a dictionary, and what in a list?",
+    "How do you notice that it doesn't go on?"
+   ],
+   "followups": [
+    "How can the caller tell apart \"nothing there\" and \"there's a null\"?"
+   ],
+   "related": [],
+   "of": "read-the-answer",
+   "stage": "interview"
+  },
+  {
+   "id": "the-list-moves-while-you-read",
+   "type": "code",
+   "title": "The list moves while you read",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Another service counts its orders from the newest to the oldest. `get(start)` returns a page: up to three order numbers, beginning at place `start`. If there's nothing any more, the page is empty.\n\nBut while you're reading, new orders come in at the front, and push all the others back. So some of them can appear on two pages.\n\nGo on asking until a page is empty. Return every order number that you've seen, only once, in the order in which you saw it first.",
+   "examples": [
+    {
+     "input": "get(0) returns [9, 8, 7]\nthen order 10 comes in\nget(3) returns [7, 6, 5]\nget(6) returns []",
+     "output": "[9, 8, 7, 6, 5]",
+     "note": null
+    },
+    {
+     "input": "get(0) returns []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def all_orders(get) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one comes in between",
+     "args_py": "[(lambda states, calls: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda start: (calls.append(1), states[min(len(calls), len(states)) - 1][start:start + 3])[1]))([[9, 8, 7, 6, 5], [10, 9, 8, 7, 6, 5]], [])]",
+     "expected": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args_py": "[(lambda states, calls: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda start: (calls.append(1), states[min(len(calls), len(states)) - 1][start:start + 3])[1]))([[]], [])]",
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args_py": "[(lambda states, calls: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda start: (calls.append(1), states[min(len(calls), len(states)) - 1][start:start + 3])[1]))([[3, 2, 1]], [])]",
+     "expected": [
+      3,
+      2,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "several come in",
+     "args_py": "[(lambda states, calls: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda start: (calls.append(1), states[min(len(calls), len(states)) - 1][start:start + 3])[1]))([[5, 4, 3, 2, 1], [8, 7, 6, 5, 4, 3, 2, 1]], [])]",
+     "expected": [
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "a short page isn't the end",
+     "args_py": "[(lambda states, calls: (lambda f: (setattr(f,'__name__','get'), setattr(f,'__qualname__','get'), f)[2])(lambda start: (calls.append(1), states[min(len(calls), len(states)) - 1][start:start + 3])[1]))([[4, 3], [6, 5, 4, 3, 2]], [])]",
+     "expected": [
+      4,
+      3,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which order appears twice in the example?",
+    "With which number do you ask for the next page?",
+    "How do you know that you've already seen an order?"
+   ],
+   "followups": [
+    "Which orders can you miss in this way? How would a token help?"
+   ],
+   "related": [],
+   "of": "page-after-page",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-request-twice",
+   "type": "code",
+   "title": "The same request twice",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A customer sends an order, but the answer gets lost. So they send it again. It must only be carried out once. That's why every request has a **key** that the customer has made up.\n\nWrite a class `SafeDesk`.\n\n- `submit(key, stock, shares)`: if the key is new, this is a new order. Return `[201, number]`. The orders are numbered from 1\n- If the key has already been used for **the same** stock and number of shares, don't create anything. Return the same answer as the first time\n- If the key has been used for something else, return `[409, None]`\n- `count()`: returns how many orders there are",
+   "examples": [
+    {
+     "input": "submit('k1', 'AXQ', 5)\nsubmit('k1', 'AXQ', 5)\nsubmit('k2', 'AXQ', 5)\ncount()",
+     "output": "[201, 1], [201, 1], [201, 2], 2",
+     "note": "The second request is a repetition. The third one has its own key, so it's a real order."
+    }
+   ],
+   "constraints": [],
+   "starter": "class SafeDesk:\n    def __init__(self):\n        raise NotImplementedError\n\n    def submit(self, key: str, stock: str, shares: int) -> list:\n        raise NotImplementedError\n\n    def count(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "SafeDesk"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "sent twice",
+     "init": [],
+     "calls": [
+      [
+       "submit",
+       [
+        "k1",
+        "AXQ",
+        5
+       ],
+       [
+        201,
+        1
+       ]
+      ],
+      [
+       "submit",
+       [
+        "k1",
+        "AXQ",
+        5
+       ],
+       [
+        201,
+        1
+       ]
+      ],
+      [
+       "submit",
+       [
+        "k2",
+        "AXQ",
+        5
+       ],
+       [
+        201,
+        2
+       ]
+      ],
+      [
+       "count",
+       [],
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a mistake",
+     "init": [],
+     "calls": [
+      [
+       "submit",
+       [
+        "k1",
+        "AXQ",
+        5
+       ],
+       [
+        201,
+        1
+       ]
+      ],
+      [
+       "submit",
+       [
+        "k1",
+        "AXQ",
+        6
+       ],
+       [
+        409,
+        null
+       ]
+      ],
+      [
+       "submit",
+       [
+        "k1",
+        "AXQ",
+        5
+       ],
+       [
+        201,
+        1
+       ]
+      ],
+      [
+       "count",
+       [],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "init": [],
+     "calls": [
+      [
+       "count",
+       [],
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many orders are there after the example, and which numbers do they have?",
+    "What do you have to remember about each key?",
+    "Two orders look exactly the same, but have different keys. What does that mean?"
+   ],
+   "followups": [
+    "For how long do you have to remember the keys?"
+   ],
+   "related": [],
+   "of": "answer-the-requests",
+   "stage": "interview"
+  },
+  {
+   "id": "a-ticket-that-expires",
+   "type": "code",
+   "title": "A ticket that expires",
+   "minutes": 18,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "After you've logged in, a service gives you a ticket, so that it recognises you later. It looks like this: `ada.500.3f8a...`, which is the name, the second at which the ticket expires, and a signature, with dots in between.\n\nThe signature is worked out from everything before the last dot, here `ada.500`:\n\n```python\nimport hashlib, hmac\n\nhmac.new(secret_bytes, text_bytes,\n         hashlib.sha256).hexdigest()\n```\n\nNow you're the service. Return the name if the signature is correct and `now` is **before** the expiry time. Otherwise, return `None`. A name can contain dots.",
+   "examples": [
+    {
+     "input": "ticket = 'ada.500.07a6ce5ed20af8024b67ce2c2afb84d26ec6629dee5c594a6229391e864ff49d', secret = 's3', now = 499",
+     "output": "'ada'",
+     "note": null
+    },
+    {
+     "input": "ticket = 'ada.500.07a6ce5ed20af8024b67ce2c2afb84d26ec6629dee5c594a6229391e864ff49d', secret = 's3', now = 500",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def who(ticket: str, secret: str, now: int) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "who"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a good ticket",
+     "args": [
+      "ada.500.07a6ce5ed20af8024b67ce2c2afb84d26ec6629dee5c594a6229391e864ff49d",
+      "s3",
+      499
+     ],
+     "expected": "ada",
+     "sample": true
+    },
+    {
+     "name": "expired",
+     "args": [
+      "ada.500.07a6ce5ed20af8024b67ce2c2afb84d26ec6629dee5c594a6229391e864ff49d",
+      "s3",
+      500
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a changed name",
+     "args": [
+      "bob.500.07a6ce5ed20af8024b67ce2c2afb84d26ec6629dee5c594a6229391e864ff49d",
+      "s3",
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a changed time",
+     "args": [
+      "ada.900.07a6ce5ed20af8024b67ce2c2afb84d26ec6629dee5c594a6229391e864ff49d",
+      "s3",
+      600
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a dot in the name",
+     "args": [
+      "ada.l.500.89efd7d33145369b79eff0bb9d7ad2df82d57891fe28cfcb484ac637b0e992b1",
+      "s3",
+      1
+     ],
+     "expected": "ada.l",
+     "sample": false
+    },
+    {
+     "name": "nonsense",
+     "args": [
+      "hello",
+      "s3",
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      "s3",
+      1
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of the ticket is signed?",
+    "What could a dishonest user change, and what gives them away?",
+    "In which order do you check things, so that you never trust a false ticket?"
+   ],
+   "followups": [
+    "The service doesn't store any tickets. How can it end one early?"
+   ],
+   "related": [],
+   "of": "sign-the-message",
+   "stage": "interview"
+  },
+  {
+   "id": "read-json-yourself",
+   "type": "code",
+   "title": "Read JSON yourself",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Almost every web service answers in JSON. You've always used `json.loads` for it. Now build your own, without the module.\n\n`text` holds exactly one value, which can be:\n\n- a number, such as `12`, `-3` or `1.5`\n- a text in double quotes. It never contains a double quote or a backslash.\n- `true`, `false` or `null`, which become `True`, `False` and `None`\n- a list, `[...]`, with any values, separated by commas\n- a dictionary, `{...}`, with pairs of a text and any value, such as `\"price\": 5`\n\nThere may be spaces and line breaks between the parts. The text is always correct.",
+   "examples": [
+    {
+     "input": "text = '{\"stock\": \"AXQ\", \"sizes\": [5, 10], \"open\": true}'",
+     "output": "{'stock': 'AXQ', 'sizes': [5, 10], 'open': True}",
+     "note": null
+    },
+    {
+     "input": "text = '[1, [2, []], null]'",
+     "output": "[1, [2, []], None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Don't use `json`, `ast` or `eval`"
+   ],
+   "starter": "def read_json(text: str):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_json"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an order",
+     "args": [
+      "{\"stock\": \"AXQ\", \"sizes\": [5, 10], \"open\": true}"
+     ],
+     "expected": {
+      "stock": "AXQ",
+      "sizes": [
+       5,
+       10
+      ],
+      "open": true
+     },
+     "sample": true
+    },
+    {
+     "name": "a list in a list",
+     "args": [
+      "[1, [2, []], null]"
+     ],
+     "expected": [
+      1,
+      [
+       2,
+       []
+      ],
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "a number",
+     "args": [
+      "-7"
+     ],
+     "expected": -7,
+     "sample": false
+    },
+    {
+     "name": "nothing inside",
+     "args": [
+      "{}"
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "signs inside a text",
+     "args": [
+      "[\"a, b]\", \"{c: d}\"]"
+     ],
+     "expected": [
+      "a, b]",
+      "{c: d}"
+     ],
+     "sample": false
+    },
+    {
+     "name": "with spaces",
+     "args": [
+      " [ 1.5 ,\n  { \"a\" : { \"b\" : false } } ] "
+     ],
+     "expected": [
+      1.5,
+      {
+       "a": {
+        "b": false
+       }
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Look at only the first sign of the text. What does it tell you?",
+    "A list holds values, and a value can be a list. What does that remind you of?",
+    "When the inner list is finished, how does the outer one know where to go on?"
+   ],
+   "followups": [
+    "How would you report a mistake, with its place in the text?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 385: Mini Parser",
+     "url": "https://leetcode.com/problems/mini-parser/"
+    }
+   ],
+   "of": "sign-the-message",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,1698 @@
+{
+ "id": "agents-in-production",
+ "title": "Agents in production",
+ "goal": "See what your agents do, what they cost, and what to do when something fails.",
+ "proof": [
+  "which-model",
+  "draw-the-trace",
+  "leave-it-alone"
+ ],
+ "steps": [
+  {
+   "id": "read-production",
+   "type": "resources",
+   "title": "Read: look inside a call",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Inside the LLM Call: GenAI Observability with OpenTelemetry",
+     "by": "OpenTelemetry",
+     "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "You don't have to install anything. Look at the pictures: which steps does a run consist of, and what's written down for each one?"
+    }
+   ]
+  },
+  {
+   "id": "it-works-here",
+   "type": "lesson",
+   "title": "It works on my computer",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Your agent works. Now a thousand people use it, and new questions come up: Why was it so slow yesterday? Why does it cost twice as much as last month? What happened with Ann's order?\n\nWithout records, you can only guess. That's why job ads so often mention **monitoring** or **observability**.\n\n### Traces and spans\n\nA **trace** is the story of one run. It consists of **spans**, and each one is a step with a start and an end. Spans can contain others:\n\n```\nanswer            9 s\n  ask model       2 s\n  tool: news      5 s\n    fetch page    4 s\n  ask model       2 s\n```\n\nYou can see at once that the web page is the slow part, and not the model.\n\nFor each call of a model, you also write down the name of the model, the tokens, and why it stopped. Be careful with the texts themselves. They can hold private things, so many tools leave them out unless you turn it on.\n\n### What to look at\n\n| Number | Why |\n|---|---|\n| Cost per solved task | not per call: a cheap model that needs five tries isn't cheap |\n| **p95** of the time | 95 of 100 answers are at least this quick. The average hides the slow ones |\n| Share of errors | and which kinds |\n| Points in your evals | a new version of the model can change everything |"
+    }
+   ]
+  },
+  {
+   "id": "when-things-fail",
+   "type": "lesson",
+   "title": "When things fail",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Models are reached through a network, and they're sometimes overloaded. Here's a call that fails twice. Each time, the program waits twice as long as before."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Seconds since the beginning",
+      "values": [
+       0,
+       1,
+       3
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first try. The answer is 429, which means: too many requests.",
+        "vars": {
+         "wait next": 1
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "After one second, it tries again. 503: overloaded.",
+        "vars": {
+         "wait next": 2
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "After two more seconds, it works.",
+        "vars": {
+         "status": 200
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Which errors are worth another try?\n\n- **429** (too many requests) and everything from **500** up (a problem on their side): wait, and try again\n- **400** and the like (your request is wrong): it'll be just as wrong the second time\n\nIn real programs, you add a small random time. Otherwise, a thousand programs all come back at the same second.\n\nIf a service fails again and again, leave it alone for a while. Such a switch is called a **circuit breaker**, like the one in your fuse box.\n\n### Reading the same thing again\n\nAn agent sends the same instructions and the same chat with every round. Many providers can remember the beginning of a request. That's called **prompt caching**, and tokens from the cache often cost only about a tenth.\n\nIt only works if the beginning is **exactly** the same. So put what never changes at the front, and what changes at the back. A single clock time at the very top ruins it all.\n\n### Which model?\n\nBegin with a good one, until your evals look right. Then try smaller ones, and take the cheapest that still passes. Without evals, you'd only be guessing."
+    }
+   ]
+  },
+  {
+   "id": "quiz-production",
+   "type": "quiz",
+   "title": "Quick check: out in the real world",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The average is 2 seconds, but p95 is 30 seconds. What does that mean?",
+     "code": null,
+     "options": [
+      "Everything is fine",
+      "At least one in twenty waits very long"
+     ],
+     "answer": 1,
+     "explain": "About 5 of 100 answers take 30 seconds or longer."
+    },
+    {
+     "id": "q2",
+     "prompt": "The status is 400. What do you do?",
+     "code": null,
+     "options": [
+      "Wait and try again",
+      "Look at your request"
+     ],
+     "answer": 1,
+     "explain": "The same request would fail again."
+    },
+    {
+     "id": "q3",
+     "prompt": "Your instructions begin with \"It is 14:03:22\". What's the problem?",
+     "code": null,
+     "options": [
+      "The cache never fits",
+      "The model can't tell the time"
+     ],
+     "answer": 0,
+     "explain": "Every second, the beginning is different. Put the time at the end."
+    },
+    {
+     "id": "q4",
+     "prompt": "What do you need before you switch to a cheaper model?",
+     "code": null,
+     "options": [
+      "Evals",
+      "A new framework"
+     ],
+     "answer": 0,
+     "explain": "Otherwise, you only notice through complaints that it got worse."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "waited = 0\nfor number in range(3):\n    waited += 2 ** number\nprint(waited)",
+     "options": [
+      "7",
+      "3",
+      "4"
+     ],
+     "answer": 0,
+     "explain": "The waiting times are 1, 2 and 4."
+    }
+   ]
+  },
+  {
+   "id": "what-did-it-cost",
+   "type": "code",
+   "title": "What did it cost?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Add up what an agent has cost. Each call has a `model`, and the number of its tokens: `new` ones, `cached` ones that the provider still remembered, and `output` for what the model wrote.\n\n`prices` says for each model what **a million** tokens of each kind cost, in dollars. Return the total in dollars.",
+   "examples": [
+    {
+     "input": "calls = [{'model': 'large', 'new': 100000, 'cached': 0, 'output': 10000}, {'model': 'small', 'new': 0, 'cached': 200000, 'output': 20000}], prices = {'small': {'new': 1, 'cached': 0.5, 'output': 5}, 'large': {'new': 4, 'cached': 0.5, 'output': 20}}",
+     "output": "0.8",
+     "note": null
+    },
+    {
+     "input": "calls = [], prices = {'small': {'new': 1, 'cached': 0.5, 'output': 5}, 'large': {'new': 4, 'cached': 0.5, 'output': 20}}",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cost(calls: list[dict], prices: dict[str, dict]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cost"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two calls",
+     "args": [
+      [
+       {
+        "model": "large",
+        "new": 100000,
+        "cached": 0,
+        "output": 10000
+       },
+       {
+        "model": "small",
+        "new": 0,
+        "cached": 200000,
+        "output": 20000
+       }
+      ],
+      {
+       "small": {
+        "new": 1,
+        "cached": 0.5,
+        "output": 5
+       },
+       "large": {
+        "new": 4,
+        "cached": 0.5,
+        "output": 20
+       }
+      }
+     ],
+     "expected": 0.8,
+     "sample": true
+    },
+    {
+     "name": "no calls",
+     "args": [
+      [],
+      {
+       "small": {
+        "new": 1,
+        "cached": 0.5,
+        "output": 5
+       },
+       "large": {
+        "new": 4,
+        "cached": 0.5,
+        "output": 20
+       }
+      }
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "one call",
+     "args": [
+      [
+       {
+        "model": "large",
+        "new": 500000,
+        "cached": 2000000,
+        "output": 100000
+       }
+      ],
+      {
+       "small": {
+        "new": 1,
+        "cached": 0.5,
+        "output": 5
+       },
+       "large": {
+        "new": 4,
+        "cached": 0.5,
+        "output": 20
+       }
+      }
+     ],
+     "expected": 5.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first call in the example cost?",
+    "The price is for a million tokens. What do you have to divide by, and when?",
+    "Which kinds of tokens does each call have?"
+   ],
+   "followups": [
+    "Would you rather know the cost per call, per person, or per solved task?"
+   ],
+   "related": []
+  },
+  {
+   "id": "try-again",
+   "type": "code",
+   "title": "Try again",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`call()` asks a model, and returns a dictionary with a `status`. If the status is 429, or 500 and higher, it's worth another try. Return every other reply at once.\n\nBefore another try, call `wait(seconds)`: 1 second before the first one, then 2, then 4, and so on, always twice as long. But if the reply has an entry `wait`, use that number instead. The provider knows best.\n\nCall at most `tries` times. If all of them failed, return the last reply, without waiting any more.",
+   "examples": [
+    {
+     "input": "call: 429, then 503, then 200\ntries = 5",
+     "output": "{'status': 200}",
+     "note": null
+    },
+    {
+     "input": "call: 400\ntries = 5",
+     "output": "{'status': 400}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`tries` is at least 1"
+   ],
+   "starter": "def with_retries(call, wait, tries: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_retries"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it works the third time",
+     "args_py": "[scripted({'status': 429}, {'status': 503}, {'status': 200}, name='call'), scripted(None, None, name='wait'), 5]",
+     "expected": {
+      "status": 200
+     },
+     "sample": true
+    },
+    {
+     "name": "your own mistake",
+     "args_py": "[scripted({'status': 400}, name='call'), scripted(name='wait'), 5]",
+     "expected": {
+      "status": 400
+     },
+     "sample": true
+    },
+    {
+     "name": "no more tries",
+     "args_py": "[scripted({'status': 500}, {'status': 500}, name='call'), scripted(None, name='wait'), 2]",
+     "expected": {
+      "status": 500
+     },
+     "sample": false
+    },
+    {
+     "name": "how long it waits",
+     "args_py": "(lambda log: [lambda: {'status': 429 if len(log) < 3 else 200, 'text': str(log), **({})}, log.append, 9])([])",
+     "expected": {
+      "status": 200,
+      "text": "[1, 2, 4]"
+     },
+     "sample": false
+    },
+    {
+     "name": "the provider names a time",
+     "args_py": "(lambda log: [lambda: {'status': 429 if len(log) < 2 else 200, 'text': str(log), **({'wait': 7} if len(log) == 1 else {})}, log.append, 9])([])",
+     "expected": {
+      "status": 200,
+      "text": "[1, 7]"
+     },
+     "sample": false
+    },
+    {
+     "name": "only one try",
+     "args_py": "[scripted({'status': 429}, name='call'), scripted(name='wait'), 1]",
+     "expected": {
+      "status": 429
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens after the first reply in the example, and what after the second?",
+    "Which replies do you return at once, even though they're errors?",
+    "How often do you wait if there are five tries, and all of them fail?"
+   ],
+   "followups": [
+    "The first try did arrive, and only the answer got lost. When is it dangerous to try again?"
+   ],
+   "related": []
+  },
+  {
+   "id": "where-did-the-time-go",
+   "type": "code",
+   "title": "Where did the time go?",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`spans` is the trace of a run. Each span has an `id`, the id of its `parent` or `None`, a `name`, a `start` and an `end`.\n\nThe **own time** of a span is the time in which it was running, but none of its direct children was. Children can run at the same time. Then such a moment only counts once.\n\nReturn the own time for each name, added up over all spans with this name. The names are in the order in which they first come up.",
+   "examples": [
+    {
+     "input": "spans = [{'id': 1, 'parent': None, 'name': 'answer', 'start': 0, 'end': 9}, {'id': 2, 'parent': 1, 'name': 'model', 'start': 0, 'end': 2}, {'id': 3, 'parent': 1, 'name': 'news', 'start': 2, 'end': 7}, {'id': 4, 'parent': 3, 'name': 'fetch', 'start': 2, 'end': 6}, {'id': 5, 'parent': 1, 'name': 'model', 'start': 7, 'end': 9}]",
+     "output": "{'answer': 0, 'model': 4, 'news': 1, 'fetch': 4}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A child never starts before its parent or ends after it"
+   ],
+   "starter": "def own_time(spans: list[dict]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "own_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "news from the web",
+     "args": [
+      [
+       {
+        "id": 1,
+        "parent": null,
+        "name": "answer",
+        "start": 0,
+        "end": 9
+       },
+       {
+        "id": 2,
+        "parent": 1,
+        "name": "model",
+        "start": 0,
+        "end": 2
+       },
+       {
+        "id": 3,
+        "parent": 1,
+        "name": "news",
+        "start": 2,
+        "end": 7
+       },
+       {
+        "id": 4,
+        "parent": 3,
+        "name": "fetch",
+        "start": 2,
+        "end": 6
+       },
+       {
+        "id": 5,
+        "parent": 1,
+        "name": "model",
+        "start": 7,
+        "end": 9
+       }
+      ]
+     ],
+     "expected": {
+      "answer": 0,
+      "model": 4,
+      "news": 1,
+      "fetch": 4
+     },
+     "sample": true
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      [
+       {
+        "id": "a",
+        "parent": null,
+        "name": "team",
+        "start": 0,
+        "end": 10
+       },
+       {
+        "id": "b",
+        "parent": "a",
+        "name": "helper",
+        "start": 1,
+        "end": 5
+       },
+       {
+        "id": "c",
+        "parent": "a",
+        "name": "helper",
+        "start": 3,
+        "end": 8
+       }
+      ]
+     ],
+     "expected": {
+      "team": 3,
+      "helper": 9
+     },
+     "sample": false
+    },
+    {
+     "name": "one inside the other",
+     "args": [
+      [
+       {
+        "id": 1,
+        "parent": null,
+        "name": "all",
+        "start": 0,
+        "end": 10
+       },
+       {
+        "id": 2,
+        "parent": 1,
+        "name": "x",
+        "start": 2,
+        "end": 9
+       },
+       {
+        "id": 3,
+        "parent": 1,
+        "name": "y",
+        "start": 3,
+        "end": 4
+       }
+      ]
+     ],
+     "expected": {
+      "all": 3,
+      "x": 7,
+      "y": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "any order",
+     "args": [
+      [
+       {
+        "id": 2,
+        "parent": 1,
+        "name": "x",
+        "start": 4,
+        "end": 6
+       },
+       {
+        "id": 3,
+        "parent": 1,
+        "name": "x",
+        "start": 0,
+        "end": 1
+       },
+       {
+        "id": 1,
+        "parent": null,
+        "name": "all",
+        "start": 0,
+        "end": 6
+       }
+      ]
+     ],
+     "expected": {
+      "x": 3,
+      "all": 3
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much time does `news` need by itself in the example, without `fetch`?",
+    "If two children run from 1 to 5 and from 3 to 8, for how long is at least one of them running?",
+    "In which order would you look at the children?"
+   ],
+   "followups": [
+    "The own time of `answer` is large, though all children are quick. Where would you look?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-same-beginning",
+   "type": "code",
+   "title": "The same beginning",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The provider remembers the beginning of every request. Each request is a list of parts, `[text, tokens]`.\n\nFor each request, find out how many tokens come from the cache. These are all the parts from the front that were also the beginning of an **earlier** request, with the same texts in the same order. At the first difference, it's over, even if the same texts come again later.",
+   "examples": [
+    {
+     "input": "requests = [[['rules', 500], ['hi', 5]], [['rules', 500], ['hi', 5], ['hello', 7]]]",
+     "output": "[0, 505]",
+     "note": null
+    },
+    {
+     "input": "requests = [[['14:03', 3], ['rules', 500]], [['14:04', 3], ['rules', 500]]]",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The same text always has the same number of tokens"
+   ],
+   "starter": "def cached_tokens(requests: list[list[list]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cached_tokens"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the chat goes on",
+     "args": [
+      [
+       [
+        [
+         "rules",
+         500
+        ],
+        [
+         "hi",
+         5
+        ]
+       ],
+       [
+        [
+         "rules",
+         500
+        ],
+        [
+         "hi",
+         5
+        ],
+        [
+         "hello",
+         7
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      505
+     ],
+     "sample": true
+    },
+    {
+     "name": "the time is at the front",
+     "args": [
+      [
+       [
+        [
+         "14:03",
+         3
+        ],
+        [
+         "rules",
+         500
+        ]
+       ],
+       [
+        [
+         "14:04",
+         3
+        ],
+        [
+         "rules",
+         500
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "not the last one",
+     "args": [
+      [
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "b",
+         2
+        ]
+       ],
+       [
+        [
+         "c",
+         4
+        ]
+       ],
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "b",
+         2
+        ],
+        [
+         "d",
+         8
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "b",
+         2
+        ],
+        [
+         "c",
+         4
+        ]
+       ],
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "x",
+         2
+        ],
+        [
+         "c",
+         4
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "an empty one",
+     "args": [
+      [
+       [],
+       [
+        [
+         "a",
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "from two of them",
+     "args": [
+      [
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "b",
+         2
+        ]
+       ],
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "c",
+         4
+        ]
+       ],
+       [
+        [
+         "a",
+         1
+        ],
+        [
+         "c",
+         4
+        ],
+        [
+         "b",
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which parts of the second request in the example were there before?",
+    "Why is nothing saved in the second example?",
+    "What would you have to remember about earlier requests to answer quickly?"
+   ],
+   "followups": [
+    "In which order would you put the instructions, the tools, the date and the question?"
+   ],
+   "related": []
+  },
+  {
+   "id": "getting-slower",
+   "type": "code",
+   "title": "Getting slower",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You watch how long the answers take. The average hides the slow ones, so you look at **p95**: the smallest value for which at least 95% of the values are equal or less.\n\nFor 20 values, that's the 19th if you sort them. For 3 values, it's the third, because two of three are only 67%.\n\nAlways look at the last `size` answers. Return the p95 for each moment, beginning with the first one at which there are `size` answers.",
+   "examples": [
+    {
+     "input": "seconds = [1, 2, 9, 2, 1, 1], size = 3",
+     "output": "[9, 9, 9, 2]",
+     "note": null
+    },
+    {
+     "input": "seconds = [1, 2], size = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "def slow_from(seconds: list[float], size: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "slow_from"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one slow answer",
+     "args": [
+      [
+       1,
+       2,
+       9,
+       2,
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      9,
+      9,
+      9,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "too few",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "each one alone",
+     "args": [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "twenty",
+     "args": [
+      [
+       5,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       50
+      ],
+      20
+     ],
+     "expected": [
+      18,
+      19
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the last three answers at each moment in the example?",
+    "At which place is the p95 in a sorted list with 20 values, and with 3?",
+    "From one moment to the next, how many values change?"
+   ],
+   "followups": [
+    "A single slow answer lifts the p95 for a while. When would you really wake somebody up?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 answers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 10007 for i in range(20000)], 1000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rmML5}M-6hzUjWC0o2-R^ICEkX9bjm)KnhzF`DB07^A$*60+y87qy^Z4`kU!8n?-q9>Kw$beT>*p>X;d~Yo&uTm!gR;3oBZKfT=sbgdwi&<3Pc89Sti|GC5QFgC)1V#C{Knoz!ilHKbNGDz3w(X!$osKaJPcxx#ReDKM$=;P%rz*RD>O0)4};D#=(WxGMP9YUW3d*Chd~U&b5DbIJo6iS7YQexD$n8b`7iMGjU(^JV(~DDK^7ZaY#U9B#WUBSY_8DAAUq5@&!F#Z#xL?+OFR~9v3MB7AUyXpXvZ_Zv3HSh;;Hf+KA-;rU*9<Lek>LbgBWD7!Ns=Gv{*cI4a(*UjSRxWpz{p++GhMBU$w+zu@;MmK@7rkPlI+m^Ba2?2`8Q^&*Ag=FYxt^Bk#vz@i2%%78_h_8%>MFGuNPOuF%LJJPbO|pyxK@7kSnakHuOn9tJT8&pi#=@yu`RT_l`%syv6!=fA+$H;%j?i^anr23c%yv28Rh7SCLRvbjPdgYYouJcAzFj9=tYOFR~9v3MB7AUyXpXvZ_Zv3HSh;;Hf+KA-;rU*9<Lek>LbgBWD7!Ns=Gv{*cI4a(*UjSRxWpwkR`e0G_>%cq!lEY@Q2Fo;2T?rG4LXMW>xzCPK+Q|0OXD!tnk8b{ub#WILN46@kRV%u<9ES{MLwQ#P`$RIonI?bTA$^1oHDe+jW#o}QQgYewbpkH{VH})=)O*~be&adKM-~}2--jBsHh(Qdp*xX{@!)dX2rWzE^6&e|Yhe4+q^xkCtBJWb-u~>`6!ypFXxu-$D@Jw&)T_l@$syv-v#lOG{G>*I<i)9dl7-X@z#lDBrV)0BhD4Z)aG6)ZYPBZAwCi55hQ%XD*Yq5A3#2`HXSA#nL`nk(TIG@GDvl>swplq(t$RIonI?te=ZN@M1Q%gJ+Yq5A3#2`HPG-$^&zp;0baN?=*96q1_0$<-a@_sB94}%zFvBAZ*(X?1Ra}CPo3XKfH!=UpFdTld)kykD8Sggh3VGx7x+|!^P&-}*TMZ$@v%5(U9{tJA4<H-B5SUe13ki`ZU+eXu3@ys<Sn=3Rj2oHnKGw6Gp@r!)d5|71NEFK0i2+utY+VRY9>|G?Bc&a>y&*#6u*Ef#5AB)AqAO=}%aItMPEf&vQgR;3oBZKfT=sbhIwi&<3S1s{ati|GC5QFgC)1V#C{Knoz!ilHKbNGDz3w(X!$osKaJPcxx#ReDKM$=;P%rz*RD>O0)4};D#=()}KMV__9W3d*Chd~U&b5DbIJo6iS7YQexD$n8b`7iMGjU(^JV(~DDK^7ZaY#U9B#WUBSY_8DAAUq5@&!ERP;}?0<5|71NEFK0i2+utY+VRY9>|G?Bc&a>y&*#6u*Ef#5AB)AqAO=}%aItMPEf&vQgR;3oBZKfT=rn^KpIxT!@+l@Bi?vuh3}O(Tdm6OmncsMvuTM7dRC#*8O7C`s#*z19u?%7mgDf_-*fyLNi)W@mEu1SfG6)ZYPBW-&GJla)N<0>8v3MB7AUyXp=og;pjlGLx6Hk?=^Q-t5c!9=|_hYdPVi1EYHn-UKa9S*$sRo5}g+>P9VbEy?y*HV^$h(wyEY@Q2Fo;2TE;s1k{{SvR^;i')))"
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "which-model",
+   "type": "code",
+   "title": "Which model?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've tested several models with your evals. For each one, you know its `points`, its `seconds` for an answer, and its `price`.\n\nReturn the name of the cheapest one that has at least `points` points and takes at most `seconds` seconds. If two cost the same, take the one with more points, and if these are equal too, the earlier one. If none is good enough, return `None`.",
+   "examples": [
+    {
+     "input": "models = {'small': {'points': 0.7, 'seconds': 1, 'price': 1}, 'middle': {'points': 0.9, 'seconds': 2, 'price': 3}, 'large': {'points': 0.95, 'seconds': 4, 'price': 9}}, points = 0.85, seconds = 5",
+     "output": "'middle'",
+     "note": null
+    },
+    {
+     "input": "models = {'large': {'points': 0.95, 'seconds': 4, 'price': 9}}, points = 0.9, seconds = 2",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def choose(models: dict[str, dict], points: float, seconds: float) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "choose"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "good and cheap",
+     "args": [
+      {
+       "small": {
+        "points": 0.7,
+        "seconds": 1,
+        "price": 1
+       },
+       "middle": {
+        "points": 0.9,
+        "seconds": 2,
+        "price": 3
+       },
+       "large": {
+        "points": 0.95,
+        "seconds": 4,
+        "price": 9
+       }
+      },
+      0.85,
+      5
+     ],
+     "expected": "middle",
+     "sample": true
+    },
+    {
+     "name": "none is quick enough",
+     "args": [
+      {
+       "large": {
+        "points": 0.95,
+        "seconds": 4,
+        "price": 9
+       }
+      },
+      0.9,
+      2
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the same price",
+     "args": [
+      {
+       "a": {
+        "points": 0.8,
+        "seconds": 1,
+        "price": 3
+       },
+       "b": {
+        "points": 0.9,
+        "seconds": 1,
+        "price": 3
+       },
+       "c": {
+        "points": 0.9,
+        "seconds": 1,
+        "price": 3
+       }
+      },
+      0.5,
+      5
+     ],
+     "expected": "b",
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      {
+       "a": {
+        "points": 0.8,
+        "seconds": 2,
+        "price": 1
+       }
+      },
+      0.8,
+      2
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "no models",
+     "args": [
+      {},
+      0,
+      9
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which models of the example are good enough at all?",
+    "What do you compare first, and what only if that's equal?",
+    "What do you return if nobody is left?"
+   ],
+   "followups": [
+    "The cheapest model needs two tries for every third question. How would you take that into account?"
+   ],
+   "related": [],
+   "of": "what-did-it-cost",
+   "stage": "interview"
+  },
+  {
+   "id": "leave-it-alone",
+   "type": "code",
+   "title": "Leave it alone",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If a service is down, a thousand agents that keep knocking only make it worse. So build a switch.\n\n- `failed(now)` and `worked()` tell you how a call went. `now` is the time in seconds.\n- `allowed(now)` says whether you may call. After `most` failures in a row, the answer is no, until at least `pause` seconds have passed since the last failure.\n- After the pause, you may try. If that works, everything is as at the beginning. If it fails, the pause begins again.",
+   "examples": [
+    {
+     "input": "most = 2, pause = 30\nfailed(0)\nallowed(1)\nfailed(5)\nallowed(6)\nallowed(35)",
+     "output": "None, True, None, False, True",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "class Breaker:\n    def __init__(self, most: int, pause: int):\n        raise NotImplementedError\n\n    def allowed(self, now: int) -> bool:\n        raise NotImplementedError\n\n    def worked(self) -> None:\n        raise NotImplementedError\n\n    def failed(self, now: int) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Breaker"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two failures",
+     "init_py": "[2, 30]",
+     "calls_py": "[(*c, *r) for c, r in zip([('failed', [0]), ('allowed', [1]), ('failed', [5]), ('allowed', [6]), ('allowed', [35])], [(None,), (True,), (None,), (False,), (True,)])]",
+     "sample": true
+    },
+    {
+     "name": "it works again",
+     "init_py": "[1, 10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('failed', [0]), ('allowed', [10]), ('worked', []), ('allowed', [11]), ('failed', [12]), ('allowed', [13])], [(None,), (True,), (None,), (True,), (None,), (False,)])]",
+     "sample": true
+    },
+    {
+     "name": "it still fails",
+     "init_py": "[2, 10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('failed', [0]), ('failed', [1]), ('allowed', [11]), ('failed', [12]), ('allowed', [13]), ('allowed', [22])], [(None,), (None,), (True,), (None,), (False,), (True,)])]",
+     "sample": false
+    },
+    {
+     "name": "not in a row",
+     "init_py": "[2, 10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('failed', [0]), ('worked', []), ('failed', [1]), ('allowed', [2])], [(None,), (None,), (None,), (True,)])]",
+     "sample": false
+    },
+    {
+     "name": "nothing has happened",
+     "init_py": "[1, 5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('allowed', [0])], [(True,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many failures in a row are there in the example, and when was the last one?",
+    "What does a success change?",
+    "Which two things do you have to remember?"
+   ],
+   "followups": [
+    "After the pause, a thousand agents try at the same second. How would you prevent that?"
+   ],
+   "related": [],
+   "of": "try-again",
+   "stage": "interview"
+  },
+  {
+   "id": "draw-the-trace",
+   "type": "code",
+   "title": "Draw the trace",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Show a trace in such a way that a person can read it. Each span has an `id`, the id of its `parent` or `None`, a `name`, a `start` and an `end`.\n\nReturn one line for each span, with its name, a space and its length. Its children follow right below it, moved to the right by two more spaces. Sort those with the same parent by their `start`, and if that's equal, by their `id`.",
+   "examples": [
+    {
+     "input": "spans = [{'id': 1, 'parent': None, 'name': 'answer', 'start': 0, 'end': 9}, {'id': 2, 'parent': 1, 'name': 'model', 'start': 0, 'end': 2}, {'id': 3, 'parent': 1, 'name': 'news', 'start': 2, 'end': 7}, {'id': 4, 'parent': 3, 'name': 'fetch', 'start': 2, 'end': 6}, {'id': 5, 'parent': 1, 'name': 'model', 'start': 7, 'end': 9}]",
+     "output": "['answer 9', '  model 2', '  news 5', '    fetch 4', '  model 2']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def drawing(spans: list[dict]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drawing"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "news from the web",
+     "args": [
+      [
+       {
+        "id": 1,
+        "parent": null,
+        "name": "answer",
+        "start": 0,
+        "end": 9
+       },
+       {
+        "id": 2,
+        "parent": 1,
+        "name": "model",
+        "start": 0,
+        "end": 2
+       },
+       {
+        "id": 3,
+        "parent": 1,
+        "name": "news",
+        "start": 2,
+        "end": 7
+       },
+       {
+        "id": 4,
+        "parent": 3,
+        "name": "fetch",
+        "start": 2,
+        "end": 6
+       },
+       {
+        "id": 5,
+        "parent": 1,
+        "name": "model",
+        "start": 7,
+        "end": 9
+       }
+      ]
+     ],
+     "expected": [
+      "answer 9",
+      "  model 2",
+      "  news 5",
+      "    fetch 4",
+      "  model 2"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two beginnings",
+     "args": [
+      [
+       {
+        "id": 2,
+        "parent": null,
+        "name": "b",
+        "start": 5,
+        "end": 6
+       },
+       {
+        "id": 1,
+        "parent": null,
+        "name": "a",
+        "start": 0,
+        "end": 5
+       }
+      ]
+     ],
+     "expected": [
+      "a 5",
+      "b 1"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same start",
+     "args": [
+      [
+       {
+        "id": 1,
+        "parent": null,
+        "name": "a",
+        "start": 0,
+        "end": 9
+       },
+       {
+        "id": 3,
+        "parent": 1,
+        "name": "c",
+        "start": 0,
+        "end": 1
+       },
+       {
+        "id": 2,
+        "parent": 1,
+        "name": "b",
+        "start": 0,
+        "end": 2
+       }
+      ]
+     ],
+     "expected": [
+      "a 9",
+      "  b 2",
+      "  c 1"
+     ],
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args": [
+      [
+       {
+        "id": 3,
+        "parent": 2,
+        "name": "c",
+        "start": 1,
+        "end": 2
+       },
+       {
+        "id": 2,
+        "parent": 1,
+        "name": "b",
+        "start": 1,
+        "end": 3
+       },
+       {
+        "id": 1,
+        "parent": null,
+        "name": "a",
+        "start": 0,
+        "end": 4
+       }
+      ]
+     ],
+     "expected": [
+      "a 4",
+      "  b 2",
+      "    c 1"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines come right after `news 5` in the example, and why?",
+    "Once you've written a span, what do you do next?",
+    "How do you quickly find all the children of a span?"
+   ],
+   "followups": [
+    "A run has 3,000 spans. What would you leave out?"
+   ],
+   "related": [],
+   "of": "where-did-the-time-go",
+   "stage": "interview"
+  },
+  {
+   "id": "does-the-cache-pay-off",
+   "type": "code",
+   "title": "Does the cache pay off?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "With some providers, storing a text in the cache costs a bit extra. Let's say that a normal token costs 100 units. Then it costs 125 to store one, and 10 to read one from the cache.\n\nYour instructions have `tokens` tokens. `times` says when requests come in, in seconds, from the earliest to the latest. The first one stores the text. Each one after that reads it, if the last request was at most `lifetime` seconds ago. Otherwise, the text is gone, and has to be stored again.\n\nReturn `[cost with the cache, cost without it]`.",
+   "examples": [
+    {
+     "input": "times = [0, 60, 120], tokens = 1000, lifetime = 300",
+     "output": "[145000, 300000]",
+     "note": null
+    },
+    {
+     "input": "times = [0, 1000], tokens = 1000, lifetime = 300",
+     "output": "[250000, 200000]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cache_cost(times: list[int], tokens: int, lifetime: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cache_cost"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it pays off",
+     "args": [
+      [
+       0,
+       60,
+       120
+      ],
+      1000,
+      300
+     ],
+     "expected": [
+      145000,
+      300000
+     ],
+     "sample": true
+    },
+    {
+     "name": "too far apart",
+     "args": [
+      [
+       0,
+       1000
+      ],
+      1000,
+      300
+     ],
+     "expected": [
+      250000,
+      200000
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly in time",
+     "args": [
+      [
+       0,
+       300
+      ],
+      1,
+      300
+     ],
+     "expected": [
+      135,
+      200
+     ],
+     "sample": false
+    },
+    {
+     "name": "no requests",
+     "args": [
+      [],
+      1000,
+      300
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a break",
+     "args": [
+      [
+       0,
+       10,
+       500,
+       510
+      ],
+      2,
+      100
+     ],
+     "expected": [
+      540,
+      800
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each of the three requests in the example cost?",
+    "What do you compare the time of a request with?",
+    "Is it worth it for a text that's only used once?"
+   ],
+   "followups": [
+    "From how many requests on does it pay off, if they come quickly one after the other?"
+   ],
+   "related": [],
+   "of": "the-same-beginning",
+   "stage": "interview"
+  },
+  {
+   "id": "wait-your-turn",
+   "type": "code",
+   "title": "Wait your turn",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The provider allows only `limit` tokens in any `window` seconds. A request that starts at second 5 counts from second 5 up to, but without, second `5 + window`.\n\n`requests` holds `[arrival, tokens]`, sorted by their arrival. Start each one as early as possible, but never before the one in front of it, and never so that the tokens that count at this moment are more than `limit` altogether.\n\nReturn when each one starts, in whole seconds.",
+   "examples": [
+    {
+     "input": "requests = [[0, 60], [1, 40], [2, 50]], limit = 100, window = 60",
+     "output": "[0, 1, 60]",
+     "note": null
+    },
+    {
+     "input": "requests = [[0, 1], [5, 1]], limit = 10, window = 60",
+     "output": "[0, 5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No request has more than `limit` tokens"
+   ],
+   "starter": "def start_times(requests: list[list[int]], limit: int, window: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "start_times"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the third one waits",
+     "args": [
+      [
+       [
+        0,
+        60
+       ],
+       [
+        1,
+        40
+       ],
+       [
+        2,
+        50
+       ]
+      ],
+      100,
+      60
+     ],
+     "expected": [
+      0,
+      1,
+      60
+     ],
+     "sample": true
+    },
+    {
+     "name": "enough room",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        5,
+        1
+       ]
+      ],
+      10,
+      60
+     ],
+     "expected": [
+      0,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody overtakes",
+     "args": [
+      [
+       [
+        0,
+        90
+       ],
+       [
+        1,
+        50
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      100,
+      60
+     ],
+     "expected": [
+      0,
+      60,
+      60
+     ],
+     "sample": false
+    },
+    {
+     "name": "no requests",
+     "args": [
+      [],
+      10,
+      60
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "exactly full",
+     "args": [
+      [
+       [
+        0,
+        5
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        0,
+        5
+       ]
+      ],
+      10,
+      1
+     ],
+     "expected": [
+      0,
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "two have to go",
+     "args": [
+      [
+       [
+        0,
+        5
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        4,
+        10
+       ]
+      ],
+      10,
+      10
+     ],
+     "expected": [
+      0,
+      3,
+      13
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many tokens count at second 2 in the example, and when does that change?",
+    "If there's no room, at which moment is it worth looking again?",
+    "Which requests can you forget?"
+   ],
+   "followups": [
+    "Many small questions wait behind one huge report. How would you make that fairer?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Many requests",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i // 50, i % 90 + 10] for i in range(20000)], 1000, 60]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-qz7(QTy55rffG9DpBMJv|&wEQa$>!;9wL0Cs;?nFUC7A`k@eQ%nC@|Nd9o2TY$o+j96<XP-YkuQltS>YQyk{QL7he|oSc9F(5VwjBQb;rY|^U6BV(=V$G*OV9l|Pw!qsF8=@bwTmx3_nfEqz2YxYE_U&y^M20L%N2i-a=*Ly(s=hePw&r)zeu@z7hgK>>pZ<@#b2b{_b$G4UYw`*v*IsOE_d;z^M236`&ujhBIVvuuJY1(wd_5)8rz~TQtlo8DleV)4u_8}R{TZEz2jo#rSsl#^3lCRV)jMIJ$JFJyma2XYCgJmZ_K_(xp%j$yma2XZ9ckpd(6H_xp%#+yma2XZ9ckpd(6H_xp%#+yfohT-8LWHyFF%Kq};n+R$e;q-8LWHyFF%Kq};n+R$e;q-8LWHyFF%Kq};n+R$e;q-8P?GtQCKea_@RsdFi}&+kABI_LzN<a_@RsdFj0Rg~})QpWk*2zDT)uy{x=+-n(r+x_5ibz6iOWyIxjaI`7>!AKkk>W?!V-yIxjaI`7>!AKkk>W?!V-yIxjaI`7>!AKkk>W?!V-yIxja8ZYm*`RLy5G5aFr-u1Hb(s}Q;`RLy5G5aFr-u1Hb(s}Q;`RLy5G5aFr-u1Hb(s}Q;`Q(1rioZy?cfG8<bl$sdKDu{%%)UsucfG8<bl$sdKDt=(7b*9ymz9^!tH<n5t{$F8UxeIWKQ`@VSccxno6tk{sURFZp>Kp`=ncLJJ(r&f!qF4`Mp%Yk_nXi|{HY)uJ^pWmRs5`D<W9C@K{$6N?u2E$j*+t_gK*xv8J2-#<g+G&aJZXc8Q<e$uQeHj^ZO60_Q5jtG4fiIK{#hO!!q8-2-ai}&Sy8nGI)%9*JO~*OUa-SmZ7R(LM#7N5YF#E@7o8<P*pIYm47M-N6DZOmZ7R(LM#7N5RQ^TBdp@6Dwxp9KNW<dWY7r9P*pIYm47M-N6DZOmZ7R(LM#7N5RQ^TBP>Hz!NYs4$simhgGN|}s)7lv{8K?VN(POv3{?daSd&3GN(POv3{?daTKT7fY@lS&2+L4aFrk%yDhNl(pb?g#s$fDZ|5Omp?|*IB2g^`ZFrk%yDhNl(pb=K_QB^RZm47M-N6DZOmZ7R(LM#7N5RQ^TBP>Hz!Gu=+sURFBgGN|}s)7fuH5r7XWY7r9P*pIYm47M-N6DZOmZ7R(LM#7N5RQ^TBP>Hz!Gu=+sUVxLl0hRZLsh|qR{p6V93_KBSca;C39bB7K{!eVjj#+=1ru8Nr-E>l3>sk(zrMK~BX{K=3&Od{pc9tyI!4Z#48nQuW>^M}k<Xe8!r^X)Wqgm1pS$vp1>xLe&<V@f$H;3<2H~9D49j>QBUqC`IG^1N%iuBcU6VmJ`zC`<SjMdiF7C=d7KHQK&9IDfjJ(%m5Ds=TEaP*Ga7_l`e0MXf;-#u!LM#7N5RQ^TBP>Hz!Gu=+sURFBgGN|}s)7lv{8K?VN(POv3{?dWM=SqS5RQ^TBP>Hz!Gu=+sURFBgGN|}s)7lv{8K?VN(POv3{?daTKT7fY~D%+jj#+=1ru8Nr-E>l3>sk>stP8w@=pcfC>b=uGE@~zXyu;@!cj74gjGOQ!Gu=+sURFBgGN|}s)7lv{8K?VN(POv3{?daTKT7faFh%hVHv6l9zI(6r-E>l3>sk>stP8w@=pcfC>b=uGE@~zXyu;@!cj74gk`8In9#~U6=XvtgGN|}s)7lv{8K?VN(POv3{?daTKT7faFh%hVHv6lCbaTT1>q<eG{P#rstP8w@=pcfC>b=uGE@~zXyu;@!cj74gk`8In9#~U6@;T?&<M*=Rj}|{cjX@o!nw(y6PB@$k=L3G!a2JcmhnDDuqK0WKD!x~!DHmRCWCB#ZZhbEW!$RZ;;#H-K{&7749hsj$a_r&;b1qzGCs!$*JKdRcQ?Z-_N@vo?#e$FgmaTYCoJQ2jGQ$Yg!A6bunZg{pEVhT!`%$aP*w2o(#k&-grj882+L4aFrk%yDhNl(pb?g#s$fDZ|5Ol;l0hRZLsh|qR{p6Vo1<jV2+L4aFrk%yDhNl(pb?g#s$fDZ|5Ol;l0hRZLsh|qR{p6V93_KBSjAga!Gu=+sURFBgGN|}s)7lv{8K?VN(POv3{?daTKT7faFh%hVHv6l9-x(fDhNl(pb?g#s$fDZ|5Ol;l0hRZLsh|qR{p6V93_KBSca;C39bB7K{g*HgGN|}s)7lv{8K?VN(POv3{?daTKT7faFh%hVHv6lCbaTT1>q<eG{P#Vs$fDZ|5Ol;l0hRZLsh|qR{p6V93_KBSca;C39bB7K{!eVjj#+=1rJ}X{8K?VN(POv3{?daTKT7faFh%hVHv6lCbaTT1>q<eG{Q1e6-;R5p9-S+^)t_IhGpEU;Nq_QV?j8t-3-e($H;q42H{{g!!ka{2-jo~&UZJ%Dt>NNaB)}uu^^nA3_4*MuVdt_$snBfZiZ#x82PNpARO*ySjPAG*mvb03&Od{pc9s{kCE4!48l3P8J6)rMzAJ>a6Y>kmce7>yC#EdUP=ayunbiN6I%JFf^d`!8eti#3MRDjPX*y988pH&R258U<(~?|Q8H+RRUB0X6I%JFf^d`!8eti#3MRDjPX*y988pH&R258U<(~?|Q8H+RWvD86cx&aK3c^t`XoO{`Dwxp9KNW<dWY7r9P*pIYm47M-N6DZOmZ7R(LM#7NkPVa!8eti#3MRDjPX*y988pH&R258U<(~?|Q8H+RWvD8c(8@m*grj882&?$0Dwxp9KNW<dWY7r9P*pIYm47M-N6DZOmZ7R(LM#7N5RQ^TBP>Hz!2`AOPX*y988pH&R258U<(~?|Q8H+RWvD8c(8@m*grj882+L4aFrk%yD#+%mWY7r9P*pIYm47M-N6DZOmZ7R(LM#7N5RQ^TBP>Hz!Gu=+sURFBgGN}yuP^gs<gWZ<K{z)Vbiy)T$H-ZeK{)T-49mbV@>!EXINZ&!jPLRBb65VcAe@^FI$;_67<sM9Ae^(CVHxjZ1Zy$~=d+t(89YY5Ycj}Y-(=7U%eYm+#a;Qwf^c5D8J2O5k@uPm!ohBaWqghiuE`*r?{0=wyi^rTXyu;@!cj74gk`8In9#~U6@;T?&<M*=RWPBIe<}z^$)FLIp{n5FXyu;@!cj74gk`8In9#~U6@;T?&<M*=RWPBIe<}z^$)FLIp{ig)EB{oG&0EQ!5tgB<U_vYZR1l7mK_e_fRl$T-{;41wC4)v-hN^-It^89#I7$YMunMRun9#~U6@;T?&<M*=RWPBIe<}z^$)FLIp{ig)EB{mwj*>wmEJIbn!$&LsR1l7mK_e_fRl$T-{;41wC4)v-hN^-It^89#I7$YMunbiN6I%JFf^4W{&<M*=RWPBIe<}z^$)FLIp{ig)EB{mwj*>wmEJIbngjW8kARHxwMp(sHRl$T-{;41wC4)v-hN^-It^89#I7$YMunbiN6I%JFf^d`!8eti#3Kp>L%0Cu_bCW?QEMp%duQeHjb9OT<<9&=^O$On7b~7x4$H;e02HE`FWY7uAxK+W$UHQj?a9+C^mT``e_nHjC!ET0Se2x*W$snBXZiZFtTNPZ~m47S<=O%+rSjOuZIcqWq=e?U@88}8hYcdFjyBU_Ds^H<Jm47M-N6DZOmZ7R(LM#7N5RQ^TBP>Hz!Gu=+sURFBgGN|}s)7lv{8K?TN6DZOmZ7R(LM#7N5RQ^TBP>Hz!Gu=+sURFBgGN|}s)7lv{8K?VN(POvinpqQ39bB7K{!eVjj#+=1ru8Nr-E>l3>sk>stP8w@=pcfC>b=uGE@~jKr8=L5RQ^TBP>Hz!Gu=+sURFBgGN|}s)7lv{FC_a{{S#tmQM')))"
+     }
+    ]
+   },
+   "of": "getting-slower",
+   "stage": "interview"
+  }
+ ]
+}

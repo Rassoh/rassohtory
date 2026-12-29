@@ -1,0 +1,1989 @@
+{
+ "id": "greedy",
+ "title": "Take the best one now",
+ "goal": "Find a simple rule that leads to the best answer, and try to break it before you trust it.",
+ "proof": [
+  "fewest-jumps",
+  "most-reports-on-time"
+ ],
+ "steps": [
+  {
+   "id": "watch-greedy",
+   "type": "resources",
+   "title": "Watch: always take the best",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Introduction to Greedy Algorithms",
+     "by": "edutechional",
+     "url": "https://www.youtube.com/watch?v=rOOyJNgyW_o",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "What \"greedy\" means, in five minutes."
+    }
+   ]
+  },
+  {
+   "id": "one-rule",
+   "type": "lesson",
+   "title": "One rule, and never look back",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Some problems have millions of possible answers, and yet you can get to the best one by always taking what looks best **right now**. That's called a **greedy** method. You choose by one rule, and you never take a choice back.\n\nYou have three errands: 30, 5 and 10 minutes. At the end of each one, somebody is waiting for you. In which order should you go, so that they wait as little as possible **in total**?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Shortest errand first",
+      "values": [
+       5,
+       10,
+       30
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first one waits 5 minutes.",
+        "vars": {
+         "clock": 5,
+         "total waiting": 5
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The second one waits 5 + 10.",
+        "vars": {
+         "clock": 15,
+         "total waiting": 20
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The third one waits for all of them.",
+        "vars": {
+         "clock": 45,
+         "total waiting": 65
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "In the order 30, 5, 10, it would be 30 + 35 + 45 = 110.\n\n### Why is the rule safe?\n\nSuppose somebody does a longer errand right before a shorter one. **Swap the two.** Everybody else waits as long as before, and those two wait less in total. So any order that isn't sorted can be improved, and the sorted one can't.\n\nThis is how you check a greedy rule: take any other answer, swap in your choice, and show that it doesn't get worse.\n\n### Many rules sound right and are wrong\n\nA thief's bag holds 10 kg. There is a statue of 6 kg worth 60, and two vases of 5 kg worth 45 each. \"Take the most valuable first\" gives you the statue, and nothing else fits. The two vases would have been worth 90.\n\nSo before you trust a rule, **try to break it** with a tiny example: three or four small numbers are usually enough. If you find a case where it fails, you need another rule, or a method that tries everything, such as dynamic programming."
+    }
+   ]
+  },
+  {
+   "id": "quiz-greedy",
+   "type": "quiz",
+   "title": "Quick check: can you break the rule?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You pay 6 with the fewest coins. The coins are 1, 3 and 4. What do you get if you always take the largest coin that fits?",
+     "code": null,
+     "options": [
+      "2 coins, the best answer",
+      "3 coins, but 2 would be enough",
+      "4 coins"
+     ],
+     "answer": 1,
+     "explain": "It takes 4, 1 and 1. But 3 + 3 is only two coins."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "left = 9\ntaken = []\nfor n in sorted([5, 2, 7, 1]):\n    if n <= left:\n        taken.append(n)\n        left -= n\nprint(taken)",
+     "options": [
+      "`[1, 2, 5]`",
+      "`[1, 5]`",
+      "`[2, 5]`"
+     ],
+     "answer": 0,
+     "explain": "1, 3 and 8 are the totals so far, and all of them fit into 9. The 7 would make it 15."
+    },
+    {
+     "id": "q3",
+     "prompt": "You tried your rule on 20 random examples, and it was right every time. What does that prove?",
+     "code": null,
+     "options": [
+      "The rule is safe",
+      "Nothing for sure, but it is worth looking for a reason why it works"
+     ],
+     "answer": 1,
+     "explain": "A single case that breaks it would be enough. A reason, such as the swap, covers all cases at once."
+    }
+   ]
+  },
+  {
+   "id": "pay-in-notes",
+   "type": "code",
+   "title": "Pay with the fewest notes",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A cash machine has notes of 100, 50, 20, 10, 5 and 1, and as many of each as it needs.\n\nWrite `pay_in_notes(amount)`. Return the notes for `amount`, using as few as possible, with the largest first.",
+   "examples": [
+    {
+     "input": "amount = 138",
+     "output": "[100, 20, 10, 5, 1, 1, 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`amount` is a whole number from 0 to 10,000"
+   ],
+   "starter": "def pay_in_notes(amount: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pay_in_notes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a bit of everything",
+     "args": [
+      138
+     ],
+     "expected": [
+      100,
+      20,
+      10,
+      5,
+      1,
+      1,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      0
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one note",
+     "args": [
+      50
+     ],
+     "expected": [
+      50
+     ],
+     "sample": false
+    },
+    {
+     "name": "two of a kind",
+     "args": [
+      40
+     ],
+     "expected": [
+      20,
+      20
+     ],
+     "sample": false
+    },
+    {
+     "name": "several hundreds",
+     "args": [
+      350
+     ],
+     "expected": [
+      100,
+      100,
+      100,
+      50
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the first note you'd hand over for 138? And how much is left then?",
+    "Write down what is left after every note for 138.",
+    "How often can the same note come up before you move on to a smaller one?"
+   ],
+   "followups": [
+    "Would this still work if there were a 40 note as well? Try 80 and 60."
+   ],
+   "related": []
+  },
+  {
+   "id": "spend-a-fee-budget",
+   "type": "code",
+   "title": "As many trades as the budget allows",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every trade costs a fee, and the fees are all different. You have a fixed budget for them today.\n\nWrite `most_trades(fees, budget)`. Return the largest number of trades you can make without spending more than `budget`.",
+   "examples": [
+    {
+     "input": "fees = [7, 2, 5, 3], budget = 10",
+     "output": "3",
+     "note": "2 + 5 + 3"
+    }
+   ],
+   "constraints": [
+    "Fees are at least 0, and so is the budget",
+    "Leave `fees` unchanged"
+   ],
+   "starter": "def most_trades(fees: list[int], budget: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_trades"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four",
+     "args": [
+      [
+       7,
+       2,
+       5,
+       3
+      ],
+      10
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "none fits",
+     "args": [
+      [
+       4,
+       5
+      ],
+      3
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "free ones",
+     "args": [
+      [
+       0,
+       9,
+       0
+      ],
+      0
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Would you ever pay 7 while a trade with a fee of 3 is still left?",
+    "Work through the example. What is left of the budget after every trade?",
+    "Take any choice of trades. If you swap one of them for a cheaper one, can it get worse?"
+   ],
+   "followups": [
+    "What if some trades were worth more to you than others?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "can-you-reach-the-close",
+   "type": "code",
+   "title": "Can you reach the close?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The trading day is a row of time slots, and you begin in the first one. From each slot, you can jump ahead by **at most** as many slots as the number written there. A 0 means that you're stuck.\n\nWrite `can_reach_close(jumps)`. Return `True` if you can get to the last slot, the close of the market.",
+   "examples": [
+    {
+     "input": "jumps = [2, 3, 1, 1, 4]",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "jumps = [3, 2, 1, 0, 4]",
+     "output": "False",
+     "note": "Every way leads to the 0."
+    }
+   ],
+   "constraints": [
+    "There is at least one slot"
+   ],
+   "starter": "def can_reach_close(jumps: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "can_reach_close"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it works",
+     "args": [
+      [
+       2,
+       3,
+       1,
+       1,
+       4
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "stuck at the 0",
+     "args": [
+      [
+       3,
+       2,
+       1,
+       0,
+       4
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      [
+       0
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "stuck at once",
+     "args": [
+      [
+       0,
+       5
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "one long jump",
+     "args": [
+      [
+       5,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "over a 0",
+     "args": [
+      [
+       2,
+       0,
+       1,
+       0
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a 0 too many",
+     "args": [
+      [
+       1,
+       2,
+       0,
+       0,
+       9
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "From the first slot of [2, 3, 1, 1, 4], which slots can you get to?",
+    "Go through [3, 2, 1, 0, 4] from left to right. How far could you get in total after looking at each slot?",
+    "Do you need to know which jumps you made, or is one number enough?"
+   ],
+   "followups": [
+    "Can you also do it from the back?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 55: Jump Game",
+     "url": "https://leetcode.com/problems/jump-game/"
+    },
+    {
+     "title": "Video: Jump Game, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=Yan0cv2cLy8"
+    }
+   ],
+   "speed": {
+    "title": "100,000 slots",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(50000,0,-1))+[0]+[1]*50000]",
+      "expected_py": "False",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "change-your-mind",
+   "type": "lesson",
+   "title": "A choice you may regret",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Sometimes the best choice isn't clear yet, because you don't know what comes later. Then this trick helps: **take it for now, and throw out the worst if it becomes too much.**\n\nA delivery van can carry 20 kg. Parcels stand along the road, and the driver wants as **many** as possible on board at the end. A parcel can always be put back out, but the van never drives back."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Weights along the road. The van holds 20 kg.",
+      "values": [
+       8,
+       9,
+       6,
+       3,
+       7
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "8 kg. Take it.",
+        "vars": {
+         "on board": [
+          8
+         ],
+         "weight": 8
+        },
+        "enter": [
+         0
+        ]
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "9 kg. Take it.",
+        "vars": {
+         "on board": [
+          8,
+          9
+         ],
+         "weight": 17
+        },
+        "enter": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "6 kg. That makes 23, which is too much. Put out the heaviest, the 9.",
+        "vars": {
+         "on board": [
+          8,
+          6
+         ],
+         "weight": 14
+        },
+        "enter": [
+         2
+        ],
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         2,
+         3
+        ],
+        "caption": "3 kg. It fits.",
+        "vars": {
+         "on board": [
+          8,
+          6,
+          3
+         ],
+         "weight": 17
+        },
+        "enter": [
+         3
+        ]
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "7 kg. That makes 24. Put out the 8.",
+        "vars": {
+         "on board": [
+          6,
+          3,
+          7
+         ],
+         "weight": 16
+        },
+        "enter": [
+         4
+        ],
+        "leave": [
+         0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "There were never fewer parcels on board than before, and the van was as light as it could be for that number. So it was in the best shape for whatever came next.\n\nTo find the heaviest quickly, keep the parcels in a **heap**. Python's heap has the smallest on top, so store `-weight` if you need the largest.\n\nThis only works if you go through the items in a **sensible order**. On a road, the order is given. In many problems, you have to choose it yourself, often by sorting. Ask yourself: what has to be decided first?"
+    }
+   ]
+  },
+  {
+   "id": "quiz-regret",
+   "type": "quiz",
+   "title": "Quick check: throw out the worst",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The van has 6, 3 and 7 on board, so 16 kg. A parcel of 10 kg comes. What happens?",
+     "code": null,
+     "options": [
+      "The 10 comes on and goes right out again",
+      "The 3 goes out",
+      "The 7 goes out"
+     ],
+     "answer": 0,
+     "explain": "With 26 kg, the heaviest has to go, and that is the 10 itself."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import heapq\nh = []\nfor n in [5, 9, 2]:\n    heapq.heappush(h, -n)\nprint(-heapq.heappop(h))",
+     "options": [
+      "`2`",
+      "`9`",
+      "`5`"
+     ],
+     "answer": 1,
+     "explain": "The values are stored with a minus, so the largest one is on top."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why is it never a mistake to swap a heavy parcel for a lighter one here?",
+     "code": null,
+     "options": [
+      "The number stays the same, and there is more room for later",
+      "Light parcels are worth more",
+      "It makes the van faster"
+     ],
+     "answer": 0,
+     "explain": "Whatever fits later with the heavy one also fits with the light one."
+    }
+   ]
+  },
+  {
+   "id": "orders-with-a-deadline",
+   "type": "code",
+   "title": "Orders with a deadline",
+   "minutes": 32,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Filling an order takes you exactly one minute, and you can only do one at a time. Every order has a deadline and a fee. You earn the fee only if the order is done **by** its deadline: with a deadline of 2, it has to be done in the first or the second minute.\n\nWrite `most_fees(orders)`. `orders` is a list of `[deadline, fee]` pairs. Return the most you can earn.",
+   "examples": [
+    {
+     "input": "orders = [[1, 5], [2, 20], [2, 15], [1, 30]]",
+     "output": "50",
+     "note": "The 30 in the first minute, and the 20 in the second."
+    }
+   ],
+   "constraints": [
+    "Deadlines and fees are at least 1",
+    "`orders` may be empty"
+   ],
+   "starter": "def most_fees(orders: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_fees"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of four",
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        20
+       ],
+       [
+        2,
+        15
+       ],
+       [
+        1,
+        30
+       ]
+      ]
+     ],
+     "expected": 50,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "time for all",
+     "args": [
+      [
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "one deadline for all",
+     "args": [
+      [
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        1,
+        6
+       ]
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "a later one is worth more",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        50
+       ],
+       [
+        2,
+        40
+       ]
+      ]
+     ],
+     "expected": 90,
+     "sample": false
+    },
+    {
+     "name": "a far deadline",
+     "args": [
+      [
+       [
+        100,
+        7
+       ]
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "mixed",
+     "args": [
+      [
+       [
+        2,
+        10
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        3,
+        30
+       ],
+       [
+        3,
+        20
+       ],
+       [
+        2,
+        25
+       ]
+      ]
+     ],
+     "expected": 75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many orders with a deadline of 2 or less can you fill at most?",
+    "Go through the example from the earliest deadline to the latest. Which orders would you do, and which one do you regret?",
+    "If you've taken more orders than there are minutes up to a deadline, one has to go. Which one hurts the least?"
+   ],
+   "followups": [
+    "What changes if you also have to say in which minute each order is done?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "50,000 orders",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[50000,1]]*25000+[[25000,2]]*25000]",
+      "expected_py": "75000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "where-to-start",
+   "type": "code",
+   "title": "Where should the round trip start?",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A courier drives round a circle of offices, in the order of the list and back to the start. At every office, they get some fuel (`fuel[i]`), and the way to the next one uses some up (`cost[i]`). They start with an empty tank, at an office of your choice.\n\nWrite `start_office(fuel, cost)`. Return the number of the office from which they can go **all the way round** without running dry. If there are several, return the first one. If there is none, return `None`.",
+   "examples": [
+    {
+     "input": "fuel = [1, 5, 2], cost = [4, 1, 3]",
+     "output": "1",
+     "note": "4 left after office 1, then 3, then 0."
+    }
+   ],
+   "constraints": [
+    "Both lists have the same length, at least 1",
+    "Arriving with an empty tank is fine"
+   ],
+   "starter": "def start_office(fuel: list[int], cost: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "start_office"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "start in the middle",
+     "args": [
+      [
+       1,
+       5,
+       2
+      ],
+      [
+       4,
+       1,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "not enough fuel",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "from the first",
+     "args": [
+      [
+       5,
+       1
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "from the last",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       2,
+       3,
+       4,
+       1
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several ways",
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one office",
+     "args": [
+      [
+       3
+      ],
+      [
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "looks good at first",
+     "args": [
+      [
+       4,
+       1,
+       6
+      ],
+      [
+       2,
+       5,
+       3
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the total fuel is less than the total cost, what do you know?",
+    "Start at office 0 in [4, 1, 6] and [2, 5, 3]. Where do you run dry?",
+    "If you run dry on the way from office 0 to office 5, could any office in between have been a better start? Think about how full the tank was when you passed it."
+   ],
+   "followups": [
+    "Why is one round enough to be sure?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 134: Gas Station",
+     "url": "https://leetcode.com/problems/gas-station/"
+    },
+    {
+     "title": "Video: Gas Station, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=lJwbPZGo05A"
+    }
+   ],
+   "speed": {
+    "title": "100,000 offices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[0]*50000+[1]*50000,[1]*50000+[0]*50000]",
+      "expected_py": "50000",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "change-for-everyone",
+   "type": "code",
+   "title": "Change for everyone",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A ticket costs 5. People come one after another, and each one pays with a single note of 5, 10 or 20. You begin with **no money at all**, and you have to give everyone the right change.\n\nWrite `change_for_all(notes)`. Return `True` if that works for everybody, and `False` otherwise.",
+   "examples": [
+    {
+     "input": "notes = [5, 5, 10, 20]",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "notes = [5, 5, 10, 10, 20]",
+     "output": "False",
+     "note": "At the end you have two tens and no five."
+    }
+   ],
+   "constraints": [
+    "`notes` may be empty"
+   ],
+   "starter": "def change_for_all(notes: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "change_for_all"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it works out",
+     "args": [
+      [
+       5,
+       5,
+       10,
+       20
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "no five left",
+     "args": [
+      [
+       5,
+       5,
+       10,
+       10,
+       20
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "nobody comes",
+     "args": [
+      []
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a ten comes first",
+     "args": [
+      [
+       10
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "three fives as change",
+     "args": [
+      [
+       5,
+       5,
+       5,
+       20
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "keep the fives",
+     "args": [
+      [
+       5,
+       5,
+       5,
+       5,
+       10,
+       20,
+       10
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What change does somebody with a 20 get? In how many ways can you make it?",
+    "Go through [5, 5, 5, 5, 10, 20, 10], and write down how many fives and tens you have.",
+    "If there are two ways to give the change, which note would you rather keep, and why?"
+   ],
+   "followups": [
+    "How would you handle notes of 50?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 860: Lemonade Change",
+     "url": "https://leetcode.com/problems/lemonade-change/"
+    }
+   ],
+   "of": "pay-in-notes",
+   "stage": "interview"
+  },
+  {
+   "id": "fill-the-most-orders",
+   "type": "code",
+   "title": "Make as many people happy as you can",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every person wants an order of **at least** a certain size. You have blocks of shares that can't be split, and each person gets at most one block.\n\nWrite `happy_people(wanted, blocks)`. Return the largest number of people who can get what they want.",
+   "examples": [
+    {
+     "input": "wanted = [30, 10, 50], blocks = [20, 40]",
+     "output": "2",
+     "note": "20 for the one who wants 10, and 40 for the one who wants 30."
+    }
+   ],
+   "constraints": [
+    "Both lists may be empty",
+    "Leave both lists unchanged"
+   ],
+   "starter": "def happy_people(wanted: list[int], blocks: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "happy_people"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       30,
+       10,
+       50
+      ],
+      [
+       20,
+       40
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "all too small",
+     "args": [
+      [
+       9,
+       9
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no blocks",
+     "args": [
+      [
+       5
+      ],
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no people",
+     "args": [
+      [],
+      [
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       5
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "do not waste the large one",
+     "args": [
+      [
+       1,
+       10
+      ],
+      [
+       10,
+       1
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "more blocks than people",
+     "args": [
+      [
+       3
+      ],
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who is the easiest to please? And which block would you give them?",
+    "Work through the example, from the smallest wish upwards.",
+    "If a block is too small for the easiest person who's left, can you still use it for anybody?"
+   ],
+   "followups": [
+    "What if one person could get several blocks?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 455: Assign Cookies",
+     "url": "https://leetcode.com/problems/assign-cookies/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "spend-a-fee-budget",
+   "stage": "interview"
+  },
+  {
+   "id": "fewest-jumps",
+   "type": "code",
+   "title": "With the fewest jumps",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The same rules: from each slot, you can jump ahead by at most as many slots as the number written there.\n\nWrite `fewest_jumps(jumps)`. Return the smallest number of jumps from the first slot to the last. If you can't get there, return `None`.",
+   "examples": [
+    {
+     "input": "jumps = [2, 3, 1, 1, 4]",
+     "output": "2",
+     "note": "One to the 3, and from there to the end."
+    }
+   ],
+   "constraints": [
+    "There is at least one slot"
+   ],
+   "starter": "def fewest_jumps(jumps: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fewest_jumps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two jumps",
+     "args": [
+      [
+       2,
+       3,
+       1,
+       1,
+       4
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      [
+       1,
+       0,
+       3
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      [
+       0
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one jump",
+     "args": [
+      [
+       4,
+       1,
+       1,
+       1,
+       0
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "step by step",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "the far jump is not the best",
+     "args": [
+      [
+       3,
+       4,
+       1,
+       1,
+       1,
+       0
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which slots can you reach with exactly one jump? And with two?",
+    "Mark the slots of [3, 4, 1, 1, 1, 0] with the number of jumps they need.",
+    "The slots with the same number of jumps stand next to each other. What do you need to know about such a group to find the next one?"
+   ],
+   "followups": [
+    "Where have you seen this kind of ring before?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 45: Jump Game II",
+     "url": "https://leetcode.com/problems/jump-game-ii/"
+    }
+   ],
+   "speed": {
+    "title": "50,000 slots",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[2]*50001]",
+      "expected_py": "25000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "can-you-reach-the-close",
+   "stage": "interview"
+  },
+  {
+   "id": "most-reports-on-time",
+   "type": "code",
+   "title": "As many as possible on time",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now the jobs take different amounts of time. You do one after another, and you want to finish as **many** as possible by their deadlines. A job that would be late isn't worth starting.\n\nWrite `most_on_time(jobs)`. `jobs` is a list of `[minutes, deadline]` pairs. The day begins at minute 0. Return the largest number of jobs that can be done on time.",
+   "examples": [
+    {
+     "input": "jobs = [[4, 5], [3, 6], [2, 6]]",
+     "output": "2",
+     "note": "The 3 and the 2 together take 5 minutes."
+    }
+   ],
+   "constraints": [
+    "All numbers are at least 1",
+    "`jobs` may be empty"
+   ],
+   "starter": "def most_on_time(jobs: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_on_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       [
+        4,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        2,
+        6
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "too long for its deadline",
+     "args": [
+      [
+       [
+        5,
+        4
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no jobs",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all fit",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "swap a long one for a short one",
+     "args": [
+      [
+       [
+        5,
+        5
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        2,
+        6
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "a late long one",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        3,
+        13
+       ],
+       [
+        4,
+        14
+       ]
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Two jobs both get done on time. In which order is it safest to do them?",
+    "Work through the example from the earliest deadline to the latest. When does the time run out, and what would you give up?",
+    "You want to keep the number of jobs, and have as much time left as possible. Which job do you throw out?"
+   ],
+   "followups": [
+    "Why can't you simply do the shortest jobs first?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 630: Course Schedule III",
+     "url": "https://leetcode.com/problems/course-schedule-iii/"
+    }
+   ],
+   "of": "orders-with-a-deadline",
+   "stage": "interview"
+  },
+  {
+   "id": "fewest-top-ups",
+   "type": "code",
+   "title": "The fewest stops for fuel",
+   "minutes": 38,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A courier drives along a straight road to a goal at kilometre `goal`. One litre is enough for one kilometre. They begin with `start` litres. Along the way there are stations, given as `[kilometre, litres]`, sorted by kilometre. If they stop at a station, they take **all** the litres it has.\n\nWrite `fewest_stops(goal, start, stations)`. Return the smallest number of stops needed to get to the goal, or `None` if it can't be done.",
+   "examples": [
+    {
+     "input": "goal = 100, start = 50, stations = [[20, 10], [40, 30], [60, 40]]",
+     "output": "2",
+     "note": "Stop at 40 and at 60."
+    }
+   ],
+   "constraints": [
+    "The tank has room for any amount",
+    "Arriving with an empty tank is fine",
+    "`stations` may be empty"
+   ],
+   "starter": "def fewest_stops(goal: int, start: int, stations: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fewest_stops"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stops",
+     "args": [
+      100,
+      50,
+      [
+       [
+        20,
+        10
+       ],
+       [
+        40,
+        30
+       ],
+       [
+        60,
+        40
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no stop needed",
+     "args": [
+      10,
+      10,
+      [
+       [
+        5,
+        5
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no stations",
+     "args": [
+      10,
+      9,
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a gap that is too wide",
+     "args": [
+      100,
+      10,
+      [
+       [
+        20,
+        90
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "one big one is enough",
+     "args": [
+      100,
+      50,
+      [
+       [
+        10,
+        5
+       ],
+       [
+        20,
+        5
+       ],
+       [
+        30,
+        60
+       ],
+       [
+        40,
+        5
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "just makes it to the station",
+     "args": [
+      20,
+      10,
+      [
+       [
+        10,
+        10
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      12,
+      3,
+      [
+       [
+        3,
+        3
+       ],
+       [
+        6,
+        3
+       ],
+       [
+        9,
+        3
+       ]
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, where would the courier run dry without any stop?",
+    "When the tank runs dry at kilometre 50, which stations have they already passed? Which one would they have liked to use?",
+    "Do you have to decide at the station? Or can you decide later, as if you'd stopped back then?"
+   ],
+   "followups": [
+    "How would you return which stations they used?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 871: Minimum Number of Refueling Stops",
+     "url": "https://leetcode.com/problems/minimum-number-of-refueling-stops/"
+    }
+   ],
+   "of": "where-to-start",
+   "stage": "interview"
+  },
+  {
+   "id": "fair-bonuses",
+   "type": "code",
+   "title": "Fair bonuses",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Traders sit in a row, and each has a score. Everybody gets a bonus of at least 1 whole coin. If somebody has a higher score than the person **right next to them**, they must get more coins than that person. If two neighbours have the same score, there's no rule.\n\nReturn the smallest number of coins that's enough for all of them.",
+   "examples": [
+    {
+     "input": "scores = [1, 0, 2]",
+     "output": "5",
+     "note": "2, 1 and 2."
+    },
+    {
+     "input": "scores = [1, 2, 2]",
+     "output": "4",
+     "note": "1, 2 and 1. The two neighbours with 2 may get different amounts."
+    }
+   ],
+   "constraints": [],
+   "starter": "def bonuses(scores: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bonuses"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both sides",
+     "args": [
+      [
+       1,
+       0,
+       2
+      ]
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "equal neighbours",
+     "args": [
+      [
+       1,
+       2,
+       2
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "falling",
+     "args": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "a mountain",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "up and down",
+     "args": [
+      [
+       1,
+       3,
+       4,
+       5,
+       2
+      ]
+     ],
+     "expected": 11,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many coins does each one get in the example?",
+    "Who can certainly be happy with 1 coin?",
+    "If you only look at the left neighbours, what do you get? What's still missing then?"
+   ],
+   "followups": [
+    "Can you do it with a single walk, and without a second list?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 135: Candy",
+     "url": "https://leetcode.com/problems/candy/"
+    }
+   ],
+   "of": "spend-a-fee-budget",
+   "stage": "interview"
+  },
+  {
+   "id": "cut-the-tape",
+   "type": "code",
+   "title": "Cut the tape",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The tape shows which stock was traded, one after the other. You want to cut it into as many pieces as possible, so that several people can work on it. But all the trades of the same stock have to be in the **same** piece.\n\nReturn the lengths of the pieces, from left to right.",
+   "examples": [
+    {
+     "input": "tape = ['A', 'B', 'A', 'C', 'C', 'D', 'E', 'D']",
+     "output": "[3, 2, 3]",
+     "note": "A B A, C C, and D E D."
+    },
+    {
+     "input": "tape = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def pieces(tape: list[str]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pieces"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three pieces",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "C",
+       "C",
+       "D",
+       "E",
+       "D"
+      ]
+     ],
+     "expected": [
+      3,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all different",
+     "args": [
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "one piece",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "A"
+      ]
+     ],
+     "expected": [
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "overlapping",
+     "args": [
+      [
+       "A",
+       "B",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "D",
+       "D"
+      ]
+     ],
+     "expected": [
+      5,
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why can't you cut after the first A in the example?",
+    "If a piece contains a certain stock, how far does it have to reach at least?",
+    "What happens to the end of the piece when another stock comes in?"
+   ],
+   "followups": [
+    "And if every piece may have at most 100 trades?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 763: Partition Labels",
+     "url": "https://leetcode.com/problems/partition-labels/"
+    }
+   ],
+   "of": "can-you-reach-the-close",
+   "stage": "interview"
+  }
+ ]
+}

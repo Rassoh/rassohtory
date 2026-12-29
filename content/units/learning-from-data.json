@@ -1,0 +1,1821 @@
+{
+ "id": "learning-from-data",
+ "title": "Learning from data",
+ "goal": "Let a program find the rule, and test it honestly.",
+ "proof": [
+  "a-fair-mix",
+  "better-than-the-average",
+  "only-forward"
+ ],
+ "steps": [
+  {
+   "id": "watch-learning",
+   "type": "resources",
+   "title": "Watch: the main idea",
+   "minutes": 13,
+   "items": [
+    {
+     "kind": "video",
+     "title": "A Gentle Introduction to Machine Learning",
+     "by": "StatQuest with Josh Starmer",
+     "url": "https://www.youtube.com/watch?v=Gv9_4yMHFhI",
+     "section": null,
+     "minutes": 13,
+     "optional": false,
+     "why": "Why the model that fits best isn't always the best one."
+    },
+    {
+     "kind": "article",
+     "title": "Datasets, Generalization, and Overfitting",
+     "by": "Google",
+     "url": "https://developers.google.com/machine-learning/crash-course/overfitting",
+     "section": null,
+     "minutes": 20,
+     "optional": true,
+     "why": "A free course with pictures. Read only this part for now."
+    }
+   ]
+  },
+  {
+   "id": "examples-instead-of-rules",
+   "type": "lesson",
+   "title": "Examples instead of rules",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "So far, you've written the rules yourself: if the price is above 60, sell. In **machine learning**, you give the program examples, and it finds the rule.\n\nSay that you want to know in advance which orders will be paid late. You have a table with old ones:\n\n| Amount | Days known | Paid |\n|---|---|---|\n| 200 | 900 | on time |\n| 9000 | 12 | late |\n| 150 | 30 | on time |\n\nThe columns that you know in advance are the **inputs**, also called features. What you want to find out is the **label**. A program that has learned from such rows is a **model**.\n\n### Two kinds of questions\n\n- **Which group?** late or on time, fraud or not. That's called **classification**\n- **How much?** a price, a number of days. That's called **regression**\n\n### Is a language model the same thing?\n\nYes, in principle. Its examples are pieces of text, and the label is always the next word. So everything in this tree also explains the models you've talked to in the last one. And job ads for AI often ask for the basics of machine learning, even if you'll mostly use finished models."
+    }
+   ]
+  },
+  {
+   "id": "the-exam",
+   "type": "lesson",
+   "title": "No peeking at the exam",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A student who learns the answers of an old exam by heart gets 100% in that exam, and fails the next one. Models do the same. That's called **overfitting**.\n\nSo put some rows aside before you begin. The model never sees them while it learns."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Ten rows, from the oldest to the newest",
+      "values": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "frames": [
+       {
+        "active": [],
+        "caption": "You have ten examples.",
+        "vars": {}
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "caption": "The model learns from the first eight.",
+        "vars": {
+         "training": 8
+        }
+       },
+       {
+        "active": [
+         8,
+         9
+        ],
+        "caption": "The last two are the exam. Only their result counts.",
+        "vars": {
+         "test": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Is 95% good?\n\nThat depends! If 95 of 100 orders are paid on time, a program that always says \"on time\" is right 95% of the time, without having learned anything. So always compare with the simplest guess. It's called a **baseline**.\n\n### Leaks\n\nThe most common mistake is that a bit of the exam gets into the learning. Three examples:\n\n- You mix the days before you split them, and the model learns from tomorrow\n- The same customer is in both parts\n- You work out the average of **all** rows, and use it to prepare the training data\n\nThe results look wonderful, until the model meets real data. If something looks too good to be true, look for a leak first. Interviewers love to ask about this."
+    }
+   ]
+  },
+  {
+   "id": "quiz-learning",
+   "type": "quiz",
+   "title": "Quick check: learning from data",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You want to guess tomorrow's highest temperature. Which kind of question is that?",
+     "code": null,
+     "options": [
+      "Which group?",
+      "How much?"
+     ],
+     "answer": 1,
+     "explain": "The answer is a number, so it's regression."
+    },
+    {
+     "id": "q2",
+     "prompt": "99% in training, 60% in the test. What has happened?",
+     "code": null,
+     "options": [
+      "The model has learned the examples by heart",
+      "The test is broken"
+     ],
+     "answer": 0,
+     "explain": "It knows the old exam, and not the subject."
+    },
+    {
+     "id": "q3",
+     "prompt": "You're learning from prices. How do you choose the rows for the test?",
+     "code": null,
+     "options": [
+      "By chance",
+      "The newest ones"
+     ],
+     "answer": 1,
+     "explain": "Otherwise, the model learns from days that come after the test."
+    },
+    {
+     "id": "q4",
+     "prompt": "2 of 100 payments are fraud. A model never finds any. How often is it right?",
+     "code": null,
+     "options": [
+      "98%",
+      "2%"
+     ],
+     "answer": 0,
+     "explain": "That's why this number alone says so little."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "labels = ['late', 'on time', 'on time']\nprint(max(set(labels), key=labels.count))",
+     "options": [
+      "late",
+      "on time"
+     ],
+     "answer": 1,
+     "explain": "It comes up most often, so it's the simplest guess."
+    }
+   ]
+  },
+  {
+   "id": "put-some-aside",
+   "type": "code",
+   "title": "Put some aside",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Split examples into a part for learning and one for the test. The rows are sorted from the oldest to the newest, and the test should be the **newest** ones.\n\nThe test gets `percent` percent of the rows, rounded down. Return `[training, test]`.",
+   "examples": [
+    {
+     "input": "rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], percent = 20",
+     "output": "[[1, 2, 3, 4, 5, 6, 7, 8], [9, 10]]",
+     "note": null
+    },
+    {
+     "input": "rows = [1, 2, 3, 4, 5], percent = 30",
+     "output": "[[1, 2, 3, 4], [5]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def split(rows: list, percent: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten rows",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      20
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      [
+       9,
+       10
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      30
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no test",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      0
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3
+      ],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "only a test",
+     "args": [
+      [
+       1,
+       2
+      ],
+      100
+     ],
+     "expected": [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no rows",
+     "args": [
+      [],
+      20
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many rows does the test get in the example, and which ones?",
+    "At which place do you cut the list?",
+    "What does `rows[-0:]` give you?"
+   ],
+   "followups": [
+    "When would it be better to choose the test rows by chance?"
+   ],
+   "related": []
+  },
+  {
+   "id": "beat-the-simplest",
+   "type": "code",
+   "title": "Beat the simplest guess",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before you build a model, find out how good the simplest guess is: always say what came up most often.\n\n`train` and `test` hold the labels of both parts. Find the most common label in `train`. If there are several, take the first one in the alphabet. Return `[label, share of the test rows for which it's right]`.",
+   "examples": [
+    {
+     "input": "train = ['ok', 'late', 'ok'], test = ['ok', 'ok', 'late', 'ok']",
+     "output": "['ok', 0.75]",
+     "note": null
+    },
+    {
+     "input": "train = ['b', 'a'], test = ['a', 'b']",
+     "output": "['a', 0.5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists have at least one entry"
+   ],
+   "starter": "def baseline(train: list[str], test: list[str]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "baseline"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "mostly on time",
+     "args": [
+      [
+       "ok",
+       "late",
+       "ok"
+      ],
+      [
+       "ok",
+       "ok",
+       "late",
+       "ok"
+      ]
+     ],
+     "expected": [
+      "ok",
+      0.75
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": [
+      "a",
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "never right",
+     "args": [
+      [
+       "x"
+      ],
+      [
+       "y"
+      ]
+     ],
+     "expected": [
+      "x",
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "something else is common in the test",
+     "args": [
+      [
+       "a",
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "b",
+       "b",
+       "a"
+      ]
+     ],
+     "expected": [
+      "a",
+      0.25
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would you always say in the example?",
+    "May you look at the labels of the test to choose your guess?",
+    "How do you settle a tie?"
+   ],
+   "followups": [
+    "Your model is right in 76% of the cases. What do you say about it now?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ask-the-neighbours",
+   "type": "code",
+   "title": "Ask the neighbours",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Here's a complete model in a few lines: to judge a new case, look for the `k` most similar old ones, and do what most of them say.\n\n`train` holds `[inputs, label]`, and `point` the inputs of the new case. The distance between two cases is found as on a map: the difference in each column, squared, and added up. (You can leave out the square root, since it doesn't change the order.)\n\nIf two examples are equally far away, the earlier one in the list counts as closer. If two labels have the same number of votes, take the one whose first neighbour is closer.",
+   "examples": [
+    {
+     "input": "train = [[[1, 1], 'ok'], [[2, 1], 'ok'], [[9, 9], 'late'], [[8, 9], 'late'], [[1, 2], 'ok']], point = [2, 2], k = 3",
+     "output": "'ok'",
+     "note": null
+    },
+    {
+     "input": "train = [[[1, 1], 'ok'], [[2, 1], 'ok'], [[9, 9], 'late'], [[8, 9], 'late'], [[1, 2], 'ok']], point = [7, 7], k = 1",
+     "output": "'late'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least `k` examples, and `k` is at least 1"
+   ],
+   "starter": "def nearest(train: list[list], point: list[float], k: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "nearest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "among the good ones",
+     "args": [
+      [
+       [
+        [
+         1,
+         1
+        ],
+        "ok"
+       ],
+       [
+        [
+         2,
+         1
+        ],
+        "ok"
+       ],
+       [
+        [
+         9,
+         9
+        ],
+        "late"
+       ],
+       [
+        [
+         8,
+         9
+        ],
+        "late"
+       ],
+       [
+        [
+         1,
+         2
+        ],
+        "ok"
+       ]
+      ],
+      [
+       2,
+       2
+      ],
+      3
+     ],
+     "expected": "ok",
+     "sample": true
+    },
+    {
+     "name": "one neighbour",
+     "args": [
+      [
+       [
+        [
+         1,
+         1
+        ],
+        "ok"
+       ],
+       [
+        [
+         2,
+         1
+        ],
+        "ok"
+       ],
+       [
+        [
+         9,
+         9
+        ],
+        "late"
+       ],
+       [
+        [
+         8,
+         9
+        ],
+        "late"
+       ],
+       [
+        [
+         1,
+         2
+        ],
+        "ok"
+       ]
+      ],
+      [
+       7,
+       7
+      ],
+      1
+     ],
+     "expected": "late",
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       [
+        [
+         1,
+         1
+        ],
+        "ok"
+       ],
+       [
+        [
+         2,
+         1
+        ],
+        "ok"
+       ],
+       [
+        [
+         9,
+         9
+        ],
+        "late"
+       ],
+       [
+        [
+         8,
+         9
+        ],
+        "late"
+       ],
+       [
+        [
+         1,
+         2
+        ],
+        "ok"
+       ]
+      ],
+      [
+       9,
+       9
+      ],
+      5
+     ],
+     "expected": "ok",
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        [
+         0
+        ],
+        "a"
+       ],
+       [
+        [
+         4
+        ],
+        "b"
+       ]
+      ],
+      [
+       3
+      ],
+      2
+     ],
+     "expected": "b",
+     "sample": false
+    },
+    {
+     "name": "equally far away",
+     "args": [
+      [
+       [
+        [
+         0
+        ],
+        "a"
+       ],
+       [
+        [
+         2
+        ],
+        "b"
+       ]
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "expected": "a",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three examples are closest to the point in the example?",
+    "How far apart are `[1, 1]` and `[2, 2]`, squared?",
+    "Who decides once you've found the neighbours?"
+   ],
+   "followups": [
+    "With a million examples, that's slow. Where have you already seen a search that only looks nearby?"
+   ],
+   "related": []
+  },
+  {
+   "id": "every-row-once",
+   "type": "code",
+   "title": "Every row once",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "With only 50 examples, a test with 10 rows depends a lot on luck. So do it several times: cut the rows into `k` parts. Each part is the test once, while the model learns from all the others. At the end, you take the average. This is called **cross-validation**.\n\nReturn the numbers of the rows for each part. The rows are numbered from 0 to `n - 1`, and stay in order. The parts should be as equal as possible: if there's something left over, the first parts get one more each.",
+   "examples": [
+    {
+     "input": "n = 10, k = 3",
+     "output": "[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+     "note": null
+    },
+    {
+     "input": "n = 6, k = 3",
+     "output": "[[0, 1], [2, 3], [4, 5]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`k` is at least 1"
+   ],
+   "starter": "def folds(n: int, k: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "folds"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten in three",
+     "args": [
+      10,
+      3
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      [
+       4,
+       5,
+       6
+      ],
+      [
+       7,
+       8,
+       9
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits",
+     "args": [
+      6,
+      3
+     ],
+     "expected": [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "each one alone",
+     "args": [
+      4,
+      4
+     ],
+     "expected": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "more parts than rows",
+     "args": [
+      2,
+      3
+     ],
+     "expected": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "one part",
+     "args": [
+      3,
+      1
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many rows does each part get in the example?",
+    "How many rows are left over, and who gets them?",
+    "How do you know where the next part begins?"
+   ],
+   "followups": [
+    "What does it cost you to do it ten times instead of once?"
+   ],
+   "related": []
+  },
+  {
+   "id": "which-k",
+   "type": "code",
+   "title": "Which k?",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "How many neighbours should you ask? Let the data decide!\n\nTry out every number in `ks`. For each one, go through all rows: leave the row out, ask its `k` nearest neighbours among the **others**, and see if they're right. Return the `k` that's right most often. If several are, take the smallest one.\n\nEach row is `[inputs, label]`. The rules are as before: the squared distance counts, earlier rows go first if they're equally far away, and if the votes are equal, the label whose first neighbour is closer wins. If there are fewer than `k` others, ask all of them.",
+   "examples": [
+    {
+     "input": "rows = [[[1], 'a'], [[2], 'a'], [[3], 'b'], [[4], 'a'], [[5], 'a'], [[20], 'b'], [[21], 'b'], [[22], 'b']], ks = [1, 3]",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "rows = [[[1], 'a'], [[2], 'a'], [[9], 'b'], [[10], 'b']], ks = [2, 1]",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least two rows"
+   ],
+   "starter": "def best_k(rows: list[list], ks: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_k"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one odd one out",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ],
+       [
+        [
+         2
+        ],
+        "a"
+       ],
+       [
+        [
+         3
+        ],
+        "b"
+       ],
+       [
+        [
+         4
+        ],
+        "a"
+       ],
+       [
+        [
+         5
+        ],
+        "a"
+       ],
+       [
+        [
+         20
+        ],
+        "b"
+       ],
+       [
+        [
+         21
+        ],
+        "b"
+       ],
+       [
+        [
+         22
+        ],
+        "b"
+       ]
+      ],
+      [
+       1,
+       3
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ],
+       [
+        [
+         2
+        ],
+        "a"
+       ],
+       [
+        [
+         9
+        ],
+        "b"
+       ],
+       [
+        [
+         10
+        ],
+        "b"
+       ]
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "only one choice",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ],
+       [
+        [
+         2
+        ],
+        "b"
+       ]
+      ],
+      [
+       5
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "two inputs",
+     "args": [
+      [
+       [
+        [
+         0,
+         0
+        ],
+        "a"
+       ],
+       [
+        [
+         0,
+         1
+        ],
+        "a"
+       ],
+       [
+        [
+         1,
+         0
+        ],
+        "a"
+       ],
+       [
+        [
+         5,
+         5
+        ],
+        "b"
+       ],
+       [
+        [
+         5,
+         6
+        ],
+        "b"
+       ],
+       [
+        [
+         1,
+         1
+        ],
+        "b"
+       ]
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do the neighbours of 3 say in the example, for each of the two candidates?",
+    "Why does the row itself have to be left out?",
+    "Which work is the same for all the candidates?"
+   ],
+   "followups": [
+    "You've now used all rows to choose `k`. On which rows do you find out how good the model really is?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "300 rows, many candidates",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[[i * 37 % 101, i * 53 % 97], \"ab\"[i * 7 % 3 % 2]] for i in range(300)], list(range(1, 40))]",
+      "expected": 7,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "a-fair-mix",
+   "type": "code",
+   "title": "A fair mix",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Only 3 of 100 payments are fraud. If you choose the test by chance, there may be none of them in it.\n\nSo take from **each label** every `every`-th row for the test: with 3, that's the third, the sixth, the ninth row with this label, and so on. All others are for learning. The label is the last entry of each row.\n\nReturn `[training, test]`, and keep the order of the rows.",
+   "examples": [
+    {
+     "input": "rows = [[5, 'ok'], [9, 'fraud'], [6, 'ok'], [7, 'ok'], [8, 'fraud']], every = 2",
+     "output": "[[[5, 'ok'], [9, 'fraud'], [7, 'ok']], [[6, 'ok'], [8, 'fraud']]]",
+     "note": null
+    },
+    {
+     "input": "rows = [[1, 'a'], [2, 'b']], every = 1",
+     "output": "[[], [[1, 'a'], [2, 'b']]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fair_split(rows: list[list], every: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fair_split"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "every second one",
+     "args": [
+      [
+       [
+        5,
+        "ok"
+       ],
+       [
+        9,
+        "fraud"
+       ],
+       [
+        6,
+        "ok"
+       ],
+       [
+        7,
+        "ok"
+       ],
+       [
+        8,
+        "fraud"
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       [
+        5,
+        "ok"
+       ],
+       [
+        9,
+        "fraud"
+       ],
+       [
+        7,
+        "ok"
+       ]
+      ],
+      [
+       [
+        6,
+        "ok"
+       ],
+       [
+        8,
+        "fraud"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all in the test",
+     "args": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "b"
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [],
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "b"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "too few",
+     "args": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "b"
+       ],
+       [
+        3,
+        "a"
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "b"
+       ],
+       [
+        3,
+        "a"
+       ]
+      ],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "no rows",
+     "args": [
+      [],
+      2
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rows of the example are the second ones with their label?",
+    "What do you have to count?",
+    "Do the rows with different labels influence each other?"
+   ],
+   "followups": [
+    "The same customer comes up in ten rows. What could go wrong here?"
+   ],
+   "related": [],
+   "of": "put-some-aside",
+   "stage": "interview"
+  },
+  {
+   "id": "better-than-the-average",
+   "type": "code",
+   "title": "Better than the average?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "If the answer is a number, the simplest guess is the **average** of the training data.\n\n`actual` holds the true numbers of the test, and `predicted` what your model said. For both ways of guessing, work out by how much they're off on average. Don't care about the direction: 3 too many is as bad as 3 too few.\n\nReturn `[error of the simplest guess, error of the model, whether the model is better]`.",
+   "examples": [
+    {
+     "input": "train = [10, 20, 30], actual = [10, 40], predicted = [12, 37]",
+     "output": "[15.0, 2.5, True]",
+     "note": null
+    },
+    {
+     "input": "train = [5, 5], actual = [5, 7], predicted = [7, 5]",
+     "output": "[1.0, 2.0, False]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def compare(train: list[float], actual: list[float], predicted: list[float]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a good model",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       10,
+       40
+      ],
+      [
+       12,
+       37
+      ]
+     ],
+     "expected": [
+      15.0,
+      2.5,
+      true
+     ],
+     "sample": true
+    },
+    {
+     "name": "no better",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       7,
+       5
+      ]
+     ],
+     "expected": [
+      1.0,
+      2.0,
+      false
+     ],
+     "sample": true
+    },
+    {
+     "name": "equally good",
+     "args": [
+      [
+       1,
+       3
+      ],
+      [
+       2
+      ],
+      [
+       2
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      false
+     ],
+     "sample": false
+    },
+    {
+     "name": "one number",
+     "args": [
+      [
+       4
+      ],
+      [
+       1
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": [
+      3.0,
+      0.0,
+      true
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the simplest guess say for each row in the example?",
+    "From which numbers do you take the average, and from which not?",
+    "How do you make sure that +3 and -3 don't cancel out?"
+   ],
+   "followups": [
+    "For prices of shares, \"the same as yesterday\" is a better simplest guess. Why?"
+   ],
+   "related": [],
+   "of": "beat-the-simplest",
+   "stage": "interview"
+  },
+  {
+   "id": "on-the-same-scale",
+   "type": "code",
+   "title": "On the same scale",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "One column holds dollars, up to 100,000, and another one years, up to 30. If you look for neighbours, only the dollars count, because their differences are so much larger.\n\nSo bring all columns to the same scale: the smallest value of a column in the **training data** becomes 0, the largest one 1, and everything else lies in between.\n\nReturn the new values for `point`. They may also be below 0 or above 1. If all values of a column are the same, return 0 for it.",
+   "examples": [
+    {
+     "input": "train = [[1000, 2], [5000, 12], [3000, 7]], point = [4000, 2]",
+     "output": "[0.75, 0.0]",
+     "note": null
+    },
+    {
+     "input": "train = [[0], [10]], point = [15]",
+     "output": "[1.5]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def rescale(train: list[list[float]], point: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rescale"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "dollars and years",
+     "args": [
+      [
+       [
+        1000,
+        2
+       ],
+       [
+        5000,
+        12
+       ],
+       [
+        3000,
+        7
+       ]
+      ],
+      [
+       4000,
+       2
+      ]
+     ],
+     "expected": [
+      0.75,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "outside",
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        10
+       ]
+      ],
+      [
+       15
+      ]
+     ],
+     "expected": [
+      1.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ]
+      ],
+      [
+       9,
+       2
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "below",
+     "args": [
+      [
+       [
+        -5
+       ],
+       [
+        5
+       ]
+      ],
+      [
+       -10
+      ]
+     ],
+     "expected": [
+      -0.5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which values do 1,000 and 5,000 become in the example?",
+    "How do you get to all the values of a column, if you have rows?",
+    "Why don't you look at the test data to find the largest value?"
+   ],
+   "followups": [
+    "One customer has ordered for $50 million. What does that do to the scale?"
+   ],
+   "related": [],
+   "of": "ask-the-neighbours",
+   "stage": "interview"
+  },
+  {
+   "id": "only-forward",
+   "type": "code",
+   "title": "Only forward",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "With prices, you can't simply swap the parts. You mustn't learn from Friday to guess Monday.\n\nSo move forward in time: learn from `train` days, and test on the `test` days right after them. Then move both forward by `test` days, and do it again, as long as the test still fits completely into the `days` days.\n\nReturn for each round `[first day of learning, first day of the test, first day after the test]`. The first day is 0.",
+   "examples": [
+    {
+     "input": "days = 10, train = 4, test = 2",
+     "output": "[[0, 4, 6], [2, 6, 8], [4, 8, 10]]",
+     "note": null
+    },
+    {
+     "input": "days = 5, train = 3, test = 2",
+     "output": "[[0, 3, 5]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`train` and `test` are at least 1"
+   ],
+   "starter": "def forward(days: int, train: int, test: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "forward"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three rounds",
+     "args": [
+      10,
+      4,
+      2
+     ],
+     "expected": [
+      [
+       0,
+       4,
+       6
+      ],
+      [
+       2,
+       6,
+       8
+      ],
+      [
+       4,
+       8,
+       10
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly one",
+     "args": [
+      5,
+      3,
+      2
+     ],
+     "expected": [
+      [
+       0,
+       3,
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      4,
+      3,
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the rest is left over",
+     "args": [
+      9,
+      2,
+      3
+     ],
+     "expected": [
+      [
+       0,
+       2,
+       5
+      ],
+      [
+       3,
+       5,
+       8
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which days does the second round of the example learn from?",
+    "By how much does everything move from one round to the next?",
+    "When does the test no longer fit?"
+   ],
+   "followups": [
+    "Would you rather learn from all the days before the test, instead of only the last ones?"
+   ],
+   "related": [],
+   "of": "every-row-once",
+   "stage": "interview"
+  },
+  {
+   "id": "seen-before",
+   "type": "code",
+   "title": "Seen before",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your model is right in 95% of the cases. But then you notice that some test rows were also in the training data!\n\n`train` and `test` hold `[inputs, label]`, and `predicted` what the model said for each test row. Return two numbers:\n\n- how large the share of right answers is in the whole test\n- how large it is if you only count the rows whose inputs **don't** come up in the training data. If none is left, return `None`.",
+   "examples": [
+    {
+     "input": "train = [[[1], 'a'], [[2], 'b']], test = [[[1], 'a'], [[2], 'b'], [[3], 'a'], [[4], 'b']], predicted = ['a', 'b', 'a', 'a']",
+     "output": "[0.75, 0.5]",
+     "note": null
+    },
+    {
+     "input": "train = [[[1], 'a']], test = [[[1], 'a']], predicted = ['a']",
+     "output": "[1.0, None]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def honest_score(train: list[list], test: list[list], predicted: list[str]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "honest_score"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half of it was known",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ],
+       [
+        [
+         2
+        ],
+        "b"
+       ]
+      ],
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ],
+       [
+        [
+         2
+        ],
+        "b"
+       ],
+       [
+        [
+         3
+        ],
+        "a"
+       ],
+       [
+        [
+         4
+        ],
+        "b"
+       ]
+      ],
+      [
+       "a",
+       "b",
+       "a",
+       "a"
+      ]
+     ],
+     "expected": [
+      0.75,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "all known",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ]
+      ],
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ]
+      ],
+      [
+       "a"
+      ]
+     ],
+     "expected": [
+      1.0,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "none known",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ]
+      ],
+      [
+       [
+        [
+         2
+        ],
+        "a"
+       ],
+       [
+        [
+         3
+        ],
+        "a"
+       ]
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "another label",
+     "args": [
+      [
+       [
+        [
+         1
+        ],
+        "a"
+       ]
+      ],
+      [
+       [
+        [
+         1
+        ],
+        "b"
+       ],
+       [
+        [
+         5
+        ],
+        "b"
+       ]
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": [
+      0.5,
+      1.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rows of the example are new to the model?",
+    "What could you look up quickly for every test row?",
+    "Lists can't be put into a set. What can?"
+   ],
+   "followups": [
+    "Language models have read much of the internet. What does this mean for tests that are published there?"
+   ],
+   "related": [],
+   "of": "which-k",
+   "stage": "interview"
+  }
+ ]
+}

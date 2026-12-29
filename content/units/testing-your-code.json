@@ -1,0 +1,706 @@
+{
+ "id": "testing-your-code",
+ "title": "Testing and tracking down bugs",
+ "goal": "Find the broken case yourself, make it small, and fix it for good.",
+ "proof": [
+  "test-the-up-ticks",
+  "smallest-failure"
+ ],
+ "steps": [
+  {
+   "id": "watch-testing",
+   "type": "resources",
+   "title": "Read or watch: testing",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Get Started",
+     "by": "pytest",
+     "url": "https://docs.pytest.org/en/stable/getting-started.html",
+     "section": "Create your first test",
+     "minutes": null,
+     "optional": false,
+     "why": "Write and run your first test. Read as far as \"Run multiple tests\"."
+    },
+    {
+     "kind": "video",
+     "title": "Unit Testing Your Code with the unittest Module",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=6tNS--WetLI",
+     "section": null,
+     "minutes": 39,
+     "optional": true,
+     "why": "A longer look, with the tool that comes with Python."
+    }
+   ]
+  },
+  {
+   "id": "break-it-first",
+   "type": "lesson",
+   "title": "Break it before others do",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A test calls your code with an input whose answer you **already know**, and compares.\n\n```python\ndef test_longest_word():\n    assert longest_word([\"to\", \"the\", \"sea\"]) == \"the\"\n```\n\n`assert` does nothing if the check is true. If it's false, it raises an `AssertionError`. A tool such as pytest runs every function whose name begins with `test_`, and shows you which ones failed.\n\n### Which inputs?\n\nOne ordinary example proves little. Most mistakes hide at the edges. For a function that finds the longest word in a list, try:\n\n| Input | What it catches |\n|---|---|\n| an empty list | a crash on `words[0]` |\n| one word | loops that begin too late |\n| the longest one first, and then last | a loop that misses one end |\n| two of the same length | which one should win? |\n| an empty word | using \"nothing\" to mean \"not found yet\" |\n\n### Reading a traceback\n\nWhen Python stops, read the message from the **bottom**. The last line says what went wrong. The lines just above say where. Look for the lowest line that is in **your** file.\n\n### When something is wrong\n\n1. Find an input that goes wrong.\n2. Make it **smaller**, as long as it still goes wrong. A list with two items is far easier to understand than one with two hundred.\n3. Follow it through the code by hand, one line at a time, and write down every variable.\n4. Fix it, and keep the small input as a test. Then this mistake can never come back unnoticed."
+    }
+   ]
+  },
+  {
+   "id": "quiz-testing",
+   "type": "quiz",
+   "title": "Quick check: testing",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "This should return the smallest number in a list. Which input shows that it is broken?",
+     "code": "def smallest(numbers):\n    low = numbers[1]\n    for n in numbers[2:]:\n        low = min(low, n)\n    return low",
+     "options": [
+      "`[5, 2, 8]`",
+      "`[2, 5, 8]`",
+      "`[8, 5, 2]`"
+     ],
+     "answer": 1,
+     "explain": "It never looks at the first number. That only matters if the smallest one stands there."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "assert 2 + 2 == 4\nprint(\"ok\")",
+     "options": [
+      "`ok`",
+      "Nothing, it stops with an `AssertionError`",
+      "`True`"
+     ],
+     "answer": 0,
+     "explain": "The check is true, so `assert` does nothing and the program goes on."
+    },
+    {
+     "id": "q3",
+     "prompt": "A test fails for a list with 300 prices. What do you do first?",
+     "code": null,
+     "options": [
+      "Read the whole code again",
+      "Look for a much shorter list that fails too",
+      "Delete the test"
+     ],
+     "answer": 1,
+     "explain": "A small failing input often shows you the mistake at once."
+    }
+   ]
+  },
+  {
+   "id": "test-the-highest",
+   "type": "code",
+   "title": "Catch the broken version",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now you write the tests. Several people wrote a function `highest(prices)` that should return the highest price in a list. The list always has at least one price, and prices can be below 0. Some versions are broken.\n\nWrite `works(highest)`. You get one version, a function. Call it with inputs of your choice, and compare the results with what you know is right. Return `True` if it passes everything you try, and `False` if you catch a mistake. A version that **crashes** is broken too.",
+   "examples": [
+    {
+     "input": "highest = <a correct version>",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "highest = <never looks at the last price>",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A correct version must never be turned away"
+   ],
+   "starter": "def works(highest) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "works"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "version A",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x),__repr__=lambda s:'version A'))()]",
+     "expected_py": "True",
+     "sample": true
+    },
+    {
+     "name": "version B",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max([0]+x),__repr__=lambda s:'version B'))()]",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "version C",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x[:-1] or x),__repr__=lambda s:'version C'))()]",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "version D",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x[1:] or x),__repr__=lambda s:'version D'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version E",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x[-1],__repr__=lambda s:'version E'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version F",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x[0],x[1],*x),__repr__=lambda s:'version F'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version G",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sorted(x)[-1],__repr__=lambda s:'version G'))()]",
+     "expected_py": "True",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For which list would a version go wrong that never looks at the last price?",
+    "Go through the table in the lesson. Which rows make sense for prices?",
+    "You need several inputs with known answers. How do you go through them all, and what if one crashes?"
+   ],
+   "followups": [
+    "Can you catch every broken version with just two lists?"
+   ],
+   "related": []
+  },
+  {
+   "id": "fix-the-average",
+   "type": "code",
+   "title": "Find the mistakes",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "This function should return the average size of the trades in one stock, rounded **down** to a whole number, or 0 if there are none. It has **three** mistakes:\n\n```python\ndef average_size(trades, stock):\n    total = 0\n    count = 0\n    for i in range(1, len(trades)):\n        name, size = trades[i]\n        if name == stock:\n            total += size\n        count += 1\n    return total // count\n```\n\nFind a small input for each mistake, and then write a correct `average_size(trades, stock)`.",
+   "examples": [
+    {
+     "input": "trades = [('AXQ', 10), ('BRZ', 99), ('AXQ', 5)], stock = 'AXQ'",
+     "output": "7",
+     "note": "15 divided by 2 is 7.5, and that is rounded down."
+    }
+   ],
+   "constraints": [
+    "Each trade is a stock and a size, and sizes are above 0"
+   ],
+   "starter": "def average_size(trades: list[tuple[str, int]], stock: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_size"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args_py": "[[('AXQ', 10), ('BRZ', 99), ('AXQ', 5)], 'AXQ']",
+     "expected_py": "7",
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args_py": "[[], 'AXQ']",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "one trade",
+     "args_py": "[[('AXQ', 4)], 'AXQ']",
+     "expected_py": "4",
+     "sample": false
+    },
+    {
+     "name": "none in this stock",
+     "args_py": "[[('BRZ', 4)], 'AXQ']",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "it fits",
+     "args_py": "[[('A', 2), ('A', 4)], 'A']",
+     "expected_py": "3",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the code return for a list with a single trade?",
+    "Follow the example through the code by hand. Which trades does it look at, and which does it count?",
+    "Which line would crash, and for which input?"
+   ],
+   "followups": [
+    "Which of the three would you have missed without trying small inputs?"
+   ],
+   "related": []
+  },
+  {
+   "id": "where-they-differ",
+   "type": "code",
+   "title": "Where do they differ?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You wrote a quick version of a function, and you also have a slow one that you trust. Compare them on many inputs, and you'll find mistakes you'd never have thought of.\n\nWrite `first_difference(quick, trusted, inputs)`. `quick` and `trusted` are functions with one argument. Return the first input for which the two results differ, or for which `quick` **crashes**. If there is none, return `None`.",
+   "examples": [
+    {
+     "input": "quick = lambda numbers: max([0] + numbers)\ntrusted = max\ninputs = [[3, 1], [-5, -2], [-1]]",
+     "output": "[-5, -2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`trusted` never crashes",
+    "No input is `None`"
+   ],
+   "starter": "def first_difference(quick, trusted, inputs: list):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_difference"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a difference below 0",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max([0]+x),__repr__=lambda s:'highest, but begins at 0'))(),max,[[3, 1], [-5, -2], [-1]]]",
+     "expected_py": "[-5, -2]",
+     "sample": true
+    },
+    {
+     "name": "they agree",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sorted(x)[-1],__repr__=lambda s:'sorted, last one'))(),max,[[3, 1], [-5, -2]]]",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "a crash counts",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x[0],x[1]),__repr__=lambda s:'crashes on short lists'))(),max,[[3, 1], [4], [5]]]",
+     "expected_py": "[4]",
+     "sample": false
+    },
+    {
+     "name": "no inputs",
+     "args_py": "[len,sum,[]]",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "numbers as inputs",
+     "args_py": "[type('F',(),dict(__call__=lambda s,n: n*n,__repr__=lambda s:'n * n'))(),type('F',(),dict(__call__=lambda s,n: n+n,__repr__=lambda s:'n + n'))(),[0, 2, 3, 4]]",
+     "expected_py": "3",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For [3, 1], what do both functions in the example return?",
+    "Go through all three inputs. Where do you stop?",
+    "A crash is not a result you can compare. How do you treat it like a difference?"
+   ],
+   "followups": [
+    "Where would you get a thousand inputs from?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "test-the-up-ticks",
+   "type": "code",
+   "title": "Catch the broken counter",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This time, the function is `up_ticks(prices)`. It should count how many prices are **higher than the one just before**. The list may be empty.\n\nWrite `works(up_ticks)`. Return `True` if the version you get passes everything you try, and `False` if you catch a mistake or it crashes.",
+   "examples": [
+    {
+     "input": "up_ticks = <a correct version>",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "up_ticks = <also counts equal prices>",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A correct version must never be turned away"
+   ],
+   "starter": "def works(up_ticks) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "works"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "version A",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(b>a for a,b in zip(x,x[1:])),__repr__=lambda s:'version A'))()]",
+     "expected_py": "True",
+     "sample": true
+    },
+    {
+     "name": "version B",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(b>=a for a,b in zip(x,x[1:])),__repr__=lambda s:'version B'))()]",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "version C",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(b<a for a,b in zip(x,x[1:])),__repr__=lambda s:'version C'))()]",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "version D",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(b>a for a,b in zip(x[:-1],x[1:-1])),__repr__=lambda s:'version D'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version E",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(b>x[0] for b in x[1:]),__repr__=lambda s:'version E'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version F",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x[0]*0+sum(b>a for a,b in zip(x,x[1:])),__repr__=lambda s:'version F'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version G",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(all(b>a for a in x[:i]) for i,b in enumerate(x) if i),__repr__=lambda s:'version G'))()]",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "version H",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: len([1 for i in range(1,len(x)) if x[i]-x[i-1]>0]),__repr__=lambda s:'version H'))()]",
+     "expected_py": "True",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which short list shows the difference between 'higher' and 'higher or equal'?",
+    "Think of a version that compares every price with the first one. For which list is its answer wrong?",
+    "For every mistake you can imagine, you need one list on which it gives a different answer."
+   ],
+   "followups": [
+    "How would you check your own checks?"
+   ],
+   "related": [],
+   "of": "test-the-highest",
+   "stage": "interview"
+  },
+  {
+   "id": "fix-the-cancel",
+   "type": "code",
+   "title": "The orders that wouldn't go away",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This function should remove every cancelled order from the list. Most of the time it works. Sometimes a cancelled order stays:\n\n```python\ndef drop_cancelled(orders, cancelled):\n    for order in orders:\n        if order in cancelled:\n            orders.remove(order)\n    return orders\n```\n\nFind out when it goes wrong, and why. Then write a correct `drop_cancelled(orders, cancelled)`. Return a **new** list with the orders that are left, and don't change the one you're given.",
+   "examples": [
+    {
+     "input": "orders = ['A', 'B', 'C', 'D'], cancelled = ['B', 'C']",
+     "output": "['A', 'D']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The same name can be in `orders` more than once",
+    "Both lists may be empty"
+   ],
+   "starter": "def drop_cancelled(orders: list[str], cancelled: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drop_cancelled"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two neighbours",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ],
+     "expected": [
+      "A",
+      "D"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing cancelled",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      []
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       "A",
+       "A",
+       "A"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      [
+       "A"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "not in the list",
+     "args": [
+      [
+       "A"
+      ],
+      [
+       "Z"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       "A",
+       "B",
+       "B"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the broken version return for ['B', 'C'] if both are cancelled?",
+    "Follow that input step by step. After B is removed, what stands at each position, and where does the loop look next?",
+    "What goes wrong when the list you walk along gets shorter under your feet?"
+   ],
+   "followups": [
+    "Why does the broken version seem fine for most inputs?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "fix-the-average",
+   "stage": "interview"
+  },
+  {
+   "id": "smallest-failure",
+   "type": "code",
+   "title": "Make the failure smaller",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your code fails on a long list, and you want a short one that fails too.\n\nWrite `shrink(fails, items)`. `fails` is a function that takes a list and returns `True` if your code goes wrong on it. `items` is a list that fails.\n\nGo through the list from the front, and look for the first item you can take out so that the rest **still fails**. Take it out, and begin again from the front. When no single item can be taken out any more, return what is left.",
+   "examples": [
+    {
+     "input": "fails = lambda items: 3 in items and 7 in items\nitems = [1, 3, 5, 7, 9]",
+     "output": "[3, 7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`fails(items)` is always true at the start",
+    "Leave `items` unchanged"
+   ],
+   "starter": "def shrink(fails, items: list) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shrink"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two items matter",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 3 in x and 7 in x,__repr__=lambda s:'has a 3 and a 7'))(),[1, 3, 5, 7, 9]]",
+     "expected_py": "[3, 7]",
+     "sample": true
+    },
+    {
+     "name": "nothing can go",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: len(x)>=2,__repr__=lambda s:'has two items or more'))(),[4, 5]]",
+     "expected_py": "[4, 5]",
+     "sample": true
+    },
+    {
+     "name": "everything can go",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: True,__repr__=lambda s:'always fails'))(),[1, 2, 3]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "the later copy stays",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 2 in x,__repr__=lambda s:'has a 2'))(),[2, 1, 2]]",
+     "expected_py": "[2]",
+     "sample": false
+    },
+    {
+     "name": "by its total",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: sum(x)>=10,__repr__=lambda s:'adds up to 10 or more'))(),[1, 9, 2, 8]]",
+     "expected_py": "[2, 8]",
+     "sample": false
+    },
+    {
+     "name": "a fall somewhere",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: any(b<a for a,b in zip(x,x[1:])),__repr__=lambda s:'has a fall'))(),[1, 2, 5, 3, 4]]",
+     "expected_py": "[5, 4]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Can you take the 1 out of the example? And then the 3?",
+    "Follow [1, 9, 2, 8] with 'adds up to 10 or more'. What is left after each round?",
+    "After something has been taken out, an item you had to keep before may be free to go. What does that mean for your loop?"
+   ],
+   "followups": [
+    "For a list with a thousand items, how could you take out larger pieces first?"
+   ],
+   "related": [],
+   "of": "where-they-differ",
+   "stage": "interview"
+  },
+  {
+   "id": "which-change-broke-it",
+   "type": "code",
+   "title": "Which change broke it?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Yesterday the tests passed, and today they don't. In between, there were hundreds of changes.\n\nThe versions have the numbers 0 to `count - 1`, from old to new. `is_broken(version)` tests one, and returns `True` or `False`. From the first broken version on, **all** the later ones are broken too.\n\nReturn the number of the first broken version, or `None` if all of them work. A test can take minutes, so call it as rarely as you can.",
+   "examples": [
+    {
+     "input": "count = 7, broken from version 4 on",
+     "output": "4",
+     "note": null
+    },
+    {
+     "input": "count = 5, none is broken",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_broken(count: int, is_broken) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_broken"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from version 4 on",
+     "args_py": "[7, lambda version: version >= 4]",
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args_py": "[5, lambda version: False]",
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "all broken",
+     "args_py": "[3, lambda version: True]",
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only the last",
+     "args_py": "[6, lambda version: version >= 5]",
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "no versions",
+     "args_py": "[0, lambda version: True]",
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If version 3 works, what do you know about the versions before it?",
+    "And if version 5 is broken, where could the first broken one be?",
+    "Which version tells you the most, whatever its result is?"
+   ],
+   "followups": [
+    "Sometimes a test fails by chance, although the version is fine. What does that do to your search?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 278: First Bad Version",
+     "url": "https://leetcode.com/problems/first-bad-version/"
+    }
+   ],
+   "speed": {
+    "title": "A billion versions",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[1_000_000_000, lambda version: version >= 765_432_109]",
+      "expected": 765432109,
+      "sample": false
+     }
+    ]
+   },
+   "of": "where-they-differ",
+   "stage": "interview"
+  }
+ ]
+}

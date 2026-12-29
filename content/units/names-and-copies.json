@@ -1,0 +1,1607 @@
+{
+ "id": "names-and-copies",
+ "title": "Names, objects and copies",
+ "goal": "Know when two names mean the same thing, and when they only look alike.",
+ "proof": [
+  "one-cell-changed",
+  "your-settings-win",
+  "a-list-inside-itself"
+ ],
+ "steps": [
+  {
+   "id": "watch-names",
+   "type": "resources",
+   "title": "Watch: labels, not boxes",
+   "minutes": 7,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Mutable vs Immutable Objects",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=5qQQ3yzbKp8",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "What can change in place, and what can't."
+    },
+    {
+     "kind": "article",
+     "title": "Facts and myths about Python names and values",
+     "by": "Ned Batchelder",
+     "url": "https://nedbatchelder.com/text/names.html",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "A classic. Read it once completely, it's worth it."
+    }
+   ]
+  },
+  {
+   "id": "labels-on-strings",
+   "type": "lesson",
+   "title": "Labels on strings",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Many people imagine a variable as a box with something in it. In Python, that picture leads you astray. A name is a **label on a string**, tied to a thing. Several labels can be tied to the same thing.\n\n```python\na = [1, 2]\nb = a          # a second label for the same list\nb.append(3)\nprint(a)       # [1, 2, 3]\n```\n\nNobody touched `a`, and yet it looks different. There's only one list here, with two labels.\n\n### Two kinds of equal\n\n| Question | Python |\n|---|---|\n| Do they look the same? | `a == b` |\n| Is it the very same thing? | `a is b` |\n\nTwo banknotes of 10 dollars are equal, but they aren't the same note. If you scribble on one of them, the other stays clean.\n\n### Changing a thing, or moving the label\n\n- `b.append(3)`, `b[0] = 9` and `b += [4]` change the **thing**. All labels see it.\n- `b = [5]` unties the label, and ties it to something else. The old list doesn't notice.\n\nNumbers, texts and tuples can't be changed at all. `x += 1` always moves the label to a new number. That's why the riddle only appears with lists, dictionaries, sets and your own objects.\n\n### Functions get labels too\n\nIf you pass a list to a function, it gets a second label for **your** list. Whatever it changes, you'll see."
+    }
+   ]
+  },
+  {
+   "id": "how-deep-is-a-copy",
+   "type": "lesson",
+   "title": "How deep is a copy?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "`list(rows)`, `rows[:]` and `rows.copy()` make a new outer list. But the things inside aren't copied. That's a **shallow** copy."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Two rows and a shallow copy",
+      "values": [
+       "rows",
+       "row A",
+       "row B",
+       "copy"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "rows holds two lists: A and B."
+       },
+       {
+        "active": [
+         3,
+         1,
+         2
+        ],
+        "caption": "copy = list(rows) makes a new outer list. But it holds the same two rows."
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "copy.append([9]) only changes the copy. rows still has two rows."
+       },
+       {
+        "active": [
+         3,
+         1,
+         0
+        ],
+        "caption": "But copy[0].append(9) changes row A, and rows holds this one too."
+       }
+      ]
+     }
+    },
+    {
+     "md": "If you need the insides copied as well, there are two ways:\n\n- One level: `[list(row) for row in rows]`\n- All levels: `copy.deepcopy(rows)`\n\n### Two traps in almost every interview\n\n**A list as the default value.** The default is made once, when Python reads the `def`, and then all calls share it:\n\n```python\ndef add(x, seen=[]):     # don't\n    seen.append(x)\n    return seen\n```\n\n**Multiplying a list of lists.** `[[0] * 3] * 2` is one row with two labels, not two rows.\n\n### Why doesn't Python copy everything?\n\nBecause it would be slow. A copy of a million orders takes time and memory. So Python leaves the choice to you, and you only have to know when you need one."
+    }
+   ]
+  },
+  {
+   "id": "quiz-names",
+   "type": "quiz",
+   "title": "Quick check: one thing or two?",
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "a = [1]\nb = a\nb.append(2)\nprint(a)",
+     "options": [
+      "[1]",
+      "[1, 2]"
+     ],
+     "answer": 1,
+     "explain": "Both names belong to the same list."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "a = [1]\nb = a\nb = b + [2]\nprint(a)",
+     "options": [
+      "[1]",
+      "[1, 2]"
+     ],
+     "answer": 0,
+     "explain": "`b + [2]` makes a new list, and only the label b moves there."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "grid = [[0] * 2] * 2\ngrid[0][0] = 5\nprint(grid)",
+     "options": [
+      "[[5, 0], [0, 0]]",
+      "[[5, 0], [5, 0]]"
+     ],
+     "answer": 1,
+     "explain": "It's the same row twice."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "def add(x, seen=[]):\n    seen.append(x)\n    return seen\np = add('a')\nq = add('b')\nprint(p, q)",
+     "options": [
+      "['a'] ['b']",
+      "['a', 'b'] ['a', 'b']"
+     ],
+     "answer": 1,
+     "explain": "Both calls use the same default list, and in the end, both names show it."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "a = [1, 2]\nb = list(a)\nprint(a == b, a is b)",
+     "options": [
+      "True False",
+      "True True",
+      "False False"
+     ],
+     "answer": 0,
+     "explain": "They look the same, but they're two lists."
+    }
+   ]
+  },
+  {
+   "id": "how-many-lists-are-there",
+   "type": "code",
+   "title": "How many lists are there?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`rows` is a list of lists. Some of them may be the **very same** list, put in several times. Others may only look the same.\n\nReturn how many really different lists there are inside.",
+   "examples": [
+    {
+     "input": "a = [1, 2]\nrows = [a, a, [1, 2]]",
+     "output": "2",
+     "note": "The first two are the same list. The third one only looks like it."
+    },
+    {
+     "input": "rows = [[], [], []]",
+     "output": "3",
+     "note": "Three empty lists are still three lists."
+    }
+   ],
+   "constraints": [],
+   "starter": "def really_different(rows: list) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "really_different"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of them twice",
+     "args_py": "(lambda a: [[a, a, [1, 2]]])([1, 2])",
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "all look the same",
+     "args_py": "[[[], [], []]]",
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no rows",
+     "args_py": "[[]]",
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same one",
+     "args_py": "(lambda a: [[a] * 5])([0])",
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "mixed",
+     "args_py": "(lambda a, b: [[a, b, a, [3], b]])([3], [4])",
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, if you change the first row, which of the others change?",
+    "Which question do you have to ask about two lists: do they look the same, or are they the same?",
+    "How do you remember which ones you've already counted?"
+   ],
+   "followups": [
+    "Why does Python refuse to put the lists themselves into a set?"
+   ],
+   "related": []
+  },
+  {
+   "id": "leave-my-list-alone",
+   "type": "code",
+   "title": "Leave my list alone",
+   "minutes": 6,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return a list with all the `orders`, and then `order` at the end.\n\nThe list that you were given still belongs to somebody else. It must look exactly the same afterwards.",
+   "examples": [
+    {
+     "input": "orders = [5, 3], order = 8",
+     "output": "[5, 3, 8]",
+     "note": null
+    },
+    {
+     "input": "orders = [], order = 1",
+     "output": "[1]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def with_extra(orders: list[int], order: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_extra"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one more",
+     "args": [
+      [
+       5,
+       3
+      ],
+      8
+     ],
+     "expected": [
+      5,
+      3,
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first order",
+     "args": [
+      [],
+      1
+     ],
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same again",
+     "args": [
+      [
+       2
+      ],
+      2
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should the caller's list look like after your function has run?",
+    "What does `append` change?",
+    "Which ways do you know to get a second, separate list?"
+   ],
+   "followups": [
+    "When is it better to change the list itself?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "the-basket-that-is-never-empty",
+   "type": "code",
+   "title": "The basket that is never empty",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A colleague's function has a strange bug: a basket that should be new already has things in it.\n\n```python\ndef add_to(stock, basket=[]):\n    basket.append(stock)\n    return basket\n```\n\nWrite it properly. If somebody hands over a `basket`, put the stock into **this very basket**, and return it. If not, return a **new** basket with only this stock.\n\nThe tests call your function several times, one after the other.",
+   "examples": [
+    {
+     "input": "stock = 'AXQ'",
+     "output": "['AXQ']",
+     "note": null
+    },
+    {
+     "input": "stock = 'BRZ'",
+     "output": "['BRZ']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def add_to(stock: str, basket: list[str] | None = None) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "add_to"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a new basket",
+     "args": [
+      "AXQ"
+     ],
+     "expected": [
+      "AXQ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "another new basket",
+     "args": [
+      "BRZ"
+     ],
+     "expected": [
+      "BRZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "into this basket",
+     "args": [
+      "CTO",
+      [
+       "AXQ"
+      ]
+     ],
+     "expected": [
+      "AXQ",
+      "CTO"
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty one is a basket too",
+     "args": [
+      "AXQ",
+      []
+     ],
+     "expected": [
+      "AXQ"
+     ],
+     "sample": false
+    },
+    {
+     "name": "and one more new one",
+     "args": [
+      "CTO"
+     ],
+     "expected": [
+      "CTO"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should the second call return, and what does the colleague's function return?",
+    "How often does Python make the list behind the `=`?",
+    "How can the function notice that nobody has handed over a basket?"
+   ],
+   "followups": [
+    "Why does nobody ever have this trouble with `count=0`?"
+   ],
+   "related": [
+    {
+     "title": "Video: Mutable Default Arguments (Corey Schafer)",
+     "url": "https://www.youtube.com/watch?v=_JGmemuINww"
+    }
+   ]
+  },
+  {
+   "id": "count-the-baskets",
+   "type": "code",
+   "title": "Count the baskets",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each customer has bought a basket of stocks. How often was each basket bought? The order inside a basket doesn't matter.\n\nReturn a list of `[basket, count]`, in the order in which each basket appeared first. Inside each basket, put the names in alphabetical order.\n\nThe given baskets must not change.",
+   "examples": [
+    {
+     "input": "baskets = [['BRZ', 'AXQ'], ['CTO'], ['AXQ', 'BRZ']]",
+     "output": "[[['AXQ', 'BRZ'], 2], [['CTO'], 1]]",
+     "note": "Two customers bought AXQ and BRZ."
+    },
+    {
+     "input": "baskets = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def count_baskets(baskets: list[list[str]]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_baskets"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are the same",
+     "args": [
+      [
+       [
+        "BRZ",
+        "AXQ"
+       ],
+       [
+        "CTO"
+       ],
+       [
+        "AXQ",
+        "BRZ"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       [
+        "AXQ",
+        "BRZ"
+       ],
+       2
+      ],
+      [
+       [
+        "CTO"
+       ],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no baskets",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "an empty basket",
+     "args": [
+      [
+       [],
+       [
+        "A"
+       ],
+       []
+      ]
+     ],
+     "expected": [
+      [
+       [],
+       2
+      ],
+      [
+       [
+        "A"
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same stock twice",
+     "args": [
+      [
+       [
+        "A",
+        "A"
+       ],
+       [
+        "A"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       [
+        "A",
+        "A"
+       ],
+       1
+      ],
+      [
+       [
+        "A"
+       ],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which baskets of the example are the same?",
+    "What would you like to use as a key, and why doesn't Python let you?",
+    "What's the difference between a list and a tuple for a dictionary?"
+   ],
+   "followups": [
+    "When would a `frozenset` be the better key?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "set-something-deep-inside",
+   "type": "code",
+   "title": "Set something deep inside",
+   "minutes": 20,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The settings of a program are dictionaries inside dictionaries. A path such as `[\"risk\", \"limit\"]` says where to go: first to `\"risk\"`, and there to `\"limit\"`.\n\nReturn settings that look the same, except that there's `value` at the end of the path. If a part of the path doesn't exist yet, create it.\n\nThe old settings must not change, not on any level.",
+   "examples": [
+    {
+     "input": "settings = {'risk': {'limit': 5, 'stop': 2}, 'name': 1}, path = ['risk', 'limit'], value = 9",
+     "output": "{'risk': {'limit': 9, 'stop': 2}, 'name': 1}",
+     "note": null
+    },
+    {
+     "input": "settings = {}, path = ['a', 'b', 'c'], value = 1",
+     "output": "{'a': {'b': {'c': 1}}}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The path has at least one name",
+    "Everything on the way is a dictionary, if it exists"
+   ],
+   "starter": "def with_setting(settings: dict, path: list[str], value: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_setting"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one level down",
+     "args": [
+      {
+       "risk": {
+        "limit": 5,
+        "stop": 2
+       },
+       "name": 1
+      },
+      [
+       "risk",
+       "limit"
+      ],
+      9
+     ],
+     "expected": {
+      "risk": {
+       "limit": 9,
+       "stop": 2
+      },
+      "name": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "a new branch",
+     "args": [
+      {},
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      1
+     ],
+     "expected": {
+      "a": {
+       "b": {
+        "c": 1
+       }
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "at the top",
+     "args": [
+      {
+       "x": 1
+      },
+      [
+       "x"
+      ],
+      2
+     ],
+     "expected": {
+      "x": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "a new name",
+     "args": [
+      {
+       "a": {
+        "b": 1
+       }
+      },
+      [
+       "a",
+       "c"
+      ],
+      3
+     ],
+     "expected": {
+      "a": {
+       "b": 1,
+       "c": 3
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "three levels",
+     "args": [
+      {
+       "a": {
+        "b": {
+         "c": 1,
+         "d": 2
+        }
+       },
+       "e": {
+        "f": 3
+       }
+      },
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      7
+     ],
+     "expected": {
+      "a": {
+       "b": {
+        "c": 7,
+        "d": 2
+       }
+      },
+      "e": {
+       "f": 3
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which dictionaries lie on the way to the limit?",
+    "Which of them would change if you only copied the outermost one?",
+    "If you've done the first step of the path, what's left to do?"
+   ],
+   "followups": [
+    "Which parts of the old and the new settings may be the same object?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "do-they-share-anything",
+   "type": "code",
+   "title": "Do they share anything?",
+   "minutes": 20,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You have two lists, and each of them can hold numbers and further lists, as deep as you like. If you change something in the first one, on any level, could the second one change too?\n\nSo return whether some list appears in both, as the very same object. The two outer lists count as well.",
+   "examples": [
+    {
+     "input": "a = [1]\nfirst = [a, 5]\nsecond = [[1], [a]]",
+     "output": "True",
+     "note": "The list a is in both."
+    },
+    {
+     "input": "first = [[1], 2]\nsecond = [[1], 2]",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def share(first: list, second: list) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "share"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a common row",
+     "args_py": "(lambda a: [[a, 5], [[1], [a]]])([1])",
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "they only look the same",
+     "args_py": "[[[1], 2], [[1], 2]]",
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "the same list",
+     "args_py": "(lambda a: [a, a])([])",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "one inside the other",
+     "args_py": "(lambda a: [a, [3, [a]]])([1])",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "only numbers in common",
+     "args_py": "[[7, 8], [7, 8]]",
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "deep down",
+     "args_py": "(lambda a: [[[[a]]], [[2, a]]])([])",
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which change to the first list would show in the second one?",
+    "Where can a list hide, if lists can be inside lists?",
+    "What do you have to know about the first list before you look through the second?"
+   ],
+   "followups": [
+    "What if one of them contains itself?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "where-will-you-see-it",
+   "type": "code",
+   "title": "Where will you see it?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`rows` is a list of lists. Suppose somebody adds a number to the list at `rows[place]`.\n\nAt which places in `rows` will you see the change? Return them from first to last.",
+   "examples": [
+    {
+     "input": "a = [1]\nrows = [a, [1], a]\nplace = 0",
+     "output": "[0, 2]",
+     "note": "The one in the middle looks the same, but it's a different list."
+    },
+    {
+     "input": "rows = [[], []]\nplace = 1",
+     "output": "[1]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def touched(rows: list, place: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "touched"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two labels",
+     "args_py": "(lambda a: [[a, [1], a], 0])([1])",
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "only this one",
+     "args_py": "[[[], []], 1]",
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "everywhere",
+     "args_py": "(lambda a: [[a] * 3, 2])([7])",
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "one row",
+     "args_py": "[[[5]], 0]",
+     "expected": [
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the three lists in the example change?",
+    "Does it matter what's in the lists?",
+    "How do you ask Python whether two names belong to the same thing?"
+   ],
+   "followups": [
+    "And if the rows hold further lists, and somebody changes one of those?"
+   ],
+   "related": [],
+   "of": "how-many-lists-are-there",
+   "stage": "interview"
+  },
+  {
+   "id": "one-cell-changed",
+   "type": "code",
+   "title": "One cell changed",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`grid` is a list of rows. Return a grid that looks the same, except that there's `value` in this row and column.\n\nThe old grid must not change, not even inside.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2], [3, 4]], row = 1, column = 0, value = 9",
+     "output": "[[1, 2], [9, 4]]",
+     "note": null
+    },
+    {
+     "input": "grid = [[0]], row = 0, column = 0, value = 5",
+     "output": "[[5]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def with_cell(grid: list[list[int]], row: int, column: int, value: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_cell"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one cell",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      1,
+      0,
+      9
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       9,
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a single cell",
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      0,
+      0,
+      5
+     ],
+     "expected": [
+      [
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no change at all",
+     "args": [
+      [
+       [
+        7,
+        8
+       ]
+      ],
+      0,
+      1,
+      8
+     ],
+     "expected": [
+      [
+       7,
+       8
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three rows",
+     "args": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      2,
+      2,
+      1
+     ],
+     "expected": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the old grid look like after you've changed the cell of a shallow copy?",
+    "Which lists have to be new, and which ones could stay the same?",
+    "How many rows really change?"
+   ],
+   "followups": [
+    "With a million rows, how much do you have to copy?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "leave-my-list-alone",
+   "stage": "interview"
+  },
+  {
+   "id": "a-row-for-every-desk",
+   "type": "code",
+   "title": "A row for every desk",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build a table with one row for each desk, and so many `columns`. At first, there's a 0 everywhere.\n\nEach entry is `[desk, column, amount]`. Add the amount to this cell. Return the finished table.",
+   "examples": [
+    {
+     "input": "desks = 2, columns = 3, entries = [[0, 1, 5], [1, 1, 7]]",
+     "output": "[[0, 5, 0], [0, 7, 0]]",
+     "note": null
+    },
+    {
+     "input": "desks = 2, columns = 2, entries = []",
+     "output": "[[0, 0], [0, 0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def desk_grid(desks: int, columns: int, entries: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "desk_grid"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two entries",
+     "args": [
+      2,
+      3,
+      [
+       [
+        0,
+        1,
+        5
+       ],
+       [
+        1,
+        1,
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       7,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no entries",
+     "args": [
+      2,
+      2,
+      []
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same cell twice",
+     "args": [
+      1,
+      2,
+      [
+       [
+        0,
+        0,
+        3
+       ],
+       [
+        0,
+        0,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       7,
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no desks",
+     "args": [
+      0,
+      4,
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three desks",
+     "args": [
+      3,
+      2,
+      [
+       [
+        2,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        -2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       -2,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should the first row of the example look like?",
+    "If you multiply a list that holds a list, how many rows are there really?",
+    "How do you make a new row for each desk?"
+   ],
+   "followups": [
+    "Why is `[0] * 3` safe, and `[[0]] * 3` isn't?"
+   ],
+   "related": [],
+   "of": "the-basket-that-is-never-empty",
+   "stage": "interview"
+  },
+  {
+   "id": "seen-this-board-before",
+   "type": "code",
+   "title": "Seen this board before?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The program saves how a board looks after each step. A board is a list of rows, and a row is a list of numbers. If a board looks exactly like an earlier one, the program goes round in circles.\n\nFind the first board that has already been there. Return `[earlier, now]`, the two places in the list. If no board repeats, return `None`.",
+   "examples": [
+    {
+     "input": "boards = [[[1, 0]], [[0, 1]], [[1, 0]]]",
+     "output": "[0, 2]",
+     "note": "The third one looks like the first."
+    },
+    {
+     "input": "boards = [[[1]], [[2]]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_repeat(boards: list) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_repeat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back again",
+     "args": [
+      [
+       [
+        [
+         1,
+         0
+        ]
+       ],
+       [
+        [
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "no repeat",
+     "args": [
+      [
+       [
+        [
+         1
+        ]
+       ],
+       [
+        [
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the first repeat counts",
+     "args": [
+      [
+       [
+        [
+         1
+        ]
+       ],
+       [
+        [
+         2
+        ]
+       ],
+       [
+        [
+         2
+        ]
+       ],
+       [
+        [
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "other shapes",
+     "args": [
+      [
+       [
+        [
+         1,
+         2
+        ]
+       ],
+       [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ],
+       [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two boards of the example look the same?",
+    "How long does it take to compare each board with all the earlier ones?",
+    "What would a board have to be, so that you can look it up at once?"
+   ],
+   "followups": [
+    "How do you find the circle without storing all the boards?"
+   ],
+   "related": [],
+   "of": "count-the-baskets",
+   "stage": "interview"
+  },
+  {
+   "id": "your-settings-win",
+   "type": "code",
+   "title": "Your settings win",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A program has its usual settings, and you've written down a few of your own. Yours win. But if both have a dictionary under the same name, put these two together in the same way, instead of replacing the whole one.\n\nReturn the finished settings. Neither of the two may change.",
+   "examples": [
+    {
+     "input": "usual = {'fee': 2, 'risk': {'limit': 5, 'stop': 1}}, own = {'risk': {'limit': 9}}",
+     "output": "{'fee': 2, 'risk': {'limit': 9, 'stop': 1}}",
+     "note": "Only the limit changes. The stop stays."
+    },
+    {
+     "input": "usual = {'a': 1}, own = {}",
+     "output": "{'a': 1}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def merged(usual: dict, own: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merged"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one level down",
+     "args": [
+      {
+       "fee": 2,
+       "risk": {
+        "limit": 5,
+        "stop": 1
+       }
+      },
+      {
+       "risk": {
+        "limit": 9
+       }
+      }
+     ],
+     "expected": {
+      "fee": 2,
+      "risk": {
+       "limit": 9,
+       "stop": 1
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing of your own",
+     "args": [
+      {
+       "a": 1
+      },
+      {}
+     ],
+     "expected": {
+      "a": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing usual",
+     "args": [
+      {},
+      {
+       "a": {
+        "b": 1
+       }
+      }
+     ],
+     "expected": {
+      "a": {
+       "b": 1
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "a number replaces a dictionary",
+     "args": [
+      {
+       "a": {
+        "b": 1
+       }
+      },
+      {
+       "a": 5
+      }
+     ],
+     "expected": {
+      "a": 5
+     },
+     "sample": false
+    },
+    {
+     "name": "a dictionary replaces a number",
+     "args": [
+      {
+       "a": 5
+      },
+      {
+       "a": {
+        "b": 1
+       }
+      }
+     ],
+     "expected": {
+      "a": {
+       "b": 1
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "three levels",
+     "args": [
+      {
+       "a": {
+        "b": {
+         "c": 1,
+         "d": 2
+        }
+       }
+      },
+      {
+       "a": {
+        "b": {
+         "d": 3,
+         "e": 4
+        },
+        "f": 5
+       }
+      }
+     ],
+     "expected": {
+      "a": {
+       "b": {
+        "c": 1,
+        "d": 3,
+        "e": 4
+       },
+       "f": 5
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should happen to `stop` in the example?",
+    "When do you replace something, and when do you put it together?",
+    "What's the smaller question inside the large one?"
+   ],
+   "followups": [
+    "How would you say that a setting should be **removed**?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "set-something-deep-inside",
+   "stage": "interview"
+  },
+  {
+   "id": "a-list-inside-itself",
+   "type": "code",
+   "title": "A list inside itself",
+   "minutes": 20,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In Python, a list can contain itself: after `a = [1]` and `a.append(a)`, you could go deeper and deeper into it without ever reaching the end.\n\nReturn whether that can happen with `thing`: is there a list inside, on any level, that contains itself, directly or through others?\n\nThe same list twice side by side is fine.",
+   "examples": [
+    {
+     "input": "a = [1]\na.append(a)\nthing = a",
+     "output": "True",
+     "note": "The second item of a is a itself."
+    },
+    {
+     "input": "a = [1]\nthing = [a, a]",
+     "output": "False",
+     "note": "You meet a twice, but it ends each time."
+    }
+   ],
+   "constraints": [],
+   "starter": "def contains_itself(thing: list) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "contains_itself"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "directly",
+     "args_py": "(lambda a: (a.append(a), [a])[1])([1])",
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "twice side by side",
+     "args_py": "(lambda a: [[a, a]])([1])",
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args_py": "[[]]",
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "round the corner",
+     "args_py": "(lambda a, b: (a.append(b), b.append(a), [[1, a]])[2])([], [])",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "deep, but it ends",
+     "args_py": "[[1, [2, [3, [4]]]]]",
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "used on two levels",
+     "args_py": "(lambda a: [[a, [a, [a]]]])([5])",
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you go into the list of the first example, where do you end up after one step?",
+    "When you meet a list for the second time, is it always a circle?",
+    "What do you have to know about the way that has brought you here?"
+   ],
+   "followups": [
+    "How do `print` and `deepcopy` cope with such a list?"
+   ],
+   "related": [],
+   "of": "do-they-share-anything",
+   "stage": "interview"
+  }
+ ]
+}

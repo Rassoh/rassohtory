@@ -1,0 +1,2580 @@
+{
+ "id": "the-agent-loop",
+ "title": "Build the agent loop",
+ "goal": "Put it all together: a small agent of your own, with limits, a log and permissions.",
+ "proof": [
+  "one-last-answer",
+  "rules-instead-of-questions",
+  "which-tool-is-expensive"
+ ],
+ "steps": [
+  {
+   "id": "watch-loop",
+   "type": "resources",
+   "title": "Watch: the loop inside every agent",
+   "minutes": 14,
+   "items": [
+    {
+     "kind": "video",
+     "title": "How AI Agents Actually Work (Tokens, Context, Tools, Loops)",
+     "by": "Hallucinate LLM",
+     "url": "https://www.youtube.com/watch?v=tNuoKIfLG_g",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "Everything from the last three topics, put together."
+    },
+    {
+     "kind": "article",
+     "title": "How to Build an Agent",
+     "by": "Thorsten Ball, Amp",
+     "url": "https://ampcode.com/how-to-build-an-agent",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "An agent that changes files, in fewer than 400 lines. It's written in Go, but you can follow the idea without knowing the language."
+    },
+    {
+     "kind": "article",
+     "title": "How to Build a General-Purpose AI Agent in 131 Lines of Python",
+     "by": "O'Reilly",
+     "url": "https://www.oreilly.com/radar/how-to-build-a-general-purpose-ai-agent-in-131-lines-of-python/",
+     "section": null,
+     "minutes": 12,
+     "optional": true,
+     "why": "The same in Python."
+    }
+   ]
+  },
+  {
+   "id": "the-loop",
+   "type": "lesson",
+   "title": "The loop, in full",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "By now you have all the parts: messages, a model, tools, and results. An agent puts them together:\n\n1. Send the whole list of messages to the model\n2. Add its reply to the list\n3. If it asked for tools, run them, add the results, and go back to 1\n4. If not, its text is the answer\n\nThat's really all. Many people expect more, because the results look so clever. But the clever part is the model, and the loop is about twenty lines long.\n\n### What the messages look like\n\n```\n[{\"role\": \"user\",\n  \"text\": \"How many shares of AXQ\n           can I buy with $1,000?\"},\n\n {\"role\": \"assistant\",\n  \"text\": \"I'll look it up.\",\n  \"calls\": [{\"id\": \"c1\",\n             \"name\": \"price_of\",\n             \"input\": {\"stock\": \"AXQ\"}}]},\n\n {\"role\": \"tool\", \"id\": \"c1\",\n  \"text\": \"52\"}]\n```\n\nThe next reply would be something like \"19 shares, for $988\". It asks for no tool, so the loop ends.\n\nThis is the shape that you'll use in this topic. The big providers use slightly different names. In some of them, for example, the results are sent as a message of the user. If you know this one, you'll read the others without trouble.\n\n### Why not use a framework?\n\nLibraries such as LangGraph do this loop for you, and job ads often name them. But if something goes wrong, you have to know what happens inside. Many interviewers ask you to write the loop yourself for exactly this reason. After that, a library is learned in a day."
+    }
+   ]
+  },
+  {
+   "id": "three-brakes",
+   "type": "lesson",
+   "title": "Three brakes",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A loop that a model controls needs brakes. Step through a run that goes wrong."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Tokens used after each round, in thousands",
+      "values": [
+       2,
+       5,
+       9,
+       14,
+       20,
+       27
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first round costs 2,000 tokens.",
+        "vars": {
+         "total": "2,000"
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "In each round, the model reads everything from before again. So each one costs more than the last.",
+        "vars": {
+         "total": "9,000"
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Since the third round, it has asked for the same file each time. Nothing new comes in.",
+        "vars": {
+         "circle": "yes"
+        }
+       },
+       {
+        "active": [
+         3,
+         4,
+         5
+        ],
+        "caption": "Without a brake, that would go on all night.",
+        "vars": {
+         "total": "27,000"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "A brake for circles would have stopped here already.",
+        "vars": {
+         "total": "14,000"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "| Brake | Stops when |\n|---|---|\n| **Rounds** | there have been too many |\n| **Tokens** | the budget is used up |\n| **Circles** | it does the same thing again and again |\n\nYou need all three. The first two protect your wallet. The third one notices early that something is wrong.\n\n### Permissions\n\nAnother question is what the agent **may** do. A common approach has three answers for each call: **allow** it, **ask** a person, or **deny** it. Reading a price is harmless. Sending an order isn't.\n\nThis has to be checked in your code, and not in the instructions for the model. \"Please never sell anything\" is a wish. An `if` before the call is a rule.\n\n### Write everything down\n\nKeep the complete list of messages of every run. It's your log, it lets you go on after a crash, and it's the first thing you'll need when somebody asks: \"Why did it do that?\""
+    }
+   ]
+  },
+  {
+   "id": "quiz-loop",
+   "type": "quiz",
+   "title": "Quick check: the loop",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "When does the loop end?",
+     "code": null,
+     "options": [
+      "After the first tool",
+      "When the reply asks for no tool",
+      "When the model says \"finished\""
+     ],
+     "answer": 1,
+     "explain": "Then its text is the answer. Limits can stop it earlier."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why does each round cost more than the one before?",
+     "code": null,
+     "options": [
+      "The model reads everything from before again",
+      "The tools get slower"
+     ],
+     "answer": 0,
+     "explain": "The list of messages only grows."
+    },
+    {
+     "id": "q3",
+     "prompt": "Where do you make sure that the agent never sells anything by itself?",
+     "code": null,
+     "options": [
+      "In the instructions for the model",
+      "In the code, before the call"
+     ],
+     "answer": 1,
+     "explain": "Instructions can be ignored or tricked. Code can't."
+    },
+    {
+     "id": "q4",
+     "prompt": "In which order do these go into the list?",
+     "code": null,
+     "options": [
+      "The result, then the reply with the call",
+      "The reply with the call, then the result"
+     ],
+     "answer": 1,
+     "explain": "A result without a call before it makes no sense, and most providers refuse it."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "replies = ['tool', 'tool', 'answer']\nrounds = 0\nwhile True:\n    reply = replies[rounds]\n    rounds += 1\n    if reply == 'answer':\n        break\nprint(rounds)",
+     "options": [
+      "1",
+      "3",
+      "It never ends"
+     ],
+     "answer": 1,
+     "explain": "It gets an answer in the third round."
+    }
+   ]
+  },
+  {
+   "id": "the-smallest-agent",
+   "type": "code",
+   "title": "The smallest agent",
+   "minutes": 22,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write your first complete agent. A message is a dictionary with a `role` and a `text`. The model gets the list of all messages, and returns `{\"text\": ..., \"calls\": [...]}`. Each call has an `id`, a `name` and an `input`.\n\nBegin with the question, as a message with the role `user`. Then, in each round, call `model(messages)`:\n\n- If `calls` is empty, return the `text`. You're done.\n- Otherwise, add the reply to the messages, as `{\"role\": \"assistant\", \"text\": ..., \"calls\": ...}`. Run each call, and add its result as `{\"role\": \"tool\", \"id\": ..., \"text\": ...}`, with the `id` of the call, and the result made into a text with `str`.\n\nIn the tests, a small function stands in for the model. It gives fixed replies, so you need no account, and every run is the same.",
+   "examples": [
+    {
+     "input": "model: 1. price_of('AXQ'), gives 52\n       2. 'It costs $52.'\nquestion = 'What does AXQ cost?'",
+     "output": "'It costs $52.'",
+     "note": null
+    },
+    {
+     "input": "model: 1. 'Hello!'\nquestion = 'Hi'",
+     "output": "'Hello!'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def agent(model, tools: dict, question: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "agent"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one tool",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': 'It costs $52.', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?']",
+     "expected": "It costs $52.",
+     "sample": true
+    },
+    {
+     "name": "no tool",
+     "args_py": "[scripted({'text': 'Hello!', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi']",
+     "expected": "Hello!",
+     "sample": true
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, lambda messages: {'text': repr(messages[1:]), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?']",
+     "expected": "[{'role': 'assistant', 'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '52'}]",
+     "sample": false
+    },
+    {
+     "name": "two calls in one reply",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Which one is cheaper?']",
+     "expected": "user: Which one is cheaper? | assistant:  | tool: 52 | tool: 31",
+     "sample": false
+    },
+    {
+     "name": "three rounds",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': '', 'calls': [{'id': 'c3', 'name': 'cost', 'input': {'shares': 10, 'price': 52}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What do 10 shares cost?']",
+     "expected": "user: What do 10 shares cost? | assistant: I will look. | tool: 52 | assistant:  | tool: 520",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages are in the list when the model is called for the second time?",
+    "How do you see that the model is finished?",
+    "Which two kinds of messages do you add in a round with a call?"
+   ],
+   "followups": [
+    "What happens if the model asks for a tool again and again?"
+   ],
+   "related": []
+  },
+  {
+   "id": "not-forever",
+   "type": "code",
+   "title": "Not forever",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Give your agent its first brake. The model may be called at most `most` times.\n\nA message is a dictionary with a `role` and a `text`. The model gets the list of all messages, and returns `{\"text\": ..., \"calls\": [...]}`. Each call has an `id`, a `name` and an `input`.\n\nWork as before: begin with the question. Add each reply with calls as `{\"role\": \"assistant\", \"text\": ..., \"calls\": ...}`, and each result as `{\"role\": \"tool\", \"id\": ..., \"text\": ...}`.\n\nReturn a dictionary with three entries:\n\n- `text`: the text of the last reply\n- `turns`: how often you've called the model\n- `stopped`: `'done'` if the last reply had no calls, otherwise `'limit'`",
+   "examples": [
+    {
+     "input": "model: 1. price_of('AXQ'), gives 52\n       2. 'It costs $52.'\nquestion = 'What does AXQ cost?', most = 5",
+     "output": "{'text': 'It costs $52.', 'turns': 2, 'stopped': 'done'}",
+     "note": null
+    },
+    {
+     "input": "model: always price_of('AXQ')\nmost = 3",
+     "output": "{'text': 'I will look.', 'turns': 3, 'stopped': 'limit'}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def run(model, tools: dict, question: str, most: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in time",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': 'It costs $52.', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?', 5]",
+     "expected": {
+      "text": "It costs $52.",
+      "turns": 2,
+      "stopped": "done"
+     },
+     "sample": true
+    },
+    {
+     "name": "too many rounds",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?', 3]",
+     "expected": {
+      "text": "I will look.",
+      "turns": 3,
+      "stopped": "limit"
+     },
+     "sample": true
+    },
+    {
+     "name": "the last one counts",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': '$52', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?', 2]",
+     "expected": {
+      "text": "$52",
+      "turns": 2,
+      "stopped": "done"
+     },
+     "sample": false
+    },
+    {
+     "name": "at once",
+     "args_py": "[scripted({'text': 'Hello!', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi', 1]",
+     "expected": {
+      "text": "Hello!",
+      "turns": 1,
+      "stopped": "done"
+     },
+     "sample": false
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi', 9]",
+     "expected": {
+      "text": "user: Hi | assistant: I will look. | tool: 52 | assistant:  | tool: 52 | tool: 31",
+      "turns": 3,
+      "stopped": "done"
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often is the model called in the second example?",
+    "Is it `done` or `limit` if the answer comes in the very last round?",
+    "What do you return as the text if the limit is reached?"
+   ],
+   "followups": [
+    "Which limit would you choose for a question about a price? And for one that needs research?"
+   ],
+   "related": []
+  },
+  {
+   "id": "tell-me-as-you-go",
+   "type": "code",
+   "title": "Tell me as you go",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Nobody likes to wait in front of an empty screen. Write an agent that reports each step while it's working.\n\nA message is a dictionary with a `role` and a `text`. The model gets the list of all messages, and returns `{\"text\": ..., \"calls\": [...]}`. Each call has an `id`, a `name` and an `input`.\n\nThe function is a **generator**: it uses `yield` to hand out one text after the other.\n\n- `calling price_of` before a tool runs\n- `got 52` after it, with the result as a text\n- `answer: It costs $52.` at the end\n\nOtherwise it works as always: add each reply with calls as a message of the `assistant`, and each result as `{\"role\": \"tool\", \"id\": ..., \"text\": ...}`.",
+   "examples": [
+    {
+     "input": "model: 1. price_of('AXQ'), gives 52\n       2. 'It costs $52.'\nquestion = 'What does AXQ cost?'",
+     "output": "['calling price_of', 'got 52', 'answer: It costs $52.']",
+     "note": null
+    },
+    {
+     "input": "model: 1. 'Hello!'",
+     "output": "['answer: Hello!']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Returning a list with all the steps is accepted, but nobody would see them in time"
+   ],
+   "starter": "def steps(model, tools: dict, question: str):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "steps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one tool",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': 'It costs $52.', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?']",
+     "expected": [
+      "calling price_of",
+      "got 52",
+      "answer: It costs $52."
+     ],
+     "sample": true,
+     "collect": 99
+    },
+    {
+     "name": "at once",
+     "args_py": "[scripted({'text': 'Hello!', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi']",
+     "expected": [
+      "answer: Hello!"
+     ],
+     "sample": true,
+     "collect": 99
+    },
+    {
+     "name": "two calls",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi']",
+     "expected": [
+      "calling price_of",
+      "got 52",
+      "calling price_of",
+      "got 31",
+      "answer: user: Hi | assistant:  | tool: 52 | tool: 31"
+     ],
+     "sample": false,
+     "collect": 99
+    },
+    {
+     "name": "three rounds",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': '', 'calls': [{'id': 'c3', 'name': 'cost', 'input': {'shares': 10, 'price': 52}}]}, {'text': '$520', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi']",
+     "expected": [
+      "calling price_of",
+      "got 52",
+      "calling cost",
+      "got 520",
+      "answer: $520"
+     ],
+     "sample": false,
+     "collect": 99
+    }
+   ],
+   "hints": [
+    "Which four or five moments of a run would you like to hear about?",
+    "Why does it matter that the report comes before the tool runs?",
+    "What does a function do after it has handed something out with `yield`?"
+   ],
+   "followups": [
+    "How would you let the person stop the agent in the middle?"
+   ],
+   "related": []
+  },
+  {
+   "id": "going-in-circles",
+   "type": "code",
+   "title": "Going in circles",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A sign that an agent is stuck: it makes exactly the same call again and again, and hopes for a different result.\n\n`calls` holds its calls in order, each with a `name` and an `input`. Return the number of the call at which the same one has been made `times` times **in a row**. The first call has the number 1. If that never happens, return 0.\n\nTwo calls are the same if the name and the input are equal.",
+   "examples": [
+    {
+     "input": "calls = [{'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'name': 'price_of', 'input': {'stock': 'BRZ'}}, {'name': 'price_of', 'input': {'stock': 'BRZ'}}, {'name': 'price_of', 'input': {'stock': 'BRZ'}}, {'name': 'price_of', 'input': {'stock': 'BRZ'}}], times = 3",
+     "output": "4",
+     "note": null
+    },
+    {
+     "input": "calls = [{'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'name': 'price_of', 'input': {'stock': 'BRZ'}}, {'name': 'price_of', 'input': {'stock': 'CLM'}}], times = 2",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`times` is at least 1"
+   ],
+   "starter": "def stuck_at(calls: list[dict], times: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stuck_at"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three in a row",
+     "args": [
+      [
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       }
+      ],
+      3
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "different stocks",
+     "args": [
+      [
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "CLM"
+        }
+       }
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "interrupted",
+     "args": [
+      [
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       }
+      ],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "another tool",
+     "args": [
+      [
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       },
+       {
+        "name": "news_about",
+        "input": {
+         "stock": "AXQ"
+        }
+       }
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no calls",
+     "args": [
+      [],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       },
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "BRZ"
+        }
+       }
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "once is enough",
+     "args": [
+      [
+       {
+        "name": "price_of",
+        "input": {
+         "stock": "AXQ"
+        }
+       }
+      ],
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At which call of the example do you know that it's stuck?",
+    "What do you do when a different call comes in between?",
+    "What do you have to remember from the call before?"
+   ],
+   "followups": [
+    "What would you tell the model, instead of just stopping it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ask-before-you-act",
+   "type": "code",
+   "title": "Ask before you act",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some tools are harmless, and others aren't. `careful` holds the names of the tools that need a person's approval.\n\nA message is a dictionary with a `role` and a `text`. The model gets the list of all messages, and returns `{\"text\": ..., \"calls\": [...]}`. Each call has an `id`, a `name` and an `input`.\n\nThe agent works as always. But before it runs a tool from `careful`, it calls `approve(call)`. If that returns `False`, the tool does **not** run, and the result for the model is:\n\n```\nThe person said no.\n```\n\nFor all the other tools, don't call `approve` at all. Return the text of the answer.",
+   "examples": [
+    {
+     "input": "model: 1. sell(shares=10)\n       2. repeats what it got\ncareful = ['sell'], approve says no",
+     "output": "'user: Sell AXQ | assistant: I will sell. | tool: The person said no.'",
+     "note": null
+    },
+    {
+     "input": "model: 1. sell(shares=10)\n       2. repeats what it got\ncareful = ['sell'], approve says yes",
+     "output": "'user: Sell AXQ | assistant: I will sell. | tool: sold 10'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def careful_agent(model, tools: dict, careful: list[str], approve, question: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "careful_agent"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no",
+     "args_py": "[scripted({'text': 'I will sell.', 'calls': [{'id': 'c1', 'name': 'sell', 'input': {'shares': 10}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'sell': scripted()}, ['sell'], (lambda f: (setattr(f,'__name__','approve'), setattr(f,'__qualname__','approve'), f)[2])(lambda call: False), 'Sell AXQ']",
+     "expected": "user: Sell AXQ | assistant: I will sell. | tool: The person said no.",
+     "sample": true
+    },
+    {
+     "name": "yes",
+     "args_py": "[scripted({'text': 'I will sell.', 'calls': [{'id': 'c1', 'name': 'sell', 'input': {'shares': 10}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'sell': lambda shares: f'sold {shares}'}, ['sell'], (lambda f: (setattr(f,'__name__','approve'), setattr(f,'__qualname__','approve'), f)[2])(lambda call: True), 'Sell AXQ']",
+     "expected": "user: Sell AXQ | assistant: I will sell. | tool: sold 10",
+     "sample": true
+    },
+    {
+     "name": "harmless tools",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'sell': lambda shares: f'sold {shares}'}, ['sell'], scripted(name='approve'), 'Hi']",
+     "expected": "user: Hi | assistant: I will look. | tool: 52",
+     "sample": false
+    },
+    {
+     "name": "it depends on the call",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'a', 'name': 'sell', 'input': {'shares': 3}}, {'id': 'b', 'name': 'sell', 'input': {'shares': 9}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'sell': lambda shares: f'sold {shares}'}, ['sell'], (lambda f: (setattr(f,'__name__','approve'), setattr(f,'__qualname__','approve'), f)[2])(lambda call: call['input']['shares'] <= 5), 'Sell']",
+     "expected": "user: Sell | assistant:  | tool: sold 3 | tool: The person said no.",
+     "sample": false
+    },
+    {
+     "name": "no tools",
+     "args_py": "[scripted({'text': 'Hello!', 'calls': []}), {}, [], (lambda f: (setattr(f,'__name__','approve'), setattr(f,'__qualname__','approve'), f)[2])(lambda call: False), 'Hi']",
+     "expected": "Hello!",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages does the model get in the first example, before its last reply?",
+    "Why does the model need a result, although nothing happened?",
+    "For which calls should nobody be asked?"
+   ],
+   "followups": [
+    "After the hundredth question, people click on \"yes\" without reading. How could you ask less often?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-budget-for-tokens",
+   "type": "code",
+   "title": "A budget for tokens",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The second brake counts tokens. Each reply has one more entry here, `tokens`: what this call of the model has cost.\n\nA reply is `{\"text\": ..., \"calls\": [...], \"tokens\": ...}`. The agent works as always, with the messages of the roles `user`, `assistant` (with `calls`) and `tool` (with `id`).\n\n- If a reply has no calls, you're done, no matter what it cost\n- If it has calls, but `budget` tokens or more have been used by now, stop. Don't run these calls any more.\n\nReturn `{\"text\": ..., \"used\": ..., \"stopped\": ...}`: the text of the last reply, all the tokens together, and `'done'` or `'budget'`.",
+   "examples": [
+    {
+     "input": "model: 1. price_of('AXQ') for 400 tokens\n       2. news(), 700 tokens\nbudget = 1000",
+     "output": "{'text': 'Now the news.', 'used': 1100, 'stopped': 'budget'}",
+     "note": null
+    },
+    {
+     "input": "model: 1. price_of('AXQ') for 400 tokens\n       2. 'It costs $52.', 500 tokens\nbudget = 1000",
+     "output": "{'text': 'It costs $52.', 'used': 900, 'stopped': 'done'}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_on_a_budget(model, tools: dict, question: str, budget: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_on_a_budget"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "used up",
+     "args_py": "[scripted({'text': 'First the price.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}], 'tokens': 400}, {'text': 'Now the news.', 'calls': [{'id': 'c2', 'name': 'news', 'input': {}}], 'tokens': 700}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Should I buy AXQ?', 1000]",
+     "expected": {
+      "text": "Now the news.",
+      "used": 1100,
+      "stopped": "budget"
+     },
+     "sample": true
+    },
+    {
+     "name": "enough",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}], 'tokens': 400}, {'text': 'It costs $52.', 'calls': [], 'tokens': 500}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?', 1000]",
+     "expected": {
+      "text": "It costs $52.",
+      "used": 900,
+      "stopped": "done"
+     },
+     "sample": true
+    },
+    {
+     "name": "an expensive answer",
+     "args_py": "[scripted({'text': 'Hello!', 'calls': [], 'tokens': 5000}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi', 1000]",
+     "expected": {
+      "text": "Hello!",
+      "used": 5000,
+      "stopped": "done"
+     },
+     "sample": false
+    },
+    {
+     "name": "exactly used up",
+     "args_py": "[scripted({'text': 'Look.', 'calls': [{'id': 'c1', 'name': 'news', 'input': {}}], 'tokens': 1000}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi', 1000]",
+     "expected": {
+      "text": "Look.",
+      "used": 1000,
+      "stopped": "budget"
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many tokens have been used after each reply in the first example?",
+    "Why does an answer count, even if it was too expensive?",
+    "At which place in the loop do you know what a reply has cost?"
+   ],
+   "followups": [
+    "How could you guess in advance what the next round will cost?"
+   ],
+   "related": []
+  },
+  {
+   "id": "pick-up-where-you-left",
+   "type": "code",
+   "title": "Pick up where you left off",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In the middle of the work, the computer crashes. Luckily, every message was saved right away. Now go on **exactly** where the agent stopped.\n\n`saved` holds the messages so far:\n\n- `{\"role\": \"user\", \"text\": ...}`\n- `{\"role\": \"assistant\", \"text\": ..., \"calls\": [...]}`, where `calls` may be empty\n- `{\"role\": \"tool\", \"id\": ..., \"text\": ...}`, the result of the call with this `id`\n\nIt can stop at any place: before the model has answered, or after some of the calls, but not all of them. A call that already has a result must **not** run again.\n\nGo on until a reply without calls. Add this one too, and return all the messages. If the work was already done, return them as they are. Don't change `saved` itself.",
+   "examples": [
+    {
+     "input": "price_of gives 31\nsaved: the question,\n  a reply with two calls c1 and c2,\n  the result of c1",
+     "output": "[{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '52'}, {'role': 'tool', 'id': 'c2', 'text': '31'}, {'role': 'assistant', 'text': 'AXQ costs more.', 'calls': []}]",
+     "note": null
+    },
+    {
+     "input": "saved: the question, and an answer",
+     "output": "[{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': 'AXQ costs more.', 'calls': []}]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each `id` comes up only once in a run"
+   ],
+   "starter": "def go_on(model, tools: dict, saved: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "go_on"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one result is missing",
+     "args_py": "[scripted({'text': 'AXQ costs more.', 'calls': []}), {'price_of': scripted(31)}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '52'}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "",
+       "calls": [
+        {
+         "id": "c1",
+         "name": "price_of",
+         "input": {
+          "stock": "AXQ"
+         }
+        },
+        {
+         "id": "c2",
+         "name": "price_of",
+         "input": {
+          "stock": "BRZ"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "id": "c1",
+       "text": "52"
+      },
+      {
+       "role": "tool",
+       "id": "c2",
+       "text": "31"
+      },
+      {
+       "role": "assistant",
+       "text": "AXQ costs more.",
+       "calls": []
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "already done",
+     "args_py": "[scripted(), {}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': 'AXQ costs more.', 'calls': []}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "AXQ costs more.",
+       "calls": []
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "only the question",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': '$52', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "I will look.",
+       "calls": [
+        {
+         "id": "c1",
+         "name": "price_of",
+         "input": {
+          "stock": "AXQ"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "id": "c1",
+       "text": "52"
+      },
+      {
+       "role": "assistant",
+       "text": "$52",
+       "calls": []
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "all results are there",
+     "args_py": "[scripted({'text': 'AXQ costs more.', 'calls': []}), {'price_of': scripted()}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '52'}, {'role': 'tool', 'id': 'c2', 'text': '31'}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "",
+       "calls": [
+        {
+         "id": "c1",
+         "name": "price_of",
+         "input": {
+          "stock": "AXQ"
+         }
+        },
+        {
+         "id": "c2",
+         "name": "price_of",
+         "input": {
+          "stock": "BRZ"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "id": "c1",
+       "text": "52"
+      },
+      {
+       "role": "tool",
+       "id": "c2",
+       "text": "31"
+      },
+      {
+       "role": "assistant",
+       "text": "AXQ costs more.",
+       "calls": []
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "no result yet",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c3', 'name': 'cost', 'input': {'shares': 10, 'price': 52}}]}, {'text': '$520', 'calls': []}), {'price_of': scripted(52, 31), 'cost': scripted(520)}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "",
+       "calls": [
+        {
+         "id": "c1",
+         "name": "price_of",
+         "input": {
+          "stock": "AXQ"
+         }
+        },
+        {
+         "id": "c2",
+         "name": "price_of",
+         "input": {
+          "stock": "BRZ"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "id": "c1",
+       "text": "52"
+      },
+      {
+       "role": "tool",
+       "id": "c2",
+       "text": "31"
+      },
+      {
+       "role": "assistant",
+       "text": "",
+       "calls": [
+        {
+         "id": "c3",
+         "name": "cost",
+         "input": {
+          "shares": 10,
+          "price": 52
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "id": "c3",
+       "text": "520"
+      },
+      {
+       "role": "assistant",
+       "text": "$520",
+       "calls": []
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "a second question",
+     "args_py": "[scripted({'text': 'Yes.', 'calls': []}), {}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': 'AXQ costs more.', 'calls': []}, {'role': 'user', 'text': 'Sure?'}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "AXQ costs more.",
+       "calls": []
+      },
+      {
+       "role": "user",
+       "text": "Sure?"
+      },
+      {
+       "role": "assistant",
+       "text": "Yes.",
+       "calls": []
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "only the second one is there",
+     "args_py": "[scripted({'text': 'ok', 'calls': []}), {'price_of': scripted(52)}, [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'c2', 'text': '31'}]]",
+     "expected": [
+      {
+       "role": "user",
+       "text": "Compare AXQ and BRZ."
+      },
+      {
+       "role": "assistant",
+       "text": "",
+       "calls": [
+        {
+         "id": "c1",
+         "name": "price_of",
+         "input": {
+          "stock": "AXQ"
+         }
+        },
+        {
+         "id": "c2",
+         "name": "price_of",
+         "input": {
+          "stock": "BRZ"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "id": "c2",
+       "text": "31"
+      },
+      {
+       "role": "tool",
+       "id": "c1",
+       "text": "52"
+      },
+      {
+       "role": "assistant",
+       "text": "ok",
+       "calls": []
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which steps are still missing in the first example?",
+    "What can you tell from the last message that isn't a result?",
+    "How do you find out which calls have already been run?"
+   ],
+   "followups": [
+    "The computer crashes after the order was sent, but before the result was saved. What happens now, and how could you prevent it?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "an-agent-with-a-form",
+   "type": "code",
+   "title": "An agent that fills in a form",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A text is hard to use for the rest of your program. So this agent hands in its result through a special tool called `finish`. As soon as the model calls it, return the `input` of this call. `finish` isn't in `tools`.\n\nA message is a dictionary with a `role` and a `text`. The model gets the list of all messages, and returns `{\"text\": ..., \"calls\": [...]}`. Each call has an `id`, a `name` and an `input`.\n\nBegin with the question. In each round:\n\n1. Call the model, and add its reply as `{\"role\": \"assistant\", \"text\": ..., \"calls\": ...}`\n2. If there are no calls, add the user message `Use a tool, or call finish.`\n3. Otherwise, go through the calls. For `finish`, return its input at once. For the others, add the result as `{\"role\": \"tool\", \"id\": ..., \"text\": ...}`.",
+   "examples": [
+    {
+     "input": "model: 1. price_of('AXQ'), gives 52\n       2. finish(stock='AXQ', price=52)",
+     "output": "{'stock': 'AXQ', 'price': 52}",
+     "note": null
+    },
+    {
+     "input": "model: 1. 'It costs $52.'\n       2. finish(price=52)",
+     "output": "{'price': 52}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def agent_with_form(model, tools: dict, question: str) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "agent_with_form"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a form",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': '', 'calls': [{'id': 'c9', 'name': 'finish', 'input': {'stock': 'AXQ', 'price': 52}}]}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?']",
+     "expected": {
+      "stock": "AXQ",
+      "price": 52
+     },
+     "sample": true
+    },
+    {
+     "name": "it has to be reminded",
+     "args_py": "[scripted({'text': 'It costs $52.', 'calls': []}, {'text': '', 'calls': [{'id': 'c9', 'name': 'finish', 'input': {'price': 52}}]}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'What does AXQ cost?']",
+     "expected": {
+      "price": 52
+     },
+     "sample": true
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[scripted({'text': 'Hm.', 'calls': []}, lambda messages: {'text': '', 'calls': [{'id': 1, 'name': 'finish', 'input': {'seen': [m['role'] + ': ' + m['text'] for m in messages]}}]}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi']",
+     "expected": {
+      "seen": [
+       "user: Hi",
+       "assistant: Hm.",
+       "user: Use a tool, or call finish."
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "finish comes second",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'a', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'b', 'name': 'finish', 'input': {'ok': True}}, {'id': 'c', 'name': 'no_such_tool', 'input': {}}]}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Go']",
+     "expected": {
+      "ok": true
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the function return in the first example?",
+    "What should happen if the model only writes a text?",
+    "`finish` isn't a real function. When do you have to notice that?"
+   ],
+   "followups": [
+    "The form that the model hands in has mistakes. What would you do instead of returning it?"
+   ],
+   "related": [],
+   "of": "the-smallest-agent",
+   "stage": "interview"
+  },
+  {
+   "id": "one-last-answer",
+   "type": "code",
+   "title": "One last answer",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If an agent just stops at its limit, all the work was for nothing. So make it answer in the last round with what it knows.\n\nA message is a dictionary with a `role` and a `text`. The model gets the list of all messages, and returns `{\"text\": ..., \"calls\": [...]}`. Each call has an `id`, a `name` and an `input`.\n\nThe model may be called at most `most` times. Work as before, with the messages of the roles `user`, `assistant` (with `calls`) and `tool` (with `id`). But **before the last call**, add this message with the role `user`:\n\n```\nAnswer now, without any tools.\n```\n\nReturn the text of the last reply, even if it still asks for tools. If the model answers earlier, return that, as usual.",
+   "examples": [
+    {
+     "input": "model: 1. price_of('AXQ'), gives 52\n       2. 'I only know that it costs $52.'\nmost = 2",
+     "output": "'I only know that it costs $52.'",
+     "note": null
+    },
+    {
+     "input": "model: 1. 'No.'\nmost = 4",
+     "output": "'No.'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def run_to_the_end(model, tools: dict, question: str, most: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_to_the_end"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the last round",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, {'text': 'I only know that it costs $52.', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Should I buy AXQ?', 2]",
+     "expected": "I only know that it costs $52.",
+     "sample": true
+    },
+    {
+     "name": "earlier",
+     "args_py": "[scripted({'text': 'No.', 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Is it open?', 4]",
+     "expected": "No.",
+     "sample": true
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi', 2]",
+     "expected": "user: Hi | assistant: I will look. | tool: 52 | user: Answer now, without any tools.",
+     "sample": false
+    },
+    {
+     "name": "not too early",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}, lambda messages: {'text': ' | '.join(m['role'] + ': ' + m['text'] for m in messages), 'calls': []}), {'price_of': lambda stock: {'AXQ': 52, 'BRZ': 31}[stock], 'cost': lambda shares, price: shares * price}, 'Hi', 3]",
+     "expected": "user: Hi | assistant: I will look. | tool: 52",
+     "sample": false
+    },
+    {
+     "name": "it still wants a tool",
+     "args_py": "[scripted({'text': 'Let me look once more.', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}]}), {}, 'Hi', 1]",
+     "expected": "Let me look once more.",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's in the list before the last call in the first example?",
+    "How do you know that a round will be the last one?",
+    "What do you do if the model wants a tool in spite of that?"
+   ],
+   "followups": [
+    "Why is it better to tell the model one round earlier that time is running out?"
+   ],
+   "related": [],
+   "of": "not-forever",
+   "stage": "interview"
+  },
+  {
+   "id": "where-did-the-time-go",
+   "type": "code",
+   "title": "Where did the time go?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your agent took 20 seconds. Was it the model, or the tools? The log holds one entry for each step: `[kind, start, end]`, in milliseconds. `kind` is `'model'` or `'tool'`.\n\nTools can run at the same time. If two of them run side by side for one second, that's **one** second, not two.\n\nReturn how many milliseconds at least one call of the model was running, and how many at least one tool was, as `{\"model\": ..., \"tool\": ...}`. The entries aren't sorted.",
+   "examples": [
+    {
+     "input": "spans = [['model', 0, 800], ['tool', 800, 1800], ['tool', 900, 2100], ['model', 2100, 2600]]",
+     "output": "{'model': 1300, 'tool': 1300}",
+     "note": "The tools ran from 800 to 2,100."
+    },
+    {
+     "input": "spans = [['tool', 500, 600], ['tool', 0, 1000]]",
+     "output": "{'model': 0, 'tool': 1000}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every end is after its start"
+   ],
+   "starter": "def time_used(spans: list[list]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "time_used"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two tools side by side",
+     "args": [
+      [
+       [
+        "model",
+        0,
+        800
+       ],
+       [
+        "tool",
+        800,
+        1800
+       ],
+       [
+        "tool",
+        900,
+        2100
+       ],
+       [
+        "model",
+        2100,
+        2600
+       ]
+      ]
+     ],
+     "expected": {
+      "model": 1300,
+      "tool": 1300
+     },
+     "sample": true
+    },
+    {
+     "name": "one inside the other",
+     "args": [
+      [
+       [
+        "tool",
+        500,
+        600
+       ],
+       [
+        "tool",
+        0,
+        1000
+       ]
+      ]
+     ],
+     "expected": {
+      "model": 0,
+      "tool": 1000
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": {
+      "model": 0,
+      "tool": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "a break in between",
+     "args": [
+      [
+       [
+        "tool",
+        0,
+        10
+       ],
+       [
+        "tool",
+        20,
+        30
+       ],
+       [
+        "tool",
+        10,
+        15
+       ]
+      ]
+     ],
+     "expected": {
+      "model": 0,
+      "tool": 25
+     },
+     "sample": false
+    },
+    {
+     "name": "model and tool overlap",
+     "args": [
+      [
+       [
+        "model",
+        0,
+        100
+       ],
+       [
+        "tool",
+        50,
+        150
+       ]
+      ]
+     ],
+     "expected": {
+      "model": 100,
+      "tool": 100
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "From when to when was at least one tool running in the example?",
+    "What does the shorter of two calls add if it lies completely inside the longer one?",
+    "In which order would you like to go through the entries?"
+   ],
+   "followups": [
+    "The tools need 1.3 seconds, and the model needs 1.3 as well. Where would you start?"
+   ],
+   "related": [],
+   "of": "tell-me-as-you-go",
+   "stage": "interview"
+  },
+  {
+   "id": "back-and-forth",
+   "type": "code",
+   "title": "Back and forth",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some circles are longer: change the file, run the test, change it back, run the test, and so on.\n\n`steps` holds the names of the steps in order. Look only at the **end** of the list: does it consist of a pattern that comes `times` times, one right after the other? Return the length of the shortest such pattern, or 0 if there's none.",
+   "examples": [
+    {
+     "input": "steps = ['open', 'edit', 'test', 'edit', 'test', 'edit', 'test'], times = 3",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "steps = ['test', 'test', 'test'], times = 3",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`times` is at least 2"
+   ],
+   "starter": "def circle(steps: list[str], times: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "circle"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      [
+       "open",
+       "edit",
+       "test",
+       "edit",
+       "test",
+       "edit",
+       "test"
+      ],
+      3
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "the same one",
+     "args": [
+      [
+       "test",
+       "test",
+       "test"
+      ],
+      3
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "it is over",
+     "args": [
+      [
+       "a",
+       "b",
+       "a",
+       "b",
+       "c"
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "three steps",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "c"
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "not often enough",
+     "args": [
+      [
+       "a",
+       "b",
+       "a",
+       "b"
+      ],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no steps",
+     "args": [
+      [],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the shortest counts",
+     "args": [
+      [
+       "a",
+       "a",
+       "a",
+       "a",
+       "a",
+       "a",
+       "a",
+       "a"
+      ],
+      2
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a pattern with a repetition",
+     "args": [
+      [
+       "a",
+       "a",
+       "b",
+       "a",
+       "a",
+       "b"
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which steps are repeated at the end of the example?",
+    "If the pattern has a length of 2 and comes 3 times, how many steps from the end do you need?",
+    "Which length would you try first?"
+   ],
+   "followups": [
+    "How would you find a circle if the steps are only nearly the same each time?"
+   ],
+   "related": [],
+   "of": "going-in-circles",
+   "stage": "interview"
+  },
+  {
+   "id": "rules-instead-of-questions",
+   "type": "code",
+   "title": "Rules instead of questions",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Asking a person every time is tiring. So write down some rules. Each rule has these entries:\n\n- `tool`: the name of a tool. If it ends with `*`, it fits all the names that begin like this\n- `do`: `'allow'`, `'ask'` or `'deny'`\n- Some rules also have `input` and `above`. Then the rule only fits if this input is greater than the number. If the input is missing from the call, it counts as 0.\n\nSeveral rules can fit the same call. Then the strictest one wins: `deny` before `ask`, and `ask` before `allow`. If none fits, return `'ask'`.",
+   "examples": [
+    {
+     "input": "rules = [{'tool': 'read_*', 'do': 'allow'}, {'tool': 'send_order', 'do': 'allow'}, {'tool': 'send_order', 'input': 'shares', 'above': 100, 'do': 'ask'}, {'tool': 'delete_*', 'do': 'deny'}], call = {'name': 'send_order', 'input': {'shares': 500}}",
+     "output": "'ask'",
+     "note": null
+    },
+    {
+     "input": "rules = [{'tool': 'read_*', 'do': 'allow'}, {'tool': 'send_order', 'do': 'allow'}, {'tool': 'send_order', 'input': 'shares', 'above': 100, 'do': 'ask'}, {'tool': 'delete_*', 'do': 'deny'}], call = {'name': 'send_order', 'input': {'shares': 100}}",
+     "output": "'allow'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def decision(rules: list[dict], call: dict) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "decision"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a large order",
+     "args": [
+      [
+       {
+        "tool": "read_*",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "input": "shares",
+        "above": 100,
+        "do": "ask"
+       },
+       {
+        "tool": "delete_*",
+        "do": "deny"
+       }
+      ],
+      {
+       "name": "send_order",
+       "input": {
+        "shares": 500
+       }
+      }
+     ],
+     "expected": "ask",
+     "sample": true
+    },
+    {
+     "name": "a small order",
+     "args": [
+      [
+       {
+        "tool": "read_*",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "input": "shares",
+        "above": 100,
+        "do": "ask"
+       },
+       {
+        "tool": "delete_*",
+        "do": "deny"
+       }
+      ],
+      {
+       "name": "send_order",
+       "input": {
+        "shares": 100
+       }
+      }
+     ],
+     "expected": "allow",
+     "sample": true
+    },
+    {
+     "name": "reading",
+     "args": [
+      [
+       {
+        "tool": "read_*",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "input": "shares",
+        "above": 100,
+        "do": "ask"
+       },
+       {
+        "tool": "delete_*",
+        "do": "deny"
+       }
+      ],
+      {
+       "name": "read_prices",
+       "input": {}
+      }
+     ],
+     "expected": "allow",
+     "sample": false
+    },
+    {
+     "name": "nobody thought of it",
+     "args": [
+      [
+       {
+        "tool": "read_*",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "input": "shares",
+        "above": 100,
+        "do": "ask"
+       },
+       {
+        "tool": "delete_*",
+        "do": "deny"
+       }
+      ],
+      {
+       "name": "send_mail",
+       "input": {}
+      }
+     ],
+     "expected": "ask",
+     "sample": false
+    },
+    {
+     "name": "forbidden",
+     "args": [
+      [
+       {
+        "tool": "read_*",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "input": "shares",
+        "above": 100,
+        "do": "ask"
+       },
+       {
+        "tool": "delete_*",
+        "do": "deny"
+       },
+       {
+        "tool": "*",
+        "do": "allow"
+       }
+      ],
+      {
+       "name": "delete_orders",
+       "input": {}
+      }
+     ],
+     "expected": "deny",
+     "sample": false
+    },
+    {
+     "name": "the input is missing",
+     "args": [
+      [
+       {
+        "tool": "read_*",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "do": "allow"
+       },
+       {
+        "tool": "send_order",
+        "input": "shares",
+        "above": 100,
+        "do": "ask"
+       },
+       {
+        "tool": "delete_*",
+        "do": "deny"
+       }
+      ],
+      {
+       "name": "send_order",
+       "input": {}
+      }
+     ],
+     "expected": "allow",
+     "sample": false
+    },
+    {
+     "name": "no rules",
+     "args": [
+      [],
+      {
+       "name": "read_prices",
+       "input": {}
+      }
+     ],
+     "expected": "ask",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rules fit the order in the example, and what do they say?",
+    "What if one rule allows a call, and another one forbids it?",
+    "Why is \"ask\" a good answer if no rule fits?"
+   ],
+   "followups": [
+    "An agent sends 50 orders of 100 shares each, instead of one with 5,000. Which rule is missing?"
+   ],
+   "related": [],
+   "of": "ask-before-you-act",
+   "stage": "interview"
+  },
+  {
+   "id": "which-tool-is-expensive",
+   "type": "code",
+   "title": "Which tool is so expensive?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your agent is expensive, and you'd like to know why. A result isn't only read once. With **every** later reply, the model reads it again.\n\nEach message has a `role` and a number of `tokens`. Messages with the role `tool` also have the `name` of the tool.\n\nFor each tool, return how many tokens the model has read altogether because of its results: the tokens of each result, times the number of messages with the role `assistant` that come after it.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'user', 'tokens': 20}, {'role': 'assistant', 'tokens': 30}, {'role': 'tool', 'name': 'read_file', 'tokens': 5000}, {'role': 'assistant', 'tokens': 30}, {'role': 'tool', 'name': 'price_of', 'tokens': 10}, {'role': 'assistant', 'tokens': 30}, {'role': 'tool', 'name': 'price_of', 'tokens': 10}, {'role': 'assistant', 'tokens': 90}]",
+     "output": "{'price_of': 30, 'read_file': 15000}",
+     "note": "The file is read three times. The first price is read twice, and the second one once."
+    },
+    {
+     "input": "messages = [{'role': 'user', 'tokens': 5}, {'role': 'assistant', 'tokens': 5}, {'role': 'tool', 'name': 'news', 'tokens': 100}]",
+     "output": "{'news': 0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_because_of(messages: list[dict]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_because_of"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an early, long result",
+     "args": [
+      [
+       {
+        "role": "user",
+        "tokens": 20
+       },
+       {
+        "role": "assistant",
+        "tokens": 30
+       },
+       {
+        "role": "tool",
+        "name": "read_file",
+        "tokens": 5000
+       },
+       {
+        "role": "assistant",
+        "tokens": 30
+       },
+       {
+        "role": "tool",
+        "name": "price_of",
+        "tokens": 10
+       },
+       {
+        "role": "assistant",
+        "tokens": 30
+       },
+       {
+        "role": "tool",
+        "name": "price_of",
+        "tokens": 10
+       },
+       {
+        "role": "assistant",
+        "tokens": 90
+       }
+      ]
+     ],
+     "expected": {
+      "price_of": 30,
+      "read_file": 15000
+     },
+     "sample": true
+    },
+    {
+     "name": "nobody has read it",
+     "args": [
+      [
+       {
+        "role": "user",
+        "tokens": 5
+       },
+       {
+        "role": "assistant",
+        "tokens": 5
+       },
+       {
+        "role": "tool",
+        "name": "news",
+        "tokens": 100
+       }
+      ]
+     ],
+     "expected": {
+      "news": 0
+     },
+     "sample": true
+    },
+    {
+     "name": "no tools",
+     "args": [
+      [
+       {
+        "role": "user",
+        "tokens": 5
+       },
+       {
+        "role": "assistant",
+        "tokens": 5
+       }
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "two results in one round",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "tokens": 1
+       },
+       {
+        "role": "tool",
+        "name": "a",
+        "tokens": 10
+       },
+       {
+        "role": "tool",
+        "name": "b",
+        "tokens": 20
+       },
+       {
+        "role": "tool",
+        "name": "a",
+        "tokens": 30
+       },
+       {
+        "role": "assistant",
+        "tokens": 1
+       },
+       {
+        "role": "assistant",
+        "tokens": 1
+       }
+      ]
+     ],
+     "expected": {
+      "a": 80,
+      "b": 40
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often does the model read the file in the example?",
+    "Which results are read most often: the early or the late ones?",
+    "How do you know for each result how many replies are still to come?"
+   ],
+   "followups": [
+    "The file was needed only once. What could you do with its text afterwards?"
+   ],
+   "related": [],
+   "of": "a-budget-for-tokens",
+   "stage": "interview"
+  },
+  {
+   "id": "the-first-difference",
+   "type": "code",
+   "title": "The first difference",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You've changed something in your agent, and you'd like to know whether it still does the same. So compare an old run with a new one, message by message.\n\nThere's one difficulty: each call gets a new, random `id` in every run. `c1` in the old run may be `x7` in the new one. That's not a difference, as long as they **match**: wherever one run has `c1`, the other one must have `x7`, and the other way round.\n\n`id`s come up in the `calls` of a message, and in the messages with the role `tool`. Everything else must be equal.\n\nReturn the place of the first message that differs, starting with 0. If one run is only longer, that's the first place at which the other one has nothing left. If there's no difference, return -1.",
+   "examples": [
+    {
+     "input": "old = [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '52'}, {'role': 'tool', 'id': 'c2', 'text': '31'}, {'role': 'assistant', 'text': 'AXQ.', 'calls': []}], new = [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'x7', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'x8', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'x7', 'text': '52'}, {'role': 'tool', 'id': 'x8', 'text': '31'}, {'role': 'assistant', 'text': 'AXQ.', 'calls': []}]",
+     "output": "-1",
+     "note": null
+    },
+    {
+     "input": "old = [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'c2', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '52'}, {'role': 'tool', 'id': 'c2', 'text': '31'}, {'role': 'assistant', 'text': 'AXQ.', 'calls': []}], new = [{'role': 'user', 'text': 'Compare AXQ and BRZ.'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'x7', 'name': 'price_of', 'input': {'stock': 'AXQ'}}, {'id': 'x8', 'name': 'price_of', 'input': {'stock': 'BRZ'}}]}, {'role': 'tool', 'id': 'x7', 'text': '53'}, {'role': 'tool', 'id': 'x8', 'text': '31'}, {'role': 'assistant', 'text': 'AXQ.', 'calls': []}]",
+     "output": "2",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_difference(old: list[dict], new: list[dict]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_difference"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "only the ids",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "c2",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "52"
+       },
+       {
+        "role": "tool",
+        "id": "c2",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ],
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "x7",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "x8",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "x7",
+        "text": "52"
+       },
+       {
+        "role": "tool",
+        "id": "x8",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ]
+     ],
+     "expected": -1,
+     "sample": true
+    },
+    {
+     "name": "another price",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "c2",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "52"
+       },
+       {
+        "role": "tool",
+        "id": "c2",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ],
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "x7",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "x8",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "x7",
+        "text": "53"
+       },
+       {
+        "role": "tool",
+        "id": "x8",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "results swapped",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "c2",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "52"
+       }
+      ],
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "a",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "b",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "b",
+        "text": "52"
+       }
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "one is longer",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "c2",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "52"
+       }
+      ],
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "c2",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "52"
+       },
+       {
+        "role": "tool",
+        "id": "c2",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "one is empty",
+     "args": [
+      [],
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       }
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "ids that cross over",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "a",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "b",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "a",
+        "text": "52"
+       },
+       {
+        "role": "tool",
+        "id": "b",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ],
+      [
+       {
+        "role": "user",
+        "text": "Compare AXQ and BRZ."
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "b",
+          "name": "price_of",
+          "input": {
+           "stock": "AXQ"
+          }
+         },
+         {
+          "id": "a",
+          "name": "price_of",
+          "input": {
+           "stock": "BRZ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "b",
+        "text": "52"
+       },
+       {
+        "role": "tool",
+        "id": "a",
+        "text": "31"
+       },
+       {
+        "role": "assistant",
+        "text": "AXQ.",
+        "calls": []
+       }
+      ]
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "two ids become one",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "a",
+          "name": "news",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "b",
+          "name": "news",
+          "input": {}
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "x",
+          "name": "news",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "x",
+          "name": "news",
+          "input": {}
+         }
+        ]
+       }
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which id of the new run belongs to `c1` in the first example?",
+    "When do two different ids mean the same thing, and when don't they?",
+    "What could you write instead of an id, so that equal runs look equal?"
+   ],
+   "followups": [
+    "The model writes its answer in slightly different words each time. How could you still compare two runs?"
+   ],
+   "related": [],
+   "of": "pick-up-where-you-left",
+   "stage": "interview"
+  }
+ ]
+}

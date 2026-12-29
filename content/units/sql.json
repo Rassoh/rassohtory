@@ -1,0 +1,5424 @@
+{
+ "id": "sql",
+ "title": "SQL for trades",
+ "goal": "Ask a database exactly what you want to know, and let every row look at its neighbours.",
+ "proof": [
+  "what-do-we-hold",
+  "the-second-best-price",
+  "when-the-limit-was-broken"
+ ],
+ "steps": [
+  {
+   "id": "watch-sql",
+   "type": "resources",
+   "title": "Watch or skip: joins and windows",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "video",
+     "title": "SQL joins explained: your tables have a group chat",
+     "by": "Appwrite",
+     "url": "https://www.youtube.com/watch?v=w0mHzCyNCXI",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "Two minutes, one picture."
+    },
+    {
+     "kind": "video",
+     "title": "SQL Window Functions Explained | OVER, PARTITION BY, RANK, LAG & LEAD",
+     "by": "Sam Whitby Coding",
+     "url": "https://www.youtube.com/watch?v=GmkQ4dUKBi0",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "Four minutes on the part that most courses leave until last."
+    },
+    {
+     "kind": "article",
+     "title": "SQLBolt",
+     "by": "SQLBolt",
+     "url": "https://sqlbolt.com/",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Short interactive lessons, if you want to refresh the basics."
+    },
+    {
+     "kind": "article",
+     "title": "Use The Index, Luke",
+     "by": "Markus Winand",
+     "url": "https://use-the-index-luke.com/",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "A free book about indexes, for later."
+    },
+    {
+     "kind": "docs",
+     "title": "Window Functions",
+     "by": "SQLite",
+     "url": "https://www.sqlite.org/windowfunctions.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Every window function that works in the game."
+    }
+   ]
+  },
+  {
+   "id": "ask-the-table",
+   "type": "lesson",
+   "title": "Ask the table",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "You know the basics from NeetCode's course, so here's only a reminder. If it all looks familiar, open this topic on the map and solve the three problems under \"Know this already?\".\n\nA database keeps its data in tables. With SQL, you don't say **how** to find something. You only describe **what** you want:\n\n```sql\nSELECT stock, COUNT(*) AS trades\nFROM trades\nWHERE side = 'buy'\nGROUP BY stock\nHAVING COUNT(*) > 1\nORDER BY trades DESC\nLIMIT 3;\n```\n\nThe database doesn't work through this from top to bottom. The order is:\n\n1. `FROM` and `JOIN`: which tables?\n2. `WHERE`: which rows?\n3. `GROUP BY`: which rows belong together?\n4. `HAVING`: which groups?\n5. `SELECT`: which columns?\n6. `ORDER BY`, and at the very end `LIMIT`\n\nThat explains a classic mistake: `WHERE COUNT(*) > 1` can't work, because at that point there aren't any groups yet.\n\n### Two tables\n\n`JOIN` puts rows together that belong together. A normal join drops rows without a partner. A `LEFT JOIN` keeps every row of the left table, and fills the gaps with `NULL`.\n\n`NULL` means \"unknown\", so it's equal to nothing, not even to itself. `x = NULL` is never true. Write `x IS NULL`. If you'd like a different value instead, `COALESCE(x, 0)` takes the first one that isn't `NULL`.\n\n### In the game\n\nYou write a single query. The tables of the first test are shown next to the task, and the tests use different data. The names of your columns don't matter, but their order does. All prices are in cents, and all times in seconds after the market opened."
+    }
+   ]
+  },
+  {
+   "id": "look-at-the-neighbours",
+   "type": "lesson",
+   "title": "Look at the neighbours",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "`GROUP BY` turns many rows into one. Often, you want to keep all the rows, but add something about the others. That's what **window functions** are for:\n\n```sql\nSELECT id, shares,\n       SUM(shares) OVER (ORDER BY time) AS so_far\nFROM trades;\n```\n\n`OVER` says which rows each row looks at. With `ORDER BY`, it's all the rows up to this one:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "SUM(shares) OVER (ORDER BY time)",
+      "values": [
+       10,
+       40,
+       4,
+       25
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first row only sees itself.",
+        "vars": {
+         "so_far": 10
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The second row sees two.",
+        "vars": {
+         "so_far": 50
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The third sees three.",
+        "vars": {
+         "so_far": 54
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "Every row is still there, with its own total.",
+        "vars": {
+         "so_far": 79
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "`PARTITION BY stock` splits the rows into groups first, and then each group is counted on its own. No row gets lost.\n\n| Function | What it gives you |\n|---|---|\n| `ROW_NUMBER()` | 1, 2, 3 ... in this order |\n| `RANK()` | the same, but equal rows get the same number |\n| `LAG(price)` | the price from the row before |\n| `LEAD(price)` | the price from the row after |\n| `SUM(shares)` | a running total |\n\nYou can't use a window function in `WHERE`, because it's only worked out afterwards. So give the first query a name, and ask a second one:\n\n```sql\nWITH numbered AS (\n    SELECT id, ROW_NUMBER() OVER (ORDER BY shares DESC) AS place\n    FROM trades\n)\nSELECT id FROM numbered WHERE place = 2;\n```\n\n### Why is it slow?\n\nWithout help, the database reads the whole table for every question. An **index** is like the one at the back of a book: a sorted list that says where to find what. With an index on `stock`, it finds AXQ at once, even among a billion rows.\n\nAn index isn't free. It takes up space, and every new row has to be added to it as well. In SQLite, `EXPLAIN QUERY PLAN` in front of a query tells you what happens: `SCAN` means that everything is read, and `SEARCH` that an index helps."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sql",
+   "type": "quiz",
+   "title": "Quick check: what comes back?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What's wrong with `SELECT stock FROM trades WHERE SUM(shares) > 100 GROUP BY stock`?",
+     "code": null,
+     "options": [
+      "Nothing",
+      "The sum belongs into `HAVING`",
+      "`GROUP BY` has to come first"
+     ],
+     "answer": 1,
+     "explain": "`WHERE` looks at single rows, before there are any groups."
+    },
+    {
+     "id": "q2",
+     "prompt": "A table has 5 rows. In 2 of them, `price` is `NULL`. What does `SELECT COUNT(price)` return?",
+     "code": null,
+     "options": [
+      "5",
+      "3",
+      "`NULL`"
+     ],
+     "answer": 1,
+     "explain": "`COUNT(price)` counts only the rows with a price. `COUNT(*)` would be 5."
+    },
+    {
+     "id": "q3",
+     "prompt": "`orders` has 3 rows. One of them has 2 fills, one has 1, and one has none. How many rows does `orders LEFT JOIN fills` give?",
+     "code": null,
+     "options": [
+      "3",
+      "4",
+      "5"
+     ],
+     "answer": 1,
+     "explain": "2 for the first order, 1 for the second, and 1 with `NULL` for the third."
+    },
+    {
+     "id": "q4",
+     "prompt": "You have an index on `(stock, time)`. Which question does it **not** help with?",
+     "code": null,
+     "options": [
+      "All trades of AXQ",
+      "Trades of AXQ after time 100",
+      "All trades after time 100"
+     ],
+     "answer": 2,
+     "explain": "The index is sorted by stock first, like a phone book by last name. It's no use if you only know the first name."
+    }
+   ]
+  },
+  {
+   "id": "trades-of-one-stock",
+   "type": "code",
+   "language": "sql",
+   "title": "Trades of one stock",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`trades` holds every trade of today. Find all the trades of `AXQ` with **at least 10** shares.\n\nReturn `id`, `shares` and `price`, with the latest trade first.",
+   "constraints": [
+    "No two trades have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "shares",
+    "price"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three trades of AXQ, one is small",
+     "expected": [
+      [
+       4,
+       25,
+       505
+      ],
+      [
+       1,
+       10,
+       500
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "no trades of AXQ",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "exactly 10, and out of order",
+     "expected": [
+      [
+       7,
+       10,
+       5
+      ],
+      [
+       9,
+       11,
+       6
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         7,
+         "AXQ",
+         "buy",
+         10,
+         5,
+         300
+        ],
+        [
+         8,
+         "AXQ",
+         "sell",
+         9,
+         5,
+         200
+        ],
+        [
+         9,
+         "AXQ",
+         "sell",
+         11,
+         6,
+         100
+        ],
+        [
+         3,
+         "AXQA",
+         "buy",
+         50,
+         5,
+         50
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "Which rows of the table in the example does the answer need?",
+    "Which two conditions does a row have to meet?",
+    "What decides about the order: the id or the time?"
+   ],
+   "followups": [
+    "Which index would make this quick for a billion trades?"
+   ],
+   "related": []
+  },
+  {
+   "id": "volume-by-stock",
+   "type": "code",
+   "language": "sql",
+   "title": "Volume by stock",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The **volume** of a stock is the number of shares that were traded, whether they were bought or sold.\n\nReturn for each stock its name, the number of trades and the volume. Only show stocks with a volume of **more than 30**. The highest volume comes first, and equal ones are in alphabetical order.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "trades",
+    "volume"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "two of three stocks",
+     "expected": [
+      [
+       "BRZ",
+       1,
+       40
+      ],
+      [
+       "AXQ",
+       3,
+       39
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "nobody is above 30",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         30,
+         5,
+         1
+        ],
+        [
+         2,
+         "B",
+         "buy",
+         20,
+         5,
+         2
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "equal volumes",
+     "expected": [
+      [
+       "A",
+       1,
+       50
+      ],
+      [
+       "B",
+       1,
+       40
+      ],
+      [
+       "C",
+       2,
+       40
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "C",
+         "buy",
+         20,
+         5,
+         1
+        ],
+        [
+         2,
+         "B",
+         "sell",
+         40,
+         5,
+         2
+        ],
+        [
+         3,
+         "C",
+         "sell",
+         20,
+         5,
+         3
+        ],
+        [
+         4,
+         "A",
+         "buy",
+         50,
+         5,
+         4
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "many small ones",
+     "expected": [
+      [
+       "A",
+       9,
+       36
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         4,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         4,
+         5,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         4,
+         5,
+         3
+        ],
+        [
+         4,
+         "A",
+         "buy",
+         4,
+         5,
+         4
+        ],
+        [
+         5,
+         "A",
+         "buy",
+         4,
+         5,
+         5
+        ],
+        [
+         6,
+         "A",
+         "buy",
+         4,
+         5,
+         6
+        ],
+        [
+         7,
+         "A",
+         "buy",
+         4,
+         5,
+         7
+        ],
+        [
+         8,
+         "A",
+         "buy",
+         4,
+         5,
+         8
+        ],
+        [
+         9,
+         "A",
+         "buy",
+         4,
+         5,
+         9
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "Which volume does AXQ have in the example?",
+    "For each stock in the example, write down its trades and its volume. Which of them stay?",
+    "Is \"more than 30\" a question about a row or about a whole group?"
+   ],
+   "followups": [
+    "How would you show only the volume of the first hour?"
+   ],
+   "related": []
+  },
+  {
+   "id": "orders-without-fills",
+   "type": "code",
+   "language": "sql",
+   "title": "Orders without a fill",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`orders` holds what you wanted to trade. When a part of an order has been traded, that's called a **fill**, and it gets a row in `fills`. An order can have several fills, or none.\n\nReturn the `id` and the `stock` of all the orders without any fill. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "stock"
+   ],
+   "tables": {
+    "orders": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "shares INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       50
+      ],
+      [
+       2,
+       "BRZ",
+       10
+      ],
+      [
+       3,
+       "AXQ",
+       20
+      ]
+     ]
+    },
+    "fills": {
+     "columns": [
+      "order_id INTEGER",
+      "shares INTEGER",
+      "price INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       30,
+       500
+      ],
+      [
+       1,
+       20,
+       501
+      ],
+      [
+       3,
+       5,
+       499
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one is still waiting",
+     "expected": [
+      [
+       2,
+       "BRZ"
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         50
+        ],
+        [
+         2,
+         "BRZ",
+         10
+        ],
+        [
+         3,
+         "AXQ",
+         20
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         30,
+         500
+        ],
+        [
+         1,
+         20,
+         501
+        ],
+        [
+         3,
+         5,
+         499
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "all have a fill",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         5
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         5,
+         9
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "no fills at all",
+     "expected": [
+      [
+       1,
+       "A"
+      ],
+      [
+       2,
+       "B"
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         5
+        ],
+        [
+         2,
+         "B",
+         5
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    },
+    {
+     "name": "a fill without a known order",
+     "expected": [
+      [
+       1,
+       "A"
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         5
+        ],
+        [
+         2,
+         "A",
+         5
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": [
+        [
+         null,
+         5,
+         9
+        ],
+        [
+         2,
+         1,
+         9
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which order in the example doesn't appear in `fills`?",
+    "Write the fills next to their orders. What stands next to order 2?",
+    "How can you see from the joined rows that there was no partner?"
+   ],
+   "followups": [
+    "One of the usual ways fails if `fills.order_id` can be `NULL`. Which one, and why?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 183: Customers Who Never Order",
+     "url": "https://leetcode.com/problems/customers-who-never-order/"
+    }
+   ]
+  },
+  {
+   "id": "dearer-than-usual",
+   "type": "code",
+   "language": "sql",
+   "title": "More expensive than usual",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Find all the trades whose price is **above the average price of the same stock**. For the average, every trade counts once, no matter how many shares it had.\n\nReturn `id`, `stock` and `price`. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "stock",
+    "price"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one trade of AXQ",
+     "expected": [
+      [
+       3,
+       "AXQ",
+       510
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "always the same price",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         5,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "two stocks",
+     "expected": [
+      [
+       2,
+       "A",
+       20
+      ],
+      [
+       4,
+       "B",
+       300
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         10,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         20,
+         2
+        ],
+        [
+         3,
+         "B",
+         "buy",
+         1,
+         100,
+         3
+        ],
+        [
+         4,
+         "B",
+         "buy",
+         1,
+         300,
+         4
+        ],
+        [
+         5,
+         "B",
+         "sell",
+         1,
+         110,
+         5
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "just above",
+     "expected": [
+      [
+       2,
+       "A",
+       2
+      ],
+      [
+       3,
+       "A",
+       2
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         1,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         9,
+         2,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         2,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "What's the average price of AXQ in the example?",
+    "Write the average of its own stock next to each trade.",
+    "A row of the answer needs something from its own row and something from its whole group. How can both end up in the same row?"
+   ],
+   "followups": [
+    "How would you give more weight to larger trades?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 184: Department Highest Salary",
+     "url": "https://leetcode.com/problems/department-highest-salary/"
+    }
+   ]
+  },
+  {
+   "id": "latest-price-of-each",
+   "type": "code",
+   "language": "sql",
+   "title": "The latest price of each stock",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "What's each stock worth right now? Return for each stock its name, and the price and time of its **latest** trade.\n\nIf a stock has several trades at that time, take the one with the highest `id`. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "price",
+    "time"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three stocks",
+     "expected": [
+      [
+       "AXQ",
+       505,
+       190
+      ],
+      [
+       "BRZ",
+       200,
+       130
+      ],
+      [
+       "CDL",
+       900,
+       200
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "at the same time",
+     "expected": [
+      [
+       "A",
+       6,
+       10
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         10
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         6,
+         10
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         9,
+         4
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "the ids are not in order of time",
+     "expected": [
+      [
+       "A",
+       6,
+       2
+      ],
+      [
+       "B",
+       7,
+       3
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         9,
+         "A",
+         "buy",
+         1,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         6,
+         2
+        ],
+        [
+         3,
+         "B",
+         "buy",
+         1,
+         7,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which row of AXQ in the example has the price you need?",
+    "Number the trades of each stock, beginning with the latest. Which ones do you keep?",
+    "`MAX(time)` gives you the time. How do you get the price from the **same** row?"
+   ],
+   "followups": [
+    "There are a billion trades, and you need this every second. What would you do?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1164: Product Price at a Given Date",
+     "url": "https://leetcode.com/problems/product-price-at-a-given-date/"
+    }
+   ]
+  },
+  {
+   "id": "position-over-time",
+   "type": "code",
+   "language": "sql",
+   "title": "The position over time",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your **position** is the number of shares you hold. You start the day with none.\n\nReturn for each trade its `id`, its `stock`, and your position in this stock right **after** the trade. Sort by `time`.",
+   "constraints": [
+    "No two trades have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "stock",
+    "position"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three stocks",
+     "expected": [
+      [
+       1,
+       "AXQ",
+       10
+      ],
+      [
+       2,
+       "BRZ",
+       40
+      ],
+      [
+       3,
+       "AXQ",
+       6
+      ],
+      [
+       4,
+       "AXQ",
+       31
+      ],
+      [
+       5,
+       "CDL",
+       -5
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "below 0",
+     "expected": [
+      [
+       1,
+       "A",
+       -5
+      ],
+      [
+       2,
+       "A",
+       -2
+      ],
+      [
+       3,
+       "A",
+       -3
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "sell",
+         5,
+         1,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         3,
+         1,
+         2
+        ],
+        [
+         3,
+         "A",
+         "sell",
+         1,
+         1,
+         3
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "two stocks taking turns",
+     "expected": [
+      [
+       4,
+       "A",
+       5
+      ],
+      [
+       3,
+       "B",
+       7
+      ],
+      [
+       2,
+       "A",
+       10
+      ],
+      [
+       1,
+       "B",
+       0
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         4,
+         "A",
+         "buy",
+         5,
+         1,
+         10
+        ],
+        [
+         3,
+         "B",
+         "buy",
+         7,
+         1,
+         20
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         5,
+         1,
+         30
+        ],
+        [
+         1,
+         "B",
+         "sell",
+         7,
+         1,
+         40
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "What's your position in AXQ after trade 3 in the example?",
+    "For each trade in the example, write down the change, and then the total so far for its stock.",
+    "Which rows have to be added up for one row of the answer?"
+   ],
+   "followups": [
+    "Two trades of a stock happen at the same second. What does your query do then?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1204: Last Person to Fit in the Bus",
+     "url": "https://leetcode.com/problems/last-person-to-fit-in-the-bus/"
+    }
+   ]
+  },
+  {
+   "id": "one-minute-bars",
+   "type": "code",
+   "language": "sql",
+   "title": "One-minute bars",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A price chart rarely shows every single trade. It shows **bars**: for each minute, the first price (**open**), the highest (**high**), the lowest (**low**) and the last one (**close**).\n\n`time` is in seconds. The first minute has the seconds 0 to 59, the second one 60 to 119, and so on.\n\nReturn `stock`, `minute`, `open`, `high`, `low` and `close`. The minute is counted from 0. Minutes without a trade have no row. Sort by stock, then by minute.",
+   "constraints": [
+    "No two trades have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "minute",
+    "open",
+    "high",
+    "low",
+    "close"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       1,
+       50,
+       5
+      ],
+      [
+       2,
+       "AXQ",
+       "buy",
+       1,
+       55,
+       20
+      ],
+      [
+       3,
+       "AXQ",
+       "buy",
+       1,
+       48,
+       40
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       1,
+       52,
+       59
+      ],
+      [
+       5,
+       "AXQ",
+       "buy",
+       1,
+       53,
+       60
+      ],
+      [
+       6,
+       "BRZ",
+       "sell",
+       1,
+       9,
+       130
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "AXQ in two minutes",
+     "expected": [
+      [
+       "AXQ",
+       0,
+       50,
+       55,
+       48,
+       52
+      ],
+      [
+       "AXQ",
+       1,
+       53,
+       53,
+       53,
+       53
+      ],
+      [
+       "BRZ",
+       2,
+       9,
+       9,
+       9,
+       9
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         1,
+         50,
+         5
+        ],
+        [
+         2,
+         "AXQ",
+         "buy",
+         1,
+         55,
+         20
+        ],
+        [
+         3,
+         "AXQ",
+         "buy",
+         1,
+         48,
+         40
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         1,
+         52,
+         59
+        ],
+        [
+         5,
+         "AXQ",
+         "buy",
+         1,
+         53,
+         60
+        ],
+        [
+         6,
+         "BRZ",
+         "sell",
+         1,
+         9,
+         130
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "one trade",
+     "expected": [
+      [
+       "A",
+       10,
+       5,
+       5,
+       5,
+       5
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         600
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "the ids are not in order of time",
+     "expected": [
+      [
+       "A",
+       1,
+       3,
+       3,
+       2,
+       2
+      ],
+      [
+       "B",
+       0,
+       7,
+       8,
+       6,
+       6
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         3,
+         "B",
+         "buy",
+         1,
+         7,
+         10
+        ],
+        [
+         1,
+         "B",
+         "buy",
+         1,
+         6,
+         50
+        ],
+        [
+         2,
+         "B",
+         "buy",
+         1,
+         8,
+         30
+        ],
+        [
+         4,
+         "A",
+         "buy",
+         1,
+         2,
+         70
+        ],
+        [
+         5,
+         "A",
+         "buy",
+         1,
+         3,
+         65
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "Which trades belong to minute 0 in the example? Which of them is the first, and which the last?",
+    "Write down the four prices for each minute of the example.",
+    "The highest and the lowest price are easy to get from a group. What's different about the first and the last?"
+   ],
+   "followups": [
+    "How would you add a row for minutes in which nothing happened?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-three-biggest",
+   "type": "code",
+   "language": "sql",
+   "title": "The three biggest",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The **value** of a trade is its number of shares times its price.\n\nReturn `id` and the value of the three trades with the highest value, the highest first. If two have the same value, the smaller `id` comes first. If there are fewer than three trades, return all of them.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "value"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three of five",
+     "expected": [
+      [
+       4,
+       12625
+      ],
+      [
+       2,
+       8000
+      ],
+      [
+       1,
+       5000
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "only two",
+     "expected": [
+      [
+       2,
+       8000
+      ],
+      [
+       1,
+       5000
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "equal values",
+     "expected": [
+      [
+       1,
+       100
+      ],
+      [
+       3,
+       100
+      ],
+      [
+       4,
+       100
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         4,
+         "A",
+         "buy",
+         2,
+         50,
+         1
+        ],
+        [
+         1,
+         "B",
+         "buy",
+         1,
+         100,
+         2
+        ],
+        [
+         3,
+         "C",
+         "sell",
+         10,
+         10,
+         3
+        ],
+        [
+         2,
+         "D",
+         "buy",
+         1,
+         99,
+         4
+        ],
+        [
+         9,
+         "E",
+         "buy",
+         5,
+         20,
+         5
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "What's the value of each trade in the example?",
+    "Write down the five values with their ids, and put them in order.",
+    "Which two things decide about the order, and in which direction does each of them go?"
+   ],
+   "followups": [
+    "What if you wanted the three biggest of each stock?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 176: Second Highest Salary",
+     "url": "https://leetcode.com/problems/second-highest-salary/"
+    }
+   ],
+   "of": "trades-of-one-stock",
+   "stage": "interview"
+  },
+  {
+   "id": "what-do-we-hold",
+   "type": "code",
+   "language": "sql",
+   "title": "What do we hold?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "When you buy, you get shares. When you sell, you give them away. At the start of the day, you had none.\n\nReturn for each stock its name and how many shares you hold now. This number can be below 0. Leave out the stocks of which you hold exactly 0. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "held"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three stocks",
+     "expected": [
+      [
+       "AXQ",
+       31
+      ],
+      [
+       "BRZ",
+       40
+      ],
+      [
+       "CDL",
+       -5
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "everything sold again",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         5,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "sell",
+         5,
+         6,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "mixed",
+     "expected": [
+      [
+       "A",
+       3
+      ],
+      [
+       "C",
+       1
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         5,
+         5,
+         1
+        ],
+        [
+         2,
+         "B",
+         "sell",
+         7,
+         6,
+         2
+        ],
+        [
+         3,
+         "A",
+         "sell",
+         2,
+         5,
+         3
+        ],
+        [
+         4,
+         "B",
+         "buy",
+         7,
+         5,
+         4
+        ],
+        [
+         5,
+         "C",
+         "buy",
+         1,
+         1,
+         5
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "How many shares of AXQ do you hold at the end of the example?",
+    "For each trade in the example, write down by how much the number of shares changes.",
+    "The same column sometimes has to be added and sometimes subtracted. What does that depend on?"
+   ],
+   "followups": [
+    "How would you also work out what you paid?"
+   ],
+   "related": [],
+   "of": "volume-by-stock",
+   "stage": "interview"
+  },
+  {
+   "id": "how-much-is-filled",
+   "type": "code",
+   "language": "sql",
+   "title": "How much is filled?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return for **every** order its `id`, the number of shares that were ordered, and the number of shares that have been filled so far. For orders without a fill, that's 0. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "ordered",
+    "filled"
+   ],
+   "tables": {
+    "orders": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "shares INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       50
+      ],
+      [
+       2,
+       "BRZ",
+       10
+      ],
+      [
+       3,
+       "AXQ",
+       20
+      ]
+     ]
+    },
+    "fills": {
+     "columns": [
+      "order_id INTEGER",
+      "shares INTEGER",
+      "price INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       30,
+       500
+      ],
+      [
+       1,
+       20,
+       501
+      ],
+      [
+       3,
+       5,
+       499
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one is still waiting",
+     "expected": [
+      [
+       1,
+       50,
+       50
+      ],
+      [
+       2,
+       10,
+       0
+      ],
+      [
+       3,
+       20,
+       5
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         50
+        ],
+        [
+         2,
+         "BRZ",
+         10
+        ],
+        [
+         3,
+         "AXQ",
+         20
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         30,
+         500
+        ],
+        [
+         1,
+         20,
+         501
+        ],
+        [
+         3,
+         5,
+         499
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "no fills at all",
+     "expected": [
+      [
+       1,
+       5,
+       0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         5
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    },
+    {
+     "name": "many fills for one order",
+     "expected": [
+      [
+       4,
+       9,
+       3
+      ],
+      [
+       5,
+       9,
+       9
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": [
+        [
+         4,
+         "A",
+         9
+        ],
+        [
+         5,
+         "A",
+         9
+        ]
+       ]
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": [
+        [
+         4,
+         1,
+         5
+        ],
+        [
+         4,
+         1,
+         5
+        ],
+        [
+         4,
+         1,
+         5
+        ],
+        [
+         5,
+         9,
+         5
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "no orders",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "orders": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "shares INTEGER"
+       ],
+       "rows": []
+      },
+      "fills": {
+       "columns": [
+        "order_id INTEGER",
+        "shares INTEGER",
+        "price INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Order 1 has two fills in the example. How many rows should it have in the answer?",
+    "Write down the rows after the join, before anything is added up.",
+    "After the join, order 2 has no number of filled shares. What do you want to see instead?"
+   ],
+   "followups": [
+    "What goes wrong if you add up `orders.shares` after the join?"
+   ],
+   "related": [],
+   "of": "orders-without-fills",
+   "stage": "interview"
+  },
+  {
+   "id": "the-second-best-price",
+   "type": "code",
+   "language": "sql",
+   "title": "The second best price",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return for each stock its name and its second highest price. If the highest price comes up several times, it still counts only once. If a stock has only had a single price, return `NULL` as the price. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "second"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "only AXQ has two prices",
+     "expected": [
+      [
+       "AXQ",
+       505
+      ],
+      [
+       "BRZ",
+       null
+      ],
+      [
+       "CDL",
+       null
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "the highest twice",
+     "expected": [
+      [
+       "A",
+       7
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         9,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         9,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         7,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "the highest twice, and nothing else",
+     "expected": [
+      [
+       "A",
+       null
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         9,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         9,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "two stocks",
+     "expected": [
+      [
+       "A",
+       2
+      ],
+      [
+       "B",
+       6
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         1,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         2,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         3,
+         3
+        ],
+        [
+         4,
+         "B",
+         "buy",
+         1,
+         8,
+         4
+        ],
+        [
+         5,
+         "B",
+         "buy",
+         1,
+         6,
+         5
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which different prices has AXQ had in the example, from high to low?",
+    "For a stock with the prices 9, 9 and 7, which one is the answer?",
+    "How can a stock without a second price still get a row?"
+   ],
+   "followups": [
+    "How would you find the fifth highest price?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 176: Second Highest Salary",
+     "url": "https://leetcode.com/problems/second-highest-salary/"
+    }
+   ],
+   "of": "dearer-than-usual",
+   "stage": "interview"
+  },
+  {
+   "id": "change-since-the-last-trade",
+   "type": "code",
+   "language": "sql",
+   "title": "Change since the last trade",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return for each trade its `id`, and by how much its price has changed since the trade of the **same stock** before it. For the first trade of a stock, that's `NULL`.\n\nSort by `id`.",
+   "constraints": [
+    "A stock never has two trades at the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "id",
+    "change"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "AXQ goes up and down",
+     "expected": [
+      [
+       1,
+       null
+      ],
+      [
+       2,
+       null
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       4,
+       -5
+      ],
+      [
+       5,
+       null
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "a single trade",
+     "expected": [
+      [
+       1,
+       null
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "the ids are not in order of time",
+     "expected": [
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       null
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         50,
+         30
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         40,
+         10
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         45,
+         20
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "two stocks taking turns",
+     "expected": [
+      [
+       1,
+       null
+      ],
+      [
+       2,
+       null
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       0
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         1
+        ],
+        [
+         2,
+         "B",
+         "buy",
+         1,
+         9,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         8,
+         3
+        ],
+        [
+         4,
+         "B",
+         "buy",
+         1,
+         9,
+         4
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "Which trade comes before trade 3 if you only look at AXQ?",
+    "Write down the trades of each stock separately, in the order of time, with the price before next to each.",
+    "Which rows does each row have to look at, and in which order?"
+   ],
+   "followups": [
+    "How would you show the change in percent?"
+   ],
+   "related": [],
+   "of": "latest-price-of-each",
+   "stage": "interview"
+  },
+  {
+   "id": "when-the-limit-was-broken",
+   "type": "code",
+   "language": "sql",
+   "title": "When was the limit broken?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You may never hold more than **30** shares of a stock.\n\nReturn for each stock that broke this rule its name, and the time of the **first** trade after which you held more than 30. Any order is fine.",
+   "constraints": [
+    "No two trades have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "time"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "AXQ and BRZ",
+     "expected": [
+      [
+       "AXQ",
+       190
+      ],
+      [
+       "BRZ",
+       130
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "exactly 30 is fine",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         30,
+         1,
+         1
+        ],
+        [
+         2,
+         "A",
+         "sell",
+         1,
+         1,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         1,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "broken twice",
+     "expected": [
+      [
+       "A",
+       5
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         31,
+         1,
+         5
+        ],
+        [
+         2,
+         "A",
+         "sell",
+         31,
+         1,
+         6
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         40,
+         1,
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "sold in time",
+     "expected": [
+      [
+       "A",
+       4
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         20,
+         1,
+         1
+        ],
+        [
+         2,
+         "A",
+         "sell",
+         10,
+         1,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         20,
+         1,
+         3
+        ],
+        [
+         4,
+         "A",
+         "buy",
+         1,
+         1,
+         4
+        ],
+        [
+         5,
+         "B",
+         "sell",
+         50,
+         1,
+         5
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "After which trade do you hold more than 30 shares of AXQ?",
+    "Write down the position after each trade. Which rows are too high, and which of those is the first for each stock?",
+    "How many steps does this take? What does each step need from the one before?"
+   ],
+   "followups": [
+    "How would you find out how long the limit was broken?"
+   ],
+   "related": [],
+   "of": "position-over-time",
+   "stage": "interview"
+  },
+  {
+   "id": "longest-climb",
+   "type": "code",
+   "language": "sql",
+   "title": "The longest climb",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Return for each stock its name, and the largest number of trades **in a row** in which the price was higher than in the trade of the same stock before.\n\nFor the prices 5, 6, 7, 7, 8, that's 2, because after the rises to 6 and 7, the price stays the same. If the price never rises, return 0. Any order is fine.",
+   "constraints": [
+    "No two trades have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "climb"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       1,
+       5,
+       0
+      ],
+      [
+       2,
+       "AXQ",
+       "buy",
+       1,
+       6,
+       1
+      ],
+      [
+       3,
+       "AXQ",
+       "buy",
+       1,
+       7,
+       2
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       1,
+       7,
+       3
+      ],
+      [
+       5,
+       "AXQ",
+       "buy",
+       1,
+       8,
+       4
+      ],
+      [
+       9,
+       "BRZ",
+       "buy",
+       1,
+       3,
+       50
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "two rises, then one",
+     "expected": [
+      [
+       "AXQ",
+       2
+      ],
+      [
+       "BRZ",
+       0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         1,
+         5,
+         0
+        ],
+        [
+         2,
+         "AXQ",
+         "buy",
+         1,
+         6,
+         1
+        ],
+        [
+         3,
+         "AXQ",
+         "buy",
+         1,
+         7,
+         2
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         1,
+         7,
+         3
+        ],
+        [
+         5,
+         "AXQ",
+         "buy",
+         1,
+         8,
+         4
+        ],
+        [
+         9,
+         "BRZ",
+         "buy",
+         1,
+         3,
+         50
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "it only falls",
+     "expected": [
+      [
+       "A",
+       0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         9,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         8,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "the second climb is longer",
+     "expected": [
+      [
+       "A",
+       3
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         0
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         6,
+         1
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         1,
+         2
+        ],
+        [
+         4,
+         "A",
+         "buy",
+         1,
+         2,
+         3
+        ],
+        [
+         5,
+         "A",
+         "buy",
+         1,
+         3,
+         4
+        ],
+        [
+         6,
+         "A",
+         "buy",
+         1,
+         4,
+         5
+        ],
+        [
+         7,
+         "A",
+         "buy",
+         1,
+         0,
+         6
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "two stocks taking turns",
+     "expected": [
+      [
+       "A",
+       2
+      ],
+      [
+       "B",
+       1
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         1,
+         1
+        ],
+        [
+         2,
+         "B",
+         "buy",
+         1,
+         9,
+         2
+        ],
+        [
+         3,
+         "A",
+         "buy",
+         1,
+         2,
+         3
+        ],
+        [
+         4,
+         "B",
+         "buy",
+         1,
+         8,
+         4
+        ],
+        [
+         5,
+         "A",
+         "buy",
+         1,
+         3,
+         5
+        ],
+        [
+         6,
+         "B",
+         "buy",
+         1,
+         9,
+         6
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "For the prices 5, 6, 7, 7, 8, mark each trade as a rise or not a rise.",
+    "Every trade that isn't a rise begins something new. How many of those have there been so far, at each trade?",
+    "Which rows belong to the same climb, and what do they have in common that you could group them by?"
+   ],
+   "followups": [
+    "Interviewers call this kind of problem \"gaps and islands\". How would you find the longest pause between two trades?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 180: Consecutive Numbers",
+     "url": "https://leetcode.com/problems/consecutive-numbers/"
+    }
+   ],
+   "of": "one-minute-bars",
+   "stage": "interview"
+  },
+  {
+   "id": "share-of-the-day",
+   "type": "code",
+   "language": "sql",
+   "title": "A share of the day",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Which part of all the shares traded today belongs to each stock?\n\nReturn the name of each stock and its percentage of all the shares, rounded to one digit after the point with `ROUND(..., 1)`. The most traded stock goes first. If two are equal, sort them by name.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "percent"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three stocks",
+     "expected": [
+      [
+       "BRZ",
+       47.6
+      ],
+      [
+       "AXQ",
+       46.4
+      ],
+      [
+       "CDL",
+       6.0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "one stock",
+     "expected": [
+      [
+       "A",
+       100.0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         7,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "sell",
+         3,
+         5,
+         2
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "no trades",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "equal shares",
+     "expected": [
+      [
+       "A",
+       33.3
+      ],
+      [
+       "B",
+       33.3
+      ],
+      [
+       "C",
+       33.3
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "B",
+         "buy",
+         5,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         5,
+         5,
+         2
+        ],
+        [
+         3,
+         "C",
+         "sell",
+         5,
+         1,
+         3
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "How many shares were traded altogether in the example, and how many of AXQ?",
+    "After `GROUP BY`, each row only knows its own stock. Where could the total come from?",
+    "What does the database give for `39 / 84`?"
+   ],
+   "followups": [
+    "How would you show the total up to each row as well, so that you see how many stocks make up 80%?"
+   ],
+   "related": [],
+   "of": "volume-by-stock",
+   "stage": "interview"
+  },
+  {
+   "id": "side-by-side-in-one-row",
+   "type": "code",
+   "language": "sql",
+   "title": "Side by side in one row",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return for each stock its name, how many shares were bought, and how many were sold, all in **one** row. If there was none of one kind, it's 0. Any order is fine.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "stock",
+    "bought",
+    "sold"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "AXQ",
+       "buy",
+       10,
+       500,
+       100
+      ],
+      [
+       2,
+       "BRZ",
+       "buy",
+       40,
+       200,
+       130
+      ],
+      [
+       3,
+       "AXQ",
+       "sell",
+       4,
+       510,
+       160
+      ],
+      [
+       4,
+       "AXQ",
+       "buy",
+       25,
+       505,
+       190
+      ],
+      [
+       5,
+       "CDL",
+       "sell",
+       5,
+       900,
+       200
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three stocks",
+     "expected": [
+      [
+       "AXQ",
+       35,
+       4
+      ],
+      [
+       "BRZ",
+       40,
+       0
+      ],
+      [
+       "CDL",
+       0,
+       5
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "only bought",
+     "expected": [
+      [
+       "A",
+       10,
+       0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         7,
+         5,
+         1
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         3,
+         5,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "no trades",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    },
+    {
+     "name": "back and forth",
+     "expected": [
+      [
+       "B",
+       5,
+       3
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "B",
+         "buy",
+         5,
+         5,
+         1
+        ],
+        [
+         2,
+         "B",
+         "sell",
+         2,
+         5,
+         2
+        ],
+        [
+         3,
+         "B",
+         "sell",
+         1,
+         1,
+         3
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which three rows do you expect for the example?",
+    "What would you get if you grouped by stock and side? What's wrong with that?",
+    "How could a sum ignore some of the rows in its group?"
+   ],
+   "followups": [
+    "And with one column for each day of the week?"
+   ],
+   "related": [],
+   "of": "volume-by-stock",
+   "stage": "interview"
+  },
+  {
+   "id": "the-silent-minutes",
+   "type": "code",
+   "language": "sql",
+   "title": "The silent minutes",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "When you look at the minutes with trades, you don't see what's missing. In which minutes did **nobody** trade?\n\n`time` is in seconds, and a minute begins at 0, 60, 120 and so on. Return the start of every minute without any trade, between the minute of the first trade and the minute of the last one, from early to late.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "start"
+   ],
+   "tables": {
+    "trades": {
+     "columns": [
+      "id INTEGER",
+      "stock TEXT",
+      "side TEXT",
+      "shares INTEGER",
+      "price INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "A",
+       "buy",
+       1,
+       5,
+       70
+      ],
+      [
+       2,
+       "A",
+       "buy",
+       1,
+       5,
+       200
+      ],
+      [
+       3,
+       "B",
+       "sell",
+       1,
+       5,
+       310
+      ],
+      [
+       4,
+       "B",
+       "sell",
+       1,
+       5,
+       350
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "two gaps",
+     "expected": [
+      [
+       120
+      ],
+      [
+       240
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         70
+        ],
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         5,
+         200
+        ],
+        [
+         3,
+         "B",
+         "sell",
+         1,
+         5,
+         310
+        ],
+        [
+         4,
+         "B",
+         "sell",
+         1,
+         5,
+         350
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "no gap",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "AXQ",
+         "buy",
+         10,
+         500,
+         100
+        ],
+        [
+         2,
+         "BRZ",
+         "buy",
+         40,
+         200,
+         130
+        ],
+        [
+         3,
+         "AXQ",
+         "sell",
+         4,
+         510,
+         160
+        ],
+        [
+         4,
+         "AXQ",
+         "buy",
+         25,
+         505,
+         190
+        ],
+        [
+         5,
+         "CDL",
+         "sell",
+         5,
+         900,
+         200
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "no trades",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "one long gap",
+     "expected": [
+      [
+       300
+      ],
+      [
+       360
+      ],
+      [
+       420
+      ],
+      [
+       480
+      ],
+      [
+       540
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "trades": {
+       "columns": [
+        "id INTEGER",
+        "stock TEXT",
+        "side TEXT",
+        "shares INTEGER",
+        "price INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         2,
+         "A",
+         "buy",
+         1,
+         5,
+         601
+        ],
+        [
+         1,
+         "A",
+         "buy",
+         1,
+         5,
+         299
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "In which minutes were the trades of the example?",
+    "A query shows rows that exist. Where could a row for an empty minute come from?",
+    "If you have one minute, how do you get the next one, and when do you stop?"
+   ],
+   "followups": [
+    "How do you show the last price for each of these minutes?"
+   ],
+   "related": [],
+   "of": "one-minute-bars",
+   "stage": "interview"
+  }
+ ]
+}

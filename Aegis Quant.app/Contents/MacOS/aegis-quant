@@ -1,0 +1,23 @@
+#!/bin/bash
+# Finds Python and hands over to aegis/launch.py in the folder this app sits in.
+here="$(cd "$(dirname "$0")/../../.." && pwd)"
+
+alert() { /usr/bin/osascript -e 'on run argv' -e 'display alert "Aegis Quant" message (item 1 of argv)' -e 'end run' "$1"; }
+
+if [ ! -f "$here/aegis/launch.py" ]; then
+  alert "Keep this app inside the aegis-quant folder. To open it from elsewhere, drag it to the Dock instead of moving it."
+  exit 1
+fi
+
+# Apps opened from Finder don't get Terminal's PATH, so look in the usual places.
+for python in "$here/.venv/bin/python" \
+    /Library/Frameworks/Python.framework/Versions/Current/bin/python3 \
+    /opt/homebrew/bin/python3 /usr/local/bin/python3 \
+    /opt/anaconda3/bin/python3 "$HOME/anaconda3/bin/python3" "$HOME/miniconda3/bin/python3" \
+    "$HOME/.pyenv/shims/python3"; do
+  if [ -x "$python" ] && "$python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+    cd "$here" && exec "$python" -m aegis.launch
+  fi
+done
+alert "Aegis Quant needs Python 3.11 or newer. Install it from python.org, then open the app again."
+exit 1

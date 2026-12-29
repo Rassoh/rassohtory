@@ -1,0 +1,2006 @@
+{
+ "id": "signals-and-averages",
+ "title": "Trading around an average",
+ "goal": "Turn a line on a chart into signals, and find out honestly what they're worth.",
+ "proof": [
+  "wait-until-it-is-certain",
+  "better-than-any-other-day",
+  "the-longest-trend"
+ ],
+ "steps": [
+  {
+   "id": "watch-averages",
+   "type": "resources",
+   "title": "Watch: a line through the noise",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Stock Trading: Moving Averages",
+     "by": "Charles Schwab",
+     "url": "https://www.youtube.com/watch?v=IvvUbh-cnX4",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "How a moving average is drawn, and what people read from it."
+    },
+    {
+     "kind": "article",
+     "title": "Moving average crossover",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Moving_average_crossover",
+     "section": null,
+     "minutes": 2,
+     "optional": true,
+     "why": "A short article about two lines that cross."
+    }
+   ]
+  },
+  {
+   "id": "trend-or-noise",
+   "type": "lesson",
+   "title": "A trend, or only noise?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Every price chart trembles. Most of the small moves mean nothing. A **moving average** is a calmer line: on each day, it shows the average of the last few prices.\n\nPeople use it to ask a simple question: is the price above the line, or below it? Above means that it has gone up lately. Below means that it has gone down.\n\nThere are two opposite ideas about what comes next:\n\n- **Trend**: what rises goes on rising. News spreads slowly, and people follow each other.\n- **Reversion**: what has run too far comes back. People overreact, and later calm down.\n\nBoth are true sometimes. Which one it is depends on the market, on the time, and on how far you look ahead. A line can't tell you that. You have to measure it.\n\n### Fast and slow lines\n\nAn average over 5 days follows the price closely. One over 100 days hardly moves. If the fast line goes above the slow one, the last days have been better than the last months. The day when it happens is called a **crossover**, and many people treat it as a **signal**: a moment that may be worth acting on."
+    }
+   ]
+  },
+  {
+   "id": "late-or-nervous",
+   "type": "lesson",
+   "title": "Late, or nervous?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A calm line has a price: it's **late**. It still contains old prices, so it only turns some time after the price has turned. This delay is called **lag**."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A price that jumps from 10 to 20, and its average over 4 days",
+      "values": [
+       10,
+       10,
+       20,
+       20,
+       20,
+       20
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The price is 10, and so is the average.",
+        "vars": {
+         "average": 10
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The price jumps. Only one of the last four days is new.",
+        "vars": {
+         "average": 12.5
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Now two of four.",
+        "vars": {
+         "average": 15
+        }
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "And three.",
+        "vars": {
+         "average": 17.5
+        }
+       },
+       {
+        "active": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "Three days after the jump, the line has finally arrived.",
+        "vars": {
+         "average": 20
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So why not simply take a short average? Because it's **nervous**. It follows every small tremble, and crosses the price again and again. Each time, you'd get a signal, and most of them would be **false alarms**.\n\nThere's no way around it: a line is either late or nervous. You can only choose how much of each you want.\n\n### Check before you believe\n\nA chart always looks convincing afterwards. The eye jumps to the three signals that worked, and passes over the ten that didn't. So count them **all**. And compare with ordinary days: if a share rises by 1% in an average week anyway, a signal that's followed by 1% tells you nothing."
+    }
+   ]
+  },
+  {
+   "id": "quiz-signals",
+   "type": "quiz",
+   "title": "Quick check: lines and signals",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You replace a 10-day average by a 100-day average. What happens?",
+     "code": null,
+     "options": [
+      "It turns later, and gives fewer signals",
+      "It turns earlier, and gives more signals",
+      "Nothing changes"
+     ],
+     "answer": 0,
+     "explain": "It's calmer, but later."
+    },
+    {
+     "id": "q2",
+     "prompt": "After a certain signal, the share rose by 2% within a month, on average. In all months together, it rose by 2% as well. What's the signal worth?",
+     "code": null,
+     "options": [
+      "A lot, 2% is good",
+      "Nothing"
+     ],
+     "answer": 1,
+     "explain": "You'd have got the same without the signal."
+    },
+    {
+     "id": "q3",
+     "prompt": "A price jitters around its line without any direction. What do you get?",
+     "code": null,
+     "options": [
+      "No signals",
+      "Many signals, and most of them false",
+      "One good signal"
+     ],
+     "answer": 1,
+     "explain": "Each crossing looks like the beginning of something, but nothing comes of it."
+    },
+    {
+     "id": "q4",
+     "prompt": "The fast line crosses above the slow line. What do you know for sure?",
+     "code": null,
+     "options": [
+      "The price will rise",
+      "The last days were better than the longer past"
+     ],
+     "answer": 1,
+     "explain": "A line only tells you about the past."
+    }
+   ]
+  },
+  {
+   "id": "above-or-below",
+   "type": "code",
+   "title": "Above or below?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`prices` holds the price of a stock for each day, and `line` holds the value of an average line for the same days.\n\nReturn for each day `\"above\"` if the price is above the line, `\"below\"` if it's below, and `\"on\"` if both are equal.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 9], line = [10, 11, 11]",
+     "output": "['on', 'above', 'below']",
+     "note": "The same, then higher, then lower."
+    },
+    {
+     "input": "prices = [], line = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def sides(prices: list[float], line: list[float]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sides"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      [
+       10,
+       12,
+       9
+      ],
+      [
+       10,
+       11,
+       11
+      ]
+     ],
+     "expected": [
+      "on",
+      "above",
+      "below"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "always above",
+     "args": [
+      [
+       5,
+       6
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      "above",
+      "above"
+     ],
+     "sample": false
+    },
+    {
+     "name": "with decimals",
+     "args": [
+      [
+       10.5,
+       9.99
+      ],
+      [
+       10.25,
+       10.0
+      ]
+     ],
+     "expected": [
+      "above",
+      "below"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the price on the second day, and where's the line?",
+    "Write down the answer for all three days of the example.",
+    "How do you walk through two lists at the same time?"
+   ],
+   "followups": [
+    "How would you find the longest time above the line?"
+   ],
+   "related": []
+  },
+  {
+   "id": "where-the-lines-cross",
+   "type": "code",
+   "title": "Where the lines cross",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A fast and a slow average line go through the same days. You want to know when they cross.\n\nReturn pairs `[day, direction]`, with the days counted from 0. The direction is `\"up\"` if the fast line is now above the slow one, and `\"down\"` if it's below.\n\nOn some days, both may be exactly equal. That's not a crossing yet. It only counts once the fast line is really on the **other** side than it was before. If it touches the slow line and goes back to the same side, nothing has happened.",
+   "examples": [
+    {
+     "input": "fast = [1, 3, 4, 2], slow = [2, 2, 2, 3]",
+     "output": "[[1, 'up'], [3, 'down']]",
+     "note": "On day 1, it's above. On day 3, it's below again."
+    },
+    {
+     "input": "fast = [3, 2, 3], slow = [2, 2, 2]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def crossings(fast: list[float], slow: list[float]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "crossings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "across and back",
+     "args": [
+      [
+       1,
+       3,
+       4,
+       2
+      ],
+      [
+       2,
+       2,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       "up"
+      ],
+      [
+       3,
+       "down"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only touched",
+     "args": [
+      [
+       3,
+       2,
+       3
+      ],
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "through a touch",
+     "args": [
+      [
+       1,
+       2,
+       2,
+       3
+      ],
+      [
+       2,
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       "up"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "equal at the beginning",
+     "args": [
+      [
+       5,
+       5,
+       6,
+       4
+      ],
+      [
+       5,
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       "down"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "they never meet",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       9,
+       9,
+       9
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which side is the fast line on each day of the first example?",
+    "In the second example, is there a day on which it's on the other side?",
+    "What do you have to remember on a day when both are equal?"
+   ],
+   "followups": [
+    "Why is the crossing always known too late to have bought at the best price?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-late-is-the-line",
+   "type": "code",
+   "title": "How late is the line?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A price rises to a peak and falls again. The average line does the same, but later.\n\nReturn by how many days the highest point of the line comes **after** the highest price. If the highest value appears on several days, take the first one. The number is negative if the line was earlier.",
+   "examples": [
+    {
+     "input": "prices = [1, 5, 3, 2, 1], line = [1, 2, 3, 4, 2]",
+     "output": "2",
+     "note": "Day 1, and day 3."
+    },
+    {
+     "input": "prices = [1, 2, 1], line = [1, 2, 1]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one day"
+   ],
+   "starter": "def delay(prices: list[float], line: list[float]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "delay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days late",
+     "args": [
+      [
+       1,
+       5,
+       3,
+       2,
+       1
+      ],
+      [
+       1,
+       2,
+       3,
+       4,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "not late at all",
+     "args": [
+      [
+       1,
+       2,
+       1
+      ],
+      [
+       1,
+       2,
+       1
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       7
+      ],
+      [
+       3
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "several peaks",
+     "args": [
+      [
+       4,
+       9,
+       9,
+       1
+      ],
+      [
+       1,
+       2,
+       8,
+       8
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "too early",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": -2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which day is the price at its highest?",
+    "And the line?",
+    "How do you get from a highest value to the day on which it happened?"
+   ],
+   "followups": [
+    "How does the delay change if the line takes twice as many days into account?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-many-false-alarms",
+   "type": "code",
+   "title": "How many false alarms?",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to know how often a signal was wrong. `prices` holds the price for each day. Each signal is a pair `[day, direction]`, with `\"up\"` or `\"down\"`.\n\nA signal was **right** if, on at least one of the next `days` days, the price had moved by at least `least` in the promised direction, compared with the day of the signal. Otherwise, it was a false alarm. If the data ends earlier, only look at the days that you have.\n\nReturn the number of false alarms.",
+   "examples": [
+    {
+     "input": "prices = [10, 11, 13, 12, 12], signals = [[0, 'up'], [2, 'up']], days = 2, least = 2",
+     "output": "1",
+     "note": "After day 0, the price gets to 13. After day 2, it only falls."
+    },
+    {
+     "input": "prices = [1, 2, 3], signals = [], days = 1, least = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def false_alarms(prices: list[float], signals: list[list], days: int, least: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "false_alarms"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args": [
+      [
+       10,
+       11,
+       13,
+       12,
+       12
+      ],
+      [
+       [
+        0,
+        "up"
+       ],
+       [
+        2,
+        "up"
+       ]
+      ],
+      2,
+      2
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no signals",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [],
+      1,
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "down as well",
+     "args": [
+      [
+       10,
+       9,
+       7,
+       8
+      ],
+      [
+       [
+        0,
+        "down"
+       ],
+       [
+        2,
+        "down"
+       ]
+      ],
+      2,
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "too late",
+     "args": [
+      [
+       10,
+       10,
+       10,
+       15
+      ],
+      [
+       [
+        0,
+        "up"
+       ]
+      ],
+      2,
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "no days left",
+     "args": [
+      [
+       10,
+       12
+      ],
+      [
+       [
+        1,
+        "up"
+       ]
+      ],
+      5,
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       5,
+       6,
+       8,
+       7,
+       4,
+       3,
+       5,
+       9
+      ],
+      [
+       [
+        0,
+        "up"
+       ],
+       [
+        2,
+        "down"
+       ],
+       [
+        4,
+        "up"
+       ],
+       [
+        5,
+        "up"
+       ],
+       [
+        1,
+        "down"
+       ]
+      ],
+      3,
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The first signal comes on day 0. Which prices decide about it?",
+    "How far has the price moved at most after each signal?",
+    "What changes for a signal that promises a fall?"
+   ],
+   "followups": [
+    "Which of the two would you rather have: many signals with many false alarms, or few with few?"
+   ],
+   "related": []
+  },
+  {
+   "id": "what-happens-after-a-signal",
+   "type": "code",
+   "title": "What happens after a signal?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have many old signals, and want to see what usually happened after them: on the first day, on the second, and so on.\n\n`prices` holds the price for each day, and `signals` the days on which there was a signal. Return a list with `days` numbers. The first is the average move of the price from the day of the signal to **one** day later, the second one to **two** days later, and so on.\n\nIf a signal comes too close to the end, leave it out wherever its price is missing. If there's no price for any signal, use `None`.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 13, 10, 11], signals = [0, 2], days = 2",
+     "output": "[-0.5, 0.5]",
+     "note": "After one day: +2 and -3. After two days: +3 and -2."
+    },
+    {
+     "input": "prices = [1, 2], signals = [], days = 2",
+     "output": "[None, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` is at least 1"
+   ],
+   "starter": "def after_signals(prices: list[float], signals: list[int], days: int) -> list[float | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "after_signals"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two signals",
+     "args": [
+      [
+       10,
+       12,
+       13,
+       10,
+       11
+      ],
+      [
+       0,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      -0.5,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "no signals",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [],
+      2
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "one is too late",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       8
+      ],
+      [
+       0,
+       2
+      ],
+      3
+     ],
+     "expected": [
+      2.5,
+      3.0,
+      7.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "three signals",
+     "args": [
+      [
+       20,
+       21,
+       19,
+       22,
+       25,
+       24,
+       26,
+       23
+      ],
+      [
+       1,
+       3,
+       6
+      ],
+      3
+     ],
+     "expected": [
+      -0.6666666666666666,
+      1.5,
+      4.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What was the price one day after each of the two signals, and by how much had it moved?",
+    "And two days after?",
+    "For each column of the answer, which signals can you use?"
+   ],
+   "followups": [
+    "The average rises for three days, and falls after that. What does that say about how long to hold?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-big-swings",
+   "type": "code",
+   "title": "The big swings",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You look at a chart and see at once where the big turns were. How do you teach that to a computer?\n\nA **turning point** is a high from which the price then falls by at least `least`, or a low from which it then rises by at least `least`. Smaller moves in between don't count. Highs and lows take turns.\n\n- While the price rises, the highest price so far is the candidate. It's confirmed as soon as the price is `least` or more below it\n- After that, the lowest price is the candidate, and is confirmed as soon as the price is `least` or more above it\n\nAt the beginning, you don't know yet whether the price is rising or falling. The first of the two that happens decides: a fall by `least` from the highest price so far, or a rise by `least` from the lowest price so far.\n\nReturn the days of all the confirmed turning points, counted from 0. If a highest or lowest price appears several times, take the first day.",
+   "examples": [
+    {
+     "input": "prices = [10, 14, 13, 15, 11, 12, 9, 13], least = 3",
+     "output": "[0, 3, 6]",
+     "note": "The low on day 0 is confirmed by the rise to 14. Then the high on day 3, and the low on day 6."
+    },
+    {
+     "input": "prices = [10, 11, 10, 11], least = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`least` is above 0"
+   ],
+   "starter": "def swings(prices: list[float], least: float) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "swings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up, down and up",
+     "args": [
+      [
+       10,
+       14,
+       13,
+       15,
+       11,
+       12,
+       9,
+       13
+      ],
+      3
+     ],
+     "expected": [
+      0,
+      3,
+      6
+     ],
+     "sample": true
+    },
+    {
+     "name": "no big move",
+     "args": [
+      [
+       10,
+       11,
+       10,
+       11
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "only rising",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "first down",
+     "args": [
+      [
+       10,
+       6,
+       7,
+       5,
+       9
+      ],
+      3
+     ],
+     "expected": [
+      0,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "every step counts",
+     "args": [
+      [
+       1,
+       3,
+       1,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       20,
+       22,
+       21,
+       25,
+       24,
+       20,
+       21,
+       18,
+       19,
+       23,
+       22,
+       27,
+       26,
+       21
+      ],
+      4
+     ],
+     "expected": [
+      0,
+      3,
+      7,
+      11
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, the price falls from 14 to 13. Why isn't day 1 a turning point?",
+    "Go through the first example day by day. What's the candidate at each moment?",
+    "What do you have to do right after a high has been confirmed? Where does the search for the low begin?"
+   ],
+   "followups": [
+    "When do you find out about a turning point? What does that mean if you want to trade on it?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "which-line-fits-best",
+   "type": "code",
+   "title": "Which line fits best?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've drawn several lines through the same prices, and want to know which of them follows the price most closely.\n\n`lines` holds the values of each line by its name, for the same days as `prices`. For each line, work out how far it's away from the price on each day, no matter in which direction. Return the name of the line with the smallest average distance.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 11], lines = {'fast': [10, 11, 11.5], 'slow': [8, 14, 11]}",
+     "output": "'fast'",
+     "note": "The fast line is off by 1.5 altogether, and the slow one by 4."
+    },
+    {
+     "input": "prices = [1, 2], lines = {'a': [5, 5]}",
+     "output": "'a'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one line and one day",
+    "No two lines are equally close"
+   ],
+   "starter": "def closest(prices: list[float], lines: dict[str, list[float]]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "closest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two lines",
+     "args": [
+      [
+       10,
+       12,
+       11
+      ],
+      {
+       "fast": [
+        10,
+        11,
+        11.5
+       ],
+       "slow": [
+        8,
+        14,
+        11
+       ]
+      }
+     ],
+     "expected": "fast",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       1,
+       2
+      ],
+      {
+       "a": [
+        5,
+        5
+       ]
+      }
+     ],
+     "expected": "a",
+     "sample": true
+    },
+    {
+     "name": "too high and too low",
+     "args": [
+      [
+       10,
+       10
+      ],
+      {
+       "jumpy": [
+        0,
+        20
+       ],
+       "calm": [
+        11,
+        11
+       ]
+      }
+     ],
+     "expected": "calm",
+     "sample": false
+    },
+    {
+     "name": "three lines",
+     "args": [
+      [
+       5,
+       6,
+       7,
+       8
+      ],
+      {
+       "x": [
+        5,
+        5,
+        6,
+        7
+       ],
+       "y": [
+        6,
+        7,
+        8,
+        9.5
+       ],
+       "z": [
+        4,
+        6,
+        7,
+        7.5
+       ]
+      }
+     ],
+     "expected": "z",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far is the fast line away from the price on each day?",
+    "The slow line is 2 too low on one day and 2 too high on the next. Is it a good line?",
+    "What number do you need for each line before you can compare them?"
+   ],
+   "followups": [
+    "The line that fits best is the price itself. Why is that no use?"
+   ],
+   "related": [],
+   "of": "above-or-below",
+   "stage": "interview"
+  },
+  {
+   "id": "wait-until-it-is-certain",
+   "type": "code",
+   "title": "Wait until it's certain",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A price that trembles around its line gives you a new signal every day. So you only believe in a side once it has lasted.\n\n`sides` holds `\"above\"` or `\"below\"` for each day. A side is **confirmed** on the day on which it has been the same for `days` days in a row. You keep believing in it until the other side is confirmed.\n\nReturn pairs `[day, side]` for each day on which you begin to believe in a **new** side. Days are counted from 0. At the beginning, you don't believe in anything.",
+   "examples": [
+    {
+     "input": "sides = ['above', 'above', 'below', 'above', 'below', 'below'], days = 2",
+     "output": "[[1, 'above'], [5, 'below']]",
+     "note": "Above is confirmed on day 1. The single \"below\" on day 2 doesn't count, but on day 5, it has lasted."
+    },
+    {
+     "input": "sides = ['above', 'below', 'above'], days = 2",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` is at least 1"
+   ],
+   "starter": "def confirmed(sides: list[str], days: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "confirmed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       "above",
+       "above",
+       "below",
+       "above",
+       "below",
+       "below"
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       "above"
+      ],
+      [
+       5,
+       "below"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       "above",
+       "below",
+       "above"
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one day is enough",
+     "args": [
+      [
+       "above",
+       "below",
+       "below"
+      ],
+      1
+     ],
+     "expected": [
+      [
+       0,
+       "above"
+      ],
+      [
+       1,
+       "below"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same side again",
+     "args": [
+      [
+       "above",
+       "above",
+       "below",
+       "above",
+       "above"
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       "above"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       "below",
+       "below",
+       "below",
+       "above",
+       "above",
+       "above",
+       "above",
+       "below",
+       "below",
+       "below"
+      ],
+      3
+     ],
+     "expected": [
+      [
+       2,
+       "below"
+      ],
+      [
+       5,
+       "above"
+      ],
+      [
+       9,
+       "below"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which day of the first example has \"above\" lasted for two days?",
+    "On day 2 it's \"below\" for a single day. What changes in what you believe?",
+    "Which two things do you have to remember: about the last days, and about your belief?"
+   ],
+   "followups": [
+    "What does waiting cost you when the signal is real?"
+   ],
+   "related": [],
+   "of": "where-the-lines-cross",
+   "stage": "interview"
+  },
+  {
+   "id": "how-fast-does-it-catch-up",
+   "type": "code",
+   "title": "How fast does it catch up?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Some lines work like this: each day, the line moves a part of the way towards the new price. With a `weight` of 0.5, it covers half of the distance that's left, every day.\n\nA price jumps to a new value and stays there. Return after how many days the line has covered at least `part` of the jump, such as 0.9 for 90%.",
+   "examples": [
+    {
+     "input": "weight = 0.5, part = 0.8",
+     "output": "3",
+     "note": "0.5, 0.75, 0.875."
+    },
+    {
+     "input": "weight = 0.3, part = 0",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`weight` is above 0 and at most 1",
+    "`part` is from 0 up to, but not including, 1"
+   ],
+   "starter": "def catch_up(weight: float, part: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "catch_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half the way each day",
+     "args": [
+      0.5,
+      0.8
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "nothing to cover",
+     "args": [
+      0.3,
+      0
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      1,
+      0.99
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "slowly",
+     "args": [
+      0.1,
+      0.6
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "very slowly",
+     "args": [
+      0.01,
+      0.95
+     ],
+     "expected": 299,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What part of the way has the line covered after one day? And after two?",
+    "How much is left after each day?",
+    "When can you stop counting?"
+   ],
+   "followups": [
+    "Which `weight` would you need to cover 90% within 5 days?"
+   ],
+   "related": [],
+   "of": "how-late-is-the-line",
+   "stage": "interview"
+  },
+  {
+   "id": "there-and-back-again",
+   "type": "code",
+   "title": "There and back again",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two lines cross, and you get a signal. A few days later, they cross back, and the signal was worthless.\n\n`days_of_signals` holds the days on which the lines have crossed, from early to late. Each crossing takes back the one before it. Return how many of the crossings were taken back within `days` days.",
+   "examples": [
+    {
+     "input": "days_of_signals = [3, 5, 20, 24, 60], days = 4",
+     "output": "2",
+     "note": "Day 3 was taken back on day 5, and day 20 on day 24."
+    },
+    {
+     "input": "days_of_signals = [], days = 5",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def taken_back(days_of_signals: list[int], days: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "taken_back"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two were short",
+     "args": [
+      [
+       3,
+       5,
+       20,
+       24,
+       60
+      ],
+      4
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no crossings",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       7
+      ],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "exactly on the limit",
+     "args": [
+      [
+       1,
+       6,
+       12
+      ],
+      5
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many days are there between the first and the second crossing?",
+    "And between the others?",
+    "Can the last crossing have been taken back?"
+   ],
+   "followups": [
+    "How would you choose a line that has fewer of these?"
+   ],
+   "related": [],
+   "of": "how-many-false-alarms",
+   "stage": "interview"
+  },
+  {
+   "id": "better-than-any-other-day",
+   "type": "code",
+   "title": "Better than any other day?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "After your signals, the price rose by 3 on average. That sounds good. But if it rose by 3 after **every** day, your signal is worthless.\n\n`prices` holds the price for each day, and `signals` the days with a signal. For a starting day, the move is the price `days` days later minus the price on that day. Days that are too close to the end don't have one. Leave them out.\n\nReturn the average move after the signals minus the average move after **all** days. If no signal has a move, return `None`.",
+   "examples": [
+    {
+     "input": "prices = [10, 11, 15, 16, 18], signals = [1, 3], days = 1",
+     "output": "1.0",
+     "note": "After the signals: 4 and 2, so 3 on average. After all days: 1, 4, 1 and 2, so 2."
+    },
+    {
+     "input": "prices = [1, 2, 3], signals = [], days = 1",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` is at least 1"
+   ],
+   "starter": "def edge(prices: list[float], signals: list[int], days: int) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "edge"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a good signal",
+     "args": [
+      [
+       10,
+       11,
+       15,
+       16,
+       18
+      ],
+      [
+       1,
+       3
+      ],
+      1
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "no signals",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [],
+      1
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a worthless signal",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      [
+       0,
+       2
+      ],
+      2
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "too late",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2
+      ],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a bad one",
+     "args": [
+      [
+       10,
+       12,
+       11,
+       14,
+       13,
+       16
+      ],
+      [
+       1,
+       3
+      ],
+      1
+     ],
+     "expected": -2.2,
+     "sample": false
+    },
+    {
+     "name": "two days",
+     "args": [
+      [
+       10,
+       12,
+       11,
+       14,
+       13,
+       16
+      ],
+      [
+       0,
+       1,
+       4
+      ],
+      2
+     ],
+     "expected": -0.25,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the moves after days 1 and 3 in the first example?",
+    "What are the moves after all the days, and what's their average?",
+    "What does it mean if the difference is 0?"
+   ],
+   "followups": [
+    "Your signal is better by a little. How do you find out whether that was luck?"
+   ],
+   "related": [],
+   "of": "what-happens-after-a-signal",
+   "stage": "interview"
+  },
+  {
+   "id": "the-longest-trend",
+   "type": "code",
+   "title": "The longest trend",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "How long can a price go up without a serious setback?\n\nLook for the longest stretch of days in a row in which the price never falls **more than** `drop` below the highest price that it had **earlier in this stretch**. Return how many days it has.",
+   "examples": [
+    {
+     "input": "prices = [5, 7, 6, 9, 8, 3, 4, 5], drop = 1",
+     "output": "5",
+     "note": "From day 0 to day 4. Then the price falls from 9 to 3."
+    },
+    {
+     "input": "prices = [], drop = 2",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`drop` is at least 0"
+   ],
+   "starter": "def longest_trend(prices: list[float], drop: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_trend"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small setback is fine",
+     "args": [
+      [
+       5,
+       7,
+       6,
+       9,
+       8,
+       3,
+       4,
+       5
+      ],
+      1
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no setback allowed",
+     "args": [
+      [
+       1,
+       2,
+       2,
+       1,
+       3
+      ],
+      0
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "always falling",
+     "args": [
+      [
+       9,
+       7,
+       5,
+       3
+      ],
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "everything",
+     "args": [
+      [
+       1,
+       5,
+       3,
+       9,
+       6
+      ],
+      3
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       20,
+       10,
+       12,
+       11,
+       14,
+       13,
+       15,
+       8,
+       9
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, on which day does the trend that begins on day 0 end?",
+    "If a new price is too low, which earlier day is to blame? Where can the next stretch begin at the earliest?",
+    "Which price do you have to know at every moment, for the days that are still in the stretch?"
+   ],
+   "followups": [
+    "What would the same question look like for falling prices?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i // 2 + (i % 2) * 3 for i in range(100_000)], 5]",
+      "expected": 100000,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-big-swings",
+   "stage": "interview"
+  },
+  {
+   "id": "how-long-does-a-signal-live",
+   "type": "code",
+   "title": "How long does a signal live?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A signal may be right for a day, and forgotten after a week. If you know how long it lives, you know how quickly you have to act.\n\n`signals` holds the days on which the signal came. Return the **average return** since the signal: first after 1 day, then after 2 days, and so on up to `days`. If the prices end too early for a signal, leave it out there. If none is left, that's `None`.",
+   "examples": [
+    {
+     "input": "prices = [100, 102, 103, 100, 103, 103], signals = [0, 3], days = 2",
+     "output": "[0.025, 0.03]",
+     "note": "After one day it's 2% and 3%. After two days, it's 3% for both."
+    },
+    {
+     "input": "prices = [100, 110, 99, 108.9], signals = [0, 2], days = 3",
+     "output": "[0.1, -0.01, 0.089]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def signal_life(prices: list[float], signals: list[int], days: int) -> list[float | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "signal_life"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two signals",
+     "args": [
+      [
+       100,
+       102,
+       103,
+       100,
+       103,
+       103
+      ],
+      [
+       0,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      0.025000000000000022,
+      0.030000000000000027
+     ],
+     "sample": true
+    },
+    {
+     "name": "one ends too early",
+     "args": [
+      [
+       100,
+       110,
+       99,
+       108.9
+      ],
+      [
+       0,
+       2
+      ],
+      3
+     ],
+     "expected": [
+      0.10000000000000009,
+      -0.010000000000000009,
+      0.08899999999999997
+     ],
+     "sample": true
+    },
+    {
+     "name": "no signals",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [],
+      2
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": false
+    },
+    {
+     "name": "on the last day",
+     "args": [
+      [
+       5,
+       6
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "expected": [
+      null
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What did each of the two signals bring after one day, and after two?",
+    "Which price do you compare with, if you look at the second day after the signal?",
+    "How do you notice that the prices end too early?"
+   ],
+   "followups": [
+    "The average keeps rising for ten days, and then stays flat. What does that tell you?"
+   ],
+   "related": [],
+   "of": "what-happens-after-a-signal",
+   "stage": "interview"
+  }
+ ]
+}

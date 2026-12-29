@@ -1,0 +1,1705 @@
+{
+ "id": "risk-and-reward",
+ "title": "Risk against reward",
+ "goal": "Compare strategies fairly, and tell skill from luck.",
+ "proof": [
+  "only-the-bad-days",
+  "nobody-is-better-in-both",
+  "all-the-other-worlds"
+ ],
+ "steps": [
+  {
+   "id": "watch-sharpe",
+   "type": "resources",
+   "title": "Watch: is it worth the risk?",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "video",
+     "title": "The Sharpe Ratio",
+     "by": "Edspira",
+     "url": "https://www.youtube.com/watch?v=fWnyg0UeQkg",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "The formula, simply."
+    },
+    {
+     "kind": "video",
+     "title": "The Sharpe Ratio Explained (by a quant trader)",
+     "by": "Wall Street Quants",
+     "url": "https://www.youtube.com/watch?v=9HD6xo2iO1g",
+     "section": null,
+     "minutes": 16,
+     "optional": true,
+     "why": "How it's used and misused."
+    },
+    {
+     "kind": "article",
+     "title": "Sharpe ratio",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Sharpe_ratio",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "Definition and limits."
+    }
+   ]
+  },
+  {
+   "id": "two-drivers",
+   "type": "lesson",
+   "title": "Two drivers",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Two people drive the same way to work. One takes 20 minutes, and has an accident every month. The other takes 22 minutes, and has never had one. Who's the better driver? You wouldn't only look at the time.\n\nWith strategies, it's just the same. One makes $10,000 a year, and the other one $8,000. But the first one was down by $30,000 in between, and the second one never by more than $2,000. Most people would choose the second one. With twice the size, it would make $16,000, and still be calmer.\n\n### One number for both\n\nSo we compare what a strategy makes with how much it shakes:\n\n```\nscore = average profit per day\n        / standard deviation per day\n```\n\nThis is called the **Sharpe ratio**, after William Sharpe. The **standard deviation** says how far a usual day lies away from the average.\n\nThe beautiful thing: if you trade twice as much, both numbers double, and the score remains the same. So it measures the **strategy**, and not its size.\n\n### From a day to a year\n\nUsually, the score is given for a year. The profit grows with the number of days, but the shaking only grows with the root of it. So a year with 252 trading days has a score that's `sqrt(252)`, or about 16 times, as high. A score of 1 for a year is decent, and 2 is very good. If somebody shows you a 5, ask questions."
+    }
+   ]
+  },
+  {
+   "id": "luck-or-skill",
+   "type": "lesson",
+   "title": "Luck or skill?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A strategy has won for three weeks. Was that luck?\n\nThink of a scale that trembles. If you weigh something once, you can be off by a lot. If you weigh it a hundred times and take the average, the trembling cancels out. The more it trembles, the more often you have to weigh.\n\nWith strategies, the daily profit is tiny, and the trembling is huge. So it takes **long** until you can be sure. As a rule of thumb: score per day, times the root of the number of days, should be at least 2. With a score of 0.05 per day, you need 1,600 days. That's more than six years!\n\n### Turning the signs round\n\nThere's another way to ask, without any formula. If the strategy were worthless, each day could just as well have gone the other way: +50 could have been -50. So turn the signs of the days round at random, many times, and look at how often chance does at least as well as the strategy. If that's 30% of the time, your result says little.\n\n### What the score can't see\n\n- **Rare disasters.** Somebody who sells insurance wins a little every day, until the earthquake. Up to that day, the score is fantastic.\n- **Good surprises.** One day with a huge profit makes the spread larger, and the score worse. That's a bit unfair.\n- **A few lucky days.** Leave out the three best days of the year. If nothing's left, it wasn't a strategy, but three days."
+    }
+   ]
+  },
+  {
+   "id": "quiz-scores",
+   "type": "quiz",
+   "title": "Quick check: scores",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You trade twice as many shares with the same strategy. What happens to its score?",
+     "code": null,
+     "options": [
+      "It doubles",
+      "It stays the same",
+      "It halves"
+     ],
+     "answer": 1,
+     "explain": "Profit and spread both double."
+    },
+    {
+     "id": "q2",
+     "prompt": "A makes $10 a day with a standard deviation of $100. B makes $4 with a standard deviation of $20. Which has the better score?",
+     "code": null,
+     "options": [
+      "A",
+      "B"
+     ],
+     "answer": 1,
+     "explain": "0.1 against 0.2."
+    },
+    {
+     "id": "q3",
+     "prompt": "A strategy has won a little on each of 200 days, and its score is enormous. What should you ask first?",
+     "code": null,
+     "options": [
+      "How much money you can put into it",
+      "What would have to happen for it to lose a lot"
+     ],
+     "answer": 1,
+     "explain": "Many such strategies are paid for a rare disaster that hasn't happened yet."
+    },
+    {
+     "id": "q4",
+     "prompt": "You need 400 days to be sure about a strategy. A second one has half the score. How many days does that one need?",
+     "code": null,
+     "options": [
+      "800",
+      "1,600",
+      "200"
+     ],
+     "answer": 1,
+     "explain": "The certainty grows with the root of the number of days. So half the score needs four times the days."
+    }
+   ]
+  },
+  {
+   "id": "how-often-and-how-much",
+   "type": "code",
+   "title": "How often, and how much?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "`profits` holds the result of each trade. Losses are negative.\n\nReturn three numbers: which part of all the trades were wins, how much a win brought on average, and how much a loss cost on average. Give the last one as a positive number. If there's nothing to take an average of, use 0. A result of 0 is neither a win nor a loss, but it still counts as a trade.",
+   "examples": [
+    {
+     "input": "profits = [30, -10, 50, -20]",
+     "output": "[0.5, 40.0, 15.0]",
+     "note": "Half of them, 40 on average, against 15."
+    },
+    {
+     "input": "profits = []",
+     "output": "[0, 0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def summary(profits: list[int]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "summary"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of four",
+     "args": [
+      [
+       30,
+       -10,
+       50,
+       -20
+      ]
+     ],
+     "expected": [
+      0.5,
+      40.0,
+      15.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "only wins",
+     "args": [
+      [
+       5,
+       7
+      ]
+     ],
+     "expected": [
+      1.0,
+      6.0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "often a little, once a lot",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       0,
+       1,
+       -40,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      0.75,
+      1.3333333333333333,
+      40.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many of the four trades were wins?",
+    "What's the average of the wins, and what's the average of the losses?",
+    "Which division could go wrong if there are only wins?"
+   ],
+   "followups": [
+    "Somebody wins 95% of all trades and still loses money. How?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-scorecard",
+   "type": "code",
+   "title": "The scorecard",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Build the number with which strategies are compared all over the world.\n\n`profits` holds the result of each day. Return the average result, divided by the standard deviation of the results. For the standard deviation, divide by the number of days **minus one**, because you've estimated the average from the same days.\n\nIf there are fewer than two days, or if all the days are equal, return 0.",
+   "examples": [
+    {
+     "input": "profits = [10, 20, 30]",
+     "output": "2.0",
+     "note": "An average of 20, and a standard deviation of 10."
+    },
+    {
+     "input": "profits = [5, 5, 5]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def score(profits: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "score"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ]
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "only one day",
+     "args": [
+      [
+       100
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a loss",
+     "args": [
+      [
+       -10,
+       5,
+       -20,
+       1
+      ]
+     ],
+     "expected": -0.531716572140652,
+     "sample": false
+    },
+    {
+     "name": "twice the size",
+     "args": [
+      [
+       20,
+       40,
+       60
+      ]
+     ],
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "two weeks",
+     "args": [
+      [
+       12,
+       -5,
+       8,
+       30,
+       -22,
+       4,
+       9,
+       -1,
+       15,
+       -7
+      ]
+     ],
+     "expected": 0.30371022045707996,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average of the three days, and how far is each day away from it?",
+    "What's the standard deviation in this example?",
+    "In which cases can't you divide?"
+   ],
+   "followups": [
+    "How do you get the score for a year from the score for a day?"
+   ],
+   "related": [],
+   "stage": "production",
+   "desk": "scorecard"
+  },
+  {
+   "id": "better-than-doing-nothing",
+   "type": "code",
+   "title": "Better than doing nothing?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A strategy made 20% last year. The whole market made 25%. Anybody could have had that by simply buying everything. This comparison is called a **benchmark**.\n\n`profits` holds what the strategy made on each day, and `market` what you'd have made on the same day without it. Take the difference of each day. Return the average of these differences, divided by their standard deviation, with the number of days minus one below the fraction.\n\nIf there are fewer than two days, or if all the differences are equal, return 0.",
+   "examples": [
+    {
+     "input": "profits = [12, -3, 8], market = [10, -6, 7]",
+     "output": "2.0",
+     "note": "2, 3 and 1: an average of 2, and a standard deviation of 1."
+    },
+    {
+     "input": "profits = [1, 2, 3], market = [1, 2, 3]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists have the same length"
+   ],
+   "starter": "def added(profits: list[int], market: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "added"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a little better",
+     "args": [
+      [
+       12,
+       -3,
+       8
+      ],
+      [
+       10,
+       -6,
+       7
+      ]
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "exactly the market",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "worse",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      [
+       9,
+       4,
+       8
+      ]
+     ],
+     "expected": -0.7559289460184544,
+     "sample": false
+    },
+    {
+     "name": "always 2 more",
+     "args": [
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       -1
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What has the strategy added on each of the three days?",
+    "What are the average and the standard deviation of these numbers?",
+    "Does it matter for the answer whether the market rose or fell?"
+   ],
+   "followups": [
+    "The strategy always holds exactly twice the market. How good does it look here, and does it deserve that?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-long-until-you-know",
+   "type": "code",
+   "title": "How long until you know?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The longer a strategy runs, the more certain you can be that it wasn't luck. The **certainty** is the score per day, times the square root of the number of days.\n\nReturn the smallest number of days, at least 1, with which the certainty is `needed` or more.",
+   "examples": [
+    {
+     "input": "score = 0.1, needed = 2",
+     "output": "400",
+     "note": "0.1 * sqrt(400) = 2."
+    },
+    {
+     "input": "score = 3, needed = 2",
+     "output": "1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both numbers are above 0"
+   ],
+   "starter": "def days_needed(score: float, needed: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "days_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small score",
+     "args": [
+      0.1,
+      2
+     ],
+     "expected": 400,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      3,
+      2
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "a good one",
+     "args": [
+      0.25,
+      2
+     ],
+     "expected": 64,
+     "sample": false
+    },
+    {
+     "name": "a tiny one",
+     "args": [
+      0.05,
+      2
+     ],
+     "expected": 1600,
+     "sample": false
+    },
+    {
+     "name": "not a round number",
+     "args": [
+      0.3,
+      2
+     ],
+     "expected": 45,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How certain are you after 100 days in the first example? And after 400?",
+    "If you want to be twice as certain, how many more days do you need?",
+    "How can you turn the formula round, so that the days are alone on one side?"
+   ],
+   "followups": [
+    "You can't wait six years. What else could you do to find out sooner?"
+   ],
+   "related": []
+  },
+  {
+   "id": "without-the-best-days",
+   "type": "code",
+   "title": "Without the best days",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A strategy made $50,000 last year. But perhaps nearly all of it came from three lucky days.\n\nReturn the total profit without the `count` best days. If there aren't more days than that, nothing is left: return 0.",
+   "examples": [
+    {
+     "input": "profits = [100, -5, 3, 80, -10], count = 2",
+     "output": "-12",
+     "note": "-5 + 3 - 10. Without two days, it loses."
+    },
+    {
+     "input": "profits = [1, 2, 3], count = 0",
+     "output": "6",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 0"
+   ],
+   "starter": "def without_best(profits: list[int], count: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "without_best"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two lucky days",
+     "args": [
+      [
+       100,
+       -5,
+       3,
+       80,
+       -10
+      ],
+      2
+     ],
+     "expected": -12,
+     "sample": true
+    },
+    {
+     "name": "without none",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      0
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       2
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "even the best were bad",
+     "args": [
+      [
+       -5,
+       -1,
+       -9
+      ],
+      1
+     ],
+     "expected": -14,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two days were the best ones?",
+    "What's left after that?",
+    "What happens if `count` is larger than the number of days?"
+   ],
+   "followups": [
+    "And if you leave out the worst days instead? Who likes to show that number?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-worst-year",
+   "type": "code",
+   "title": "The worst year",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A strategy looks great over ten years. But you only join for one of them. How bad could it be?\n\nLook at every stretch of `size` days in a row. The score of a stretch is its average, divided by its standard deviation, with `size - 1` below the fraction. If all of its days are equal, its score is 0.\n\nReturn `[first day, score]` for the stretch with the **lowest** score, with days counted from 0. If several are equally low, take the first.",
+   "examples": [
+    {
+     "input": "profits = [4, 6, 5, -1, -3, 2, 8], size = 3",
+     "output": "[3, -0.2649]",
+     "note": "-1, -3 and 2 have an average of about -0.67, and a standard deviation of about 2.52."
+    },
+    {
+     "input": "profits = [1, 3], size = 2",
+     "output": "[0, 1.4142]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 2 and at most the number of days"
+   ],
+   "starter": "def worst_stretch(profits: list[int], size: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "worst_stretch"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      [
+       4,
+       6,
+       5,
+       -1,
+       -3,
+       2,
+       8
+      ],
+      3
+     ],
+     "expected": [
+      3,
+      -0.2649064714130087
+     ],
+     "sample": true
+    },
+    {
+     "name": "everything",
+     "args": [
+      [
+       1,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      1.414213562373095
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      [
+       0,
+       0,
+       0
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a steady loss doesn't shake",
+     "args": [
+      [
+       -2,
+       -2,
+       5,
+       -4
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       3,
+       -1,
+       4,
+       1,
+       -5,
+       9,
+       -2,
+       6,
+       -5,
+       3,
+       -5,
+       8,
+       -9,
+       7
+      ],
+      5
+     ],
+     "expected": [
+      8,
+      -0.2314227416561487
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the score of the days 2 to 4 in the first example?",
+    "If the stretch moves on by one day, which numbers change?",
+    "Which two sums do you need for an average and a standard deviation?"
+   ],
+   "followups": [
+    "A steady loss of 2 a day has a score of 0 here. Is that sensible?"
+   ],
+   "related": [],
+   "stage": "optimise",
+   "speed": {
+    "title": "A hundred thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * i) % 41 - 20 for i in range(100_000)], 5_000]",
+      "expected": [
+       20,
+       -0.0004574803293936031
+      ],
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "won-for-each-dollar-lost",
+   "type": "code",
+   "title": "Won for each dollar lost",
+   "minutes": 6,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Add up all the wins of a strategy, and add up all its losses. How many dollars has it won for each dollar that it has lost?\n\nThis number is called the **profit factor**. Return it, or `None` if nothing was lost.",
+   "examples": [
+    {
+     "input": "profits = [30, -10, 50, -20, 10]",
+     "output": "3.0",
+     "note": "90 against 30."
+    },
+    {
+     "input": "profits = [1, 2]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def factor(profits: list[int]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "factor"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two for one",
+     "args": [
+      [
+       30,
+       -10,
+       50,
+       -20,
+       10
+      ]
+     ],
+     "expected": 3.0,
+     "sample": true
+    },
+    {
+     "name": "no losses",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "only losses",
+     "args": [
+      [
+       -5
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a losing one",
+     "args": [
+      [
+       1,
+       2,
+       -4,
+       3,
+       -8
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What was won altogether, and what was lost?",
+    "How large is the number if a strategy makes neither profit nor loss?",
+    "When isn't there an answer?"
+   ],
+   "followups": [
+    "Which numbers for this factor belong to a strategy that makes money?"
+   ],
+   "related": [],
+   "of": "how-often-and-how-much",
+   "stage": "interview"
+  },
+  {
+   "id": "only-the-bad-days",
+   "type": "code",
+   "title": "Only the bad days",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The usual score punishes a strategy for a day with a huge profit. But nobody is afraid of those.\n\nSo here, only losses count as a risk. Take every day with a profit as 0. Square all the numbers, take the average over **all** the days, and take the root. That's the spread of the bad days.\n\nReturn the average result, with all the profits as they really are, divided by this spread. If there was no loss, return `None`.",
+   "examples": [
+    {
+     "input": "profits = [10, -5, 100, -5]",
+     "output": "7.0711",
+     "note": "The average is 25. The spread of 0, -5, 0 and -5 is about 3.54."
+    },
+    {
+     "input": "profits = [1, 2, 3]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def bad_day_score(profits: list[int]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bad_day_score"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one lucky day",
+     "args": [
+      [
+       10,
+       -5,
+       100,
+       -5
+      ]
+     ],
+     "expected": 7.071067811865475,
+     "sample": true
+    },
+    {
+     "name": "no losses",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "only losses",
+     "args": [
+      [
+       -3,
+       -3
+      ]
+     ],
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "a week",
+     "args": [
+      [
+       4,
+       -2,
+       0,
+       6,
+       -7
+      ]
+     ],
+     "expected": 0.061429511683395124,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What becomes of the four days if profits count as 0?",
+    "By how many days do you divide: by the bad ones, or by all of them?",
+    "Which of the two averages contains the 100?"
+   ],
+   "followups": [
+    "Two strategies have the same normal score, but very different ones here. How do they differ?"
+   ],
+   "related": [],
+   "of": "the-scorecard",
+   "stage": "interview"
+  },
+  {
+   "id": "nobody-is-better-in-both",
+   "type": "code",
+   "title": "Nobody is better in both",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Which bot is the best one? Some people want more profit, others want less risk. But some bots are out of the question for **everybody**.\n\n`bots` holds `[profit, risk]` for each bot. A bot is beaten if another one has at least as much profit **and** at most as much risk, and is really better in at least one of the two.\n\nReturn the names of all the bots that nobody beats, in alphabetical order.",
+   "examples": [
+    {
+     "input": "bots = {'ada': [10, 5], 'bob': [8, 6], 'cy': [15, 9]}",
+     "output": "['ada', 'cy']",
+     "note": "Ada has more profit than bob, and less risk."
+    },
+    {
+     "input": "bots = {}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def unbeaten(bots: dict[str, list[int]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unbeaten"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is beaten",
+     "args": [
+      {
+       "ada": [
+        10,
+        5
+       ],
+       "bob": [
+        8,
+        6
+       ],
+       "cy": [
+        15,
+        9
+       ]
+      }
+     ],
+     "expected": [
+      "ada",
+      "cy"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no bots",
+     "args": [
+      {}
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "two equal ones",
+     "args": [
+      {
+       "a": [
+        5,
+        5
+       ],
+       "b": [
+        5,
+        5
+       ]
+      }
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same risk",
+     "args": [
+      {
+       "a": [
+        5,
+        3
+       ],
+       "b": [
+        6,
+        3
+       ]
+      }
+     ],
+     "expected": [
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same profit",
+     "args": [
+      {
+       "a": [
+        5,
+        3
+       ],
+       "b": [
+        5,
+        2
+       ],
+       "c": [
+        1,
+        1
+       ]
+      }
+     ],
+     "expected": [
+      "b",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      {
+       "a": [
+        1,
+        1
+       ],
+       "b": [
+        4,
+        4
+       ],
+       "c": [
+        3,
+        4
+       ],
+       "d": [
+        4,
+        5
+       ],
+       "e": [
+        9,
+        9
+       ],
+       "f": [
+        2,
+        1
+       ]
+      }
+     ],
+     "expected": [
+      "b",
+      "e",
+      "f"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why would nobody choose bob?",
+    "Is ada beaten by cy, or cy by ada?",
+    "If you look at the bots from the safest to the riskiest, who can still beat the next one?"
+   ],
+   "followups": [
+    "Which of the unbeaten ones would you take?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Twenty thousand bots",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{\"b%05d\" % i: [i, i] for i in range(20_000)}]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-lPLtFc&D5JkaM%tQ=4|8rvzQ~p7?T&~xHhHbQ1|Niyopa1UH-+%r8g)e>OYv1_RcfRNQe!j2~Ho`{O2peG|Y=n)l5jN6B+DIE|BW<LOw2?N_M%pMFWut7Ajj~ZT%0}5J8)c(yw2ijWHrhtpXd7*#ZM2QCF*e4=*ccmQV{D9#u`xE*#@bjLYh!J!jkU2h*2da68)xHeoQ<<_HqOS`I2&i<*?2adjc4Q8cs8DmXXDv;Ha;7ljnBqs<FoPE_-uSOJ{#Z9M(8|r9y$-5ht5Oiq4Usr=sa{DIuD(P&O_&+^U!(dJais951oh3L+7FM(0S-QbRIenorlgt=b`h^dFVWJ9y$-5ht5Oiq4Usr=sa{DIuD(P&O_&+^U!(dJais951oh3L+7FM(0S-QbRIenorlgt=b`h^dFVWJ9y$-5ht5Oiq4Usr=sa{DIuD(P&O_&+^U!(dJais951oh3L+7FM(0S-QbRIenorlgt=b`h^dFVWJ9y$-5r_NL7sq@r%>O6IxI!~Ra&Qs^9^VE6jJawKrPo1aEQ|GDk)OqSWb)Gs;ou|%I=c)75dFniMo;pvRr_NL7sq@r%>O6IxI!~Ra&Qs^9^VE6jJawKrPo1aEQ|GDk)OqSWb)Gs;ou|%I=c)75dFniMo;pvRr_NL7sq@r%>O6IxI!~Ra&Qs^9^VE6jJawKrPo1aEQ|GDk)OqSWb)Gs;ou|%I=c)75dFniMo;pvRr_NL7sq@r%>AZAaIxn4<&P(T|^U`_gymVeVFP)dpOXsEY(s}8;bY40yotMr_=cV(~dFi}#UOF$Gm(EM)rSsBx>AZAaIxn4<&P(T|^U`_gymVeVFP)dpOXsEY(s}8;bY40yotMr_=cV(~dFi}#UOF$Gm(EM)rSsBx>AZAaIxn4<&P(T|^U`_gymVeVFP)dpOXsEY(s}8;bY40yotMr_=cV(~dFi}#UOF$Gm(EM)rSsBx>AZAaIxn5K&RgfL^VWImymj6>Z=JW!Tj#Cw)_Lo^b>2E}owv?g=dJVBdF#A&-a2ocx6WJVt@GA->%4W|I&Yn~&RgfL^VWImymj6>Z=JW!Tj#Cw)_Lo^b>2E}owv?g=dJVBdF#A&-a2ocx6WJVt@GA->%4W|I&Yn~&RgfL^VWImymj6>Z=JW!Tj#Cw)_Lo^b>2E}owv?g=dJVBdF#A&-a2ocx6WJVt@GA->%4W|I&Yn~&RgfL^Va$3d~`lKADxfRN9UvS(fR0nbUr#CosZ5(=cDt{`RIIfJ~|(rkIqNuqw~@E=zMfOIv<^n&PV5?^U?X}d~`lKADxfRN9UvS(fR0nbUr#CosZ5(=cDt{`RIIfJ~|(rkIqNuqw~@E=zMfOIv<^n&PV5?^U?X}d~`lKADxfRN9UvS(fR0nbUr#CosZ5(=cDt{`RIIfJ~|(rkIqNuqw~@E=zMfOIv<^n&PV5?^U?X}d~`lKADyqxSLdtq)%ogtb-p@Zov+SU=d1J8`RaUizB*r>ug+KJtMk?Q>U?#+I$xcy&R6HF^VRw4e09D$U!AYcSLdtq)%ogtb-p@Zov+SU=d1J8`RaUizB*r>ug+KJtMk?Q>U?#+I$xcy&R6HF^VRw4e09D$U!AYcSLdtq)%ogtb-p@Zov+SU=d1J8`RaUizB*r>ug+KJtMk?Q>U?#+I$xcy&R6HF^VRw4e09D$U!AYcSLdtq)%ofCbbdNNouAH6=cn`2`RV+0emXy$pUzL`r}NYK>HKtlIzOGC&QIs3^V9k1{B(XgKb@b>Pv@ue)A{NAbbdNNouAH6=cn`2`RV+0emXy$pUzL`r}NYK>HKtlIzOGC&QIs3^V9k1{B(XgKb@b>Pv@ue)A{NAbbdNNouAH6=cn`2`RV+0emXy$pUzL`r}NYK>HKtlIzOGC&QIs3^V9k1{B(XgKb@b>Pv@ue)A{NAbbdNNoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoj;vFoqsz2bpGl5)A^_KPv@V`Kb?O%|8)N8{L}fT^H1lW&Oe=hI{$S3>HO3Ar}IzepUyv>e>(qk{^|VF`KR+w=bz3$oqsz2bpGl5)A^_KPv@V`Kb?O%|8)N8{L}fT^H1lW&Oe=hI{$S3>HO3Ar}IzepUyv>e>(qk{^|VF`KR+w=bz3$oqsz2bpGl5)A^_KPv@V`Kb?O%|8)N8{L}fT^H1lW&Oe=hI{$S3>HO3Ar}IzepUyv>e>(qk{^|VF`KR+w=bz3$oqsz2bpGl5`{_J*xZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_k@$;ev+?9xiye;NgOY3mz_bxZvS}hYKDqc(~x<f`<zpE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCBzHxa8rIhf5wVdAQ`^l7~wkE_t}*;gW|-9xi#f<l&NsOCGLxxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6VfO;fjYV9<F$};^B&iD;}<RxZ>f8hbtbgc(~%>iiay6u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaXt7xaQ%Shie|LdAR1`nulv1u6elT;hKkQ9<F(~=HZ%$YaVWRxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zg{xi;f9AB9&UKJ;o*jd8y;?WxZ&Z3hZ`Plc(~!=hKCy-Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTOMwCxaHxNhg%+QdAQ}_mWNv&Zh5%n;g*M69&UNK<>8ixTORIsxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?s&N4;f{wp9`1O!<Kd2nJ09+MxZ~lDhdUnbc(~)?j)yxQ?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eW?<<U;90|;Uu3Z`UTvr_(v`5CxavqqoQ@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;ePaLdCj54Swr@^H(;Ef2Rm-12bC!z~ZDJlyhd%fl@Xw>;eOaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?Ur-0^V7!yONIJlyec$HN^DcRbwjaL2<P4|hD=@o>k(9S?W^9xi_VJ>1_4E3LBH8tYk~wU&?Y5kA64_y`~2BYcF9@DV=JNBT$~=_7rlkMxl~(ntCzALXNbl#lXJKFUY=C?DmceYB7E(LUNo`)D8SqkXiG@i9Ke$M_f@<70e`kMS`+o{#6_`FK8_kLTn0cs`zw=i~G7`S^T%K0Y6xkI%>F<MZ+PSRd<SeXNi5u|C$v`dA<9<9wWt^Km}T$N4xP=i_|nJais951oh3L+7FM(0S-QbRIenorlgt=b`h^dFVWJ9y$-5ht5Oiq4Usr=sa{DIuD(P&O_&+^U!(dJais951oh3L+7FM(0S-QbRIenorlgt=b`h^dFVWJ9y$-5ht5Oiq4Usr=sa{DIuD(P&O_&+^U!(dJais951oh3L+7FM(0S-QbRIenorlgt=b`h^dFVWJ9y$-5ht5Oiq4Usr=sa{DIuD(P&O_&+^U!(dJais951oh3Q|GDk)OqSWb)Gs;ou|%I=c)75dFniMo;pvRr_NL7sq@r%>O6IxI!~Ra&Qs^9^VE6jJawKrPo1aEQ|GDk)OqSWb)Gs;ou|%I=c)75dFniMo;pvRr_NL7sq@r%>O6IxI!~Ra&Qs^9^VE6jJawKrPo1aEQ|GDk)OqSWb)Gs;ou|%I=c)75dFniMo;pvRr_NL7sq@r%>O6IxI!~Ra&Qs^9^VE6jJawKrPo1aEQ|GDk)OqT>bY40yotMr_=cV(~dFi}#UOF$Gm(EM)rSsBx>AZAaIxn4<&P(T|^U`_gymVeVFP)dpOXsEY(s}8;bY40yotMr_=cV(~dFi}#UOF$Gm(EM)rSsBx>AZAaIxn4<&P(T|^U`_gymVeVFP)dpOXsEY(s}8;bY40yotMr_=cV(~dFi}#UOF$Gm(EM)rSsBx>AZAaIxn4<&P(T|^U`_gymVeVFP)dpOXsEY(s}8;bY40yotMsA=dJVBdF#A&-a2ocx6WJVt@GA->%4W|I&Yn~&RgfL^VWImymj6>Z=JW!Tj#Cw)_Lo^b>2E}owv?g=dJVBdF#A&-a2ocx6WJVt@GA->%4W|I&Yn~&RgfL^VWImymj6>Z=JW!Tj#Cw)_Lo^b>2E}owv?g=dJVBdF#A&-a2ocx6WJVt@GA->%4W|I&Yn~&RgfL^VWImymj6>Z=JW!Tj#Cw)_Lo^b>2E}owv?g=dJVBdFy<1J~|(rkIqNuqw~@E=zMfOIv<^n&PV5?^U?X}d~`lKADxfRN9UvS(fR0nbUr#CosZ5(=cDt{`RIIfJ~|(rkIqNuqw~@E=zMfOIv<^n&PV5?^U?X}d~`lKADxfRN9UvS(fR0nbUr#CosZ5(=cDt{`RIIfJ~|(rkIqNuqw~@E=zMfOIv<^n&PV5?^U?X}d~`lKADxfRN9UvS(fR0nbUr#CosZ5(=cDt{`RIIfJ~|(rkItXYpU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opU$7opUyv>e>(qk{^|VF`KR+w=bz3$oqsz2bpGl5)A^_KPv@V`Kb?O%|8)N8{L}fT^H1lW&Oe=hI{$S3>HO3Ar}IzepUyv>e>(qk{^|VF`KR+w=bz3$oqsz2bpGl5)A^_KPv@V`Kb?O%|8)N8{L}fT^H1lW&Oe=hI{$S3>HO3Ar}IzepUyv>e>(qk{^|VF`KR+w=bz3$oqsz2bpGl5)A^_KPv@V`Kb?O%|8)N8{L}fT^H1lW&Oe=hI{$S3>HO3Ar}IzepUyv>e>(qk{^@*mzB*r>ug+KJtMk?Q>U?#+I$xcy&R6HF^VRw4e09D$U!AYcSLdtq)%ogtb-p@Zov+SU=d1J8`RaUizB*r>ug+KJtMk?Q>U?#+I$xcy&R6HF^VRw4e09D$U!AYcSLdtq)%ogtb-p@Zov+SU=d1J8`RaUizB*r>ug+KJtMk?Q>U?#+I$xcy&R6HF^VRw4e09D$U!AYcSLdtq)%ogtb-p@Zov+SU=d1J8`RaUizB*r>ug*{Br}NYK>HKtlIzOGC&QIs3^V9k1{B(XgKb@b>Pv@ue)A{NAbbdNNouAH6=cn`2`RV+0emXy$pUzL`r}NYK>HKtlIzOGC&QIs3^V9k1{B(XgKb@b>Pv@ue)A{NAbbdNNouAH6=cn`2`RV+0emXy$pUzL`r}NYK>HKtlIzOGC&QIs3^V9k1{B(XgKb@b>Pv@ue)A{NAbbdNNouAH6=cn`2`RV+0emXy$pUzL`r}NV}4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vzl)JY4W_!NUa)7d%|>aKXa`4;MUK@NmJy1rHZIT<~zg!vznQJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z50^Y#@^Hz+B@dT8T=H<q!zB-wJY4c{$-^ZNmpokZaLL0Z4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xax#JY4Z`#lsa3S3F$taK*zF4_7=~@o>e%6%SWDT=8(l!xazLJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt57#_g^Ki|>H4oQ3T=Q_v!!-}rJY4f|&BHYh*F0SFaLvOt4>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnBNJlybb!@~^^H$2?%aKpn54>vsA@NmP!4G%Xw-0*P2!wnDjc(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o<ladpz9Z;T{k7c(}*IJs$4yaF2(3Jlx~q9uN0;xW~gi9`5mQkB56a+~eUM5BGSu$HP4y?(uMshkHES<KZ3;_jtI+!#y7E@o>LA+CdS(Ko9~jR||+a|28`PBsy|F-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4|hJ?`EcjMoey_D-1%_l!<`RzKHT|m=fj;3cRt+taOcCF4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw_qcE<Rj*xcG4K;o`%^hl>vvA1*#ze7N{<@!{gb#fOUz7auM@Tzt6raPi^d!^MY-4;LRUK3sgb_;B&z;={#<iw{>Hu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`)AFe)JeYpB?_2KHn)rYGOS0AoETz$CuaP{Hp!_|kY4_6<qK3sjc`f&B(>ciECs}ENnu0C9SxcYGQ;p)THhpP`aA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4-&0Hy>_3+<dtCaP#5j!_9}A4>uofKHPk``Ec{$=EKd0n-4c1Za&<6xcPAN;pW55hno*KA8tO}e7N~=^Wo;h&4=6n;ob*^f7DU')))"
+     }
+    ]
+   },
+   "of": "better-than-doing-nothing",
+   "stage": "interview"
+  },
+  {
+   "id": "what-if-the-signs-were-chance",
+   "type": "code",
+   "title": "What if the signs were chance?",
+   "minutes": 10,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If a strategy were worthless, each day could just as well have gone the other way: +50 could have been -50.\n\nSomebody has thrown a coin for each day, in many invented worlds. Each world in `worlds` holds a `1` or a `-1` for each day. With a `1`, the day stays as it was. With a `-1`, its sign is turned round.\n\nWork out the total profit of each world. Return which part of the worlds is **at least as good** as the real result, as a number from 0 to 1.",
+   "examples": [
+    {
+     "input": "profits = [5, -2, 4], worlds = [[1, 1, -1], [-1, 1, 1], [1, -1, 1], [-1, -1, 1]]",
+     "output": "0.25",
+     "note": "The real total is 7. The worlds make -1, -3, 11 and 1."
+    },
+    {
+     "input": "profits = [3, 1], worlds = [[1, 1], [1, -1]]",
+     "output": "0.5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one world"
+   ],
+   "starter": "def as_good_by_chance(profits: list[int], worlds: list[list[int]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "as_good_by_chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of four",
+     "args": [
+      [
+       5,
+       -2,
+       4
+      ],
+      [
+       [
+        1,
+        1,
+        -1
+       ],
+       [
+        -1,
+        1,
+        1
+       ],
+       [
+        1,
+        -1,
+        1
+       ],
+       [
+        -1,
+        -1,
+        1
+       ]
+      ]
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "the same as the real one",
+     "args": [
+      [
+       3,
+       1
+      ],
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        -1
+       ]
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "a bad strategy",
+     "args": [
+      [
+       -5,
+       -1
+      ],
+      [
+       [
+        1,
+        1
+       ],
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        -1
+       ],
+       [
+        -1,
+        -1
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       [
+        1,
+        -1
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the real total in the first example?",
+    "What are the totals of the four worlds?",
+    "What does it mean if half of the worlds are better?"
+   ],
+   "followups": [
+    "How many worlds do you need, so that you can trust the answer?"
+   ],
+   "related": [],
+   "of": "how-long-until-you-know",
+   "stage": "interview"
+  },
+  {
+   "id": "who-is-carrying-the-year",
+   "type": "code",
+   "title": "Who is carrying the year?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "How many days are enough to make **half** of the whole profit?\n\n`profits` holds the result of each day, with losses as negative numbers. Return the smallest number of days whose results add up to at least half of the total profit. You may choose the days freely. If the strategy hasn't made a profit altogether, return `None`.",
+   "examples": [
+    {
+     "input": "profits = [100, -5, 3, 80, -10]",
+     "output": "1",
+     "note": "The total is 168. One day alone made 100."
+    },
+    {
+     "input": "profits = [5, -5]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def few_days(profits: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "few_days"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one day is enough",
+     "args": [
+      [
+       100,
+       -5,
+       3,
+       80,
+       -10
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "no profit",
+     "args": [
+      [
+       5,
+       -5
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "evenly spread",
+     "args": [
+      [
+       10,
+       10,
+       10,
+       10,
+       10
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       7,
+       -3,
+       9,
+       8,
+       -6,
+       5,
+       4,
+       6
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the total profit in the first example, and how much is half of it?",
+    "With which day would you begin?",
+    "When can you stop?"
+   ],
+   "followups": [
+    "Two strategies made the same. One needs 2 days for half of it, the other 60. Which one do you trust?"
+   ],
+   "related": [],
+   "of": "without-the-best-days",
+   "stage": "interview"
+  },
+  {
+   "id": "all-the-other-worlds",
+   "type": "code",
+   "title": "All the other worlds",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "If a strategy were worthless, each day could just as well have gone the other way: +50 could have been -50. With `n` days, there are `2 ** n` such worlds, and all of them are equally likely.\n\nReturn which part of **all** these worlds has a total profit that's at least as good as the real one. The real world is one of them.",
+   "examples": [
+    {
+     "input": "profits = [5, -2, 4]",
+     "output": "0.25",
+     "note": "The real total is 7. Two of eight worlds make 7 or more."
+    },
+    {
+     "input": "profits = []",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chance_of_luck(profits: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_of_luck"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      [
+       5,
+       -2,
+       4
+      ]
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "all days won",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 0.0625,
+     "sample": false
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "a bad strategy",
+     "args": [
+      [
+       -5,
+       -1
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "ten days",
+     "args": [
+      [
+       3,
+       1,
+       -2,
+       4,
+       1,
+       -1,
+       5,
+       2,
+       -3,
+       2
+      ]
+     ],
+     "expected": 0.1064453125,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many worlds are there with three days? Write down their totals.",
+    "With 40 days, you can't write them all down. But how many different totals are there?",
+    "If you know how many worlds lead to each total after 5 days, how do you get to 6 days?"
+   ],
+   "followups": [
+    "The answer is 0.04. Would you bet your money on this strategy?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Two hundred days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 41 - 18 for i in range(200)]]",
+      "expected": 0.011996051665007255,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-worst-year",
+   "stage": "interview"
+  },
+  {
+   "id": "too-smooth-to-be-true",
+   "type": "code",
+   "title": "Too smooth to be true",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A fund shows a small gain almost every month, and never a real loss. That may be skill. But sometimes, the fund only guesses what its things are worth, and spreads a bad month over several. Then each result is an **echo** of the one before.\n\nWork it out like this:\n\n1. Take the average away from every result\n2. Multiply each one with the one right before it, and add up\n3. Divide by the total of all the squares from step 1\n\nA result near 0 means no echo, and one near 1 a strong one. Return `None` if there are no results, or if they're all the same.",
+   "examples": [
+    {
+     "input": "results = [1, 2, 3, 2, 1]",
+     "output": "0.0571",
+     "note": null
+    },
+    {
+     "input": "results = [1, -1, 1, -1]",
+     "output": "-0.75",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def echo(results: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "echo"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "slowly up and down",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 0.057142857142857106,
+     "sample": true
+    },
+    {
+     "name": "always back and forth",
+     "args": [
+      [
+       1,
+       -1,
+       1,
+       -1
+      ]
+     ],
+     "expected": -0.75,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a real echo",
+     "args": [
+      [
+       5,
+       4,
+       3,
+       -3,
+       -4,
+       -5
+      ]
+     ],
+     "expected": 0.55,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's left of the five numbers in the example after step 1?",
+    "With five results, how many neighbours are there to multiply?",
+    "What does it mean if a good month is mostly followed by another good one?"
+   ],
+   "followups": [
+    "With such an echo, is the true risk larger or smaller than it looks?"
+   ],
+   "related": [],
+   "of": "the-scorecard",
+   "stage": "interview"
+  }
+ ]
+}

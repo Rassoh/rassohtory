@@ -1,0 +1,1729 @@
+{
+ "id": "greeks-and-hedging",
+ "title": "Greeks and hedging",
+ "goal": "Know how an option will move, and take the risk out of it, day by day.",
+ "proof": [
+  "two-risks-at-once",
+  "not-every-tiny-move",
+  "what-if-everything-moves"
+ ],
+ "steps": [
+  {
+   "id": "watch-greeks",
+   "type": "resources",
+   "title": "Watch: four Greek letters",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Option Greeks: Delta, Gamma, Theta and Vega",
+     "by": "Sarwa",
+     "url": "https://www.youtube.com/watch?v=_g07gHCtvEI",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "What each of the four tells you about an option."
+    },
+    {
+     "kind": "video",
+     "title": "Delta Hedging Explained",
+     "by": "projectoption",
+     "url": "https://www.youtube.com/watch?v=jZTkpKUbTHk",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "How people get rid of the risk, with real examples."
+    },
+    {
+     "kind": "video",
+     "title": "The Black-Scholes Formula Explained",
+     "by": "Quant Next",
+     "url": "https://www.youtube.com/watch?v=Kp84Rk-Yx4E",
+     "section": null,
+     "minutes": 6,
+     "optional": true,
+     "why": "What the two parts of the formula mean. For later."
+    }
+   ]
+  },
+  {
+   "id": "how-an-option-moves",
+   "type": "lesson",
+   "title": "How an option moves",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You own a **call**: the right to buy a share for a fixed price. Today, the share rises by $1. How much more is your option worth?\n\nUsually less than $1. If the option is far from being useful, it hardly notices. If it's almost certain to be used, it moves nearly like the share itself.\n\nThis number is called **delta**. With a delta of 0.6, the option gains about 60 cents when the share gains $1. So an option with a delta of 0.6 is like 0.6 shares.\n\n### The other letters\n\nAn option depends on several things. For each of them, there's a number that says how much it changes. Most of them are called after Greek letters, so people call them the **Greeks**:\n\n| Name | How much the option gains if |\n|---|---|\n| delta | the share rises by $1 |\n| vega | the volatility rises by one point |\n| theta | one day passes. For the owner, it's nearly always negative |\n\n**Volatility** is how wild the share is. **Vega** isn't really a Greek letter, but nobody minds.\n\n### And gamma?\n\nDelta doesn't stay the same. When the share rises, the call gets more likely to be used, so its delta grows. **Gamma** says by how much, for each dollar.\n\nIt's like driving a car. The position is the price of the option, delta is the speed, and gamma is how fast the speed changes. If you drive at 60 km/h and slowly speed up to 80, you've covered as much ground as with a constant 70. So for the average speed, only **half** of the change counts.\n\nThat's good news if you own the option: when things go well, it gains faster and faster, and when they go badly, it loses more and more slowly."
+    }
+   ]
+  },
+  {
+   "id": "how-to-sleep-well",
+   "type": "lesson",
+   "title": "How to sleep well at night",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A bank sells calls to its customers. It doesn't want to bet on the share. It only wants to earn a little with each option. But if the share rises sharply, it has to pay a lot. What can it do?\n\nIt buys some shares. If the options that it has sold behave like 500 shares, it buys 500 shares. Then a small rise costs it money with the options, and brings the same amount with the shares. This is called **delta hedging**. To **hedge** means to protect yourself.\n\n### It never ends\n\nA day later, the share has moved, and so has the delta. Now the options behave like 550 shares. So the bank has to buy 50 more. And so on, every day:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The share's price on five days",
+      "values": [
+       100,
+       104,
+       108,
+       103,
+       100
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The delta is 0.50. The bank holds 50 shares for each contract of 100.",
+        "vars": {
+         "shares": 50
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The share rises, and so does the delta. Buy 10 more, at 104.",
+        "vars": {
+         "shares": 60
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "It rises again. Buy 10 more, at 108.",
+        "vars": {
+         "shares": 70
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Now it falls. Sell 12, at 103.",
+        "vars": {
+         "shares": 58
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "It falls again. Sell 8, at 100. The price is back where it was, but the bank has bought high and sold low.",
+        "vars": {
+         "shares": 50
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Look at the last step. The hedge costs money each time the price goes up and down. The wilder the share, the more it costs. **That's** what the premium is for. If the share turns out to be calmer than the premium assumed, the bank has earned something. If it's wilder, it has lost.\n\nSo whoever sells an option and hedges it doesn't bet on the direction any more, but on the **volatility**.\n\n### How often?\n\nEvery trade costs a fee and the spread. Hedging every minute is exact, but expensive. Once a week is cheap, but risky. Many people only trade when they've drifted too far away from the right number."
+    }
+   ]
+  },
+  {
+   "id": "quiz-greeks",
+   "type": "quiz",
+   "title": "Quick check: the Greeks",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You own 10 options with a delta of 0.4 each, and each covers one share. Like how many shares does that behave?",
+     "code": null,
+     "options": [
+      "4",
+      "10",
+      "0.4"
+     ],
+     "answer": 0,
+     "explain": "10 * 0.4 = 4. If the share rises by $1, you gain about $4."
+    },
+    {
+     "id": "q2",
+     "prompt": "The share doesn't move for a week, and nothing else changes. What happens to the value of your call?",
+     "code": null,
+     "options": [
+      "It stays the same",
+      "It falls",
+      "It rises"
+     ],
+     "answer": 1,
+     "explain": "There's less time left for something good to happen. That's theta."
+    },
+    {
+     "id": "q3",
+     "prompt": "You've sold calls that behave like 300 shares. How do you protect yourself?",
+     "code": null,
+     "options": [
+      "Buy 300 shares",
+      "Sell 300 shares",
+      "Buy 300 more calls"
+     ],
+     "answer": 0,
+     "explain": "If the share rises, you lose with the calls, but gain the same with the shares."
+    },
+    {
+     "id": "q4",
+     "prompt": "You've sold a call and hedge it every day. Which year is best for you?",
+     "code": null,
+     "options": [
+      "The share rises slowly",
+      "The share jumps up and down wildly",
+      "The share hardly moves"
+     ],
+     "answer": 2,
+     "explain": "Then the hedging costs little, and you keep most of the premium."
+    }
+   ]
+  },
+  {
+   "id": "a-small-move",
+   "type": "code",
+   "title": "A small move",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The price of a share changes by `move` dollars. At the start, your option has a delta of `delta`: that's how much it moves for each dollar. But on the way, the delta changes itself, by `gamma` for each dollar.\n\nReturn about how much the value of your option changes. Remember the car: for the whole way, only **half** of the change in speed counts.",
+   "examples": [
+    {
+     "input": "delta = 0.5, gamma = 0.04, move = 2",
+     "output": "1.08",
+     "note": "1 from delta, and 0.08 from gamma."
+    },
+    {
+     "input": "delta = 0.5, gamma = 0.04, move = -2",
+     "output": "-0.92",
+     "note": "-1 from delta, but again 0.08 from gamma."
+    }
+   ],
+   "constraints": [],
+   "starter": "def option_move(delta: float, gamma: float, move: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "option_move"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up",
+     "args": [
+      0.5,
+      0.04,
+      2
+     ],
+     "expected": 1.08,
+     "sample": true
+    },
+    {
+     "name": "down",
+     "args": [
+      0.5,
+      0.04,
+      -2
+     ],
+     "expected": -0.92,
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      0.5,
+      0.04,
+      0
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "no gamma",
+     "args": [
+      1,
+      0,
+      -3
+     ],
+     "expected": -3.0,
+     "sample": false
+    },
+    {
+     "name": "an option that was sold",
+     "args": [
+      -0.3,
+      -0.02,
+      5
+     ],
+     "expected": -1.75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would the answer be if the delta stayed the same all the time?",
+    "What's the delta after the move in the first example? And on average, on the way?",
+    "What happens to the second part if the price falls instead of rising?"
+   ],
+   "followups": [
+    "Compare the first two results. Why is it nice to own gamma?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-many-shares",
+   "type": "code",
+   "title": "How many shares?",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have options on one stock, and don't want to care any more whether it rises or falls.\n\n`options` holds pairs `[contracts, delta]`. One contract covers **100** shares. For each dollar that the share rises, the option gains `delta` dollars per share. A negative number of contracts means that you've sold them. You already have `shares` shares, or owe them if the number is negative.\n\nReturn how many shares you have to **buy** so that a small move changes nothing any more. If you have to sell, the number is negative.",
+   "examples": [
+    {
+     "input": "options = [[-10, 0.6]], shares = 500",
+     "output": "100.0",
+     "note": "The calls behave like -600 shares. You have 500, so 100 are missing."
+    },
+    {
+     "input": "options = [], shares = 0",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def shares_to_trade(options: list[list[float]], shares: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares_to_trade"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "sold calls",
+     "args": [
+      [
+       [
+        -10,
+        0.6
+       ]
+      ],
+      500
+     ],
+     "expected": 100.0,
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      [],
+      0
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "only shares",
+     "args": [
+      [],
+      -30
+     ],
+     "expected": 30,
+     "sample": false
+    },
+    {
+     "name": "calls and puts",
+     "args": [
+      [
+       [
+        5,
+        0.5
+       ],
+       [
+        5,
+        -0.5
+       ]
+      ],
+      0
+     ],
+     "expected": -0.0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        -20,
+        0.35
+       ],
+       [
+        8,
+        -0.62
+       ],
+       [
+        3,
+        0.905
+       ]
+      ],
+      1000
+     ],
+     "expected": -75.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The calls in the first example: like how many shares do they behave?",
+    "Together with the shares that you have, what's your whole risk?",
+    "If you're too long, what do you do?"
+   ],
+   "followups": [
+    "A day later, the share has risen by $3. Is your hedge still right?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-famous-formula",
+   "type": "code",
+   "title": "The famous formula",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In 1973, Fischer Black, Myron Scholes and Robert Merton found a formula for the price of an option. Until then, people had mostly guessed. Write it as a program.\n\nIt's for a **call**: the right to buy a share that costs `price` for `strike` dollars in `years` years. `volatility` says how wild the share is per year, such as 0.2. Money in the bank grows with `exp(rate * years)`.\n\n```text\nd1 = (ln(price / strike)\n      + (rate + volatility² / 2) * years)\n     / (volatility * √years)\nd2 = d1 - volatility * √years\n\ncall = price * N(d1)\n       - strike * exp(-rate * years) * N(d2)\n```\n\n`N(x)` is the part of the bell curve that lies to the left of `x`:\n\n```text\nN(x) = (1 + erf(x / √2)) / 2\n```\n\n`ln` is the natural logarithm. You'll find it as `math.log`, and `math.erf` and `math.exp` exist as well.",
+   "examples": [
+    {
+     "input": "price = 100, strike = 100, years = 1, rate = 0.05, volatility = 0.2",
+     "output": "10.4506",
+     "note": "d1 is 0.35, and d2 is 0.15."
+    },
+    {
+     "input": "price = 100, strike = 110, years = 0.5, rate = 0, volatility = 0.3",
+     "output": "4.7457",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`price`, `strike`, `years` and `volatility` are above 0"
+   ],
+   "starter": "def call_price(price: float, strike: float, years: float, rate: float, volatility: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "call_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one year",
+     "args": [
+      100,
+      100,
+      1,
+      0.05,
+      0.2
+     ],
+     "expected": 10.450583572185565,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      110,
+      0.5,
+      0,
+      0.3
+     ],
+     "expected": 4.745683813458079,
+     "sample": true
+    },
+    {
+     "name": "nearly certain",
+     "args": [
+      100,
+      20,
+      1,
+      0.05,
+      0.2
+     ],
+     "expected": 80.97541150998572,
+     "sample": false
+    },
+    {
+     "name": "nearly hopeless",
+     "args": [
+      50,
+      100,
+      0.25,
+      0.02,
+      0.3
+     ],
+     "expected": 4.753323100107162e-06,
+     "sample": false
+    },
+    {
+     "name": "three years",
+     "args": [
+      42,
+      40,
+      3,
+      0.01,
+      0.45
+     ],
+     "expected": 13.904509151203483,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which parts of the formula do you need more than once?",
+    "Work out `d1` and `d2` for the first example, step by step.",
+    "What should come out if the strike is almost 0? Does your program say that, too?"
+   ],
+   "followups": [
+    "Which of the five inputs can't you simply look up?"
+   ],
+   "related": [],
+   "desk": "pricer",
+   "stage": "production"
+  },
+  {
+   "id": "a-gentle-nudge",
+   "type": "code",
+   "title": "A gentle nudge",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody gives you a function `price_of(share)`. It returns what an option is worth if the share costs `share` dollars. You can't look inside.\n\nYou want to know the **delta**: how much the option gains for each dollar that the share rises, at the moment when it costs `price`.\n\nSo nudge it. Ask for the option's value with the share `step` dollars higher, and `step` dollars lower. From these two values, return how much it changes **per dollar**.",
+   "examples": [
+    {
+     "input": "price_of(share) = share² / 100, price = 30, step = 1",
+     "output": "0.6",
+     "note": "9.61 and 8.41, and between them are 2 dollars."
+    },
+    {
+     "input": "price_of(share) = 0.5 * share - 3, price = 10, step = 0.1",
+     "output": "0.5",
+     "note": "The same slope everywhere."
+    }
+   ],
+   "constraints": [
+    "`step` is above 0"
+   ],
+   "starter": "def delta_of(price_of, price: float, step: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "delta_of"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a curve",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x/100,__repr__=lambda s:'share² / 100'))(), 30, 1]",
+     "expected": 0.5999999999999996,
+     "sample": true
+    },
+    {
+     "name": "a straight line",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 0.5*x-3,__repr__=lambda s:'0.5 share - 3'))(), 10, 0.1]",
+     "expected": 0.4999999999999982,
+     "sample": true
+    },
+    {
+     "name": "a real option",
+     "args_py": "[type('F',(),dict(__call__=(lambda m: lambda s,x: x*(1+m.erf(((m.log(x/100)+.08)/.4)/2**.5))/2 - 100*(1+m.erf(((m.log(x/100)-.08)/.4)/2**.5))/2)(__import__('math')),__repr__=lambda s:'an option'))(), 100, 0.5]",
+     "expected": 0.5792535995688581,
+     "sample": false
+    },
+    {
+     "name": "it falls",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 100-x,__repr__=lambda s:'100 - share'))(), 40, 2]",
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "a worthless option",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 0.0,__repr__=lambda s:'0'))(), 5, 1]",
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the option worth at 31 and at 29 in the first example?",
+    "By how many dollars does the share differ between the two?",
+    "How do you get from there to the change for a single dollar?"
+   ],
+   "followups": [
+    "You could also ask only for `price` and `price + step`. Why is that less exact for a curve?"
+   ],
+   "related": []
+  },
+  {
+   "id": "hedge-once-a-day",
+   "type": "code",
+   "title": "Hedge once a day",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've sold one call for `premium` dollars. Its owner has the right to buy one share from you for `strike` dollars on the last day. You protect yourself with shares.\n\n`prices` holds the price of the share on each day. `deltas` says how many shares you have to hold after your trade on each day, **except** on the last one. So it's one shorter. You begin with no shares.\n\n1. Every day but the last, you buy or sell shares at the price of the day, until you have as many as `deltas` says. Parts of a share are allowed\n2. On the last day, you sell all your shares at the last price\n3. If the last price is above the strike, the owner uses the call. That costs you the difference\n\nReturn your profit at the end. There are no fees and no interest.",
+   "examples": [
+    {
+     "input": "prices = [100, 110, 105], deltas = [0.5, 0.8], strike = 100, premium = 5",
+     "output": "1.0",
+     "note": "5 - 50 - 33 + 84 - 5."
+    },
+    {
+     "input": "prices = [100, 95], deltas = [0.5], strike = 100, premium = 3",
+     "output": "0.5",
+     "note": "The half share has lost 2.50."
+    }
+   ],
+   "constraints": [
+    "At least two prices"
+   ],
+   "starter": "def hedged_profit(prices: list[float], deltas: list[float], strike: float, premium: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hedged_profit"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days of trading",
+     "args": [
+      [
+       100,
+       110,
+       105
+      ],
+      [
+       0.5,
+       0.8
+      ],
+      100,
+      5
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "it ends below the strike",
+     "args": [
+      [
+       100,
+       95
+      ],
+      [
+       0.5
+      ],
+      100,
+      3
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "no shares needed",
+     "args": [
+      [
+       50,
+       60
+      ],
+      [
+       0
+      ],
+      70,
+      1
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "up and down",
+     "args": [
+      [
+       100,
+       104,
+       108,
+       103,
+       100
+      ],
+      [
+       0.5,
+       0.6,
+       0.7,
+       0.58
+      ],
+      100,
+      5
+     ],
+     "expected": 4.160000000000004,
+     "sample": false
+    },
+    {
+     "name": "a calm week",
+     "args": [
+      [
+       20,
+       20.1,
+       19.9,
+       20,
+       20.05
+      ],
+      [
+       0.5,
+       0.52,
+       0.48,
+       0.5
+      ],
+      20,
+      0.4
+     ],
+     "expected": 0.3689999999999998,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much do you pay for the shares on the first two days in the first example?",
+    "What do you get and what do you pay on the last day?",
+    "How much money does each share that you hold bring you from one day to the next?"
+   ],
+   "followups": [
+    "The premium was 5, but your profit is different. Which part was luck, and which part wasn't?"
+   ],
+   "related": [
+    {
+     "title": "Video: Market maker's delta-hedge illustrated, by Bionic Turtle",
+     "url": "https://www.youtube.com/watch?v=7SzMoPRsuqA"
+    }
+   ]
+  },
+  {
+   "id": "the-whole-machine",
+   "type": "code",
+   "title": "The whole machine",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now you do everything yourself. You've sold one call for `premium` dollars. Its owner has the right to buy one share from you for `strike` dollars on the last day.\n\n`prices` holds the price of the share at equal distances in time. From the first to the last price, `years` years pass. At every price except the last one:\n\n1. Work out how much time is **left** until the last price\n2. Work out the delta, with the `volatility` that you believe in:\n\n```text\nd1 = ln(price / strike) / (volatility * √left)\n     + volatility * √left / 2\ndelta = (1 + erf(d1 / √2)) / 2\n```\n\n3. Buy or sell shares, until you have exactly `delta` of them\n\nAt the last price, sell all your shares. If it's above the strike, the call costs you the difference. There are no fees and no interest.\n\nReturn your profit.",
+   "examples": [
+    {
+     "input": "prices = [100, 105, 103], strike = 100, years = 0.5, volatility = 0.2, premium = 5.6",
+     "output": "3.8316",
+     "note": "The deltas are about 0.528 and 0.712."
+    },
+    {
+     "input": "prices = [100, 90], strike = 100, years = 1, volatility = 0.2, premium = 8",
+     "output": "2.6017",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least two prices, all above 0"
+   ],
+   "starter": "def run_hedge(prices: list[float], strike: float, years: float, volatility: float, premium: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_hedge"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      [
+       100,
+       105,
+       103
+      ],
+      100,
+      0.5,
+      0.2,
+      5.6
+     ],
+     "expected": 3.831574899471576,
+     "sample": true
+    },
+    {
+     "name": "one step",
+     "args": [
+      [
+       100,
+       90
+      ],
+      100,
+      1,
+      0.2,
+      8
+     ],
+     "expected": 2.6017216272297077,
+     "sample": true
+    },
+    {
+     "name": "a calm market",
+     "args": [
+      [
+       100,
+       100,
+       100,
+       100
+      ],
+      100,
+      1,
+      0.2,
+      7.97
+     ],
+     "expected": 7.969999999999992,
+     "sample": false
+    },
+    {
+     "name": "a wild market",
+     "args": [
+      [
+       100,
+       115,
+       95,
+       118,
+       90,
+       112
+      ],
+      100,
+      1,
+      0.2,
+      7.97
+     ],
+     "expected": -25.68598085776948,
+     "sample": false
+    },
+    {
+     "name": "a real path",
+     "args": [
+      [
+       50,
+       50.8,
+       49.9,
+       51.2,
+       52.7,
+       52.1,
+       53.4,
+       55,
+       54.2
+      ],
+      52,
+      0.25,
+      0.3,
+      2.1
+     ],
+     "expected": 1.7502060688347072,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much time is left at each of the prices in the first example?",
+    "Work out the two deltas of the first example.",
+    "Split the work: which part needs the formula, and which part only needs the deltas?"
+   ],
+   "followups": [
+    "Try it with a calm and with a wild path. When do you win, and what were you really betting on?"
+   ],
+   "related": [],
+   "stage": "production",
+   "speed": {
+    "title": "A hundred thousand steps",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[100 + ((i * 7919) % 101 - 50) / 100 for i in range(100_001)], 100, 1, 0.2, 7.97]",
+      "expected": -476.38782879321656,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "where-did-the-money-come-from",
+   "type": "code",
+   "title": "Where did the money come from?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "In the evening, your options have gained `real` dollars. Your boss wants to know why.\n\n`greeks` is `[delta, gamma, vega, theta]`:\n\n- `delta`: the gain for each dollar that the share rises\n- `gamma`: how much the delta changes for each dollar. Over a whole move, that brings `gamma * move * move / 2`\n- `vega`: the gain for each point of volatility\n- `theta`: the gain for each day that passes. It's usually negative\n\nThe share has moved by `move` dollars, the volatility by `vol_change` points, and `days` days have passed.\n\nReturn five numbers: what came from delta, from gamma, from vega and from theta, and what's left that nobody can explain.",
+   "examples": [
+    {
+     "input": "greeks = [500, 20, 30, -40], move = 2, vol_change = -1, days = 1, real = 975",
+     "output": "[1000, 40.0, -30, -40, 5.0]",
+     "note": "1000 + 40 - 30 - 40 = 970. The other 5 are unexplained."
+    },
+    {
+     "input": "greeks = [500, 20, 30, -40], move = 0, vol_change = 0, days = 3, real = -120",
+     "output": "[0, 0.0, 0, -120, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def explain(greeks: list[float], move: float, vol_change: float, days: float, real: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "explain"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a good day",
+     "args": [
+      [
+       500,
+       20,
+       30,
+       -40
+      ],
+      2,
+      -1,
+      1,
+      975
+     ],
+     "expected": [
+      1000,
+      40.0,
+      -30,
+      -40,
+      5.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing happened but time",
+     "args": [
+      [
+       500,
+       20,
+       30,
+       -40
+      ],
+      0,
+      0,
+      3,
+      -120
+     ],
+     "expected": [
+      0,
+      0.0,
+      0,
+      -120,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all explained",
+     "args": [
+      [
+       10,
+       0,
+       0,
+       0
+      ],
+      -1,
+      0,
+      0,
+      -10
+     ],
+     "expected": [
+      -10,
+      0.0,
+      0,
+      0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "everything at once",
+     "args": [
+      [
+       -200,
+       -15,
+       -80,
+       55
+      ],
+      -3,
+      2.5,
+      1,
+      400
+     ],
+     "expected": [
+      600,
+      -67.5,
+      -200.0,
+      55,
+      12.5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much did the move of 2 dollars bring through delta alone?",
+    "Work out the four parts of the first example.",
+    "What's left if you take away everything that you can explain?"
+   ],
+   "followups": [
+    "The unexplained part gets larger every day. What might be wrong?"
+   ],
+   "related": [],
+   "of": "a-small-move",
+   "stage": "interview"
+  },
+  {
+   "id": "two-risks-at-once",
+   "type": "code",
+   "title": "Two risks at once",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your options have two problems:\n\n- They gain `delta` dollars for each dollar that the share rises\n- This number itself changes by `gamma` for each dollar. So a hedge made of shares alone soon doesn't fit any more\n\nA **share** always gains exactly $1 for each dollar, so its delta is 1, and it never changes. You can also trade another **option**. A single one has a delta of `option_delta`, and a gamma of `option_gamma`.\n\nReturn `[options, shares]`: how many of each you have to buy so that both your delta and your gamma are 0. Negative means to sell. Parts of a share or option are allowed.",
+   "examples": [
+    {
+     "input": "delta = -300, gamma = -20, option_delta = 0.5, option_gamma = 0.04",
+     "output": "[500.0, 50.0]",
+     "note": "500 options have a gamma of 20, but also a delta of 250. Then the delta is -50."
+    },
+    {
+     "input": "delta = 50, gamma = 0, option_delta = 0.5, option_gamma = 0.1",
+     "output": "[0.0, -50.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`option_gamma` isn't 0"
+   ],
+   "starter": "def hedge_both(delta: float, gamma: float, option_delta: float, option_gamma: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hedge_both"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both at once",
+     "args": [
+      -300,
+      -20,
+      0.5,
+      0.04
+     ],
+     "expected": [
+      500.0,
+      50.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no gamma",
+     "args": [
+      50,
+      0,
+      0.5,
+      0.1
+     ],
+     "expected": [
+      0.0,
+      -50.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      0,
+      0,
+      0.3,
+      0.02
+     ],
+     "expected": [
+      0.0,
+      -0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "too much gamma",
+     "args": [
+      100,
+      30,
+      0.6,
+      0.05
+     ],
+     "expected": [
+      -600.0,
+      260.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a put as a tool",
+     "args": [
+      -120,
+      -8,
+      -0.4,
+      0.05
+     ],
+     "expected": [
+      160.0,
+      184.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the two tools can change the gamma at all?",
+    "How many options do you need in the first example so that the gamma is 0?",
+    "These options bring a delta of their own. What's your delta now?"
+   ],
+   "followups": [
+    "There's a third problem, vega. How many tools do you need then?"
+   ],
+   "related": [],
+   "of": "how-many-shares",
+   "stage": "interview"
+  },
+  {
+   "id": "what-does-the-market-expect",
+   "type": "code",
+   "title": "What does the market expect?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "On the market, you can see what a **call** costs: the right to buy a share for a fixed price, the strike. What you can't see is how wild people expect the share to be. But you can work it out: which `volatility` do you have to put into the formula, so that the price of the market comes out?\n\n```text\nd1 = (ln(price / strike)\n      + (rate + volatility² / 2) * years)\n     / (volatility * √years)\nd2 = d1 - volatility * √years\n\ncall = price * N(d1)\n       - strike * exp(-rate * years) * N(d2)\n\nN(x) = (1 + erf(x / √2)) / 2\n```\n\nReturn the volatility for which `call` is equal to `market`. It's between 0.01 and 3.",
+   "examples": [
+    {
+     "input": "market = 10.450583572185565, price = 100, strike = 100, years = 1, rate = 0.05",
+     "output": "0.2",
+     "note": "The formula gives exactly this price for a volatility of 0.2."
+    },
+    {
+     "input": "market = 14.231254785985819, price = 100, strike = 100, years = 1, rate = 0.05",
+     "output": "0.3",
+     "note": "A higher price, so people expect more."
+    }
+   ],
+   "constraints": [],
+   "starter": "def implied_volatility(market: float, price: float, strike: float, years: float, rate: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "implied_volatility"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one year",
+     "args": [
+      10.450583572185565,
+      100,
+      100,
+      1,
+      0.05
+     ],
+     "expected": 0.20000000000000007,
+     "sample": true
+    },
+    {
+     "name": "higher",
+     "args": [
+      14.231254785985819,
+      100,
+      100,
+      1,
+      0.05
+     ],
+     "expected": 0.2999999999999998,
+     "sample": true
+    },
+    {
+     "name": "a cheap one",
+     "args": [
+      2.5,
+      50,
+      55,
+      0.5,
+      0.01
+     ],
+     "expected": 0.30347987825922285,
+     "sample": false
+    },
+    {
+     "name": "very wild",
+     "args": [
+      30,
+      60,
+      60,
+      1,
+      0
+     ],
+     "expected": 1.3489795003921632,
+     "sample": false
+    },
+    {
+     "name": "a short time",
+     "args": [
+      1.8,
+      100,
+      101,
+      0.1,
+      0.02
+     ],
+     "expected": 0.17180781043557475,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you raise the volatility, does the call get cheaper or more expensive?",
+    "Try 0.1 and 0.5 for the first example. On which side is the answer each time?",
+    "There's no way to turn the formula round. How do you get close quickly, if you always know in which direction to go?"
+   ],
+   "followups": [
+    "Options with different strikes on the same share give different answers. What does that say about the formula?"
+   ],
+   "related": [],
+   "of": "the-famous-formula",
+   "stage": "interview"
+  },
+  {
+   "id": "how-fast-does-delta-change",
+   "type": "code",
+   "title": "How fast does delta change?",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody gives you a function `price_of(share)`. It returns what an option is worth if the share costs `share` dollars. You can't look inside.\n\nThe **delta** says how much the option gains for each dollar that the share rises. The **gamma** says how much the delta itself changes for each dollar.\n\nAsk for the option's value at three places: at `price`, and `step` dollars above and below. That gives you one slope for the upper part, and one for the lower part. The middles of the two parts are `step` dollars apart. Return how much the slope changes **per dollar**.",
+   "examples": [
+    {
+     "input": "price_of(share) = share² / 100, price = 30, step = 2",
+     "output": "0.02",
+     "note": "The slopes are 0.58 and 0.62."
+    },
+    {
+     "input": "price_of(share) = 0.5 * share - 3, price = 10, step = 1",
+     "output": "0.0",
+     "note": "The slope never changes."
+    }
+   ],
+   "constraints": [
+    "`step` is above 0"
+   ],
+   "starter": "def gamma_of(price_of, price: float, step: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "gamma_of"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a curve",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x/100,__repr__=lambda s:'share² / 100'))(), 30, 2]",
+     "expected": 0.020000000000000018,
+     "sample": true
+    },
+    {
+     "name": "a straight line",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 0.5*x-3,__repr__=lambda s:'0.5 share - 3'))(), 10, 1]",
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "a real option",
+     "args_py": "[type('F',(),dict(__call__=(lambda m: lambda s,x: x*(1+m.erf(((m.log(x/100)+.08)/.4)/2**.5))/2 - 100*(1+m.erf(((m.log(x/100)-.08)/.4)/2**.5))/2)(__import__('math')),__repr__=lambda s:'an option'))(), 100, 1]",
+     "expected": 0.00977586364177796,
+     "sample": false
+    },
+    {
+     "name": "a corner",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x-50,0),__repr__=lambda s:'max(share - 50, 0)'))(), 50, 0.5]",
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "bent the other way",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: -x*x/10,__repr__=lambda s:'-share² / 10'))(), 7, 1]",
+     "expected": -0.19999999999999973,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the option worth at 28, 30 and 32 in the first example?",
+    "What's the slope from 28 to 30? And from 30 to 32?",
+    "By how much do the two slopes differ, and over how many dollars has that happened?"
+   ],
+   "followups": [
+    "Make `step` a millionth. Why does the answer get worse, and not better?"
+   ],
+   "related": [],
+   "of": "a-gentle-nudge",
+   "stage": "interview"
+  },
+  {
+   "id": "not-every-tiny-move",
+   "type": "code",
+   "title": "Not every tiny move",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've sold one call for `premium` dollars. Its owner has the right to buy one share from you for `strike` dollars on the last day. You protect yourself with shares, but every trade costs money. So you don't trade for every tiny move.\n\n`prices` holds the price of the share on each day. `deltas` says how many shares would be **right** on each day except the last one. You begin with no shares.\n\n1. Every day but the last, compare what you have with what would be right. Only if the difference is **more than** `band`, trade up to the right number, at the price of the day\n2. On the last day, sell all your shares at the last price\n3. For each share that you buy or sell, you pay `fee` dollars, also on the last day\n4. If the last price is above the strike, the call costs you the difference\n\nReturn your profit at the end.",
+   "examples": [
+    {
+     "input": "prices = [100, 101, 105], deltas = [0.5, 0.55], strike = 100, premium = 4, fee = 0.1, band = 0.1",
+     "output": "1.4",
+     "note": "You keep the 0.5 shares: 4 - 50 - 0.05 + 52.5 - 0.05 - 5."
+    },
+    {
+     "input": "prices = [100, 101, 105], deltas = [0.5, 0.55], strike = 100, premium = 4, fee = 0.1, band = 0",
+     "output": "1.59",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least two prices"
+   ],
+   "starter": "def lazy_hedge(prices: list[float], deltas: list[float], strike: float, premium: float, fee: float, band: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lazy_hedge"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second day isn't worth it",
+     "args": [
+      [
+       100,
+       101,
+       105
+      ],
+      [
+       0.5,
+       0.55
+      ],
+      100,
+      4,
+      0.1,
+      0.1
+     ],
+     "expected": 1.400000000000003,
+     "sample": true
+    },
+    {
+     "name": "without a band",
+     "args": [
+      [
+       100,
+       101,
+       105
+      ],
+      [
+       0.5,
+       0.55
+      ],
+      100,
+      4,
+      0.1,
+      0
+     ],
+     "expected": 1.5900000000000034,
+     "sample": true
+    },
+    {
+     "name": "never traded",
+     "args": [
+      [
+       100,
+       90
+      ],
+      [
+       0.4
+      ],
+      100,
+      2,
+      1,
+      0.5
+     ],
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "exactly the band",
+     "args": [
+      [
+       10,
+       11,
+       12
+      ],
+      [
+       0.5,
+       0.75
+      ],
+      20,
+      1,
+      0,
+      0.25
+     ],
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "a longer one",
+     "args": [
+      [
+       100,
+       104,
+       108,
+       103,
+       100
+      ],
+      [
+       0.5,
+       0.6,
+       0.7,
+       0.58
+      ],
+      100,
+      5,
+      0.05,
+      0.15
+     ],
+     "expected": 3.330000000000009,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares do you have after the second day in the first example?",
+    "What do you pay in fees altogether?",
+    "The difference is measured from what you **have**, and not from yesterday's delta. Why does that matter?"
+   ],
+   "followups": [
+    "How would you choose the best band? What do you need for that?"
+   ],
+   "related": [],
+   "of": "hedge-once-a-day",
+   "stage": "interview"
+  },
+  {
+   "id": "what-if-everything-moves",
+   "type": "code",
+   "title": "What if everything moves?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The risk department wants to know what your options could lose tomorrow. For small moves, delta and gamma are good enough. For large ones, you have to price everything again.\n\n`book` holds calls on the same share, as `[count, strike, years]`. A negative `count` means that you've sold them. Now the share costs `price` dollars, and its volatility is `volatility`. Without interest, a call is worth\n\n```text\nd1 = ln(price / strike)\n     / (volatility * √years)\n     + volatility * √years / 2\nd2 = d1 - volatility * √years\n\ncall = price * N(d1) - strike * N(d2)\n\nN(x) = (1 + erf(x / √2)) / 2\n```\n\nReturn a table with one **row** for each number in `moves`, and one **column** for each number in `vol_changes`. A move of 0.1 means that the share rises by 10%. A change of 0.05 means that the volatility rises by 0.05. Each cell holds how much the whole book gains compared with now. A loss is negative.",
+   "examples": [
+    {
+     "input": "book = [[-1, 100, 1]], price = 100, volatility = 0.2, moves = [-0.1, 0.1], vol_changes = [0, 0.1]",
+     "output": "[[4.3765, 0.9527], [-6.3264, -10.1754]]",
+     "note": "If the share falls, you win. If it rises, you lose, and a higher volatility makes it worse."
+    },
+    {
+     "input": "book = [[5, 90, 0.5]], price = 100, volatility = 0.3, moves = [0], vol_changes = [0]",
+     "output": "[[0.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The volatility stays above 0"
+   ],
+   "starter": "def scenarios(book: list[list[float]], price: float, volatility: float, moves: list[float], vol_changes: list[float]) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "scenarios"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a call that was sold",
+     "args": [
+      [
+       [
+        -1,
+        100,
+        1
+       ]
+      ],
+      100,
+      0.2,
+      [
+       -0.1,
+       0.1
+      ],
+      [
+       0,
+       0.1
+      ]
+     ],
+     "expected": [
+      [
+       4.376459339351001,
+       0.9526875535560926
+      ],
+      [
+       -6.326443486004095,
+       -10.17544459355841
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args": [
+      [
+       [
+        5,
+        90,
+        0.5
+       ]
+      ],
+      100,
+      0.3,
+      [
+       0
+      ],
+      [
+       0
+      ]
+     ],
+     "expected": [
+      [
+       0.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an empty book",
+     "args": [
+      [],
+      100,
+      0.2,
+      [
+       0.1
+      ],
+      [
+       0,
+       0.1
+      ]
+     ],
+     "expected": [
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no moves",
+     "args": [
+      [
+       [
+        1,
+        100,
+        1
+       ]
+      ],
+      100,
+      0.2,
+      [],
+      [
+       0
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a mixed book",
+     "args": [
+      [
+       [
+        10,
+        95,
+        0.5
+       ],
+       [
+        -20,
+        105,
+        0.5
+       ],
+       [
+        10,
+        115,
+        1
+       ]
+      ],
+      100,
+      0.25,
+      [
+       -0.2,
+       0,
+       0.2
+      ],
+      [
+       -0.05,
+       0,
+       0.05
+      ]
+     ],
+     "expected": [
+      [
+       -38.1790637173882,
+       -32.18187880190243,
+       -25.66179779034293
+      ],
+      [
+       -3.015662872604068,
+       0.0,
+       3.9436510941242275
+      ],
+      [
+       -0.3502894001423229,
+       5.485344109545785,
+       10.824683627502615
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the call of the first example worth now?",
+    "And what's it worth if the share has risen by 10%? What does that mean for somebody who has sold it?",
+    "Which part of the calculation is the same for every cell?"
+   ],
+   "followups": [
+    "Where in the table would you look first, and why isn't it always a corner?"
+   ],
+   "related": [],
+   "of": "the-whole-machine",
+   "stage": "interview"
+  },
+  {
+   "id": "what-does-a-day-cost",
+   "type": "code",
+   "title": "What does a day cost?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You own options, and you've bought or sold shares so that small moves don't matter. Then two things happen every day:\n\n- the options lose a little value, just because time passes. This loss per day is called **theta**.\n- a large move brings you money, whichever way it goes: `gamma * move * move / 2`. **Gamma** tells you how strongly.\n\nSo quiet days cost you, and wild days pay you.\n\nReturn two numbers: how far the share has to move in a day, so that you lose nothing, and your total result for all the `moves`. Both `gamma` and `theta` are above 0.",
+   "examples": [
+    {
+     "input": "gamma = 0.5, theta = 4, moves = [1, -6]",
+     "output": "[4.0, 1.25]",
+     "note": "4 · 4 · 0.5 / 2 is 4, just what a day costs. The two days bring 0.25 - 4 and 9 - 4."
+    },
+    {
+     "input": "gamma = 2, theta = 1, moves = []",
+     "output": "[1.0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def day_by_day(gamma: float, theta: float, moves: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "day_by_day"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one quiet day, one wild one",
+     "args": [
+      0.5,
+      4,
+      [
+       1,
+       -6
+      ]
+     ],
+     "expected": [
+      4.0,
+      1.25
+     ],
+     "sample": true
+    },
+    {
+     "name": "no moves",
+     "args": [
+      2,
+      1,
+      []
+     ],
+     "expected": [
+      1.0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      0.5,
+      4,
+      [
+       4,
+       -4
+      ]
+     ],
+     "expected": [
+      4.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a quiet week",
+     "args": [
+      0.1,
+      2,
+      [
+       1,
+       0,
+       -1,
+       2,
+       0
+      ]
+     ],
+     "expected": [
+      6.324555320336759,
+      -9.7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each of the two days of the example bring, and what does it cost?",
+    "Does it matter whether the share goes up or down?",
+    "At which move are the gain and the cost of a day the same?"
+   ],
+   "followups": [
+    "Somebody sells these options to you. When do they earn money, and what are they afraid of?"
+   ],
+   "related": [],
+   "of": "hedge-once-a-day",
+   "stage": "interview"
+  }
+ ]
+}

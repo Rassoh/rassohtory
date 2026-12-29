@@ -1,0 +1,2154 @@
+{
+ "id": "book-imbalance",
+ "title": "Reading the balance of the book",
+ "goal": "Read from the book and the trades where the price may go, and who knows more than you.",
+ "proof": [
+  "who-is-pushing",
+  "who-knows-more-than-you",
+  "every-trade-tells-you-something"
+ ],
+ "steps": [
+  {
+   "id": "watch-imbalance",
+   "type": "resources",
+   "title": "Watch: who knows more?",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Adverse selection",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Adverse_selection",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "The first part is enough. The idea comes from insurance, but it fits trading just as well."
+    },
+    {
+     "kind": "video",
+     "title": "Adverse Selection in Market Making: The Glosten-Milgrom Model",
+     "by": "Algorithmic Trading & Quant Finance",
+     "url": "https://www.youtube.com/watch?v=F0OS-Die8zo",
+     "section": null,
+     "minutes": 12,
+     "optional": true,
+     "why": "Quite mathematical. Best watched after this topic."
+    },
+    {
+     "kind": "video",
+     "title": "Order Book Imbalance: Mathematical Formulations of Liquidity Depth",
+     "by": "Algorithmic Trading & Quant Finance",
+     "url": "https://www.youtube.com/watch?v=AI5q1sCGfNc",
+     "section": null,
+     "minutes": 29,
+     "optional": true,
+     "why": "A long, detailed look, for later."
+    }
+   ]
+  },
+  {
+   "id": "more-buyers-than-sellers",
+   "type": "lesson",
+   "title": "More buyers than sellers",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "At an exchange, 900 people wait to buy a ticket for $10.00, and 100 people offer one for $10.02. Which price will change first?\n\nThe 100 tickets on the right are gone quickly. Then the lowest offer is higher. The 900 on the left last much longer. So the next move is probably **up**.\n\nThe difference between the two sides is called **order book imbalance**. It's one of the few signals that really do say something about the next move, even if it's only a little, and only for a very short time: seconds, or less."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Shares at the best prices: buyers, sellers",
+      "values": [
+       900,
+       100
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Many more buyers than sellers. The offer will probably be used up first."
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Somebody buys 100. The offer is empty."
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The lowest offer is now one step higher. The price has \"risen\", without any news."
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Where's the fair price, then?\n\nThe midprice is $10.01. But if up is more likely than down, a fair price has to lie closer to $10.02. So traders move the midprice towards the side that's running out of shares.\n\n### Be careful\n\nAn order in the book costs nothing, and can be cancelled at any time. Some people place large orders that they never want to trade, only to make others believe something. That's called **spoofing**. It's forbidden, and people have gone to prison for it. So a signal from the book is less certain than one from real **trades**: those cost real money."
+    }
+   ]
+  },
+  {
+   "id": "why-did-you-get-this-trade",
+   "type": "lesson",
+   "title": "Why did you get this trade?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You run a little shop for old coins. You buy each coin for $9 and sell it for $11. Then somebody comes in, looks around for a minute, and buys all the coins from 1933. You're happy about the profit. In the evening, you read that coins from 1933 are now worth $50.\n\nThe customer **knew** more than you. This is called **adverse selection**: you get the trades that you shouldn't want.\n\n### It happens to everybody who waits\n\nWhoever has an order waiting in the book, or offers prices all day, is in the place of the shop. Most customers just need a coin, and you earn the $1 between your price and the middle. But a few know something, and with them you lose a lot more.\n\n### How to measure it\n\nLook at the price **some time after** your trade, a few seconds or a minute. Did you buy, and then the price fell? Once is bad luck. If it happens on average, your customers know more than you do. This check is called a **markout**.\n\n### What to do about it\n\nMake the gap between your two prices wider. Then you earn more from the ordinary customers, and that pays for the losses to the others. So a wide gap doesn't have to mean that somebody is greedy. It can mean that somebody is **afraid**. That's why the gap grows before important news.\n\nAnd learn from every trade. If somebody buys from you, it's a little more likely than before that the price should be higher. After ten purchases in a row, it's a lot more likely."
+    }
+   ]
+  },
+  {
+   "id": "quiz-imbalance",
+   "type": "quiz",
+   "title": "Quick check: the balance of the book",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "100 shares wait at the bid, and 700 at the ask. Where will the price probably go next?",
+     "code": null,
+     "options": [
+      "Up",
+      "Down",
+      "It's impossible to say anything"
+     ],
+     "answer": 1,
+     "explain": "The buyers' side is thin and will be used up first. It's only more likely, not certain."
+    },
+    {
+     "id": "q2",
+     "prompt": "You bought 1,000 shares at 20.00. A minute later, the price is 19.90. This happens again and again. What does it mean?",
+     "code": null,
+     "options": [
+      "You're unlucky",
+      "Those who sell to you know more than you",
+      "You should buy more"
+     ],
+     "answer": 1,
+     "explain": "If it happens on average, it isn't luck. It's adverse selection."
+    },
+    {
+     "id": "q3",
+     "prompt": "Important news about a company comes out in five minutes. What do people do who offer prices all day?",
+     "code": null,
+     "options": [
+      "They make the gap wider",
+      "They make the gap narrower",
+      "Nothing"
+     ],
+     "answer": 0,
+     "explain": "In the next minutes, somebody could know more than they do."
+    },
+    {
+     "id": "q4",
+     "prompt": "What tells you more about what people really want?",
+     "code": null,
+     "options": [
+      "A large order in the book",
+      "A large trade"
+     ],
+     "answer": 1,
+     "explain": "An order can be cancelled for nothing. A trade costs money."
+    }
+   ]
+  },
+  {
+   "id": "which-side-is-heavier",
+   "type": "code",
+   "title": "Which side is heavier?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "At the best prices, `bid_size` shares want to be bought, and `ask_size` shares want to be sold.\n\nReturn the **imbalance**: the difference between the two, divided by their sum. It's 1 if there are only buyers, and -1 if there are only sellers. If there's nobody at all, return 0.",
+   "examples": [
+    {
+     "input": "bid_size = 900, ask_size = 100",
+     "output": "0.8",
+     "note": "800 / 1000."
+    },
+    {
+     "input": "bid_size = 50, ask_size = 50",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def imbalance(bid_size: int, ask_size: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "imbalance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "many buyers",
+     "args": [
+      900,
+      100
+     ],
+     "expected": 0.8,
+     "sample": true
+    },
+    {
+     "name": "balanced",
+     "args": [
+      50,
+      50
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "only sellers",
+     "args": [
+      0,
+      10
+     ],
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "nobody",
+     "args": [
+      0,
+      0
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "more sellers",
+     "args": [
+      30,
+      90
+     ],
+     "expected": -0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares are there altogether in the first example?",
+    "What should come out if both sides are equal?",
+    "What can go wrong when you divide?"
+   ],
+   "followups": [
+    "Why isn't the difference alone a good number?"
+   ],
+   "related": [],
+   "desk": "heavier",
+   "stage": "production"
+  },
+  {
+   "id": "the-pulled-price",
+   "type": "code",
+   "title": "The pulled price",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Somebody buys at `bid`, with `bid_size` shares. Somebody sells at `ask`, with `ask_size` shares. If there are many more buyers, the price will probably rise soon.\n\nSo the fair price isn't in the middle, but closer to the side that's **running out**. If the buyers have 90% of all the shares, it lies 90% of the way from the bid to the ask.\n\nReturn this price. It's sometimes called the **microprice**.",
+   "examples": [
+    {
+     "input": "bid = 1000, bid_size = 900, ask = 1002, ask_size = 100",
+     "output": "1001.8",
+     "note": "90% of the way from 1000 to 1002."
+    },
+    {
+     "input": "bid = 1000, bid_size = 5, ask = 1002, ask_size = 5",
+     "output": "1001.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one of the sides has shares"
+   ],
+   "starter": "def pulled_price(bid: int, bid_size: int, ask: int, ask_size: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pulled_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "many buyers",
+     "args": [
+      1000,
+      900,
+      1002,
+      100
+     ],
+     "expected": 1001.8,
+     "sample": true
+    },
+    {
+     "name": "balanced",
+     "args": [
+      1000,
+      5,
+      1002,
+      5
+     ],
+     "expected": 1001.0,
+     "sample": true
+    },
+    {
+     "name": "many sellers",
+     "args": [
+      1000,
+      100,
+      1010,
+      300
+     ],
+     "expected": 1002.5,
+     "sample": false
+    },
+    {
+     "name": "only buyers",
+     "args": [
+      50,
+      10,
+      60,
+      0
+     ],
+     "expected": 60.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which of the two prices should the answer be closer in the first example?",
+    "Which part of all the shares belongs to the buyers?",
+    "If you begin at the bid, how far do you have to walk?"
+   ],
+   "followups": [
+    "You could write it as an average of both prices with weights. Which price gets which weight? Is that what you'd have expected?"
+   ],
+   "related": [],
+   "desk": "pulled",
+   "stage": "production"
+  },
+  {
+   "id": "does-it-tell-you-anything",
+   "type": "code",
+   "title": "Does it tell you anything?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have a signal that's supposed to know where the price goes next. Before you trust it, check it with old data.\n\n`signals` holds the value of the signal at many moments: above 0, it says \"up\", and below 0, \"down\". `moves` holds how the price really changed right after each of these moments.\n\nOnly look at the moments when the signal was **at least** as strong as `least`, in either direction. Leave out the moments when the price didn't move at all.\n\nReturn in which part of these cases the signal was right. If there are none, return `None`.",
+   "examples": [
+    {
+     "input": "signals = [0.8, -0.5, 0.1, 0.9, 0.6], moves = [1, -2, 1, 0, -1], least = 0.5",
+     "output": "0.6667",
+     "note": "The third is too weak, and the fourth didn't move. Of the others, two were right."
+    },
+    {
+     "input": "signals = [0.1, 0.2], moves = [1, 1], least = 0.5",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists are equally long",
+    "`least` is above 0"
+   ],
+   "starter": "def hit_rate(signals: list[float], moves: list[int], least: float) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hit_rate"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two out of three",
+     "args": [
+      [
+       0.8,
+       -0.5,
+       0.1,
+       0.9,
+       0.6
+      ],
+      [
+       1,
+       -2,
+       1,
+       0,
+       -1
+      ],
+      0.5
+     ],
+     "expected": 0.6666666666666666,
+     "sample": true
+    },
+    {
+     "name": "never strong enough",
+     "args": [
+      [
+       0.1,
+       0.2
+      ],
+      [
+       1,
+       1
+      ],
+      0.5
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no data",
+     "args": [
+      [],
+      [],
+      0.1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "always wrong",
+     "args": [
+      [
+       1,
+       -1
+      ],
+      [
+       -1,
+       1
+      ],
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "everything counts",
+     "args": [
+      [
+       0.1,
+       -0.1,
+       0.3,
+       -0.2
+      ],
+      [
+       1,
+       1,
+       1,
+       -1
+      ],
+      0.05
+     ],
+     "expected": 0.75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which moments of the first example count?",
+    "When was the signal right in these cases?",
+    "How can you tell that two numbers point in the same direction?"
+   ],
+   "followups": [
+    "The signal is right in 55% of the cases. Can you make money with it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "after-your-trade",
+   "type": "code",
+   "title": "What happened after your trade?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Do the others know more than you? To find out, look at the price `wait` seconds after each of your trades.\n\n- Each fill is `[time, side, price, shares]`, with `side` as `\"buy\"` or `\"sell\"`. That's what **you** did\n- `prices` holds pairs `[time, price]`, sorted by time. Each price is valid until the next one arrives\n\nFor a purchase, you've won if the later price is higher than yours. For a sale, you've won if it's lower. Return how much you've won **per share** on average, over all the shares.",
+   "examples": [
+    {
+     "input": "fills = [[5, 'buy', 100, 10], [8, 'sell', 103, 30]], prices = [[0, 100], [10, 101], [20, 105]], wait = 5",
+     "output": "1.75",
+     "note": "At second 10, the price is 101, so 10 shares win 1 each. At second 13, it's still 101, so 30 shares win 2 each."
+    },
+    {
+     "input": "fills = [[0, 'buy', 50, 1]], prices = [[0, 50], [10, 60]], wait = 10",
+     "output": "10.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one fill, and each has at least 1 share",
+    "The first price comes before the first fill, or at the same time"
+   ],
+   "starter": "def after_fills(fills: list[list], prices: list[list], wait: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "after_fills"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two trades",
+     "args": [
+      [
+       [
+        5,
+        "buy",
+        100,
+        10
+       ],
+       [
+        8,
+        "sell",
+        103,
+        30
+       ]
+      ],
+      [
+       [
+        0,
+        100
+       ],
+       [
+        10,
+        101
+       ],
+       [
+        20,
+        105
+       ]
+      ],
+      5
+     ],
+     "expected": 1.75,
+     "sample": true
+    },
+    {
+     "name": "valid from this second on",
+     "args": [
+      [
+       [
+        0,
+        "buy",
+        50,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        50
+       ],
+       [
+        10,
+        60
+       ]
+      ],
+      10
+     ],
+     "expected": 10.0,
+     "sample": true
+    },
+    {
+     "name": "just before",
+     "args": [
+      [
+       [
+        0,
+        "buy",
+        50,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        50
+       ],
+       [
+        10,
+        60
+       ]
+      ],
+      9
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "after the last price",
+     "args": [
+      [
+       [
+        100,
+        "sell",
+        7,
+        3
+       ]
+      ],
+      [
+       [
+        0,
+        5
+       ]
+      ],
+      50
+     ],
+     "expected": 2.0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        1,
+        "buy",
+        20,
+        5
+       ],
+       [
+        3,
+        "buy",
+        21,
+        5
+       ],
+       [
+        4,
+        "sell",
+        22,
+        10
+       ],
+       [
+        9,
+        "sell",
+        19,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        20
+       ],
+       [
+        2,
+        21
+       ],
+       [
+        5,
+        19
+       ],
+       [
+        8,
+        18
+       ],
+       [
+        12,
+        22
+       ]
+      ],
+      3
+     ],
+     "expected": 0.8636363636363636,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which price was valid 5 seconds after your first trade?",
+    "The first trade gains 1 per share. What about the second one?",
+    "The prices are sorted by time. How do you find the right one without going through all of them?"
+   ],
+   "followups": [
+    "The number is negative after one second, but positive after a minute. What could that mean?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i, \"buy\" if i % 3 else \"sell\", 100 + i % 7, 1 + i % 5] for i in range(100_000)], [[2 * i, 100 + (i * 7919) % 11] for i in range(50_000)], 60]",
+      "expected": 0.6673233333333334,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "your-own-quotes",
+   "type": "code",
+   "title": "Your own two prices",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You offer to buy and to sell a share. Tomorrow, everybody will know what it's worth: `high` with a probability of `chance`, and otherwise `low`.\n\nOne customer comes in. With a probability of `informed`, they already **know** the value. Then they buy if it's `high`, and sell if it's `low`. All the others know nothing, and buy or sell with a probability of one half each.\n\nYou don't know who's standing in front of you. But if they buy, that already tells you something. So choose your two prices like this:\n\n- your **ask** is what the share is worth on average, **if** the customer buys\n- your **bid** is what it's worth on average, **if** the customer sells\n\nWith these prices, you neither win nor lose on average. Return `[bid, ask]`.",
+   "examples": [
+    {
+     "input": "low = 0, high = 100, chance = 0.5, informed = 0.5",
+     "output": "[25.0, 75.0]",
+     "note": "If somebody buys, the share is worth 100 in 3 of 4 cases."
+    },
+    {
+     "input": "low = 90, high = 110, chance = 0.5, informed = 0",
+     "output": "[100.0, 100.0]",
+     "note": "Without anybody who knows more, there's no gap at all."
+    }
+   ],
+   "constraints": [
+    "`chance` is above 0 and below 1",
+    "`informed` is from 0 up to, but not including, 1"
+   ],
+   "starter": "def fair_quotes(low: float, high: float, chance: float, informed: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fair_quotes"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half know it",
+     "args": [
+      0,
+      100,
+      0.5,
+      0.5
+     ],
+     "expected": [
+      25.0,
+      75.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody knows anything",
+     "args": [
+      90,
+      110,
+      0.5,
+      0
+     ],
+     "expected": [
+      100.0,
+      100.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one in ten",
+     "args": [
+      99,
+      101,
+      0.5,
+      0.1
+     ],
+     "expected": [
+      99.9,
+      100.1
+     ],
+     "sample": false
+    },
+    {
+     "name": "probably good",
+     "args": [
+      10,
+      20,
+      0.8,
+      0.3
+     ],
+     "expected": [
+      16.829268292682926,
+      18.8135593220339
+     ],
+     "sample": false
+    },
+    {
+     "name": "nearly everybody knows it",
+     "args": [
+      0,
+      1,
+      0.3,
+      0.9
+     ],
+     "expected": [
+      0.02205882352941176,
+      0.8906250000000001
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, how likely is it that a customer buys if the share is worth 100? And if it's worth 0?",
+    "Imagine 400 such days. On how many of them does the customer buy, and what's the share worth on those days?",
+    "How does the chance of `high` change once you know that somebody buys?"
+   ],
+   "followups": [
+    "Where does the gap between your two prices come from, although you don't want to earn anything?"
+   ],
+   "related": []
+  },
+  {
+   "id": "follow-the-flow",
+   "type": "code",
+   "title": "Follow the flow",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The book changes many times each second. From one quote to the next, you want to know: has the pressure come more from the buyers, or from the sellers?\n\nEach quote is `[bid, bid_size, ask, ask_size]`: the best price of the buyers with their shares, and the best price of the sellers with theirs. Compare each quote with the one **before** it.\n\nWhat the **buyers** have done:\n\n- the bid has risen: all the shares there are new. That's plus `bid_size`, the new one\n- the bid has stayed the same: only the difference counts, new minus old\n- the bid has fallen: the old shares are gone. That's minus the **old** `bid_size`\n\nWhat the **sellers** have done is worked out in the same way. But for them, a **lower** ask is the stronger one: if the ask has fallen, that's plus the new `ask_size`, and if it has risen, minus the old one.\n\nReturn buyers minus sellers for each change.",
+   "examples": [
+    {
+     "input": "quotes = [[100, 5, 102, 5], [100, 9, 102, 4], [101, 3, 102, 4]]",
+     "output": "[5, 3]",
+     "note": "First, 4 more buyers and 1 seller fewer: 4 - (-1). Then 3 new shares at a better price."
+    },
+    {
+     "input": "quotes = [[1, 1, 2, 1]]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def flow(quotes: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "flow"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "more buyers, then a higher bid",
+     "args": [
+      [
+       [
+        100,
+        5,
+        102,
+        5
+       ],
+       [
+        100,
+        9,
+        102,
+        4
+       ],
+       [
+        101,
+        3,
+        102,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one quote",
+     "args": [
+      [
+       [
+        1,
+        1,
+        2,
+        1
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no quotes",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the ask rises",
+     "args": [
+      [
+       [
+        100,
+        5,
+        102,
+        5
+       ],
+       [
+        100,
+        5,
+        103,
+        8
+       ]
+      ]
+     ],
+     "expected": [
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "everything falls",
+     "args": [
+      [
+       [
+        100,
+        5,
+        102,
+        5
+       ],
+       [
+        99,
+        7,
+        101,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      -11
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      [
+       [
+        100,
+        5,
+        102,
+        5
+       ],
+       [
+        100,
+        5,
+        102,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "back and forth",
+     "args": [
+      [
+       [
+        10,
+        3,
+        12,
+        4
+       ],
+       [
+        11,
+        2,
+        12,
+        4
+       ],
+       [
+        11,
+        2,
+        13,
+        9
+       ],
+       [
+        10,
+        8,
+        11,
+        1
+       ],
+       [
+        10,
+        6,
+        11,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      4,
+      -3,
+      -6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What have the buyers done from the first to the second quote in the first example? And the sellers?",
+    "A bid that has risen from 100 to 101: are the old shares at 100 still at the best price?",
+    "The rules for buyers and sellers are mirror images. Can one piece of code do both?"
+   ],
+   "followups": [
+    "How would you check whether this number tells you more than the simple imbalance?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "look-deeper",
+   "type": "code",
+   "title": "Look deeper",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The best prices are only the front of the book. Behind them, more orders are waiting. `bid_sizes` holds the number of shares at the best buying price, then at the second best, and so on. `ask_sizes` is the same for the sellers.\n\nThe further away, the less important. So the first level counts fully, the second one half, the third one a third, and so on. Add up the weighted shares of each side.\n\nReturn the difference between the buyers' sum and the sellers' sum, divided by both sums together. If there's nobody at all, return 0.",
+   "examples": [
+    {
+     "input": "bid_sizes = [100, 200], ask_sizes = [100, 0]",
+     "output": "0.3333",
+     "note": "The buyers weigh 100 + 200 / 2 = 200, and the sellers 100."
+    },
+    {
+     "input": "bid_sizes = [], ask_sizes = []",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def deep_imbalance(bid_sizes: list[int], ask_sizes: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "deep_imbalance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two levels",
+     "args": [
+      [
+       100,
+       200
+      ],
+      [
+       100,
+       0
+      ]
+     ],
+     "expected": 0.3333333333333333,
+     "sample": true
+    },
+    {
+     "name": "an empty book",
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "the second level doesn't change much",
+     "args": [
+      [
+       50
+      ],
+      [
+       50,
+       20
+      ]
+     ],
+     "expected": -0.09090909090909091,
+     "sample": false
+    },
+    {
+     "name": "three levels",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       30,
+       20,
+       10
+      ]
+     ],
+     "expected": -0.18181818181818182,
+     "sample": false
+    },
+    {
+     "name": "only buyers",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      []
+     ],
+     "expected": 1.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the buyers' side weigh in the first example?",
+    "And the sellers' side?",
+    "How do you know, while you go through a list, which place you're at?"
+   ],
+   "followups": [
+    "How would you find out which weights work best?"
+   ],
+   "related": [],
+   "of": "which-side-is-heavier",
+   "stage": "interview"
+  },
+  {
+   "id": "who-is-pushing",
+   "type": "code",
+   "title": "Who's pushing?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Orders in the book can be cancelled. Trades can't. So you want to see from the trades who's in more of a hurry.\n\nEach trade is a pair `[side, shares]`, where `side` says who started it: `\"buy\"` or `\"sell\"`. After each trade, look at the last `size` trades, this one included, or at all of them if there aren't as many yet.\n\nReturn for each trade: the shares of the buyers minus the shares of the sellers, divided by all the shares.",
+   "examples": [
+    {
+     "input": "trades = [['buy', 30], ['sell', 10], ['sell', 30]], size = 2",
+     "output": "[1.0, 0.5, -1.0]",
+     "note": "After the second trade: 20 / 40. After the third: -40 / 40."
+    },
+    {
+     "input": "trades = [], size = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Every trade has at least 1 share"
+   ],
+   "starter": "def pressure(trades: list[list], size: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pressure"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the last two",
+     "args": [
+      [
+       [
+        "buy",
+        30
+       ],
+       [
+        "sell",
+        10
+       ],
+       [
+        "sell",
+        30
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      1.0,
+      0.5,
+      -1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one at a time",
+     "args": [
+      [
+       [
+        "buy",
+        5
+       ],
+       [
+        "sell",
+        7
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      1.0,
+      -1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "not enough yet",
+     "args": [
+      [
+       [
+        "buy",
+        5
+       ],
+       [
+        "buy",
+        5
+       ],
+       [
+        "sell",
+        10
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      1.0,
+      1.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       [
+        "buy",
+        1
+       ],
+       [
+        "buy",
+        2
+       ],
+       [
+        "sell",
+        3
+       ],
+       [
+        "buy",
+        4
+       ],
+       [
+        "sell",
+        5
+       ],
+       [
+        "sell",
+        6
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      1.0,
+      1.0,
+      0.0,
+      0.3333333333333333,
+      -0.3333333333333333,
+      -0.4666666666666667
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which trades count for the third result in the first example?",
+    "What's the result after the second trade?",
+    "From one trade to the next, what comes in and what goes out?"
+   ],
+   "followups": [
+    "Why might a window of time be better than a window of trades?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[\"buy\", 1 + i % 9] for i in range(100_000)], 20_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm6F%1AP2mmlE6F?TwL-20{A+$%ke#Vm|Ns=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<($QuCnP5KO')))"
+     }
+    ]
+   },
+   "of": "the-pulled-price",
+   "stage": "interview"
+  },
+  {
+   "id": "sort-into-buckets",
+   "type": "code",
+   "title": "Sort into buckets",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A strong signal should be followed by a larger move than a weak one. You can check that with a small table.\n\n`signals` holds numbers from -1 to 1, and `moves` how the price changed after each of them. Divide the range from -1 to 1 into `buckets` parts of the same width. With 4 buckets, the first goes from -1 to -0.5, the second from -0.5 to 0, and so on. A number that's exactly on a border belongs to the **higher** bucket, but 1 itself belongs to the last one.\n\nReturn the average move for each bucket, from the lowest signals to the highest. For an empty bucket, return `None`.",
+   "examples": [
+    {
+     "input": "signals = [-0.9, -0.6, 0.2, 0.7, 1.0], moves = [-2, -1, 1, 2, 4], buckets = 4",
+     "output": "[-1.5, None, 1.0, 3.0]",
+     "note": "The second bucket is empty. The last one has 2 and 4."
+    },
+    {
+     "input": "signals = [], moves = [], buckets = 2",
+     "output": "[None, None]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists are equally long",
+    "`buckets` is at least 1"
+   ],
+   "starter": "def average_moves(signals: list[float], moves: list[int], buckets: int) -> list[float | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_moves"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four buckets",
+     "args": [
+      [
+       -0.9,
+       -0.6,
+       0.2,
+       0.7,
+       1.0
+      ],
+      [
+       -2,
+       -1,
+       1,
+       2,
+       4
+      ],
+      4
+     ],
+     "expected": [
+      -1.5,
+      null,
+      1.0,
+      3.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no data",
+     "args": [
+      [],
+      [],
+      2
+     ],
+     "expected": [
+      null,
+      null
+     ],
+     "sample": true
+    },
+    {
+     "name": "one bucket",
+     "args": [
+      [
+       -1,
+       0,
+       1
+      ],
+      [
+       1,
+       2,
+       6
+      ],
+      1
+     ],
+     "expected": [
+      3.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "on the borders",
+     "args": [
+      [
+       -1.0,
+       -0.5,
+       0.0,
+       0.5,
+       1.0
+      ],
+      [
+       1,
+       2,
+       3,
+       4,
+       6
+      ],
+      4
+     ],
+     "expected": [
+      1.0,
+      2.0,
+      3.0,
+      5.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "two buckets",
+     "args": [
+      [
+       -0.25,
+       0.25,
+       -0.75,
+       0
+      ],
+      [
+       5,
+       -5,
+       7,
+       1
+      ],
+      2
+     ],
+     "expected": [
+      6.0,
+      -2.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Into which bucket does each signal of the first example belong?",
+    "How far is a signal away from -1, and how many widths of a bucket fit into that?",
+    "What would happen to a signal of exactly 1?"
+   ],
+   "followups": [
+    "The averages rise nicely from left to right. What else would you want to know before you believe it?"
+   ],
+   "related": [],
+   "of": "does-it-tell-you-anything",
+   "stage": "interview"
+  },
+  {
+   "id": "who-knows-more-than-you",
+   "type": "code",
+   "title": "Who knows more than you?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You offer prices all day, and customers trade with you. With some of them, you lose money again and again. Who are they?\n\nEach trade is `[customer, side, shares, price, later]`:\n\n- `side` is what the **customer** did: `\"buy\"` or `\"sell\"`. You did the opposite\n- `price` is the price of the trade, and `later` the price in the market one minute after it\n\nFor each customer, work out how much **you** have gained per share on average. Return pairs `[customer, gain]`, with the worst for you first. If two are equal, sort them by name.",
+   "examples": [
+    {
+     "input": "trades = [['Ana', 'buy', 100, 50, 52], ['Ben', 'sell', 10, 49, 50], ['Ana', 'sell', 100, 51, 51]]",
+     "output": "[['Ana', -1.0], ['Ben', 1.0]]",
+     "note": "Ana: you've lost 200 over 200 shares. Ben sold to you at 49, and then it was worth 50."
+    },
+    {
+     "input": "trades = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def by_customer(trades: list[list]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "by_customer"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one knows more",
+     "args": [
+      [
+       [
+        "Ana",
+        "buy",
+        100,
+        50,
+        52
+       ],
+       [
+        "Ben",
+        "sell",
+        10,
+        49,
+        50
+       ],
+       [
+        "Ana",
+        "sell",
+        100,
+        51,
+        51
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "Ana",
+       -1.0
+      ],
+      [
+       "Ben",
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "equally good",
+     "args": [
+      [
+       [
+        "B",
+        "buy",
+        1,
+        10,
+        9
+       ],
+       [
+        "A",
+        "sell",
+        2,
+        9,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       1.0
+      ],
+      [
+       "B",
+       1.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a large and a small trade",
+     "args": [
+      [
+       [
+        "A",
+        "buy",
+        1,
+        100,
+        90
+       ],
+       [
+        "A",
+        "buy",
+        99,
+        100,
+        101
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "A",
+       -0.89
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three customers",
+     "args": [
+      [
+       [
+        "X",
+        "sell",
+        10,
+        20,
+        18
+       ],
+       [
+        "Y",
+        "buy",
+        10,
+        21,
+        20
+       ],
+       [
+        "Z",
+        "buy",
+        5,
+        21,
+        21
+       ],
+       [
+        "X",
+        "buy",
+        10,
+        21,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       -0.5
+      ],
+      [
+       "Z",
+       0.0
+      ],
+      [
+       "Y",
+       1.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Ana buys from you at 50, and then the price is 52. How much have you lost per share?",
+    "How many shares has Ana traded altogether, and how much have you gained or lost with them?",
+    "Which totals do you need for each customer?"
+   ],
+   "followups": [
+    "You've found a customer who always knows more. Would you stop trading with them, or could they be useful?"
+   ],
+   "related": [],
+   "of": "after-your-trade",
+   "stage": "interview"
+  },
+  {
+   "id": "every-trade-tells-you-something",
+   "type": "code",
+   "title": "Every trade tells you something",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A company has either good or bad news, but it isn't public yet. At the beginning, the probability of good news is `chance`.\n\nCustomers come one after the other. Each of them already knows the news with a probability of `informed`. Then they buy if it's good, and sell if it's bad. All the others know nothing, and buy or sell with a probability of one half each.\n\n`trades` holds what the customers did: `\"buy\"` or `\"sell\"`. Return how likely good news is after each trade.",
+   "examples": [
+    {
+     "input": "chance = 0.5, informed = 0.5, trades = ['buy', 'buy']",
+     "output": "[0.75, 0.9]",
+     "note": "3 of 4, and then 9 of 10."
+    },
+    {
+     "input": "chance = 0.3, informed = 0.2, trades = ['buy', 'sell']",
+     "output": "[0.3913, 0.3]",
+     "note": "A purchase and a sale cancel out."
+    }
+   ],
+   "constraints": [
+    "`chance` is above 0 and below 1",
+    "`informed` is from 0 up to, but not including, 1"
+   ],
+   "starter": "def belief(chance: float, informed: float, trades: list[str]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "belief"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two buyers",
+     "args": [
+      0.5,
+      0.5,
+      [
+       "buy",
+       "buy"
+      ]
+     ],
+     "expected": [
+      0.75,
+      0.9
+     ],
+     "sample": true
+    },
+    {
+     "name": "back again",
+     "args": [
+      0.3,
+      0.2,
+      [
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": [
+      0.39130434782608703,
+      0.30000000000000004
+     ],
+     "sample": true
+    },
+    {
+     "name": "no customers",
+     "args": [
+      0.5,
+      0.5,
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nobody knows anything",
+     "args": [
+      0.4,
+      0,
+      [
+       "buy",
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "sample": false
+    },
+    {
+     "name": "many sellers",
+     "args": [
+      0.9,
+      0.1,
+      [
+       "sell",
+       "sell",
+       "sell",
+       "sell",
+       "sell"
+      ]
+     ],
+     "expected": [
+      0.8804347826086957,
+      0.8576470588235294,
+      0.8313482007095793,
+      0.8013163251458812,
+      0.767432692363233
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the news is good, how likely is it that a customer buys? And if it's bad?",
+    "Imagine 800 such days. After one purchase, on how many of them is the news good, and on how many is it bad?",
+    "After the second trade, where do you begin?"
+   ],
+   "followups": [
+    "Does it matter in which order the purchases and sales come?"
+   ],
+   "related": [],
+   "of": "your-own-quotes",
+   "stage": "interview"
+  },
+  {
+   "id": "orders-that-only-flash",
+   "type": "code",
+   "title": "Orders that only flash",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody places huge orders, and cancels them right away, only to frighten the others. You want to find such orders.\n\nEach event is `[time, kind, id, shares]`, sorted by time, with the time in milliseconds:\n\n- `\"add\"`: a new order with so many shares\n- `\"trade\"`: so many shares of the order were traded\n- `\"cancel\"`: the order was cancelled\n\nAn order is suspicious if\n\n- it had at least `least` shares when it was added\n- it was cancelled at most `within` milliseconds after that\n- and **nothing** of it was ever traded\n\nReturn the ids of these orders, in the order in which they were cancelled.",
+   "examples": [
+    {
+     "input": "events = [[0, 'add', 'a', 900], [1, 'add', 'b', 5], [3, 'cancel', 'a', 900], [4, 'cancel', 'b', 5]], within = 10, least = 100",
+     "output": "['a']",
+     "note": "Order b is too small."
+    },
+    {
+     "input": "events = [], within = 10, least = 1",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def flashes(events: list[list], within: int, least: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "flashes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is suspicious",
+     "args": [
+      [
+       [
+        0,
+        "add",
+        "a",
+        900
+       ],
+       [
+        1,
+        "add",
+        "b",
+        5
+       ],
+       [
+        3,
+        "cancel",
+        "a",
+        900
+       ],
+       [
+        4,
+        "cancel",
+        "b",
+        5
+       ]
+      ],
+      10,
+      100
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no events",
+     "args": [
+      [],
+      10,
+      1
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "too slow",
+     "args": [
+      [
+       [
+        0,
+        "add",
+        "a",
+        900
+       ],
+       [
+        11,
+        "cancel",
+        "a",
+        900
+       ]
+      ],
+      10,
+      100
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "just fast enough",
+     "args": [
+      [
+       [
+        0,
+        "add",
+        "a",
+        100
+       ],
+       [
+        10,
+        "cancel",
+        "a",
+        100
+       ]
+      ],
+      10,
+      100
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a real order",
+     "args": [
+      [
+       [
+        0,
+        "add",
+        "a",
+        900
+       ],
+       [
+        2,
+        "trade",
+        "a",
+        1
+       ],
+       [
+        3,
+        "cancel",
+        "a",
+        899
+       ]
+      ],
+      10,
+      100
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        0,
+        "add",
+        "a",
+        500
+       ],
+       [
+        1,
+        "add",
+        "b",
+        500
+       ],
+       [
+        2,
+        "add",
+        "c",
+        500
+       ],
+       [
+        3,
+        "cancel",
+        "c",
+        500
+       ],
+       [
+        4,
+        "trade",
+        "b",
+        500
+       ],
+       [
+        5,
+        "cancel",
+        "a",
+        500
+       ],
+       [
+        6,
+        "cancel",
+        "x",
+        500
+       ]
+      ],
+      9,
+      500
+     ],
+     "expected": [
+      "c",
+      "a"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why isn't order b in the first example suspicious?",
+    "What do you have to remember about an order until it's cancelled?",
+    "What does a trade change about the suspicion?"
+   ],
+   "followups": [
+    "Is such an order proof that somebody wanted to cheat? What else could be behind it?"
+   ],
+   "related": [],
+   "of": "follow-the-flow",
+   "stage": "interview"
+  },
+  {
+   "id": "new-cancelled-or-traded",
+   "type": "code",
+   "title": "Who has become stronger?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You see the best buying and selling price with their sizes, again and again: `[bid, bid size, ask, ask size]`. After each change, you want to know who has become stronger.\n\nFor the buyers:\n\n- the bid has risen: all the shares at the **new** price count as added\n- the bid has fallen: all the shares at the **old** price count as gone\n- the bid is the same: the difference between the sizes counts\n\nFor the sellers, a **lower** ask counts as added, and a higher one as gone. Return for each change: what the buyers have added, minus what the sellers have added.",
+   "examples": [
+    {
+     "input": "quotes = [[100, 50, 101, 40], [100, 70, 101, 30], [101, 20, 102, 60]]",
+     "output": "[30, 50]",
+     "note": "First, the buyers add 20 and the sellers lose 10. Then the bid rises, with 20 shares, and the 30 shares of the sellers at 101 are gone."
+    },
+    {
+     "input": "quotes = [[100, 5, 101, 5]]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def order_flow(quotes: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "order_flow"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three pictures",
+     "args": [
+      [
+       [
+        100,
+        50,
+        101,
+        40
+       ],
+       [
+        100,
+        70,
+        101,
+        30
+       ],
+       [
+        101,
+        20,
+        102,
+        60
+       ]
+      ]
+     ],
+     "expected": [
+      30,
+      50
+     ],
+     "sample": true
+    },
+    {
+     "name": "only one picture",
+     "args": [
+      [
+       [
+        100,
+        5,
+        101,
+        5
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args": [
+      [
+       [
+        10,
+        1,
+        11,
+        1
+       ],
+       [
+        10,
+        1,
+        11,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "the sellers push",
+     "args": [
+      [
+       [
+        10,
+        5,
+        12,
+        5
+       ],
+       [
+        9,
+        7,
+        11,
+        8
+       ]
+      ]
+     ],
+     "expected": [
+      -13
+     ],
+     "sample": false
+    },
+    {
+     "name": "both get larger",
+     "args": [
+      [
+       [
+        10,
+        5,
+        12,
+        5
+       ],
+       [
+        10,
+        8,
+        12,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      -1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first change of the example, what has happened on each side?",
+    "If the bid rises from 100 to 101, does it matter how many shares were at 100?",
+    "Can you write the three cases as: something from the new picture, minus something from the old one?"
+   ],
+   "followups": [
+    "How would you test whether this number tells you anything about the next price?"
+   ],
+   "related": [],
+   "of": "follow-the-flow",
+   "stage": "interview"
+  }
+ ]
+}

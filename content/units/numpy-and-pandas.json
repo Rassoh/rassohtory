@@ -1,0 +1,1826 @@
+{
+  "id": "numpy-and-pandas",
+  "title": "NumPy and pandas for prices",
+  "goal": "Do in one line what took you a loop, know what that line does, and test a rule without fooling yourself.",
+  "steps": [
+    {
+      "id": "watch-numpy",
+      "type": "resources",
+      "title": "Watch: NumPy in one sitting",
+      "minutes": 14,
+      "items": [
+        {
+          "kind": "video",
+          "title": "Learn NUMPY in 5 minutes",
+          "by": "Python Programmer",
+          "url": "https://www.youtube.com/watch?v=xECXZ3tyONo",
+          "section": null,
+          "minutes": 14,
+          "optional": false,
+          "why": "A quick tour of arrays and slicing. Skip it if you already use NumPy."
+        },
+        {
+          "kind": "docs",
+          "title": "NumPy: the absolute basics for beginners",
+          "by": "NumPy",
+          "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A reference to dip into while you work."
+        },
+        {
+          "kind": "video",
+          "title": "Complete Python NumPy Tutorial",
+          "by": "Keith Galli",
+          "url": "https://www.youtube.com/watch?v=GB9ByFAIAH4",
+          "section": null,
+          "minutes": 59,
+          "optional": true,
+          "why": "The long version, if you want more depth."
+        }
+      ]
+    },
+    {
+      "id": "whole-arrays",
+      "type": "lesson",
+      "title": "Work on every number at once",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "A NumPy **array** holds a row of numbers and lets you do the same thing to all of them in one line.\n\n```python\nimport numpy as np\n\ncelsius = np.array([18, 25, 31])\ncelsius * 9 / 5 + 32      # array([64.4, 77. , 87.8])\ncelsius > 20              # array([False,  True,  True])\ncelsius[celsius > 20]     # array([25, 31])\n```\n\nA normal list does something different: `[1, 2] * 2` gives `[1, 2, 1, 2]`.\n\nThe loop hasn't gone away. NumPy runs it for you in fast compiled code. That's why it is quick, and why it still matters to know how much work a line asks for.\n\n### Comparing neighbours\n\nA car's odometer is read each morning. How far did it go each day?"
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "Odometer readings in km",
+            "values": [
+              100,
+              140,
+              155,
+              230
+            ],
+            "frames": [
+              {
+                "active": [
+                  0,
+                  1
+                ],
+                "pointers": {
+                  "earlier": 0,
+                  "later": 1
+                },
+                "vars": {
+                  "day 1": 40
+                },
+                "caption": "140 - 100 = 40 km on the first day."
+              },
+              {
+                "active": [
+                  1,
+                  2
+                ],
+                "pointers": {
+                  "earlier": 1,
+                  "later": 2
+                },
+                "vars": {
+                  "day 1": 40,
+                  "day 2": 15
+                },
+                "caption": "155 - 140 = 15 km on the second."
+              },
+              {
+                "active": [
+                  2,
+                  3
+                ],
+                "pointers": {
+                  "earlier": 2,
+                  "later": 3
+                },
+                "vars": {
+                  "day 1": 40,
+                  "day 2": 15,
+                  "day 3": 75
+                },
+                "caption": "230 - 155 = 75 km on the third. Four readings give three days."
+              }
+            ]
+          }
+        },
+        {
+          "md": "Slicing gives you two shifted copies that line up, so one subtraction does every pair:\n\n```python\nkm = np.array([100, 140, 155, 230])\nkm[1:]            # array([140, 155, 230])   later\nkm[:-1]           # array([100, 140, 155])   earlier\nkm[1:] - km[:-1]  # array([40, 15, 75])\n```\n\n### Getting back to plain Python\n\nNumPy has its own number types. The game checks for ordinary ones, so convert at the end:\n\n```python\nnp.array([1, 2]).tolist()        # [1, 2], a normal list\nint(np.array([1, 2]).sum())      # 3, a normal int\n```"
+        }
+      ]
+    },
+    {
+      "id": "quiz-arrays",
+      "type": "quiz",
+      "title": "Quick check: arrays",
+      "minutes": 4,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "print([1, 2, 3] * 2)",
+          "options": [
+            "`[2, 4, 6]`",
+            "`[1, 2, 3, 1, 2, 3]`",
+            "An error"
+          ],
+          "answer": 1,
+          "explain": "This is a normal list, so `* 2` repeats it. A NumPy array would double each number."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print?",
+          "code": "import numpy as np\na = np.array([1, 4, 9])\nprint(a[a > 2].tolist())",
+          "options": [
+            "`[4, 9]`",
+            "`[False, True, True]`",
+            "`[1, 2]`"
+          ],
+          "answer": 0,
+          "explain": "The comparison marks each value true or false. Putting that in the brackets keeps only the true ones."
+        },
+        {
+          "id": "q3",
+          "prompt": "What does this print?",
+          "code": "import numpy as np\na = np.array([1, 4, 9])\nprint(int((a > 2).sum()))",
+          "options": [
+            "`3`",
+            "`14`",
+            "`2`"
+          ],
+          "answer": 2,
+          "explain": "True counts as 1 and False as 0, so adding up a comparison counts the matches."
+        },
+        {
+          "id": "q4",
+          "prompt": "An array has 250 closing prices. How many day-to-day changes are there?",
+          "code": null,
+          "options": [
+            "249",
+            "250",
+            "251"
+          ],
+          "answer": 0,
+          "explain": "Each change needs two neighbours, and the first price has nothing before it."
+        }
+      ]
+    },
+    {
+      "id": "to-dollars",
+      "type": "code",
+      "title": "Cents to dollars",
+      "minutes": 5,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "Write `to_dollars(cents)`. Turn a list of prices in cents into a list of prices in dollars.\n\nTry it without a loop. Return a plain Python list.",
+      "examples": [
+        {
+          "input": "cents = [10001, 250]",
+          "output": "[100.01, 2.5]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`cents` may be empty",
+        "Leave `cents` unchanged"
+      ],
+      "starter": "import numpy as np\n\n\ndef to_dollars(cents: list[int]) -> list[float]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "to_dollars"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two prices",
+          "args": [
+            [
+              10001,
+              250
+            ]
+          ],
+          "expected": [
+            100.01,
+            2.5
+          ],
+          "sample": true
+        },
+        {
+          "name": "one price",
+          "args": [
+            [
+              5
+            ]
+          ],
+          "expected": [
+            0.05
+          ],
+          "sample": false
+        },
+        {
+          "name": "no prices",
+          "args": [
+            []
+          ],
+          "expected": [],
+          "sample": false
+        },
+        {
+          "name": "whole dollars",
+          "args": [
+            [
+              100,
+              300,
+              0
+            ]
+          ],
+          "expected": [
+            1.0,
+            3.0,
+            0.0
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What is 250 cents in dollars? What did you do to the number to get there?",
+        "What do you get from `[100, 200] / 100` in plain Python? What do you get if the same numbers are in a NumPy array?",
+        "What type of thing does your function give back? What type does the game want?"
+      ],
+      "followups": [
+        "What would you use instead if the result had to be exact to the cent?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true
+    },
+    {
+      "id": "days-above",
+      "type": "code",
+      "title": "Days above the line",
+      "minutes": 5,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "Write `days_above(prices, level)`. Return how many prices are strictly higher than `level`.\n\nTry it without a loop. Return a plain `int`.",
+      "examples": [
+        {
+          "input": "prices = [10, 12, 9, 15], level = 10",
+          "output": "2",
+          "note": "12 and 15. The 10 does not count."
+        }
+      ],
+      "constraints": [
+        "`prices` may be empty"
+      ],
+      "starter": "import numpy as np\n\n\ndef days_above(prices: list[int], level: int) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "days_above"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two above",
+          "args": [
+            [
+              10,
+              12,
+              9,
+              15
+            ],
+            10
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "none above",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          "expected": 0,
+          "sample": true
+        },
+        {
+          "name": "all above",
+          "args": [
+            [
+              5,
+              6
+            ],
+            4
+          ],
+          "expected": 2,
+          "sample": false
+        },
+        {
+          "name": "no prices",
+          "args": [
+            [],
+            4
+          ],
+          "expected": 0,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "For prices 10, 12, 9, 15 and a level of 10, write true or false for each price. How many are true?",
+        "Print the result of comparing your array with the level for `[1, 2, 3]` and 3. Is each entry what you expected?",
+        "You have a true or false for every price. What single number do you want from them?"
+      ],
+      "followups": [
+        "How would you get the fraction of days above the line?"
+      ],
+      "related": []
+    },
+    {
+      "id": "daily-returns",
+      "type": "code",
+      "title": "Daily returns",
+      "minutes": 10,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "A **return** is how much a price changed compared with where it started. From 100 to 110 is a return of 0.1, or 10%.\n\nWrite `daily_returns(prices)`. Return the return from each price to the next, as fractions. With fewer than two prices, return an empty list.",
+      "examples": [
+        {
+          "input": "prices = [100, 110, 99]",
+          "output": "[0.1, -0.1]",
+          "note": "(110 - 100) / 100, then (99 - 110) / 110"
+        }
+      ],
+      "constraints": [
+        "Every price is above 0",
+        "Leave `prices` unchanged"
+      ],
+      "starter": "import numpy as np\n\n\ndef daily_returns(prices: list[int]) -> list[float]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "daily_returns"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "up then down",
+          "args": [
+            [
+              100,
+              110,
+              99
+            ]
+          ],
+          "expected": [
+            0.1,
+            -0.1
+          ],
+          "sample": true
+        },
+        {
+          "name": "one price",
+          "args": [
+            [
+              100
+            ]
+          ],
+          "expected": [],
+          "sample": true
+        },
+        {
+          "name": "no prices",
+          "args": [
+            []
+          ],
+          "expected": [],
+          "sample": false
+        },
+        {
+          "name": "no change",
+          "args": [
+            [
+              7,
+              7,
+              7
+            ]
+          ],
+          "expected": [
+            0.0,
+            0.0
+          ],
+          "sample": false
+        },
+        {
+          "name": "double, then halve",
+          "args": [
+            [
+              50,
+              100,
+              50
+            ]
+          ],
+          "expected": [
+            1.0,
+            -0.5
+          ],
+          "sample": false
+        },
+        {
+          "name": "small prices",
+          "args": [
+            [
+              4,
+              5,
+              3
+            ]
+          ],
+          "expected": [
+            0.25,
+            -0.4
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "From 100 to 110 is a return of 0.1. Which of the two prices do you divide by?",
+        "Trace 50, 100, 50 by hand. The price ends where it began. Are the two returns the same size?",
+        "For each return you need two prices. For the list 100, 110, 99, which prices act as the earlier one and which as the later one?"
+      ],
+      "followups": [
+        "A stock goes up 50% and then down 50%. Where does it end up?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true
+    },
+    {
+      "id": "pandas-series",
+      "type": "lesson",
+      "title": "A row of numbers with labels",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "pandas is built on top of NumPy. A **Series** is a row of values with a label for each. A **DataFrame** is a table of them, one per column.\n\n```python\nimport pandas as pd\n\nrain = pd.Series([0, 4, 9, 2], index=[\"Mon\", \"Tue\", \"Wed\", \"Thu\"])\nrain[\"Wed\"]     # 9\nrain.max()      # 9\nrain.tolist()   # [0, 4, 9, 2]\n```\n\n### Rolling windows\n\nYou built a window yourself. pandas has one ready-made. Here is the wettest day in each 2-day window:\n\n```python\nrain.rolling(2).max().tolist()                  # [nan, 4.0, 9.0, 9.0]\nrain.rolling(2, min_periods=1).max().tolist()   # [0.0, 4.0, 9.0, 9.0]\n```\n\nThe first line starts with `nan`, which means \"not a number\". It is how pandas says a value is missing. By default a window that isn't full gives `nan`. `min_periods` sets how many values are enough.\n\n### Watch out for nan\n\n`nan` spreads quietly. `nan + 1` is `nan`, and any comparison with it is false, even `nan == nan`. Test for it with `pd.isna(value)`. If an answer looks odd, check for a `nan` first.\n\n### Why build it yourself, then?\n\nA library is the right tool for a table of past prices. A live desk gets one price at a time, and it can't rebuild a table for each one. You also can't tell whether a library gave you what you meant unless you know what it does."
+        }
+      ]
+    },
+    {
+      "id": "watch-pandas",
+      "type": "resources",
+      "title": "Watch and read: rolling windows in pandas",
+      "minutes": 12,
+      "items": [
+        {
+          "kind": "video",
+          "title": "Moving Average in Pandas and Python",
+          "by": "datagy",
+          "url": "https://www.youtube.com/watch?v=FYji-5S8D2s",
+          "section": "1:58 - 9:02",
+          "minutes": 7,
+          "optional": false,
+          "why": "The rolling function and its settings, on a real table."
+        },
+        {
+          "kind": "docs",
+          "title": "10 minutes to pandas",
+          "by": "pandas",
+          "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The official quick tour. Skim the headings and come back when you need one."
+        },
+        {
+          "kind": "docs",
+          "title": "Windowing operations",
+          "by": "pandas",
+          "url": "https://pandas.pydata.org/docs/user_guide/window.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Everything a rolling window can do."
+        },
+        {
+          "kind": "video",
+          "title": "Pandas: Working with Dates and Time Series Data",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=UFuo7EHI8zc",
+          "section": null,
+          "minutes": 36,
+          "optional": true,
+          "why": "Dates, filtering and resampling in depth."
+        }
+      ]
+    },
+    {
+      "id": "quiz-pandas",
+      "type": "quiz",
+      "title": "Quick check: rolling and missing values",
+      "minutes": 4,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "import pandas as pd\ns = pd.Series([1, 2, 3])\nprint(s.rolling(2).sum().tolist())",
+          "options": [
+            "`[1.0, 3.0, 5.0]`",
+            "`[nan, 3.0, 5.0]`",
+            "`[3.0, 5.0]`"
+          ],
+          "answer": 1,
+          "explain": "The first window has only one value, so by default there is no answer for it."
+        },
+        {
+          "id": "q2",
+          "prompt": "What does this print?",
+          "code": "x = float('nan')\nprint(x == x)",
+          "options": [
+            "`True`",
+            "`nan`",
+            "`False`"
+          ],
+          "answer": 2,
+          "explain": "`nan` is not equal to anything, itself included. Use `pd.isna`."
+        },
+        {
+          "id": "q3",
+          "prompt": "What does this print?",
+          "code": "import pandas as pd\ns = pd.Series([5, 6, 7])\nprint(s.shift(1).tolist())",
+          "options": [
+            "`[nan, 5.0, 6.0]`",
+            "`[5, 6, 7]`",
+            "`[6.0, 7.0, nan]`"
+          ],
+          "answer": 0,
+          "explain": "`shift(1)` moves every value one place later. Each row now shows the value from the row before, and the first has nothing to show."
+        }
+      ]
+    },
+    {
+      "id": "average-line",
+      "type": "code",
+      "title": "Check your moving average",
+      "minutes": 12,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "You wrote a moving average one price at a time. Now get the same line from a whole list with pandas, so you can check one against the other.\n\nWrite `average_line(prices, size)`. Return a list with one average for each price: the average of the latest `size` prices up to and including that one. Until there are `size` prices, average the ones seen so far.",
+      "examples": [
+        {
+          "input": "prices = [10, 20, 30, 40], size = 3",
+          "output": "[10.0, 15.0, 20.0, 30.0]",
+          "note": "The same numbers your MovingAverage gave."
+        }
+      ],
+      "constraints": [
+        "`size` is at least 1",
+        "`prices` may be empty",
+        "Leave `prices` unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef average_line(prices: list[int], size: int) -> list[float]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "average_line"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the familiar example",
+          "args": [
+            [
+              10,
+              20,
+              30,
+              40
+            ],
+            3
+          ],
+          "expected": [
+            10.0,
+            15.0,
+            20.0,
+            30.0
+          ],
+          "sample": true
+        },
+        {
+          "name": "window of one",
+          "args": [
+            [
+              7,
+              9,
+              4
+            ],
+            1
+          ],
+          "expected": [
+            7.0,
+            9.0,
+            4.0
+          ],
+          "sample": true
+        },
+        {
+          "name": "window longer than the list",
+          "args": [
+            [
+              4,
+              6,
+              11
+            ],
+            10
+          ],
+          "expected": [
+            4.0,
+            5.0,
+            7.0
+          ],
+          "sample": false
+        },
+        {
+          "name": "no prices",
+          "args": [
+            [],
+            3
+          ],
+          "expected": [],
+          "sample": false
+        },
+        {
+          "name": "price falls back",
+          "args": [
+            [
+              100,
+              200,
+              100,
+              100
+            ],
+            2
+          ],
+          "expected": [
+            100.0,
+            150.0,
+            150.0,
+            100.0
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "For 10, 20, 30, 40 with a window of 3, what should the very first answer be? What does pandas give you there by default?",
+        "Print your line for `[7, 9, 4]` with a window of 1, then `[4, 6, 11]` with a window of 10. Which positions are missing a number?",
+        "What decides how many prices pandas insists on before it gives an answer?"
+      ],
+      "followups": [
+        "Run your own class and this function on the same prices. If they disagreed, which would you trust, and how would you find out?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "speed": {
+        "title": "100,000 prices with a window of 50,000",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "steady price",
+            "args_py": "[[100] * 100000, 50000]",
+            "expected_py": "[100.0] * 100000",
+            "sample": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "groups-and-peeking",
+      "type": "lesson",
+      "title": "Groups, and not peeking",
+      "minutes": 8,
+      "blocks": [
+        {
+          "md": "### Adding up by group\n\nA café logs every sale. Which drink brought in the most?\n\n```python\nsales = pd.DataFrame({\"drink\": [\"tea\", \"coffee\", \"tea\"], \"dollars\": [4, 5, 3]})\ntotals = sales.groupby(\"drink\")[\"dollars\"].sum()\ntotals.to_dict()    # {'coffee': 5, 'tea': 7}\ntotals.idxmax()     # 'tea', the label of the biggest value\n```\n\n`groupby` collects the rows that share a label, then does one sum for each group. The groups come out in sorted order.\n\n### Don't use tomorrow's news\n\nWith a whole table in front of you, it is easy to cheat by accident. Say you decide whether to carry an umbrella using **today's total rainfall**. You won't know that until tonight. Your plan looks perfect in the table and fails on the street.\n\n| Day | Rain | Rain the day before |\n|---|---|---|\n| Mon | 0 | nan |\n| Tue | 9 | 0 |\n| Wed | 0 | 9 |\n\nAn honest rule for Tuesday can only use the last column. `shift(1)` makes it.\n\nTraders call this mistake **look-ahead bias**. It makes a bad strategy look brilliant on past prices. For any row in a table, ask: at that moment, would I have known this number?"
+        }
+      ]
+    },
+    {
+      "id": "watch-lookahead",
+      "type": "resources",
+      "title": "Watch: look-ahead bias",
+      "minutes": 3,
+      "items": [
+        {
+          "kind": "video",
+          "title": "Look-Ahead Bias: Future Data",
+          "by": "Quantra",
+          "url": "https://www.youtube.com/watch?v=az7M5X3BEWU",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The same trap in a trading test."
+        },
+        {
+          "kind": "docs",
+          "title": "Group by: split-apply-combine",
+          "by": "pandas",
+          "url": "https://pandas.pydata.org/docs/user_guide/groupby.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A reference for groupby."
+        }
+      ]
+    },
+    {
+      "id": "quiz-groups",
+      "type": "quiz",
+      "title": "Quick check: groups and peeking",
+      "minutes": 4,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does this print?",
+          "code": "import pandas as pd\nd = pd.DataFrame({'k': ['a', 'b', 'a'], 'v': [1, 2, 3]})\nprint(d.groupby('k')['v'].sum().to_dict())",
+          "options": [
+            "`{'a': 4, 'b': 2}`",
+            "`{'a': 3, 'b': 2}`",
+            "`{'a': 1, 'b': 2}`"
+          ],
+          "answer": 0,
+          "explain": "The two rows labelled `a` add up to 1 + 3."
+        },
+        {
+          "id": "q2",
+          "prompt": "You test a rule that buys at the 10:00 price if the 4 pm closing price that day is higher. What is wrong with it?",
+          "code": null,
+          "options": [
+            "The fee is missing",
+            "It uses a price nobody knew at 10:00",
+            "The window is too short"
+          ],
+          "answer": 1,
+          "explain": "At 10:00 the close has not happened. That is look-ahead bias."
+        },
+        {
+          "id": "q3",
+          "prompt": "A rule uses today's closing price to choose what to hold. When is the first price change it can honestly earn?",
+          "code": null,
+          "options": [
+            "Today's change",
+            "Yesterday's change",
+            "The change from today's close to tomorrow's"
+          ],
+          "answer": 2,
+          "explain": "You only know the close once the day is over, so the earliest move you can catch is the next one."
+        }
+      ]
+    },
+    {
+      "id": "busiest-hour",
+      "type": "code",
+      "title": "The busiest hour",
+      "minutes": 18,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write `busiest_hour(trades)`. Each trade is a `(time, shares)` tuple, with the time as text such as `\"09:31\"`. Return the hour with the most shares traded, as a plain `int`. If hours tie, return the earliest.",
+      "examples": [
+        {
+          "input": "trades = [(\"09:31\", 100), (\"10:02\", 250), (\"09:58\", 200)]",
+          "output": "9",
+          "note": "Hour 9 has 300 shares and hour 10 has 250."
+        }
+      ],
+      "constraints": [
+        "There is at least one trade",
+        "Times are 24-hour, always `HH:MM`",
+        "Trades may be out of order",
+        "Leave `trades` unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef busiest_hour(trades: list[tuple[str, int]]) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "busiest_hour"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two hours",
+          "args_py": "[[('09:31', 100), ('10:02', 250), ('09:58', 200)]]",
+          "sample": true,
+          "expected": 9
+        },
+        {
+          "name": "a tie",
+          "args_py": "[[('14:00', 50), ('11:10', 50)]]",
+          "sample": true,
+          "expected": 11
+        },
+        {
+          "name": "one trade",
+          "args_py": "[[('00:05', 1)]]",
+          "sample": false,
+          "expected": 0
+        },
+        {
+          "name": "later hour wins",
+          "args_py": "[[('09:00', 10), ('15:59', 11)]]",
+          "sample": false,
+          "expected": 15
+        },
+        {
+          "name": "many small beat one big",
+          "args_py": "[[('10:00', 90), ('13:01', 40), ('13:30', 40), ('13:59', 40)]]",
+          "sample": false,
+          "expected": 13
+        },
+        {
+          "name": "a tie across several trades",
+          "args_py": "[[('16:00', 30), ('08:15', 10), ('08:45', 20)]]",
+          "sample": false,
+          "expected": 8
+        }
+      ],
+      "hints": [
+        "For the trade `(\"09:31\", 100)`, which part of the text is the hour? What type is it, and what type should your answer be?",
+        "Trace `[(\"14:00\", 50), (\"11:10\", 50)]`. What are your totals, in what order are they, and which hour comes out?",
+        "You need one total per hour. What label should each trade carry so that the right ones end up together?"
+      ],
+      "followups": [
+        "How would you do the same without pandas? Which version would you rather explain in an interview?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true
+    },
+    {
+      "id": "follow-the-line",
+      "type": "code",
+      "title": "An honest strategy test",
+      "minutes": 30,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Test a simple rule on past closing prices, without peeking.\n\n**The rule:** after each day's close, compare that close with the average of the latest `size` closes, including that day's. If the close is strictly higher, own the stock from that close to the next one. Otherwise, own nothing until the next close. Own nothing until there are `size` closes to average.\n\nWrite `follow_the_line(prices, size)`. Return what $1 grows to by the last close, as a float. While you own the stock, your money grows in step with the price. While you own nothing, it stays the same. Ignore fees and the spread.",
+      "examples": [
+        {
+          "input": "prices = [10, 10, 12, 15, 9], size = 2",
+          "output": "0.75",
+          "note": "You own it from 12 to 15 and from 15 to 9. 15/12 x 9/15 = 0.75."
+        }
+      ],
+      "constraints": [
+        "There is at least one price, and all are above 0",
+        "`size` is at least 1",
+        "Leave `prices` unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef follow_the_line(prices: list[int], size: int) -> float:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "follow_the_line"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "caught on the way down",
+          "args": [
+            [
+              10,
+              10,
+              12,
+              15,
+              9
+            ],
+            2
+          ],
+          "expected": 0.75,
+          "sample": true
+        },
+        {
+          "name": "never above the line",
+          "args": [
+            [
+              5,
+              5,
+              5
+            ],
+            2
+          ],
+          "expected": 1.0,
+          "sample": true
+        },
+        {
+          "name": "too few prices",
+          "args": [
+            [
+              5,
+              9
+            ],
+            3
+          ],
+          "expected": 1.0,
+          "sample": false
+        },
+        {
+          "name": "one rise caught",
+          "args": [
+            [
+              10,
+              20,
+              40
+            ],
+            2
+          ],
+          "expected": 2.0,
+          "sample": false
+        },
+        {
+          "name": "whipsaw",
+          "args": [
+            [
+              8,
+              4,
+              8,
+              4,
+              8
+            ],
+            2
+          ],
+          "expected": 0.5,
+          "sample": false
+        },
+        {
+          "name": "window of one",
+          "args": [
+            [
+              10,
+              20,
+              40
+            ],
+            1
+          ],
+          "expected": 1.0,
+          "sample": false
+        },
+        {
+          "name": "window fills late",
+          "args": [
+            [
+              10,
+              20,
+              10,
+              20,
+              40
+            ],
+            3
+          ],
+          "expected": 2.0,
+          "sample": false
+        },
+        {
+          "name": "one price",
+          "args": [
+            [
+              10
+            ],
+            1
+          ],
+          "expected": 1.0,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "For prices 10, 10, 12, 15, 9 with a size of 2, what is the average after the third close? Do you own the stock next? Which price change do you earn because of it?",
+        "Trace `[10, 20, 40]` with a size of 2. If your answer is 4, which move did you earn that you couldn't have known about?",
+        "On each row you have a decision and a price change. Which decision belongs with which change? What should happen on rows where the average is missing?"
+      ],
+      "followups": [
+        "The spread and fees were ignored. Would they hurt this rule more with a small window or a large one?",
+        "What would you need to see before you believed a rule like this works?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true
+    },
+    {
+      "id": "cost-to-trade",
+      "type": "code",
+      "title": "What did each trade cost?",
+      "minutes": 35,
+      "difficulty": "hard",
+      "optional": true,
+      "prompt": "Check how good your fills were. Quotes and trades arrive at different times, so each trade has to be compared with the quote that was in force when it happened.\n\nWrite `cost_to_trade(quotes, trades)`. Return a list with one entry per trade, in order.\n\n- Each quote is `(time, bid, ask)`. It stays in force until the next one arrives. A quote that arrives at the same time as a trade is already in force.\n- Each trade is `(time, side, price)`, where `side` is `\"buy\"` or `\"sell\"`.\n- The cost of a buy is its price minus the midprice. The cost of a sell is the midprice minus its price. A cost can be negative.\n- If no quote had arrived yet, the entry is `None`.",
+      "examples": [
+        {
+          "input": "quotes = [(10, 100, 102), (20, 104, 106)]\ntrades = [(5, \"buy\", 103), (10, \"buy\", 102), (15, \"sell\", 100)]",
+          "output": "[None, 1.0, 1.0]",
+          "note": "Nothing was quoted at 5. The mid is 101 at both 10 and 15."
+        }
+      ],
+      "constraints": [
+        "Quotes are in time order, with no two at the same time",
+        "Trades are in time order, and several can share a time",
+        "Either list may be empty",
+        "Leave both lists unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef cost_to_trade(quotes: list[tuple[int, int, int]], trades: list[tuple[int, str, int]]) -> list[float | None]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "cost_to_trade"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the example",
+          "args_py": "[[(10, 100, 102), (20, 104, 106)], [(5, 'buy', 103), (10, 'buy', 102), (15, 'sell', 100)]]",
+          "sample": true,
+          "expected": [
+            null,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "after the quote changes",
+          "args_py": "[[(10, 100, 102), (20, 104, 106)], [(20, 'sell', 105), (25, 'buy', 107)]]",
+          "sample": true,
+          "expected": [
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "name": "no trades",
+          "args_py": "[[(0, 1, 3)], []]",
+          "sample": false,
+          "expected": []
+        },
+        {
+          "name": "no quotes",
+          "args_py": "[[], [(1, 'buy', 5), (2, 'sell', 5)]]",
+          "sample": false,
+          "expected": [
+            null,
+            null
+          ]
+        },
+        {
+          "name": "a half-cent mid",
+          "args_py": "[[(0, 10, 13)], [(0, 'buy', 13)]]",
+          "sample": false,
+          "expected": [
+            1.5
+          ]
+        },
+        {
+          "name": "better than the middle",
+          "args_py": "[[(0, 100, 102)], [(3, 'buy', 100), (4, 'sell', 103)]]",
+          "sample": false,
+          "expected": [
+            -1.0,
+            -2.0
+          ]
+        },
+        {
+          "name": "two trades at once",
+          "args_py": "[[(0, 100, 102), (5, 110, 112)], [(5, 'buy', 112), (5, 'sell', 110)]]",
+          "sample": false,
+          "expected": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "several quotes between trades",
+          "args_py": "[[(0, 10, 12), (1, 20, 22), (2, 30, 32), (3, 40, 42)], [(0, 'buy', 12), (3, 'buy', 42)]]",
+          "sample": false,
+          "expected": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "hints": [
+        "In the example, the trade at time 15 falls between two quotes. Which one was in force, and what was the midprice?",
+        "Trace quotes `[(0, 10, 12), (1, 20, 22), (2, 30, 32), (3, 40, 42)]` against trades at times 0 and 3. For each trade, write down which quotes had arrived and which one counts.",
+        "As the trade times go up, can the quote in force ever go back to an earlier one? What does that mean for where you look next?"
+      ],
+      "followups": [
+        "Both lists were already sorted. How does that help, and what would you do if they were not?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "speed": {
+        "title": "100,000 quotes and 100,000 trades",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "steady quote",
+            "args_py": "[[(i, 99, 101) for i in range(100000)], [(i, 'buy', 101) for i in range(100000)]]",
+            "expected_py": "[1.0] * 100000",
+            "sample": false
+          }
+        ]
+      }
+    }
+  ],
+  "variations": [
+    {
+      "id": "part-of-the-whole",
+      "type": "code",
+      "title": "What part of the whole?",
+      "minutes": 6,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "Write `parts(sizes)`. Turn a list of order sizes into a list that says what part of the total each one is, as a fraction.\n\nTry it without a loop. Return a plain Python list.",
+      "examples": [
+        {
+          "input": "sizes = [10, 30, 60]",
+          "output": "[0.1, 0.3, 0.6]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Sizes are above 0, and there is at least one",
+        "Leave `sizes` unchanged"
+      ],
+      "starter": "import numpy as np\n\n\ndef parts(sizes: list[int]) -> list[float]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "parts"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three orders",
+          "args": [
+            [
+              10,
+              30,
+              60
+            ]
+          ],
+          "expected": [
+            0.1,
+            0.3,
+            0.6
+          ],
+          "sample": true
+        },
+        {
+          "name": "one order",
+          "args": [
+            [
+              7
+            ]
+          ],
+          "expected": [
+            1.0
+          ],
+          "sample": true
+        },
+        {
+          "name": "equal ones",
+          "args": [
+            [
+              5,
+              5
+            ]
+          ],
+          "expected": [
+            0.5,
+            0.5
+          ],
+          "sample": false
+        },
+        {
+          "name": "one large one",
+          "args": [
+            [
+              999,
+              1
+            ]
+          ],
+          "expected": [
+            0.999,
+            0.001
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What is the total in the example, and how do you get 0.3 from it?",
+        "Which two operations do you need?",
+        "What happens if you divide a whole array by a single number?"
+      ],
+      "followups": [
+        "What should the results add up to?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "to-dollars",
+      "stage": "interview"
+    },
+    {
+      "id": "average-of-the-large-ones",
+      "type": "code",
+      "title": "The average of the large ones",
+      "minutes": 8,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Write `average_large(sizes, least)`. Return the average of all the sizes that are **at least** `least`, as a plain float. If there are none, return `None`.\n\nTry it without a loop.",
+      "examples": [
+        {
+          "input": "sizes = [10, 200, 50, 400], least = 100",
+          "output": "300.0",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`sizes` may be empty"
+      ],
+      "starter": "import numpy as np\n\n\ndef average_large(sizes: list[int], least: int) -> float | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "average_large"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two large ones",
+          "args": [
+            [
+              10,
+              200,
+              50,
+              400
+            ],
+            100
+          ],
+          "expected": 300.0,
+          "sample": true
+        },
+        {
+          "name": "none",
+          "args": [
+            [
+              1,
+              2
+            ],
+            5
+          ],
+          "expected": null,
+          "sample": true
+        },
+        {
+          "name": "empty",
+          "args": [
+            [],
+            1
+          ],
+          "expected": null,
+          "sample": false
+        },
+        {
+          "name": "exactly the limit",
+          "args": [
+            [
+              5,
+              1
+            ],
+            5
+          ],
+          "expected": 5.0,
+          "sample": false
+        },
+        {
+          "name": "all of them",
+          "args": [
+            [
+              1,
+              2
+            ],
+            0
+          ],
+          "expected": 1.5,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which sizes in the example count?",
+        "What does `sizes >= 100` look like for the whole array?",
+        "What does NumPy do if you ask for the average of nothing? When do you have to check?"
+      ],
+      "followups": [
+        "How would you do it for a range from `least` to `most`?"
+      ],
+      "related": [],
+      "of": "days-above",
+      "stage": "interview"
+    },
+    {
+      "id": "what-a-dollar-becomes",
+      "type": "code",
+      "title": "What a dollar becomes",
+      "minutes": 10,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "The other direction. A **return** of 0.1 means that your money grew by 10%, and -0.5 that half of it is gone.\n\nWrite `growth(returns)`. You begin with $1. Return what you have after each day, in dollars.\n\nTry it without a loop. Return a plain Python list.",
+      "examples": [
+        {
+          "input": "returns = [0.1, -0.5, 1.0]",
+          "output": "[1.1, 0.55, 1.1]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`returns` may be empty",
+        "Leave `returns` unchanged"
+      ],
+      "starter": "import numpy as np\n\n\ndef growth(returns: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "growth"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three days",
+          "args": [
+            [
+              0.1,
+              -0.5,
+              1.0
+            ]
+          ],
+          "expected": [
+            1.1,
+            0.55,
+            1.1
+          ],
+          "sample": true
+        },
+        {
+          "name": "no days",
+          "args": [
+            []
+          ],
+          "expected": [],
+          "sample": true
+        },
+        {
+          "name": "nothing happens",
+          "args": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "expected": [
+            1.0,
+            1.0
+          ],
+          "sample": false
+        },
+        {
+          "name": "all is lost",
+          "args": [
+            [
+              0.5,
+              -1.0,
+              0.5
+            ]
+          ],
+          "expected": [
+            1.5,
+            0.0,
+            0.0
+          ],
+          "sample": false
+        },
+        {
+          "name": "up and down is not zero",
+          "args": [
+            [
+              0.5,
+              -0.5
+            ]
+          ],
+          "expected": [
+            1.5,
+            0.75
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "By which number do you multiply for a return of 0.1? And for -0.5?",
+        "Work out the example by hand, day by day.",
+        "Each result is the one before times a number. NumPy has a function for running totals. Is there one for running products?"
+      ],
+      "followups": [
+        "Why can't you simply add up the returns?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "daily-returns",
+      "stage": "interview"
+    },
+    {
+      "id": "the-worst-fall",
+      "type": "code",
+      "title": "The worst fall",
+      "minutes": 16,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "How badly could it have gone? Look at how far the price has fallen from its highest point **so far**, as a fraction of that high. From 200 down to 150 is a fall of 0.25.\n\nWrite `worst_fall(prices)`. Return the largest such fall, as a plain float. If the price never falls, return 0.0. This number is called the **maximum drawdown**.\n\nTry it with pandas, without a loop.",
+      "examples": [
+        {
+          "input": "prices = [100, 200, 150, 180, 120]",
+          "output": "0.4",
+          "note": "From 200 to 120"
+        }
+      ],
+      "constraints": [
+        "There is at least one price, and all are above 0",
+        "Leave `prices` unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef worst_fall(prices: list[int]) -> float:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "worst_fall"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "from the high",
+          "args": [
+            [
+              100,
+              200,
+              150,
+              180,
+              120
+            ]
+          ],
+          "expected": 0.4,
+          "sample": true
+        },
+        {
+          "name": "never falls",
+          "args": [
+            [
+              1,
+              2,
+              2,
+              3
+            ]
+          ],
+          "expected": 0.0,
+          "sample": true
+        },
+        {
+          "name": "one price",
+          "args": [
+            [
+              7
+            ]
+          ],
+          "expected": 0.0,
+          "sample": false
+        },
+        {
+          "name": "the largest fall in dollars is not the worst",
+          "args": [
+            [
+              10,
+              4,
+              1000,
+              900
+            ]
+          ],
+          "expected": 0.6,
+          "sample": false
+        },
+        {
+          "name": "all the way down",
+          "args": [
+            [
+              8,
+              4,
+              2
+            ]
+          ],
+          "expected": 0.75,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What is the highest price so far, on every day of the example?",
+        "For each day, write down the high so far and the fall from it. Which one is the worst?",
+        "pandas has a function that gives you the high so far for every row. Which name would you look for next to `cumsum`?"
+      ],
+      "followups": [
+        "How would you find the day on which it was worst?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "average-line",
+      "stage": "interview"
+    },
+    {
+      "id": "what-you-paid",
+      "type": "code",
+      "title": "What did you pay on average?",
+      "minutes": 20,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write `average_paid(trades)`. Each trade is a `(stock, shares, price)` tuple. For each stock, work out the average price per **share**: a trade with 90 shares counts 90 times as much as one with a single share.\n\nReturn a list of these averages as floats, one for each stock, in alphabetical order of the stocks.",
+      "examples": [
+        {
+          "input": "trades = [('BRZ', 1, 50), ('AXQ', 90, 100), ('AXQ', 10, 200)]",
+          "output": "[110.0, 50.0]",
+          "note": "AXQ is (90 · 100 + 10 · 200) / 100"
+        }
+      ],
+      "constraints": [
+        "There is at least one trade, and every trade has at least 1 share",
+        "Leave `trades` unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef average_paid(trades: list[tuple[str, int, int]]) -> list[float]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "average_paid"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two stocks",
+          "args_py": "[[('BRZ', 1, 50), ('AXQ', 90, 100), ('AXQ', 10, 200)]]",
+          "expected_py": "[110.0, 50.0]",
+          "sample": true
+        },
+        {
+          "name": "one trade",
+          "args_py": "[[('AXQ', 5, 7)]]",
+          "expected_py": "[7.0]",
+          "sample": true
+        },
+        {
+          "name": "equal sizes",
+          "args_py": "[[('A', 2, 10), ('A', 2, 20)]]",
+          "expected_py": "[15.0]",
+          "sample": false
+        },
+        {
+          "name": "three stocks",
+          "args_py": "[[('C', 1, 3), ('A', 1, 1), ('B', 1, 2), ('C', 3, 7)]]",
+          "expected_py": "[1.0, 2.0, 6.0]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "What did all the AXQ shares cost together, and how many are there?",
+        "For each trade in the example, work out one more number that you'd like to have as a column.",
+        "Which two columns do you add up for each stock, and what do you do with the two sums?"
+      ],
+      "followups": [
+        "Why is the plain average of the prices misleading?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "busiest-hour",
+      "stage": "interview"
+    },
+    {
+      "id": "when-the-lines-cross",
+      "type": "code",
+      "title": "When the lines cross",
+      "minutes": 28,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Two moving averages of the closing prices: the **quick** one over the latest `quick` closes, and the **slow** one over the latest `slow` closes, including today's. When the quick one climbs above the slow one, the price has been picking up lately.\n\nWrite `crossings(prices, quick, slow)`. Return the positions of all the days on which the quick average is strictly above the slow one, but wasn't on the day before. Only look at days for which **both** averages exist. On the first of them, there's no day before to compare with, so it never counts.",
+      "examples": [
+        {
+          "input": "prices = [5, 4, 3, 6, 9, 2, 1, 9], quick = 1, slow = 2",
+          "output": "[3, 7]",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`quick` is at least 1 and below `slow`",
+        "`prices` may be shorter than `slow`",
+        "Leave `prices` unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef crossings(prices: list[int], quick: int, slow: int) -> list[int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "crossings"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two crossings",
+          "args": [
+            [
+              5,
+              4,
+              3,
+              6,
+              9,
+              2,
+              1,
+              9
+            ],
+            1,
+            2
+          ],
+          "expected": [
+            3,
+            7
+          ],
+          "sample": true
+        },
+        {
+          "name": "too short",
+          "args": [
+            [
+              1,
+              2
+            ],
+            1,
+            3
+          ],
+          "expected": [],
+          "sample": true
+        },
+        {
+          "name": "always above",
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1,
+            2
+          ],
+          "expected": [],
+          "sample": false
+        },
+        {
+          "name": "equal is not above",
+          "args": [
+            [
+              4,
+              4,
+              4,
+              5
+            ],
+            1,
+            2
+          ],
+          "expected": [
+            3
+          ],
+          "sample": false
+        },
+        {
+          "name": "a longer line",
+          "args": [
+            [
+              9,
+              8,
+              7,
+              6,
+              7,
+              9,
+              12
+            ],
+            2,
+            4
+          ],
+          "expected": [
+            5
+          ],
+          "sample": false
+        },
+        {
+          "name": "no prices",
+          "args": [
+            [],
+            1,
+            2
+          ],
+          "expected": [],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "On which days does the slow average exist in the example? What is it there?",
+        "Make a table with four columns for the example: the price, both averages, and whether quick is above slow.",
+        "You compare a column with itself, one day earlier. How do you move a column down by one? And what stands in its first row then?"
+      ],
+      "followups": [
+        "How would you find the days on which it falls below?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "follow-the-line",
+      "stage": "interview"
+    },
+    {
+      "id": "was-it-a-good-trade",
+      "type": "code",
+      "title": "Was it a good trade?",
+      "minutes": 34,
+      "difficulty": "hard",
+      "optional": false,
+      "prompt": "A trade can look good and turn bad a moment later. So desks check where the price was a little **after** each trade.\n\nWrite `after_a_while(quotes, trades, wait)`. For every trade, take the quote in force `wait` later, at the trade's time plus `wait`, and its **midprice**, halfway between bid and ask. Return what you've made per share by then: for a buy, the midprice minus your price, and for a sale, your price minus the midprice.\n\n- Each quote is `(time, bid, ask)` and stays in force until the next one arrives. One that arrives at exactly that moment is already in force. The last one stays in force for good.\n- Each trade is `(time, side, price)`, with `\"buy\"` or `\"sell\"`.\n- If no quote was in force yet, the entry is `None`.",
+      "examples": [
+        {
+          "input": "quotes = [(10, 100, 102), (20, 104, 106)], trades = [(12, 'buy', 102), (15, 'sell', 100)], wait = 5",
+          "output": "[-1.0, -5.0]",
+          "note": "At 17, the midprice is 101, and at 20 it is 105."
+        }
+      ],
+      "constraints": [
+        "Quotes and trades are in time order. No two quotes come at the same time, but several trades can",
+        "Either list may be empty, and `wait` is 0 or more",
+        "Leave both lists unchanged"
+      ],
+      "starter": "import pandas as pd\n\n\ndef after_a_while(quotes: list[tuple[int, int, int]], trades: list[tuple[int, str, int]], wait: int) -> list[float | None]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "after_a_while"
+      },
+      "compare": "close",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two trades",
+          "args_py": "[[(10, 100, 102), (20, 104, 106)], [(12, 'buy', 102), (15, 'sell', 100)], 5]",
+          "expected_py": "[-1.0, -5.0]",
+          "sample": true
+        },
+        {
+          "name": "no quote yet",
+          "args_py": "[[(10, 100, 102)], [(1, 'buy', 100), (9, 'buy', 100)], 1]",
+          "expected_py": "[None, 1.0]",
+          "sample": true
+        },
+        {
+          "name": "no trades",
+          "args_py": "[[(1, 1, 2)], [], 3]",
+          "expected_py": "[]",
+          "sample": false
+        },
+        {
+          "name": "no quotes",
+          "args_py": "[[], [(1, 'sell', 5)], 3]",
+          "expected_py": "[None]",
+          "sample": false
+        },
+        {
+          "name": "no waiting",
+          "args_py": "[[(5, 10, 13)], [(5, 'sell', 12)], 0]",
+          "expected_py": "[0.5]",
+          "sample": false
+        },
+        {
+          "name": "several at once",
+          "args_py": "[[(0, 10, 12), (9, 20, 22)], [(4, 'buy', 12), (4, 'sell', 10), (8, 'buy', 12)], 2]",
+          "expected_py": "[-1.0, -1.0, 9.0]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "For the trade at 15 in the example, which quote do you need?",
+        "Write down for each trade: the moment you look at, the quote in force, its midprice and the result.",
+        "Which column do you have to change before you can put quotes and trades together as in the original problem?"
+      ],
+      "followups": [
+        "What does it tell you if this number is below 0 for most of your trades?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "cost-to-trade",
+      "stage": "interview"
+    }
+  ],
+  "proof": [
+    "the-worst-fall",
+    "what-you-paid"
+  ]
+}

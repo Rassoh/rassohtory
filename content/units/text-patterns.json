@@ -1,0 +1,1395 @@
+{
+ "id": "text-patterns",
+ "title": "Patterns in text",
+ "goal": "Pull exactly what you need out of messy lines.",
+ "proof": [
+  "is-this-a-price",
+  "names-and-values",
+  "files-with-stars"
+ ],
+ "steps": [
+  {
+   "id": "watch-regex",
+   "type": "resources",
+   "title": "Watch: patterns in text",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Regular expressions, explained with pictures",
+     "by": "Visually Explained",
+     "url": "https://www.youtube.com/watch?v=V_DzcyGTXW0",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "From single letters to groups."
+    },
+    {
+     "kind": "article",
+     "title": "regex101",
+     "by": "regex101.com",
+     "url": "https://regex101.com/",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Try a pattern, and see at once what it finds. Choose Python on the left."
+    },
+    {
+     "kind": "docs",
+     "title": "Regular expression HOWTO",
+     "by": "Python docs",
+     "url": "https://docs.python.org/3/howto/regex.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "A thorough introduction, to look things up in."
+    }
+   ]
+  },
+  {
+   "id": "describe-it",
+   "type": "lesson",
+   "title": "Describe what you're looking for",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "\"I'm looking for a car. I don't know the number any more, but it was two letters, and then three digits.\" The police can work with that. You haven't named the car, you've **described** it.\n\nA **regular expression** does the same for text. Two letters and three digits are written as `[A-Z]{2}[0-9]{3}`.\n\n### The most important signs\n\n| Sign | Meaning |\n|---|---|\n| `[A-Z]` | one of these letters |\n| `[^,]` | anything but a comma |\n| `.` | any sign |\n| `\\d` `\\w` `\\s` | a digit, a word character, a space |\n| `\\b` | the edge of a word |\n\nAnd how often?\n\n| Sign | Meaning |\n|---|---|\n| `*` | as often as you like, also never |\n| `+` | at least once |\n| `?` | once or not at all |\n| `{3}` | exactly three times |\n\nIf you mean a dot itself, write `\\.` instead of `.`. And always put an `r` in front of the quotes, so that Python leaves the `\\` alone.\n\n### Which function?\n\n- `re.findall(pattern, text)` returns all the pieces that fit\n- `re.fullmatch(pattern, text)` checks whether the **whole** text fits\n- `re.search(pattern, text)` finds the first piece, anywhere\n- `re.sub(pattern, new, text)` replaces each find\n\n`re.match` only looks at the beginning. That's a common mistake: it accepts `\"AB123xyz\"`."
+    }
+   ]
+  },
+  {
+   "id": "greedy-and-groups",
+   "type": "lesson",
+   "title": "Groups and greed",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "### Groups\n\nParentheses remember what was found inside them. So you can check a line and take it apart at the same time:\n\n```python\nimport re\nfound = re.fullmatch(r\"(\\w+)=(\\d+)\", \"limit=50\")\nprint(found.group(1), found.group(2))   # limit 50\n```\n\n### Greed\n\n`*` and `+` are greedy: they take as much as they can, and only give something back if the rest doesn't fit otherwise. See what `\"(.*)\"` finds here:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Looking for something in quotes",
+      "values": [
+       "\"",
+       "A",
+       "\"",
+       "+",
+       "\"",
+       "B",
+       "\""
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first quote fits."
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "caption": "Now .* takes everything up to the end."
+       },
+       {
+        "active": [
+         6
+        ],
+        "caption": "But a quote has to follow. So it gives back the last sign, and that fits."
+       },
+       {
+        "active": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "The find is A\"+\"B, and not A. That's hardly what you wanted."
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "With [^\"]* instead, it stops before the next quote, and finds A."
+       }
+      ]
+     }
+    },
+    {
+     "md": "### When not?\n\nThere's an old joke among programmers: you have a problem, and you solve it with a regular expression. Now you have two problems.\n\nPatterns are great for small, regular pieces: numbers, codes, lines of a log. They aren't good at things that are nested, such as brackets inside brackets or whole web pages. For those, there are ready-made readers, such as `json` and `csv`. And if `split` or `startswith` is enough, take that."
+    }
+   ]
+  },
+  {
+   "id": "quiz-regex",
+   "type": "quiz",
+   "title": "Quick check: does it fit?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "import re\nprint(re.findall(r\"\\d+\", \"a12b7\"))",
+     "options": [
+      "['12', '7']",
+      "['1', '2', '7']"
+     ],
+     "answer": 0,
+     "explain": "`+` takes all the digits in a row together."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import re\nprint(re.fullmatch(r\"\\d{3}\", \"123x\") is not None)",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 1,
+     "explain": "`fullmatch` wants the whole text, and there's an x at the end."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "import re\nprint(re.fullmatch(r\"1.5\", \"1x5\") is not None)",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0,
+     "explain": "A dot in a pattern stands for any sign, also for an x."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "import re\nprint(re.findall(r\"<.*>\", \"<a><b>\"))",
+     "options": [
+      "['<a>', '<b>']",
+      "['<a><b>']"
+     ],
+     "answer": 1,
+     "explain": "`.*` is greedy, and takes as much as possible."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "import re\nprint(re.findall(r\"price ([A-Z]+)\", \"the price AXQ 5\"))",
+     "options": [
+      "['AXQ']",
+      "['price AXQ']"
+     ],
+     "answer": 0,
+     "explain": "With a group, `findall` only returns what's inside."
+    }
+   ]
+  },
+  {
+   "id": "all-the-numbers",
+   "type": "code",
+   "title": "All the numbers",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Return all the whole numbers in the text, from left to right. A number is an unbroken row of digits.",
+   "examples": [
+    {
+     "input": "text = 'buy 100 at 25'",
+     "output": "[100, 25]",
+     "note": null
+    },
+    {
+     "input": "text = 'a1b22c333'",
+     "output": "[1, 22, 333]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def numbers(text: str) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "numbers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two numbers",
+     "args": [
+      "buy 100 at 25"
+     ],
+     "expected": [
+      100,
+      25
+     ],
+     "sample": true
+    },
+    {
+     "name": "stuck to letters",
+     "args": [
+      "a1b22c333"
+     ],
+     "expected": [
+      1,
+      22,
+      333
+     ],
+     "sample": true
+    },
+    {
+     "name": "no numbers",
+     "args": [
+      "hello"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "zeros in front",
+     "args": [
+      "007 0"
+     ],
+     "expected": [
+      7,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pieces of the example are numbers?",
+    "When do you know that a number has ended?",
+    "What do you do with a number at the very end of the text?"
+   ],
+   "followups": [
+    "And numbers with a minus and a decimal point?"
+   ],
+   "related": []
+  },
+  {
+   "id": "is-this-an-order-number",
+   "type": "code",
+   "title": "Is this an order number?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "An order number looks like this: two capital letters, a dash, and four digits. After that, there may be **one** more capital letter.\n\nReturn whether the whole `text` is such a number.",
+   "examples": [
+    {
+     "input": "text = 'NY-0042'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "text = 'LN-1234B'",
+     "output": "True",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def is_order(text: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "correct",
+     "args": [
+      "NY-0042"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "with a letter at the end",
+     "args": [
+      "LN-1234B"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "too much",
+     "args": [
+      "NY-0042BB"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "too few digits",
+     "args": [
+      "NY-42"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "small letters",
+     "args": [
+      "ny-0042"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "something in front",
+     "args": [
+      " NY-0042"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Go through the parts of the example from left to right. What is each one?",
+    "What do you have to do about text that comes after a correct number?",
+    "How do you say that something may be missing?"
+   ],
+   "followups": [
+    "How would you also say **what** is wrong?"
+   ],
+   "related": []
+  },
+  {
+   "id": "read-the-log",
+   "type": "code",
+   "title": "Read the log",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every order leaves a line in a log. It looks exactly like this:\n\n```\n09:30:01 BUY 100 AXQ @ 25.10\n```\n\nThat's the time, `BUY` or `SELL`, the number of shares, the name in capital letters, and the price with two digits after the dot.\n\nReturn a dictionary with `time`, `side`, `shares`, `stock` and `price`. `shares` is a whole number, and `price` is a whole number of cents. If the line looks different, return `None`.",
+   "examples": [
+    {
+     "input": "line = '09:30:01 BUY 100 AXQ @ 25.10'",
+     "output": "{'time': '09:30:01', 'side': 'BUY', 'shares': 100, 'stock': 'AXQ', 'price': 2510}",
+     "note": null
+    },
+    {
+     "input": "line = '09:30:02 connection lost'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_line(line: str) -> dict | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_line"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an order",
+     "args": [
+      "09:30:01 BUY 100 AXQ @ 25.10"
+     ],
+     "expected": {
+      "time": "09:30:01",
+      "side": "BUY",
+      "shares": 100,
+      "stock": "AXQ",
+      "price": 2510
+     },
+     "sample": true
+    },
+    {
+     "name": "something else",
+     "args": [
+      "09:30:02 connection lost"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a sale",
+     "args": [
+      "15:59:59 SELL 7 B @ 1234.05"
+     ],
+     "expected": {
+      "time": "15:59:59",
+      "side": "SELL",
+      "shares": 7,
+      "stock": "B",
+      "price": 123405
+     },
+     "sample": false
+    },
+    {
+     "name": "one digit is missing",
+     "args": [
+      "09:30:01 BUY 100 AXQ @ 25.1"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "unknown side",
+     "args": [
+      "09:30:01 HOLD 100 AXQ @ 25.10"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "something at the end",
+     "args": [
+      "09:30:01 BUY 100 AXQ @ 25.10 ?"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which parts of the line always stay the same, and which ones change?",
+    "How can you check the form of a line and take it apart in a single step?",
+    "How do you get from 25.10 to 2510 without a decimal number in between?"
+   ],
+   "followups": [
+    "The log has a million lines. What do you prepare only once?"
+   ],
+   "related": []
+  },
+  {
+   "id": "hide-the-account",
+   "type": "code",
+   "title": "Hide the account",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Before a message goes into a log, account numbers have to be hidden. An account number is a row of **eight or more** digits.\n\nReplace all of its digits with `*`, except the last four. Everything else stays as it is.",
+   "examples": [
+    {
+     "input": "text = 'pay 12345678 now'",
+     "output": "'pay ****5678 now'",
+     "note": null
+    },
+    {
+     "input": "text = 'order 1234567'",
+     "output": "'order 1234567'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def hide(text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hide"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one account",
+     "args": [
+      "pay 12345678 now"
+     ],
+     "expected": "pay ****5678 now",
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      "order 1234567"
+     ],
+     "expected": "order 1234567",
+     "sample": true
+    },
+    {
+     "name": "two of them",
+     "args": [
+      "from 1234567890 to 87654321"
+     ],
+     "expected": "from ******7890 to ****4321",
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "stuck to letters",
+     "args": [
+      "X123456789Y"
+     ],
+     "expected": "X*****6789Y",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many stars does the example need?",
+    "How do you find rows of digits with a certain length?",
+    "The replacement depends on what was found. How do you say that?"
+   ],
+   "followups": [
+    "And if somebody writes the number with spaces, in groups of four?"
+   ],
+   "related": []
+  },
+  {
+   "id": "cut-it-into-pieces",
+   "type": "code",
+   "title": "Cut it into pieces",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Before a program can work out a formula, it has to cut it into pieces. There are three kinds:\n\n- **Names**: a letter or an underscore, and then letters, digits or underscores\n- **Numbers**: digits, and maybe a dot with more digits\n- **Signs**: one of `+ - * / ( )`\n\nReturn the pieces from left to right. Spaces separate, but aren't pieces themselves. If there's something in the formula that doesn't belong to any of these, return `None`.",
+   "examples": [
+    {
+     "input": "formula = 'price * (1.5 + fee_2)'",
+     "output": "['price', '*', '(', '1.5', '+', 'fee_2', ')']",
+     "note": null
+    },
+    {
+     "input": "formula = 'a % b'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def pieces(formula: str) -> list[str] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pieces"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a formula",
+     "args": [
+      "price * (1.5 + fee_2)"
+     ],
+     "expected": [
+      "price",
+      "*",
+      "(",
+      "1.5",
+      "+",
+      "fee_2",
+      ")"
+     ],
+     "sample": true
+    },
+    {
+     "name": "something strange",
+     "args": [
+      "a % b"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "without spaces",
+     "args": [
+      "-x/20"
+     ],
+     "expected": [
+      "-",
+      "x",
+      "/",
+      "20"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a lost dot",
+     "args": [
+      "3. + 1"
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      "   "
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pieces does the example have, and how many?",
+    "Standing at the start of a piece, how do you know which kind it is, and where it ends?",
+    "How do you notice that something was left out?"
+   ],
+   "followups": [
+    "How would you also say at which place the mistake is?"
+   ],
+   "related": []
+  },
+  {
+   "id": "build-your-own-search",
+   "type": "code",
+   "title": "Build your own search",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Build a small version of `re.fullmatch` yourself, without using `re`. A pattern consists of small letters and two special signs:\n\n- `.` stands for any single letter\n- `*` means that the sign **before** it may come as often as you like, also not at all\n\nReturn whether the whole `text` fits the pattern.",
+   "examples": [
+    {
+     "input": "text = 'aab', pattern = 'c*a*b'",
+     "output": "True",
+     "note": "There's no c, a comes twice, and then b."
+    },
+    {
+     "input": "text = 'aa', pattern = 'a'",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A `*` is never at the beginning, and never behind another `*`"
+   ],
+   "starter": "def fits(text: str, pattern: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fits"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the star repeats",
+     "args": [
+      "aab",
+      "c*a*b"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      "aa",
+      "a"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "anything",
+     "args": [
+      "xyz",
+      ".*"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "both empty",
+     "args": [
+      "",
+      ""
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "empty text",
+     "args": [
+      "",
+      "a*b*"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "it has to give back",
+     "args": [
+      "aaa",
+      "a*a"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "mississippi",
+      "mis*is*p*."
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a hard one",
+     "args": [
+      "aaaaaaaaaaaaaaaaaaaab",
+      "a*a*a*a*a*a*c"
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of the pattern fits which part of the text in the example?",
+    "At a sign with a star, which two possibilities are there?",
+    "Which question do you ask again and again, with a shorter text or a shorter pattern?"
+   ],
+   "followups": [
+    "How would you add `+` and `?`?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 10: Regular Expression Matching",
+     "url": "https://leetcode.com/problems/regular-expression-matching/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "stocks-with-a-dollar",
+   "type": "code",
+   "title": "Stocks with a dollar",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In online messages, people write a dollar sign in front of the short name of a stock: `$AXQ`.\n\nReturn all the names that appear like that, without the dollar sign, from left to right. A name has one to five capital letters. If a letter, a digit or an underscore follows right behind them, it isn't a name.",
+   "examples": [
+    {
+     "input": "text = 'sold $AXQ, bought $BRZ!'",
+     "output": "['AXQ', 'BRZ']",
+     "note": null
+    },
+    {
+     "input": "text = '$5 and $abc and $TOOLONG'",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mentioned(text: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mentioned"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two names",
+     "args": [
+      "sold $AXQ, bought $BRZ!"
+     ],
+     "expected": [
+      "AXQ",
+      "BRZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "not a name",
+     "args": [
+      "$5 and $abc and $TOOLONG"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a digit behind it",
+     "args": [
+      "$AXQ2 $CTO"
+     ],
+     "expected": [
+      "CTO"
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice",
+     "args": [
+      "$A$B $A"
+     ],
+     "expected": [
+      "A",
+      "B",
+      "A"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is neither `$5` nor `$abc` a name?",
+    "What may come right after a name, and what not?",
+    "What has a dollar sign to do with patterns? Does it have a meaning of its own?"
+   ],
+   "followups": [
+    "How would you count which one is mentioned most often today?"
+   ],
+   "related": [],
+   "of": "all-the-numbers",
+   "stage": "interview"
+  },
+  {
+   "id": "is-this-a-price",
+   "type": "code",
+   "title": "Is this a price?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "People type prices into a field, and you want to check them before you use them. A correct price is:\n\n- a whole number without zeros in front, such as `7` or `120`. A single `0` is fine\n- and after it, if they like, a dot with one or two digits, such as `7.5` or `0.05`\n\nReturn whether the whole `text` is a correct price.",
+   "examples": [
+    {
+     "input": "text = '120.50'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "text = '007'",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def is_price(text: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_price"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with cents",
+     "args": [
+      "120.50"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "zeros in front",
+     "args": [
+      "007"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "a single zero",
+     "args": [
+      "0"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "nothing after the dot",
+     "args": [
+      "5."
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "nothing before it",
+     "args": [
+      ".5"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "three digits",
+     "args": [
+      "1.234"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "less than one",
+     "args": [
+      "0.5"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a minus",
+     "args": [
+      "-1"
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is 0.5 correct, and 00.5 isn't?",
+    "Which two kinds of numbers may stand before the dot?",
+    "The dot and the digits belong together. How do you say that either both are there or none?"
+   ],
+   "followups": [
+    "How would you also allow commas, as in 1,250,000?"
+   ],
+   "related": [],
+   "of": "is-this-an-order-number",
+   "stage": "interview"
+  },
+  {
+   "id": "names-and-values",
+   "type": "code",
+   "title": "Names and values",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A line holds several settings, with spaces in between, such as `stock=AXQ note=\"buy the dip\" size=5`.\n\nEach one is a name, an equals sign, and a value. The value is either in double quotes, then it may hold spaces, or it's a single word without quotes.\n\nReturn a dictionary with all the names and their values, without the quotes. All the values stay texts.",
+   "examples": [
+    {
+     "input": "line = 'stock=AXQ note=\"buy the dip\" size=5'",
+     "output": "{'stock': 'AXQ', 'note': 'buy the dip', 'size': '5'}",
+     "note": null
+    },
+    {
+     "input": "line = ''",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The line is always correct",
+    "No name appears twice"
+   ],
+   "starter": "def settings(line: str) -> dict[str, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "settings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "with a sentence",
+     "args": [
+      "stock=AXQ note=\"buy the dip\" size=5"
+     ],
+     "expected": {
+      "stock": "AXQ",
+      "note": "buy the dip",
+      "size": "5"
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "one word",
+     "args": [
+      "a=1"
+     ],
+     "expected": {
+      "a": "1"
+     },
+     "sample": false
+    },
+    {
+     "name": "an empty text",
+     "args": [
+      "a=\"\" b=2"
+     ],
+     "expected": {
+      "a": "",
+      "b": "2"
+     },
+     "sample": false
+    },
+    {
+     "name": "an equals sign inside",
+     "args": [
+      "rule=\"x=1\" y=2"
+     ],
+     "expected": {
+      "rule": "x=1",
+      "y": "2"
+     },
+     "sample": false
+    },
+    {
+     "name": "many spaces",
+     "args": [
+      "a=1    b=2"
+     ],
+     "expected": {
+      "a": "1",
+      "b": "2"
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why can't you simply split the example at the spaces?",
+    "Which two forms can a value have?",
+    "How far does a value in quotes reach?"
+   ],
+   "followups": [
+    "What if a value may hold a quote itself, written as `\\\"`?"
+   ],
+   "related": [],
+   "of": "read-the-log",
+   "stage": "interview"
+  },
+  {
+   "id": "turn-the-dates-round",
+   "type": "code",
+   "title": "Turn the dates round",
+   "minutes": 10,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A report from London writes dates as day/month/year: `02/03/2026`. Your system wants `2026-03-02`.\n\nReturn the text with all such dates changed. A date has exactly two digits, two digits and four digits, and must not be part of a longer number or word.",
+   "examples": [
+    {
+     "input": "text = 'from 02/03/2026 to 15/03/2026.'",
+     "output": "'from 2026-03-02 to 2026-03-15.'",
+     "note": null
+    },
+    {
+     "input": "text = '1/2 of 2026'",
+     "output": "'1/2 of 2026'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def turn_dates(text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turn_dates"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two dates",
+     "args": [
+      "from 02/03/2026 to 15/03/2026."
+     ],
+     "expected": "from 2026-03-02 to 2026-03-15.",
+     "sample": true
+    },
+    {
+     "name": "no date",
+     "args": [
+      "1/2 of 2026"
+     ],
+     "expected": "1/2 of 2026",
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "part of something longer",
+     "args": [
+      "102/03/2026 02/03/20261"
+     ],
+     "expected": "102/03/2026 02/03/20261",
+     "sample": false
+    },
+    {
+     "name": "only a date",
+     "args": [
+      "31/12/1999"
+     ],
+     "expected": "1999-12-31",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do the three parts of the date turn into?",
+    "How do you put the pieces that you've found into another order?",
+    "How do you make sure that nothing else touches the date?"
+   ],
+   "followups": [
+    "What about 45/99/2026? Should your function change that?"
+   ],
+   "related": [],
+   "of": "hide-the-account",
+   "stage": "interview"
+  },
+  {
+   "id": "fill-in-the-blanks",
+   "type": "code",
+   "title": "Fill in the blanks",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your program sends many similar messages: `\"Hello {name}, your order {number} is done.\"`\n\nReturn the text with every `{name}` replaced by its value. A name consists of letters, digits and underscores. If there's no value for a name, leave the blank as it is, brackets included.\n\nIf a value itself contains brackets, don't fill those in.",
+   "examples": [
+    {
+     "input": "text = 'Hello {name}, {n} shares of {stock}', values = {'name': 'Ada', 'n': '5'}",
+     "output": "'Hello Ada, 5 shares of {stock}'",
+     "note": null
+    },
+    {
+     "input": "text = 'done', values = {}",
+     "output": "'done'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fill(text: str, values: dict[str, str]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a message",
+     "args": [
+      "Hello {name}, {n} shares of {stock}",
+      {
+       "name": "Ada",
+       "n": "5"
+      }
+     ],
+     "expected": "Hello Ada, 5 shares of {stock}",
+     "sample": true
+    },
+    {
+     "name": "no blanks",
+     "args": [
+      "done",
+      {}
+     ],
+     "expected": "done",
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "",
+      {
+       "a": "1"
+      }
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "a value with brackets",
+     "args": [
+      "{a} {b}",
+      {
+       "a": "{b}",
+       "b": "x"
+      }
+     ],
+     "expected": "{b} x",
+     "sample": false
+    },
+    {
+     "name": "not a name",
+     "args": [
+      "{} { a } {a}",
+      {
+       "a": "1"
+      }
+     ],
+     "expected": "{} { a } 1",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens with `{stock}` in the example?",
+    "If you filled in one name after the other, what would go wrong in the fourth test?",
+    "How can you treat all the blanks in a single walk?"
+   ],
+   "followups": [
+    "How does Python's own `format` do it, and what does it do about missing names?"
+   ],
+   "related": [],
+   "of": "cut-it-into-pieces",
+   "stage": "interview"
+  },
+  {
+   "id": "files-with-stars",
+   "type": "code",
+   "title": "Files with stars",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In the names of files, a star has another meaning. Here, `*` stands for **any text**, also for an empty one, and `?` stands for exactly one sign.\n\nReturn whether the whole `name` fits the pattern. Don't use `re` or `fnmatch`.",
+   "examples": [
+    {
+     "input": "name = 'trades.log', pattern = '*.log'",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "name = 'day1', pattern = 'day??'",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fits(name: str, pattern: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fits"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "all the logs",
+     "args": [
+      "trades.log",
+      "*.log"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "one sign",
+     "args": [
+      "day1",
+      "day??"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "both empty",
+     "args": [
+      "",
+      ""
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "only stars",
+     "args": [
+      "",
+      "**"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "several stars",
+     "args": [
+      "adceb",
+      "*a*b"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "it doesn't fit",
+     "args": [
+      "acdcb",
+      "a*c?b"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "go back",
+     "args": [
+      "aaab",
+      "*ab"
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the star stand for in the example?",
+    "How is this star different from the one in a regular expression?",
+    "If something doesn't fit later on, what could you change about an earlier star?"
+   ],
+   "followups": [
+    "The shell does that too when you write `ls *.log`. Who works it out there: `ls` or the shell?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 44: Wildcard Matching",
+     "url": "https://leetcode.com/problems/wildcard-matching/"
+    }
+   ],
+   "of": "build-your-own-search",
+   "stage": "interview"
+  }
+ ]
+}

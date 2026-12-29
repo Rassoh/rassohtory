@@ -1,0 +1,2233 @@
+{
+ "id": "linked-lists",
+ "title": "Linked lists",
+ "goal": "Follow a chain of objects, and rewire it without losing anyone.",
+ "steps": [
+  {
+   "id": "watch-linked-lists",
+   "type": "resources",
+   "title": "Watch: what a linked list is",
+   "minutes": 7,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Linked lists in 4 minutes",
+     "by": "Michael Sambol",
+     "url": "https://www.youtube.com/watch?v=F8AbOfQwl1c",
+     "section": "0:00 - 1:24",
+     "minutes": 2,
+     "optional": false,
+     "why": "The idea and its different shapes. This part stops before the code."
+    },
+    {
+     "kind": "video",
+     "title": "Learn Linked Lists in 13 minutes",
+     "by": "Bro Code",
+     "url": "https://www.youtube.com/watch?v=N6dOwBde7-M",
+     "section": "0:00 - 4:40",
+     "minutes": 5,
+     "optional": false,
+     "why": "Drawings of how items are added and removed. This part stops before the Java code."
+    },
+    {
+     "kind": "article",
+     "title": "Linked List",
+     "by": "VisuAlgo",
+     "url": "https://visualgo.net/en/list",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Add and remove items and watch the links move."
+    }
+   ]
+  },
+  {
+   "id": "a-chain",
+   "type": "lesson",
+   "title": "A chain of objects",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "In a treasure hunt, you don't get the whole route. You get the first clue, and each clue tells you where the next one is.\n\nA **linked list** works the same way. Each item is a separate object, called a **node**. A node holds some data and a link to the next node. The last link is `None`.\n\n```python\nclass Clue:\n    def __init__(self, text, next=None):\n        self.text = text\n        self.next = next\n\nthird = Clue(\"Dig here\")\nsecond = Clue(\"Look under the bench\", third)\nfirst = Clue(\"Go to the park\", second)\n\nfirst.next.text         # 'Look under the bench'\nfirst.next.next.next    # None\n```\n\nAll you hold is `first`, often called the **head**. To reach anything else, you follow links."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Following the clues",
+      "values": [
+       "park",
+       "bench",
+       "dig",
+       "None"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "You are given the head and nothing else.",
+        "vars": {
+         "here.text": "park"
+        },
+        "pointers": {
+         "here": 0
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "`here = here.next` moves you along one link.",
+        "vars": {
+         "here.text": "bench"
+        },
+        "pointers": {
+         "here": 1
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "And again.",
+        "vars": {
+         "here.text": "dig"
+        },
+        "pointers": {
+         "here": 2
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "One more move and `here` is None. That is how you know the chain has ended.",
+        "vars": {
+         "here": "None"
+        },
+        "pointers": {
+         "here": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### The most common error\n\nAsking `None` for something: `AttributeError: 'NoneType' object has no attribute 'next'`. It means you walked off the end. Before you write `x.next`, ask yourself whether `x` could be `None`.\n\n### Why not just use a list?\n\n| Job | Python list | Linked list |\n|---|---|---|\n| Get item number 5,000 | instant | follow 5,000 links |\n| Remove an item you are already standing at | everything after it shifts along | change one or two links |\n| Add at the front | everything shifts along | change one link |\n\nA real exchange keeps queues of waiting orders and removes from the middle of them all day, so this trade suits it.\n\n### What you'll see in this topic\n\nThe game hands your function the head node. When it prints a node, it looks like `namespace(name='A', next=None)`. That is just Python's plain \"object with some attributes\"."
+    }
+   ]
+  },
+  {
+   "id": "quiz-chain",
+   "type": "quiz",
+   "title": "Quick check: names and objects",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "class Node:\n    pass\n\na = Node()\na.price = 5\nb = a\nb.price = 9\nprint(a.price)",
+     "options": [
+      "`5`",
+      "`9`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "`b = a` does not copy the object. Both names point at the same one."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "class Node:\n    pass\n\na = Node()\na.price = 5\nb = a\nb = Node()\nb.price = 9\nprint(a.price)",
+     "options": [
+      "`5`",
+      "`9`",
+      "`None`"
+     ],
+     "answer": 0,
+     "explain": "The last line moves the name `b` to a different object. It changes nothing about the first object."
+    },
+    {
+     "id": "q3",
+     "prompt": "You have the head of a chain of 10 nodes. How many links do you follow to reach the last node?",
+     "code": null,
+     "options": [
+      "9",
+      "10",
+      "1"
+     ],
+     "answer": 0,
+     "explain": "You are already at the first node, so there are nine left to reach."
+    }
+   ]
+  },
+  {
+   "id": "walk-the-queue",
+   "type": "code",
+   "title": "Walk the queue",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "An **order** is an instruction to buy or sell shares. Orders at the same price wait in a queue, and the first to arrive is served first.\n\nWrite `names_in_order(head)`. Return a list with the name of every order, from the front of the queue to the back.",
+   "examples": [
+    {
+     "input": "A -> B -> C",
+     "output": "[\"A\", \"B\", \"C\"]",
+     "note": null
+    },
+    {
+     "input": "an empty queue (None)",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Don't change the queue"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef names_in_order(head) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "names_in_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three orders",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A', 'B', 'C']",
+     "sample": true
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args_py": "(lambda N: [N(name='A', next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A']",
+     "sample": false
+    },
+    {
+     "name": "five orders",
+     "args_py": "(lambda N: [N(name='A', next=N(name='C', next=N(name='B', next=N(name='E', next=N(name='D', next=None)))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "['A', 'C', 'B', 'E', 'D']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You are standing at A. What is B called from there?",
+    "Trace the queue A -> B. Where are you after each move, and when do you stop?",
+    "If you change `head` as you walk, can you still get back to the front? Do you need to?"
+   ],
+   "followups": [
+    "How would you count the orders without building a list?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "shares-ahead",
+   "type": "code",
+   "title": "How many shares are ahead of you?",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "When you join a queue of orders, everyone in front of you gets served first. So you want to know how many shares are ahead of yours.\n\nWrite `shares_ahead(head, name)`. Return the total shares of all the orders in front of the one called `name`. If there is no such order, return `None`.",
+   "examples": [
+    {
+     "input": "A (100 shares) -> B (50) -> C (20), name = \"C\"",
+     "output": "150",
+     "note": "A and B are ahead."
+    }
+   ],
+   "constraints": [
+    "Names are unique",
+    "Don't change the queue"
+   ],
+   "starter": "# Each order is a node with node.name, node.shares and node.next.\n# The last node's next is None. An empty queue is None.\ndef shares_ahead(head, name: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares_ahead"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "last in the queue",
+     "args_py": "(lambda N: [N(name='A', shares=100, next=N(name='B', shares=50, next=N(name='C', shares=20, next=None))), 'C'])(__import__('types').SimpleNamespace)",
+     "expected_py": "150",
+     "sample": true
+    },
+    {
+     "name": "not in the queue",
+     "args_py": "(lambda N: [N(name='A', shares=100, next=None), 'Z'])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "at the front",
+     "args_py": "(lambda N: [N(name='A', shares=100, next=N(name='B', shares=50, next=None)), 'A'])(__import__('types').SimpleNamespace)",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "in the middle",
+     "args_py": "(lambda N: [N(name='A', shares=100, next=N(name='B', shares=50, next=N(name='C', shares=20, next=None))), 'B'])(__import__('types').SimpleNamespace)",
+     "expected_py": "100",
+     "sample": false
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 'A'])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who is ahead of B in the example? Does B's own order count?",
+    "Trace the queue with only A, looking for Z. What have you added up when you reach the end, and is that the right answer?",
+    "At each order, which do you do first: check the name or add the shares?"
+   ],
+   "followups": [
+    "A `0` and a `None` both count as false in an `if`. Could that catch out whoever uses your function?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "changing-links",
+   "type": "lesson",
+   "title": "Changing links without losing anyone",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A train has an engine, a cafe and a sleeper. You want to add a mail car after the cafe. You only change links, but the **order** you change them in matters."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Adding a mail car",
+      "values": [
+       "engine",
+       "cafe",
+       "sleeper",
+       "mail"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The cafe is linked to the sleeper. The mail car is on its own.",
+        "vars": {
+         "cafe.next": "sleeper",
+         "mail.next": "None"
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "First, link the mail car to whatever comes after the cafe.",
+        "vars": {
+         "cafe.next": "sleeper",
+         "mail.next": "sleeper"
+        },
+        "pointers": {
+         "cafe.next": 2,
+         "mail": 3
+        }
+       },
+       {
+        "active": [
+         1,
+         3
+        ],
+        "caption": "Then link the cafe to the mail car. The train is engine, cafe, mail, sleeper.",
+        "vars": {
+         "cafe.next": "mail",
+         "mail.next": "sleeper"
+        },
+        "pointers": {
+         "cafe": 1,
+         "cafe.next": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Now do it the wrong way round:\n\n```python\ncafe.next = mail\nmail.next = cafe.next    # this is the mail car itself!\n```\n\nThe first line threw away the only link to the sleeper. The second links the mail car to itself, so anyone walking the train goes round forever.\n\nThe rule: **before you overwrite a link, make sure you have another way to reach what it pointed to.** A spare variable is enough.\n\n### Draw it\n\nFour boxes and some arrows on paper will save you more time here than anywhere else in this course. Draw the links before and after, then write one line for each arrow that changed.\n\n### The front is special\n\nEvery node has another node pointing at it, except the head. If your change affects the front of the chain, the head itself changes. That is why these functions **return the head**."
+    }
+   ]
+  },
+  {
+   "id": "quiz-links",
+   "type": "quiz",
+   "title": "Quick check: links",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "class Node:\n    def __init__(self, name, next=None):\n        self.name = name\n        self.next = next\n\nc = Node('C')\nb = Node('B', c)\na = Node('A', b)\na.next = a.next.next\nprint(a.next.name)",
+     "options": [
+      "`B`",
+      "`C`",
+      "`None`"
+     ],
+     "answer": 1,
+     "explain": "`a.next` skips over `b`. Nothing in the chain points to `b` any more."
+    },
+    {
+     "id": "q2",
+     "prompt": "After the code in question 1, what does `b.next` point to?",
+     "code": null,
+     "options": [
+      "`None`",
+      "`a`",
+      "`c`"
+     ],
+     "answer": 2,
+     "explain": "Only the link out of `a` changed. The link out of `b` is the same as before."
+    },
+    {
+     "id": "q3",
+     "prompt": "You remove the first node of a chain. Why must your function return something?",
+     "code": null,
+     "options": [
+      "The caller still holds the old head",
+      "Python deletes the chain otherwise",
+      "Functions always need a return value"
+     ],
+     "answer": 0,
+     "explain": "The caller has a variable that points at the old first node. Only you know which node is first now."
+    }
+   ]
+  },
+  {
+   "id": "cancel-an-order",
+   "type": "code",
+   "title": "Cancel an order",
+   "minutes": 20,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Traders cancel waiting orders all the time. Write `cancel_order(head, name)`. Take the order called `name` out of the queue by changing links, and return the head of the queue. Everyone else keeps their place.\n\nIf there is no such order, the queue stays as it is. If the queue is now empty, return `None`.",
+   "examples": [
+    {
+     "input": "A -> B -> C, name = \"B\"",
+     "output": "A -> C",
+     "note": null
+    },
+    {
+     "input": "A -> B, name = \"A\"",
+     "output": "B",
+     "note": "The head has changed."
+    }
+   ],
+   "constraints": [
+    "Names are unique",
+    "Change the links of the nodes you were given. Don't make new nodes for the result."
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef cancel_order(head, name: str):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cancel_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from the middle",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 'B'])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=N(name='C', next=None)))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "from the front",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None)), 'A'])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='B', next=None))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "from the back",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 'C'])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=N(name='B', next=None)))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "the only order",
+     "args_py": "(lambda N: [N(name='A', next=None), 'A'])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "not there",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None)), 'Z'])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=N(name='B', next=None)))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 'A'])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To take B out of A -> B -> C, which node's link has to change?",
+    "Trace cancelling A from A -> B. Which node points at A?",
+    "When you find the order to remove, which other node do you need to have in your hand?"
+   ],
+   "followups": [
+    "The front of the queue probably needed its own case. Could an extra dummy node in front of the head get rid of it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 203: Remove Linked List Elements",
+     "url": "https://leetcode.com/problems/remove-linked-list-elements/"
+    }
+   ]
+  },
+  {
+   "id": "reverse-the-queue",
+   "type": "code",
+   "title": "Reverse the queue",
+   "minutes": 25,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A classic interview question. Write `reverse_queue(head)`. Turn the queue around by changing links, and return the new head.\n\nDon't copy the names into a list, and don't make new nodes.",
+   "examples": [
+    {
+     "input": "A -> B -> C",
+     "output": "C -> B -> A",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "An empty queue stays empty"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef reverse_queue(head):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "reverse_queue"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three orders",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='C', next=N(name='B', next=N(name='A', next=None))))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args_py": "(lambda N: [N(name='A', next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=None))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "two orders",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='B', next=N(name='A', next=None)))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "five orders",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=N(name='E', next=None)))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='E', next=N(name='D', next=N(name='C', next=N(name='B', next=N(name='A', next=None))))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the finished queue, what should A's link be?",
+    "Draw A -> B -> C. Turn only A's link around. Can you still reach B?",
+    "While you stand at one node, which other nodes do you need to be able to reach?"
+   ],
+   "followups": [
+    "How would you reverse only the first three orders?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 206: Reverse Linked List",
+     "url": "https://leetcode.com/problems/reverse-linked-list/"
+    },
+    {
+     "title": "Video: Reverse Linked List, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=G0_I-ZF0S38"
+    }
+   ]
+  },
+  {
+   "id": "two-runners",
+   "type": "lesson",
+   "title": "Two runners on one track",
+   "minutes": 5,
+   "blocks": [
+    {
+     "md": "One walker on a chain only knows where they are now. Two walkers can tell you something about the space between them.\n\nSuppose the second walker sets off two links behind the first, and they move at the same speed."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Metres along the track",
+      "values": [
+       0,
+       100,
+       200,
+       300,
+       400
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "The first walker has gone two links before the second one starts.",
+        "pointers": {
+         "back": 0,
+         "front": 2
+        }
+       },
+       {
+        "active": [
+         1,
+         3
+        ],
+        "caption": "Both move one link. The gap stays the same.",
+        "pointers": {
+         "back": 1,
+         "front": 3
+        }
+       },
+       {
+        "active": [
+         2,
+         4
+        ],
+        "caption": "The front walker is on the last node. Where the back one stands is always two before the end, however long the chain is.",
+        "pointers": {
+         "back": 2,
+         "front": 4
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Nobody counted anything, and one walk was enough.\n\nYou choose where each walker starts and how many links each one takes at a time. Different choices tell you different things.\n\nThe usual slip is a walker who takes more than one link in a single move. Check that **every** link on the way exists before you follow it."
+    }
+   ]
+  },
+  {
+   "id": "middle-of-the-queue",
+   "type": "code",
+   "title": "The middle of the queue",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `middle_order(head)`. Return the name of the order in the middle of the queue. With an even number of orders, return the later of the two in the middle. For an empty queue, return `None`.\n\nAim to walk the queue only once.",
+   "examples": [
+    {
+     "input": "A -> B -> C",
+     "output": "\"B\"",
+     "note": null
+    },
+    {
+     "input": "A -> B -> C -> D",
+     "output": "\"C\"",
+     "note": "B and C are both in the middle, and C is later."
+    }
+   ],
+   "constraints": [
+    "Don't change the queue"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef middle_order(head) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "middle_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "odd",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "'B'",
+     "sample": true
+    },
+    {
+     "name": "even",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=None))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "'C'",
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args_py": "(lambda N: [N(name='A', next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "'A'",
+     "sample": false
+    },
+    {
+     "name": "two",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "'B'",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "seven",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=N(name='E', next=N(name='F', next=N(name='G', next=None)))))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "'D'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In a queue of seven, how many links are there from the front to the middle? And from the front to the back?",
+    "Trace A -> B -> C -> D with two walkers, one twice as fast. Where is each when the fast one can't take both its steps?",
+    "What tells you the fast one is finished in a queue of odd length? And of even length?"
+   ],
+   "followups": [
+    "How would you find the order that is third from the back in one walk?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 876: Middle of the Linked List",
+     "url": "https://leetcode.com/problems/middle-of-the-linked-list/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "stuck-in-a-loop",
+   "type": "code",
+   "title": "Stuck in a loop",
+   "minutes": 15,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A bug has damaged some queues. In a damaged queue, the last order links back to an earlier one, so walking it never ends.\n\nWrite `has_loop(head)`. Return `True` if the queue loops and `False` if it ends.",
+   "examples": [
+    {
+     "input": "A -> B -> C -> back to B",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "A -> B -> C",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Names may repeat, so don't rely on them",
+    "Don't change the queue"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef has_loop(head) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "has_loop"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back to the middle",
+     "args_py": "(lambda N: (lambda a: [[setattr(a[i], 'next', a[i + 1] if i + 1 < len(a) else a[1]) for i in range(len(a))], [a[0]]][1])([N(name=c, next=None) for c in 'ABC']))(__import__('types').SimpleNamespace)",
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "it ends",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None)))])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "one order that ends",
+     "args_py": "(lambda N: [N(name='A', next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "one order linked to itself",
+     "args_py": "(lambda N: (lambda a: [[setattr(a[i], 'next', a[i + 1] if i + 1 < len(a) else a[0]) for i in range(len(a))], [a[0]]][1])([N(name=c, next=None) for c in 'A']))(__import__('types').SimpleNamespace)",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "same name twice, no loop",
+     "args_py": "(lambda N: [N(name='A', next=N(name='A', next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    },
+    {
+     "name": "a big loop",
+     "args_py": "(lambda N: (lambda a: [[setattr(a[i], 'next', a[i + 1] if i + 1 < len(a) else a[0]) for i in range(len(a))], [a[0]]][1])([N(name=c, next=None) for c in 'ABCDEFGH']))(__import__('types').SimpleNamespace)",
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In a queue that ends, what do you always reach? Will you ever reach it in one that loops?",
+    "Trace A -> B -> back to A with one walker taking one step and another taking two. Where is each after two moves?",
+    "How could you know that you've been at this very node before? Could you find out without remembering every node?"
+   ],
+   "followups": [
+    "If you stored every node you saw, how much memory would that take? Can you do it with two variables?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 141: Linked List Cycle",
+     "url": "https://leetcode.com/problems/linked-list-cycle/"
+    }
+   ]
+  },
+  {
+   "id": "both-ways",
+   "type": "lesson",
+   "title": "Links in both directions",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Suppose someone hands you a carriage from the middle of a train and says \"take this one out\". You need the carriage **before** it, and there is no link back.\n\nA **doubly linked list** adds one. Each node has a `next` and a `prev`."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Taking the cafe out",
+      "values": [
+       "engine",
+       "cafe",
+       "sleeper"
+      ],
+      "frames": [
+       {
+        "active": [
+         1
+        ],
+        "caption": "The cafe knows both of its neighbours.",
+        "vars": {
+         "cafe.prev": "engine",
+         "cafe.next": "sleeper"
+        }
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "The engine now links forward to the sleeper.",
+        "vars": {
+         "engine.next": "sleeper"
+        }
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "And the sleeper links back to the engine. The cafe is out, and nobody had to walk the train.",
+        "vars": {
+         "engine.next": "sleeper",
+         "sleeper.prev": "engine"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "There are twice as many links to keep right. In return, taking out a node you already hold takes the same tiny amount of time, however long the chain.\n\n### What it doesn't solve\n\nYou still have to get hold of the node in the first place. If all you know is its name, you are back to walking the chain. Is there something you could keep that would take you straight there?"
+    }
+   ]
+  },
+  {
+   "id": "recent-quotes",
+   "type": "code",
+   "title": "Remember the most recent quotes",
+   "minutes": 50,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "The desk keeps the latest price of a few stocks close at hand. There is only room for `size` of them. When it is full, it forgets the one that hasn't been used for the longest time.\n\nWrite a class `RecentQuotes`:\n\n- `RecentQuotes(size)` sets how many stocks it can hold.\n- `save(ticker, price)` stores the price for a stock's short code, replacing any old price. If there is now one stock too many, it forgets the one used longest ago.\n- `look_up(ticker)` returns the stored price, or `None` if it isn't there.\n\nSaving a stock and successfully looking it up both count as using it.\n\nPython's `OrderedDict` can do most of this for you. Build it yourself with your own nodes this time.",
+   "examples": [
+    {
+     "input": "size 2: save(\"A\", 10), save(\"B\", 20), look_up(\"A\"), save(\"C\", 30), look_up(\"B\")",
+     "output": "None, None, 10, None, None",
+     "note": "A was used after B, so B is the one forgotten when C arrives."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Aim for calls that take the same time whatever the size"
+   ],
+   "starter": "class RecentQuotes:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def save(self, ticker: str, price: int) -> None:\n        raise NotImplementedError\n\n    def look_up(self, ticker: str) -> int | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "RecentQuotes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "save",
+       [
+        "A",
+        10
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "B",
+        20
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       10
+      ],
+      [
+       "save",
+       [
+        "C",
+        30
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       10
+      ],
+      [
+       "look_up",
+       [
+        "C"
+       ],
+       30
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "never saved",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a new price counts as use",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "save",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "B",
+        2
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "A",
+        5
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "C",
+        3
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       5
+      ],
+      [
+       "look_up",
+       [
+        "B"
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "room for one",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "save",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "B",
+        2
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "B"
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a failed look-up changes nothing",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "save",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "B",
+        2
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "Z"
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "C",
+        3
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "B"
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "forgotten, then back again",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "save",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "B",
+        2
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "C",
+        3
+       ],
+       null
+      ],
+      [
+       "save",
+       [
+        "A",
+        4
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "look_up",
+       [
+        "C"
+       ],
+       3
+      ],
+      [
+       "look_up",
+       [
+        "A"
+       ],
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, list the stocks from most to least recently used after each call.",
+    "Trace a size of 1 with two saves. What has to change when the second one arrives?",
+    "A look-up needs two things: to find the stock fast, and to move it to the front fast. What would each of those need you to keep?"
+   ],
+   "followups": [
+    "Where else would forgetting the least recently used thing be useful?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 146: LRU Cache",
+     "url": "https://leetcode.com/problems/lru-cache/"
+    }
+   ],
+   "speed": {
+    "title": "50,000 stocks, then 50,000 look-ups",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "newest first",
+      "init": [
+       50000
+      ],
+      "calls_py": "[['save', [str(i), i], None] for i in range(50000)] + [['look_up', [str(i)], i] for i in range(49999, -1, -1)]",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "count-the-big-ones",
+   "type": "code",
+   "title": "Count the big orders",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `big_orders(head, size)`. Return how many orders in the queue have **at least** `size` shares.",
+   "examples": [
+    {
+     "input": "A (100), B (20), C (50), and size = 50",
+     "output": "2",
+     "note": "A and C"
+    }
+   ],
+   "constraints": [
+    "The queue may be empty"
+   ],
+   "starter": "# Each order is a node with node.name, node.shares and node.next.\n# The last node's next is None. An empty queue is None.\ndef big_orders(head, size: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "big_orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args_py": "(lambda N: [N(name='A', shares=100, next=N(name='B', shares=20, next=N(name='C', shares=50, next=None))), 50])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 5])(__import__('types').SimpleNamespace)",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "none are big enough",
+     "args_py": "(lambda N: [N(name='A', shares=1, next=N(name='B', shares=2, next=None)), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args_py": "(lambda N: [N(name='A', shares=9, next=N(name='B', shares=9, next=None)), 9])(__import__('types').SimpleNamespace)",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "only the last",
+     "args_py": "(lambda N: [N(name='A', shares=1, next=N(name='B', shares=2, next=N(name='C', shares=30, next=None))), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "1",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How do you get from one order to the next? And when do you stop?",
+    "Walk through A (100), B (20), C (50) with a size of 50. What is your count after each?",
+    "Make sure that the last order is looked at too. What does your loop check?"
+   ],
+   "followups": [
+    "How would you return their names?"
+   ],
+   "related": [],
+   "of": "walk-the-queue",
+   "stage": "interview"
+  },
+  {
+   "id": "who-serves-you",
+   "type": "code",
+   "title": "Who sells you the last share?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You buy `wanted` shares from a queue of sellers. You take everything from the first one, then from the second, and so on, until you have enough.\n\nWrite `last_seller(head, wanted)`. Return the name of the seller who gives you the **last** share. If there aren't enough shares in the queue, return `None`.",
+   "examples": [
+    {
+     "input": "A (100), B (50), C (20), and wanted = 120",
+     "output": "'B'",
+     "note": "100 from A and 20 from B."
+    }
+   ],
+   "constraints": [
+    "`wanted` is at least 1",
+    "The queue may be empty, and every seller has at least 1 share"
+   ],
+   "starter": "# Each order is a node with node.name, node.shares and node.next.\n# The last node's next is None. An empty queue is None.\ndef last_seller(head, wanted: int) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "last_seller"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "part of the second",
+     "args_py": "(lambda N: [N(name='A', shares=100, next=N(name='B', shares=50, next=N(name='C', shares=20, next=None))), 120])(__import__('types').SimpleNamespace)",
+     "expected_py": "'B'",
+     "sample": true
+    },
+    {
+     "name": "not enough",
+     "args_py": "(lambda N: [N(name='A', shares=5, next=None), 6])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "exactly the first",
+     "args_py": "(lambda N: [N(name='A', shares=5, next=N(name='B', shares=5, next=None)), 5])(__import__('types').SimpleNamespace)",
+     "expected_py": "'A'",
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args_py": "(lambda N: [N(name='A', shares=5, next=N(name='B', shares=5, next=None)), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "'B'",
+     "sample": false
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "one more than the first",
+     "args_py": "(lambda N: [N(name='A', shares=5, next=N(name='B', shares=5, next=None)), 6])(__import__('types').SimpleNamespace)",
+     "expected_py": "'B'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how many shares do you still need after A?",
+    "Trace wanted = 5 and then wanted = 6 for A (5), B (5). Where do you stop?",
+    "What number changes as you pass each seller? What must it be for you to stop?"
+   ],
+   "followups": [
+    "How would you change the queue to show what is left after the purchase?"
+   ],
+   "related": [],
+   "of": "shares-ahead",
+   "stage": "interview"
+  },
+  {
+   "id": "cancel-small-orders",
+   "type": "code",
+   "title": "Cancel every small order",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A new rule: orders below a certain size are not allowed.\n\nWrite `drop_small(head, minimum)`. Take **every** order with fewer than `minimum` shares out of the queue by changing links, and return the head of the queue. If nothing is left, return `None`.",
+   "examples": [
+    {
+     "input": "A (5), B (50), C (5), D (70), and minimum = 10",
+     "output": "B, then D",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Any number of small orders can stand next to each other, also at the front"
+   ],
+   "starter": "# Each order is a node with node.name, node.shares and node.next.\n# The last node's next is None. An empty queue is None.\ndef drop_small(head, minimum: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drop_small"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "front and middle",
+     "args_py": "(lambda N: [N(name='A', shares=5, next=N(name='B', shares=50, next=N(name='C', shares=5, next=N(name='D', shares=70, next=None)))), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='B', shares=50, next=N(name='D', shares=70, next=None)))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args_py": "(lambda N: [N(name='A', shares=1, next=N(name='B', shares=2, next=None)), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "nothing to drop",
+     "args_py": "(lambda N: [N(name='A', shares=10, next=N(name='B', shares=20, next=None)), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', shares=10, next=N(name='B', shares=20, next=None)))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "several in a row",
+     "args_py": "(lambda N: [N(name='A', shares=50, next=N(name='B', shares=1, next=N(name='C', shares=2, next=N(name='D', shares=3, next=N(name='E', shares=60, next=None))))), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', shares=50, next=N(name='E', shares=60, next=None)))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "the last ones",
+     "args_py": "(lambda N: [N(name='A', shares=50, next=N(name='B', shares=1, next=N(name='C', shares=2, next=None))), 10])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', shares=50, next=None))(__import__('types').SimpleNamespace)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which order becomes the new head?",
+    "Trace A (50), B (1), C (2), D (3), E (60). After B is gone, which order is next to A, and has it been checked yet?",
+    "After you take an order out, should you move on straight away, or look again from the same place?"
+   ],
+   "followups": [
+    "How does an extra node in front of the head make this simpler?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 203: Remove Linked List Elements",
+     "url": "https://leetcode.com/problems/remove-linked-list-elements/"
+    }
+   ],
+   "of": "cancel-an-order",
+   "stage": "interview"
+  },
+  {
+   "id": "reverse-the-front",
+   "type": "code",
+   "title": "Turn only the front around",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `reverse_front(head, count)`. Turn the first `count` orders around by changing links, and leave the rest of the queue as it was behind them. Return the new head. If there are fewer than `count` orders, turn them all around.\n\nDon't copy the names into a list, and don't make new nodes.",
+   "examples": [
+    {
+     "input": "A, B, C, D, and count = 3",
+     "output": "C, B, A, D",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` is at least 1",
+    "The queue may be empty"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef reverse_front(head, count: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "reverse_front"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=None)))), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='C', next=N(name='B', next=N(name='A', next=N(name='D', next=None)))))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None)), 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=N(name='B', next=None)))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "more than there are",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 9])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='C', next=N(name='B', next=N(name='A', next=None))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 2])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='C', next=N(name='B', next=N(name='A', next=None))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "two of five",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=N(name='E', next=None))))), 2])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='B', next=N(name='A', next=N(name='C', next=N(name='D', next=N(name='E', next=None))))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which order does A point to at the end?",
+    "Turn the links of A, B and C around one at a time. After each step, what is the head of the part you've turned, and what is still waiting?",
+    "When you stop, two parts need to be joined. Which order is the last one of the turned part?"
+   ],
+   "followups": [
+    "How would you turn around every group of three in the whole queue?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 92: Reverse Linked List II",
+     "url": "https://leetcode.com/problems/reverse-linked-list-ii/"
+    }
+   ],
+   "of": "reverse-the-queue",
+   "stage": "interview"
+  },
+  {
+   "id": "from-the-back",
+   "type": "code",
+   "title": "Counting from the back",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `from_the_back(head, place)`. Return the name of the order that is `place` places from the back, where 1 is the very last order. If the queue is too short, return `None`.\n\nAim to walk the queue only once, without storing the names.",
+   "examples": [
+    {
+     "input": "A, B, C, D, and place = 2",
+     "output": "'C'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`place` is at least 1",
+    "The queue may be empty"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef from_the_back(head, place: int) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "from_the_back"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "second from the back",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=None)))), 2])(__import__('types').SimpleNamespace)",
+     "expected_py": "'C'",
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None)), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "the last",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "'C'",
+     "sample": false
+    },
+    {
+     "name": "the first",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "'A'",
+     "sample": false
+    },
+    {
+     "name": "empty queue",
+     "args_py": "(lambda N: [None, 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "one order",
+     "args_py": "(lambda N: [N(name='A', next=None), 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "'A'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If somebody told you there are four orders, which one from the front is the answer?",
+    "Put one finger on A and another on C, and move both until the second one falls off the end. Where is the first?",
+    "How far apart do two markers have to be, so that one is in the right place when the other reaches the end?"
+   ],
+   "followups": [
+    "How would you take that order out of the queue in the same walk?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 19: Remove Nth Node From End of List",
+     "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+    }
+   ],
+   "of": "middle-of-the-queue",
+   "stage": "interview"
+  },
+  {
+   "id": "where-queues-join",
+   "type": "code",
+   "title": "Where do two queues join?",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Another bug: two queues that should be separate run into each other. From some order on, they share the **very same** nodes.\n\nWrite `where_they_join(first, second)`. Return the name of the first order they share, or `None` if they never meet. Different orders can have the same name, so comparing names isn't enough.",
+   "examples": [
+    {
+     "input": "A, B, X, Y and C, X, Y, where X and Y are the same nodes in both",
+     "output": "'X'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Neither queue has a loop",
+    "Either one may be empty"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef where_they_join(first, second) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "where_they_join"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "different lengths in front",
+     "args_py": "(lambda N: (lambda tail: [N(name='A', next=N(name='B', next=tail)), N(name='C', next=tail)])(N(name='X', next=N(name='Y', next=None))))(__import__('types').SimpleNamespace)",
+     "expected_py": "'X'",
+     "sample": true
+    },
+    {
+     "name": "they never meet",
+     "args_py": "(lambda N: (lambda tail: [N(name='A', next=N(name='B', next=tail)), N(name='C', next=tail)])(None))(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "the same names, but different nodes",
+     "args_py": "(lambda N: (lambda tail: [N(name='A', next=N(name='X', next=tail)), N(name='B', next=N(name='X', next=tail))])(None))(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "the same queue twice",
+     "args_py": "(lambda N: (lambda tail: [tail, tail])(N(name='X', next=N(name='Y', next=None))))(__import__('types').SimpleNamespace)",
+     "expected_py": "'X'",
+     "sample": false
+    },
+    {
+     "name": "both empty",
+     "args_py": "(lambda N: (lambda tail: [tail, tail])(None))(__import__('types').SimpleNamespace)",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "one begins inside the other",
+     "args_py": "(lambda N: (lambda tail: [N(name='A', next=N(name='B', next=N(name='C', next=tail))), tail])(N(name='X', next=None)))(__import__('types').SimpleNamespace)",
+     "expected_py": "'X'",
+     "sample": false
+    },
+    {
+     "name": "a name appears twice",
+     "args_py": "(lambda N: (lambda tail: [N(name='X', next=N(name='A', next=tail)), N(name='B', next=tail)])(N(name='X', next=N(name='Y', next=None))))(__import__('types').SimpleNamespace)",
+     "expected_py": "'X'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the two queues join, what can you say about their last order?",
+    "Take A, B, X, Y and C, X, Y. How many steps does each need to get to X?",
+    "What if both had the same number of orders in front of the join? How could you make it so?"
+   ],
+   "followups": [
+    "Can you do it without storing any nodes?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 160: Intersection of Two Linked Lists",
+     "url": "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+    }
+   ],
+   "of": "stuck-in-a-loop",
+   "stage": "interview"
+  },
+  {
+   "id": "leave-the-queue",
+   "type": "code",
+   "title": "A queue you can leave",
+   "minutes": 50,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "At each price, orders wait in a queue. An exchange handles millions of them, and most are cancelled before their turn. So leaving from the **middle** has to be quick as well.\n\nWrite a class `OrderQueue`:\n\n- `join(name)` puts an order at the back. If it's already in the queue, it loses its place and goes to the back.\n- `leave(name)` takes the order out, wherever it is. Return `True` if it was there, and `False` if not.\n- `front()` returns the name of the order at the front, or `None` for an empty queue, and leaves it there.\n\nAim for `O(1)` for all three. Build it with your own nodes this time.",
+   "examples": [
+    {
+     "input": "join(\"A\"), join(\"B\"), join(\"C\"), leave(\"A\"), join(\"B\"), front()",
+     "output": "None, None, None, True, None, 'C'",
+     "note": "B went to the back, so C is first."
+    }
+   ],
+   "constraints": [
+    "Names are strings"
+   ],
+   "starter": "class OrderQueue:\n    def __init__(self):\n        raise NotImplementedError\n\n    def join(self, name: str) -> None:\n        raise NotImplementedError\n\n    def leave(self, name: str) -> bool:\n        raise NotImplementedError\n\n    def front(self) -> str | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "OrderQueue"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "join",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "join",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "join",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "front",
+       [],
+       "C"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an empty queue",
+     "init": [],
+     "calls": [
+      [
+       "front",
+       [],
+       null
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "leave from the middle",
+     "init": [],
+     "calls": [
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "join",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "join",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "B"
+       ],
+       true
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "front",
+       [],
+       "C"
+      ],
+      [
+       "leave",
+       [
+        "C"
+       ],
+       true
+      ],
+      [
+       "front",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "leave twice",
+     "init": [],
+     "calls": [
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       false
+      ],
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "front",
+       [],
+       "A"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the last one leaves",
+     "init": [],
+     "calls": [
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "join",
+       [
+        "B"
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "B"
+       ],
+       true
+      ],
+      [
+       "join",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "front",
+       [],
+       "C"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the only one rejoins",
+     "init": [],
+     "calls": [
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "join",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "front",
+       [],
+       "A"
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "front",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To take an order out of the middle, which two neighbours have to know about it?",
+    "Draw A, B and C with links in both directions, and take out B. Which links change? What if A leaves instead?",
+    "Two jobs: finding an order by its name at once, and taking it out at once. Which structure is good at each?"
+   ],
+   "followups": [
+    "Why would a plain Python list be slow here?"
+   ],
+   "related": [],
+   "of": "recent-quotes",
+   "stage": "interview"
+  },
+  {
+   "id": "turn-in-groups",
+   "type": "code",
+   "title": "Turn in groups",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Turn the queue around in groups: the first `size` orders among themselves, then the next `size`, and so on. If there are fewer than `size` left at the end, they stay as they are.\n\nChange the links, and return the new head. Don't copy the names, and don't make new nodes for them.",
+   "examples": [
+    {
+     "input": "A -> B -> C -> D -> E, size = 2",
+     "output": "B -> A -> D -> C -> E",
+     "note": null
+    },
+    {
+     "input": "A -> B -> C -> D -> E -> F, size = 3",
+     "output": "C -> B -> A -> F -> E -> D",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef turn_groups(head, size: int):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turn_groups"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "groups of two",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=N(name='E', next=None))))), 2])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='B', next=N(name='A', next=N(name='D', next=N(name='C', next=N(name='E', next=None))))))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "groups of three",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='D', next=N(name='E', next=N(name='F', next=None)))))), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='C', next=N(name='B', next=N(name='A', next=N(name='F', next=N(name='E', next=N(name='D', next=None)))))))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None)), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=N(name='B', next=None)))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args_py": "(lambda N: [None, 2])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "groups of one",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 1])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='A', next=N(name='B', next=N(name='C', next=None))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "one group",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=None))), 3])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(name='C', next=N(name='B', next=N(name='A', next=None))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the queue A, B, C, D, E look like afterwards, with groups of two?",
+    "How do you find out whether there's still a full group?",
+    "After turning a group: which order comes before it now, and which one after it?"
+   ],
+   "followups": [
+    "How would you also turn the last, shorter group?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 25: Reverse Nodes in k-Group",
+     "url": "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+    }
+   ],
+   "of": "reverse-the-queue",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-from-both-ends",
+   "type": "code",
+   "title": "The same from both ends",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return whether the names in the queue read the same from the front as from the back, such as A, B, C, B, A. An empty queue does too.\n\nWriting down the names is allowed. But can you also do it without a second list?",
+   "examples": [
+    {
+     "input": "A -> B -> C -> B -> A",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "A -> B -> C -> A",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "# Each order is a node with node.name and node.next.\n# The last node's next is None. An empty queue is None.\ndef same_both_ways(head) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "same_both_ways"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five orders",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='B', next=N(name='A', next=None)))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": true
+    },
+    {
+     "name": "not the same",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='C', next=N(name='A', next=None))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": true
+    },
+    {
+     "name": "an even number",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=N(name='B', next=N(name='A', next=None))))])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args_py": "(lambda N: [None])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": false
+    },
+    {
+     "name": "one order",
+     "args_py": "(lambda N: [N(name='A', next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "True",
+     "sample": false
+    },
+    {
+     "name": "two different ones",
+     "args_py": "(lambda N: [N(name='A', next=N(name='B', next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "False",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which orders have to be equal in the example?",
+    "You can only walk forwards. How could you still look at the last one early?",
+    "If the second half ran in the other direction, what would you do then?"
+   ],
+   "followups": [
+    "Afterwards, somebody else needs the queue. What do you have to put back?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 234: Palindrome Linked List",
+     "url": "https://leetcode.com/problems/palindrome-linked-list/"
+    }
+   ],
+   "of": "middle-of-the-queue",
+   "stage": "interview"
+  },
+  {
+   "id": "two-queues-become-one",
+   "type": "code",
+   "title": "Two queues become one",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two queues are both sorted by time, the earliest order first. Turn them into **one** queue that's sorted by time as well, and return its head. If two orders have the same time, it doesn't matter which goes first.\n\nOnly change the links. Don't make new nodes for the orders.",
+   "examples": [
+    {
+     "input": "1 -> 4 -> 6 and 2 -> 5",
+     "output": "1 -> 2 -> 4 -> 5 -> 6",
+     "note": null
+    },
+    {
+     "input": "empty and 3",
+     "output": "3",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "# Each order is a node with node.time and node.next.\n# The last node's next is None. An empty queue is None.\ndef merge_queues(first, second):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge_queues"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "taking turns",
+     "args_py": "(lambda N: [N(time=1, next=N(time=4, next=N(time=6, next=None))), N(time=2, next=N(time=5, next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(time=1, next=N(time=2, next=N(time=4, next=N(time=5, next=N(time=6, next=None))))))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "one is empty",
+     "args_py": "(lambda N: [None, N(time=3, next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(time=3, next=None))(__import__('types').SimpleNamespace)",
+     "sample": true
+    },
+    {
+     "name": "both are empty",
+     "args_py": "(lambda N: [None, None])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: None)(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "args_py": "(lambda N: [N(time=1, next=N(time=2, next=None)), N(time=5, next=N(time=6, next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(time=1, next=N(time=2, next=N(time=5, next=N(time=6, next=None)))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "the other way round",
+     "args_py": "(lambda N: [N(time=5, next=N(time=6, next=None)), N(time=1, next=N(time=2, next=None))])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(time=1, next=N(time=2, next=N(time=5, next=N(time=6, next=None)))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    },
+    {
+     "name": "equal times",
+     "args_py": "(lambda N: [N(time=1, next=N(time=1, next=None)), N(time=1, next=None)])(__import__('types').SimpleNamespace)",
+     "expected_py": "(lambda N: N(time=1, next=N(time=1, next=N(time=1, next=None))))(__import__('types').SimpleNamespace)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which order comes first in the example, and what do you look at after that?",
+    "What do you have to know about the new queue, so that you can hang on the next order?",
+    "What do you do when one of the two has ended?"
+   ],
+   "followups": [
+    "And with a hundred queues?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 21: Merge Two Sorted Lists",
+     "url": "https://leetcode.com/problems/merge-two-sorted-lists/"
+    }
+   ],
+   "of": "cancel-an-order",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "cancel-small-orders",
+  "from-the-back"
+ ]
+}

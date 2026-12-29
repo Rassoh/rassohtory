@@ -1,0 +1,1889 @@
+{
+ "id": "slippage-and-costs",
+ "title": "What a trade really costs",
+ "goal": "Find every hidden cost of a trade, and plan large orders so that they stay cheap.",
+ "proof": [
+  "where-to-buy",
+  "what-went-wrong",
+  "fast-or-slow"
+ ],
+ "steps": [
+  {
+   "id": "watch-slippage",
+   "type": "resources",
+   "title": "Watch: what a trade costs",
+   "minutes": 7,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Slippage in Financial Trading Explained",
+     "by": "liquidity1",
+     "url": "https://www.youtube.com/watch?v=bD4B0JyRNx8",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "The word and the idea in a minute and a half."
+    },
+    {
+     "kind": "article",
+     "title": "Market impact",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Market_impact",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "How a trade moves the price against itself."
+    },
+    {
+     "kind": "video",
+     "title": "Limit order book",
+     "by": "Initial Return",
+     "url": "https://www.youtube.com/watch?v=BJt6PGKeO9I",
+     "section": "0:00 - 7:45",
+     "minutes": 8,
+     "optional": true,
+     "why": "A reminder of how the book works, if you need one."
+    }
+   ]
+  },
+  {
+   "id": "the-price-you-saw",
+   "type": "lesson",
+   "title": "The price you saw, and the price you got",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "You see a share for $20.00 and press \"buy\". A moment later, you've bought it for $20.03. What happened?\n\nTwo things may have gone wrong:\n\n- The price has **moved** between your click and the trade. Somebody else was faster, or there was news.\n- There weren't enough shares at $20.00. Your order was **larger** than the first level of the book, so it had to go on to worse prices.\n\nThe difference between the expected price and the real one is called **slippage**. Three cents don't sound like much. But for a strategy that makes five cents with each trade, it's more than half of everything.\n\n### Small numbers, large sums\n\nPeople count such costs in **basis points**. One basis point, or 1 bp, is a hundredth of a percent: 1 in 10,000. On a trade of $1,000,000, 1 bp is $100.\n\nThree cents on $20.00 are 15 basis points. If you trade every day, and pay that in and out, you've lost more than half of your money within a year. Costs have ended more strategies than wrong ideas.\n\n### Compared with what?\n\nYou can only measure a cost if you know what the \"right\" price would have been. For a quick trade, it's usually the **midprice**, halfway between the best buyer and the best seller. For a large order that takes all day, it's the price at the moment when you **decided** to trade."
+    }
+   ]
+  },
+  {
+   "id": "moving-the-market",
+   "type": "lesson",
+   "title": "Moving the market yourself",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Throw a small stone into a lake, and nothing happens. Throw in a truck, and everybody gets wet.\n\nIf you buy a lot, you use up the cheap offers. The price rises, **because of you**. That's called **market impact**.\n\n### It grows, but more and more slowly\n\nPeople have measured this for many markets and years. As a rule of thumb, the push grows with the **square root** of the size:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "How far an order pushes the price, compared with a small one",
+      "values": [
+       "size 1",
+       "size 4",
+       "size 9",
+       "size 16"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "An order of size 1 pushes the price by 1 cent, say.",
+        "vars": {
+         "push": "1 cent"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Four times the size: only twice the push.",
+        "vars": {
+         "push": "2 cents"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Nine times: three times the push.",
+        "vars": {
+         "push": "3 cents"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "16 times: four times the push. But you pay it on 16 times as many shares!",
+        "vars": {
+         "push": "4 cents"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "It's only a rule of thumb. Real pushes are often twice as large or half as large.\n\n### Fast or slow?\n\nIf you buy everything at once, you pay a lot of impact. If you spread the order over the day, each piece is small and cheap. But the price can run away from you in the meantime, for reasons that have nothing to do with you.\n\nSo there's a price for being fast, and a risk in being slow. Large firms have whole teams for finding the best plan in between.\n\n### What you don't see\n\nYou wanted 1,000 shares and got 400, before the price ran away. The 400 were cheap. Was it a good trade? If the share then rises by $5, the 600 missing ones have cost you $3,000. A cost that shows up on no bill is still a cost."
+    }
+   ]
+  },
+  {
+   "id": "quiz-costs",
+   "type": "quiz",
+   "title": "Quick check: costs",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You expected to sell at $50.00 and got $50.02. What was your slippage?",
+     "code": null,
+     "options": [
+      "2 cents worse",
+      "2 cents better",
+      "None, because slippage is only for buyers"
+     ],
+     "answer": 1,
+     "explain": "You got more than expected. That happens, too."
+    },
+    {
+     "id": "q2",
+     "prompt": "You trade $200,000 worth of shares, and it costs you 5 basis points. How much is that?",
+     "code": null,
+     "options": [
+      "$10",
+      "$100",
+      "$1,000"
+     ],
+     "answer": 1,
+     "explain": "1 bp of $200,000 is $20."
+    },
+    {
+     "id": "q3",
+     "prompt": "An order pushes the price by 4 cents. How far does one push it that's four times as large, by the rule of thumb?",
+     "code": null,
+     "options": [
+      "4 cents",
+      "8 cents",
+      "16 cents"
+     ],
+     "answer": 1,
+     "explain": "The square root of 4 is 2, so it's twice as far."
+    },
+    {
+     "id": "q4",
+     "prompt": "When does it make sense to buy everything at once, although it's expensive?",
+     "code": null,
+     "options": [
+      "When you expect the price to rise very soon",
+      "When the market is quiet",
+      "Never"
+     ],
+     "answer": 0,
+     "explain": "Then waiting costs more than the impact."
+    }
+   ]
+  },
+  {
+   "id": "worse-than-expected",
+   "type": "code",
+   "title": "Worse than expected",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You've traded one share. `side` is `\"buy\"` or `\"sell\"`. `expected` is the price that you saw before, and `got` is the price of the trade, both in cents.\n\nReturn by how many cents the trade was **worse** than expected. If it was better, the number is negative.",
+   "examples": [
+    {
+     "input": "side = 'buy', expected = 2000, got = 2003",
+     "output": "3",
+     "note": "3 cents worse."
+    },
+    {
+     "input": "side = 'sell', expected = 5000, got = 5002",
+     "output": "-2",
+     "note": "2 cents better."
+    }
+   ],
+   "constraints": [],
+   "starter": "def slippage(side: str, expected: int, got: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "slippage"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a buyer pays more",
+     "args": [
+      "buy",
+      2000,
+      2003
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "a seller gets more",
+     "args": [
+      "sell",
+      5000,
+      5002
+     ],
+     "expected": -2,
+     "sample": true
+    },
+    {
+     "name": "as expected",
+     "args": [
+      "buy",
+      10,
+      10
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a seller gets less",
+     "args": [
+      "sell",
+      100,
+      95
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a lucky buyer",
+     "args": [
+      "buy",
+      100,
+      99
+     ],
+     "expected": -1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Is a higher price good or bad for a buyer? And for a seller?",
+    "Work out both examples by hand.",
+    "For which side does the sign turn around?"
+   ],
+   "followups": [
+    "What if you want the result in percent?"
+   ],
+   "related": []
+  },
+  {
+   "id": "walk-the-book",
+   "type": "code",
+   "title": "Walk the book",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You buy `shares` shares at once. `asks` holds what the sellers offer, as pairs `[price, shares]`, with the lowest price first. You take the cheapest shares first, and go on to the next level when one is used up.\n\nReturn the average price that you pay per share. If there aren't enough shares altogether, return `None`.",
+   "examples": [
+    {
+     "input": "asks = [[100, 300], [102, 500]], shares = 400",
+     "output": "100.5",
+     "note": "300 shares at 100 and 100 at 102."
+    },
+    {
+     "input": "asks = [[100, 300], [102, 500]], shares = 50",
+     "output": "100.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`shares` is at least 1"
+   ],
+   "starter": "def walk(asks: list[list[int]], shares: int) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "walk"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two levels",
+     "args": [
+      [
+       [
+        100,
+        300
+       ],
+       [
+        102,
+        500
+       ]
+      ],
+      400
+     ],
+     "expected": 100.5,
+     "sample": true
+    },
+    {
+     "name": "the first is enough",
+     "args": [
+      [
+       [
+        100,
+        300
+       ],
+       [
+        102,
+        500
+       ]
+      ],
+      50
+     ],
+     "expected": 100.0,
+     "sample": true
+    },
+    {
+     "name": "not enough",
+     "args": [
+      [
+       [
+        100,
+        3
+       ]
+      ],
+      4
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       [
+        10,
+        1
+       ],
+       [
+        20,
+        1
+       ],
+       [
+        30,
+        1
+       ]
+      ],
+      3
+     ],
+     "expected": 20.0,
+     "sample": false
+    },
+    {
+     "name": "nobody sells",
+     "args": [
+      [],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "three levels",
+     "args": [
+      [
+       [
+        1000,
+        200
+       ],
+       [
+        1001,
+        300
+       ],
+       [
+        1005,
+        900
+       ]
+      ],
+      1000
+     ],
+     "expected": 1002.8,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares do you take from each level in the first example?",
+    "How much money is that altogether?",
+    "After each level, what do you still need to know?"
+   ],
+   "followups": [
+    "How does the average price change if you double the order?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-real-cost",
+   "type": "code",
+   "title": "What it really costs",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You trade `shares` shares at once. `side` is `\"buy\"` or `\"sell\"`. `bids` holds what the buyers offer, and `asks` what the sellers offer, both as pairs `[price, shares]`, with the best price first. Whoever buys takes the asks, and whoever sells takes the bids, level by level.\n\nThe **midprice** is halfway between the best bid and the best ask. If you could trade there, it would cost you nothing. Every cent by which your price is worse is a cost. On top of that, you pay `fee` cents for each share.\n\nReturn the whole cost in cents.",
+   "examples": [
+    {
+     "input": "side = 'buy', bids = [[98, 500]], asks = [[102, 300], [104, 500]], shares = 400, fee = 0.5",
+     "output": "1200.0",
+     "note": "The middle is 100. So 300 shares cost 2 each, 100 cost 4 each, and the fee is 200."
+    },
+    {
+     "input": "side = 'sell', bids = [[98, 500]], asks = [[102, 300]], shares = 100, fee = 0",
+     "output": "200.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are always enough shares"
+   ],
+   "starter": "def real_cost(side: str, bids: list[list[int]], asks: list[list[int]], shares: int, fee: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "real_cost"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "buying",
+     "args": [
+      "buy",
+      [
+       [
+        98,
+        500
+       ]
+      ],
+      [
+       [
+        102,
+        300
+       ],
+       [
+        104,
+        500
+       ]
+      ],
+      400,
+      0.5
+     ],
+     "expected": 1200.0,
+     "sample": true
+    },
+    {
+     "name": "selling",
+     "args": [
+      "sell",
+      [
+       [
+        98,
+        500
+       ]
+      ],
+      [
+       [
+        102,
+        300
+       ]
+      ],
+      100,
+      0
+     ],
+     "expected": 200.0,
+     "sample": true
+    },
+    {
+     "name": "nothing to trade",
+     "args": [
+      "buy",
+      [
+       [
+        9,
+        1
+       ]
+      ],
+      [
+       [
+        10,
+        1
+       ]
+      ],
+      0,
+      1
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a middle with half a cent",
+     "args": [
+      "buy",
+      [
+       [
+        100,
+        10
+       ]
+      ],
+      [
+       [
+        101,
+        10
+       ]
+      ],
+      10,
+      0
+     ],
+     "expected": 5.0,
+     "sample": false
+    },
+    {
+     "name": "selling into three levels",
+     "args": [
+      "sell",
+      [
+       [
+        50,
+        10
+       ],
+       [
+        49,
+        10
+       ],
+       [
+        45,
+        100
+       ]
+      ],
+      [
+       [
+        51,
+        10
+       ]
+      ],
+      30,
+      0.1
+     ],
+     "expected": 78.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the midprice in the first example, and how far away from it is each level?",
+    "How many shares do you take from each level? What does that cost?",
+    "On which side of the book do you trade, and does the way of calculating change?"
+   ],
+   "followups": [
+    "Which part of the cost can you avoid with patience?"
+   ],
+   "related": []
+  },
+  {
+   "id": "from-idea-to-trade",
+   "type": "code",
+   "title": "From the idea to the trade",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In the morning, you decide to buy `wanted` shares. The price at that moment is `decision`. During the day, you buy as many as you can: each fill is a pair `[price, shares]`. In the evening, the price is `end`, and you give up on the shares that you haven't got.\n\nIn a **perfect** world, you'd have bought all of them at once, at the price of the morning. Return how much more money you'd have made by the evening than in the real world. A negative number means that reality was better.",
+   "examples": [
+    {
+     "input": "decision = 1000, end = 1050, wanted = 100, fills = [[1010, 40], [1020, 20]]",
+     "output": "2800",
+     "note": "Perfect: 100 shares make 50 each. Real: 40 make 40 each, and 20 make 30 each."
+    },
+    {
+     "input": "decision = 100, end = 120, wanted = 10, fills = [[100, 10]]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "You never buy more than you wanted"
+   ],
+   "starter": "def shortfall(decision: int, end: int, wanted: int, fills: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortfall"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "not all of them",
+     "args": [
+      1000,
+      1050,
+      100,
+      [
+       [
+        1010,
+        40
+       ],
+       [
+        1020,
+        20
+       ]
+      ]
+     ],
+     "expected": 2800,
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      100,
+      120,
+      10,
+      [
+       [
+        100,
+        10
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing bought",
+     "args": [
+      100,
+      120,
+      10,
+      []
+     ],
+     "expected": 200,
+     "sample": false
+    },
+    {
+     "name": "luckily nothing bought",
+     "args": [
+      100,
+      90,
+      10,
+      []
+     ],
+     "expected": -100,
+     "sample": false
+    },
+    {
+     "name": "cheaper than planned",
+     "args": [
+      100,
+      100,
+      10,
+      [
+       [
+        98,
+        10
+       ]
+      ]
+     ],
+     "expected": -20,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much would you have made in the perfect world, from the morning to the evening?",
+    "How much have the 60 shares really made?",
+    "What has a share made that you never bought?"
+   ],
+   "followups": [
+    "Your average price was better than planned, but the result is still bad. How can that be?"
+   ],
+   "related": []
+  },
+  {
+   "id": "pushing-the-price",
+   "type": "code",
+   "title": "Pushing the price",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A large order pushes the price against itself. By a well-known rule of thumb, the push is about\n\n```text\nprice * volatility * √(shares / volume)\n```\n\n- `volatility` is how much the price usually moves in a day, such as 0.02 for 2%\n- `volume` is how many shares are traded on a usual day\n\nReturn how far an order of `shares` shares pushes the price.",
+   "examples": [
+    {
+     "input": "price = 100, volatility = 0.02, shares = 10000, volume = 1000000",
+     "output": "0.2",
+     "note": "The root of 0.01 is 0.1. A tenth of $2."
+    },
+    {
+     "input": "price = 100, volatility = 0.02, shares = 40000, volume = 1000000",
+     "output": "0.4",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`volume` is at least 1"
+   ],
+   "starter": "def expected_push(price: float, volatility: float, shares: int, volume: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "expected_push"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one percent of the volume",
+     "args": [
+      100,
+      0.02,
+      10000,
+      1000000
+     ],
+     "expected": 0.2,
+     "sample": true
+    },
+    {
+     "name": "four percent",
+     "args": [
+      100,
+      0.02,
+      40000,
+      1000000
+     ],
+     "expected": 0.4,
+     "sample": true
+    },
+    {
+     "name": "no order",
+     "args": [
+      100,
+      0.02,
+      0,
+      1000000
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a wild stock",
+     "args": [
+      20,
+      0.08,
+      50000,
+      200000
+     ],
+     "expected": 0.8,
+     "sample": false
+    },
+    {
+     "name": "the whole volume",
+     "args": [
+      50,
+      0.01,
+      500,
+      500
+     ],
+     "expected": 0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of the usual volume is your order in the first example?",
+    "What's the root of one hundredth?",
+    "The second order is four times as large. Compare the results."
+   ],
+   "followups": [
+    "Is the cost of the whole order also only twice as high if it's four times as large?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-cheapest-plan",
+   "type": "code",
+   "title": "The cheapest plan",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You have to buy `shares` shares, and split them over several hours. The more you buy in one hour, the more you push the price: `k` shares in hour `i` cost you `push[i] * k * k` cents extra. In a busy hour, `push` is small, and in a quiet one, it's large.\n\nChoose how many whole shares you buy in each hour. Return the **lowest** possible extra cost altogether.",
+   "examples": [
+    {
+     "input": "shares = 4, push = [1, 3]",
+     "output": "12",
+     "note": "3 shares in the first hour cost 9, and 1 in the second costs 3."
+    },
+    {
+     "input": "shares = 5, push = [2]",
+     "output": "50",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one hour"
+   ],
+   "starter": "def cheapest_plan(shares: int, push: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest_plan"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two hours",
+     "args": [
+      4,
+      [
+       1,
+       3
+      ]
+     ],
+     "expected": 12,
+     "sample": true
+    },
+    {
+     "name": "one hour",
+     "args": [
+      5,
+      [
+       2
+      ]
+     ],
+     "expected": 50,
+     "sample": true
+    },
+    {
+     "name": "nothing to buy",
+     "args": [
+      0,
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      7,
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 17,
+     "sample": false
+    },
+    {
+     "name": "more hours than shares",
+     "args": [
+      2,
+      [
+       5,
+       1,
+       4,
+       3
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "a whole day",
+     "args": [
+      40,
+      [
+       2,
+       4,
+       7,
+       9,
+       6,
+       3
+      ]
+     ],
+     "expected": 1066,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does it cost to buy all 4 shares in the first hour? And 3 and 1?",
+    "If you've already bought 2 shares in an hour, how much does the third one cost there?",
+    "How do you decide where the **next** share goes? Does that ever make an earlier decision wrong?"
+   ],
+   "followups": [
+    "Without whole shares, how would you split the order between the two hours?"
+   ],
+   "related": [],
+   "stage": "optimise",
+   "speed": {
+    "title": "A hundred thousand shares",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[100_000, [1 + (i * 7) % 90 for i in range(50)]]",
+      "expected": 2787243592,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-usual-slippage",
+   "type": "code",
+   "title": "The usual slippage",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to know how much you usually lose between the click and the trade. Each order is `[side, shares, expected, got]`, with `side` as `\"buy\"` or `\"sell\"`, and both prices in cents.\n\nAdd up how many cents you've lost over all the shares. Orders that went better than expected count as negative. Divide this by the value of all the orders at their **expected** prices.\n\nReturn the result in **basis points**. 1 basis point is a hundredth of a percent, or 1 in 10,000. If there are no orders, return `None`.",
+   "examples": [
+    {
+     "input": "orders = [['buy', 900, 1000, 1002], ['sell', 100, 1000, 980]]",
+     "output": "38.0",
+     "note": "1800 + 2000 cents lost, on a value of 1,000,000 cents."
+    },
+    {
+     "input": "orders = []",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def average_slippage(orders: list[list]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_slippage"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a large and a small order",
+     "args": [
+      [
+       [
+        "buy",
+        900,
+        1000,
+        1002
+       ],
+       [
+        "sell",
+        100,
+        1000,
+        980
+       ]
+      ]
+     ],
+     "expected": 38.0,
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no slippage",
+     "args": [
+      [
+       [
+        "buy",
+        5,
+        100,
+        100
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "better than expected",
+     "args": [
+      [
+       [
+        "sell",
+        10,
+        1000,
+        1001
+       ]
+      ]
+     ],
+     "expected": -10.0,
+     "sample": false
+    },
+    {
+     "name": "several stocks",
+     "args": [
+      [
+       [
+        "buy",
+        100,
+        5000,
+        5004
+       ],
+       [
+        "sell",
+        400,
+        250,
+        249
+       ],
+       [
+        "buy",
+        50,
+        10000,
+        9990
+       ]
+      ]
+     ],
+     "expected": 2.7272727272727275,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many cents were lost with each order of the first example?",
+    "What were the orders worth at the expected prices?",
+    "How do you turn 0.0038 into basis points?"
+   ],
+   "followups": [
+    "Your slippage in quiet stocks is ten times as high. What would you do about it?"
+   ],
+   "related": [],
+   "of": "worse-than-expected",
+   "stage": "interview"
+  },
+  {
+   "id": "as-many-as-you-can",
+   "type": "code",
+   "title": "As many as you can",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have `money` cents, and want to buy as many shares as you can, all at once. `asks` holds what the sellers offer, as pairs `[price, shares]`, with the lowest price first.\n\nYou can only buy whole shares. Return how many you get.",
+   "examples": [
+    {
+     "input": "asks = [[100, 3], [110, 5]], money = 600",
+     "output": "5",
+     "note": "3 shares cost 300. With the other 300, you get two more."
+    },
+    {
+     "input": "asks = [[100, 3]], money = 99",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def shares_for(asks: list[list[int]], money: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares_for"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "into the second level",
+     "args": [
+      [
+       [
+        100,
+        3
+       ],
+       [
+        110,
+        5
+       ]
+      ],
+      600
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "not enough for one",
+     "args": [
+      [
+       [
+        100,
+        3
+       ]
+      ],
+      99
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nobody sells",
+     "args": [
+      [],
+      1000
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       [
+        5,
+        2
+       ],
+       [
+        6,
+        2
+       ]
+      ],
+      1000
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      [
+       [
+        5,
+        2
+       ],
+       [
+        6,
+        2
+       ]
+      ],
+      16
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a lot of money",
+     "args": [
+      [
+       [
+        1999,
+        1000
+       ],
+       [
+        2001,
+        4000
+       ],
+       [
+        2010,
+        100000
+       ]
+      ],
+      50000000
+     ],
+     "expected": 24899,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much is left after the first level in the first example?",
+    "How many shares at 110 can you buy with it?",
+    "Two things limit how many shares you take from a level. Which ones?"
+   ],
+   "followups": [
+    "The broker charges 1 cent for each share. What do you have to change?"
+   ],
+   "related": [],
+   "of": "walk-the-book",
+   "stage": "interview"
+  },
+  {
+   "id": "where-to-buy",
+   "type": "code",
+   "title": "Where to buy",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The same share is sold at several exchanges, and each of them charges a different fee. You want to buy `shares` shares as cheaply as possible.\n\nFor each exchange, you get `[fee, asks]`: the fee in cents for each share, and what the sellers offer there, as pairs `[price, shares]`, with the lowest price first.\n\nWhat counts is the price **including** the fee. If two offers cost the same, take the one from the exchange whose name comes first in the alphabet.\n\nReturn how many shares you buy at each exchange. Leave out those where you buy none.",
+   "examples": [
+    {
+     "input": "exchanges = {'North': [3, [[100, 50], [101, 50]]], 'South': [1, [[101, 60]]]}, shares = 100",
+     "output": "{'South': 60, 'North': 40}",
+     "note": "South costs 102 with the fee. North costs 103, and then 104."
+    },
+    {
+     "input": "exchanges = {'A': [0, [[10, 100]]], 'B': [0, [[11, 100]]]}, shares = 50",
+     "output": "{'A': 50}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are always enough shares altogether"
+   ],
+   "starter": "def route(exchanges: dict[str, list], shares: int) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "route"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the fee decides",
+     "args": [
+      {
+       "North": [
+        3,
+        [
+         [
+          100,
+          50
+         ],
+         [
+          101,
+          50
+         ]
+        ]
+       ],
+       "South": [
+        1,
+        [
+         [
+          101,
+          60
+         ]
+        ]
+       ]
+      },
+      100
+     ],
+     "expected": {
+      "South": 60,
+      "North": 40
+     },
+     "sample": true
+    },
+    {
+     "name": "one is enough",
+     "args": [
+      {
+       "A": [
+        0,
+        [
+         [
+          10,
+          100
+         ]
+        ]
+       ],
+       "B": [
+        0,
+        [
+         [
+          11,
+          100
+         ]
+        ]
+       ]
+      },
+      50
+     ],
+     "expected": {
+      "A": 50
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing to buy",
+     "args": [
+      {
+       "A": [
+        0,
+        [
+         [
+          10,
+          100
+         ]
+        ]
+       ]
+      },
+      0
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "equally expensive",
+     "args": [
+      {
+       "B": [
+        1,
+        [
+         [
+          10,
+          5
+         ]
+        ]
+       ],
+       "A": [
+        0,
+        [
+         [
+          11,
+          5
+         ]
+        ]
+       ]
+      },
+      7
+     ],
+     "expected": {
+      "A": 5,
+      "B": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "an empty exchange",
+     "args": [
+      {
+       "A": [
+        0,
+        []
+       ],
+       "B": [
+        5,
+        [
+         [
+          10,
+          5
+         ],
+         [
+          12,
+          5
+         ]
+        ]
+       ]
+      },
+      8
+     ],
+     "expected": {
+      "B": 8
+     },
+     "sample": false
+    },
+    {
+     "name": "back and forth",
+     "args": [
+      {
+       "A": [
+        0,
+        [
+         [
+          10,
+          5
+         ],
+         [
+          12,
+          5
+         ],
+         [
+          14,
+          5
+         ]
+        ]
+       ],
+       "B": [
+        1,
+        [
+         [
+          10,
+          5
+         ],
+         [
+          12,
+          5
+         ]
+        ]
+       ],
+       "C": [
+        2,
+        [
+         [
+          9,
+          5
+         ]
+        ]
+       ]
+      },
+      22
+     ],
+     "expected": {
+      "A": 10,
+      "B": 7,
+      "C": 5
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does a share really cost at each level in the first example?",
+    "From where do you take the first 60 shares, and from where the next ones?",
+    "If you had one long list of all the offers, what would it have to be sorted by?"
+   ],
+   "followups": [
+    "By the time your order arrives at the second exchange, the shares there are gone. Why might that be?"
+   ],
+   "related": [],
+   "of": "the-real-cost",
+   "stage": "interview"
+  },
+  {
+   "id": "what-went-wrong",
+   "type": "code",
+   "title": "What went wrong?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've decided to buy `wanted` shares, when the price was `decision`. Your broker only began to trade when the price was `start`. Each fill is a pair `[price, shares]`. When the broker stopped, the price was `end`, and some of the shares may still have been missing.\n\nWhere did the money go? Return three costs in cents, as `[delay, trading, missed]`:\n\n- `delay`: for the shares that you got, how much the price had risen before the broker **began**\n- `trading`: for the shares that you got, how much more you paid than the price at the beginning\n- `missed`: for the shares that you didn't get, how much the price rose from your decision until the end\n\nA negative number means that you were lucky.",
+   "examples": [
+    {
+     "input": "decision = 1000, start = 1005, end = 1050, wanted = 100, fills = [[1010, 40], [1020, 20]]",
+     "output": "[300, 500, 2000]",
+     "note": "60 shares lost 5 each through the delay. The fills were 5 and 15 above the start. 40 missing shares would have made 50 each."
+    },
+    {
+     "input": "decision = 100, start = 100, end = 150, wanted = 5, fills = [[101, 5]]",
+     "output": "[0, 5, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "You never buy more than you wanted"
+   ],
+   "starter": "def split_cost(decision: int, start: int, end: int, wanted: int, fills: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split_cost"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a bit of everything",
+     "args": [
+      1000,
+      1005,
+      1050,
+      100,
+      [
+       [
+        1010,
+        40
+       ],
+       [
+        1020,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      300,
+      500,
+      2000
+     ],
+     "sample": true
+    },
+    {
+     "name": "all bought",
+     "args": [
+      100,
+      100,
+      150,
+      5,
+      [
+       [
+        101,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      5,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing bought",
+     "args": [
+      100,
+      105,
+      110,
+      10,
+      []
+     ],
+     "expected": [
+      0,
+      0,
+      100
+     ],
+     "sample": false
+    },
+    {
+     "name": "lucky",
+     "args": [
+      100,
+      95,
+      90,
+      10,
+      [
+       [
+        94,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      -25,
+      -5,
+      -50
+     ],
+     "sample": false
+    },
+    {
+     "name": "no trouble at all",
+     "args": [
+      100,
+      100,
+      100,
+      10,
+      [
+       [
+        100,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares did you get in the first example, and how many are missing?",
+    "By how much had the price risen when the broker began? How many shares did that make more expensive?",
+    "What do you compare each fill with, so that you don't count the delay twice?"
+   ],
+   "followups": [
+    "Which of the three costs would you talk to the broker about?"
+   ],
+   "related": [],
+   "of": "from-idea-to-trade",
+   "stage": "interview"
+  },
+  {
+   "id": "how-large-may-it-be",
+   "type": "code",
+   "title": "How large may it be?",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "By a rule of thumb, an order pushes the price by about\n\n```text\nprice * volatility * √(shares / volume)\n```\n\nYou don't want to push the price by more than `most` dollars. Return the largest number of whole shares that you may trade. It can't be more than the whole `volume` of the day.",
+   "examples": [
+    {
+     "input": "price = 100, volatility = 0.02, volume = 1000000, most = 0.2",
+     "output": "10000",
+     "note": "0.2 is a tenth of 2, and a tenth is the root of one hundredth."
+    },
+    {
+     "input": "price = 100, volatility = 0.02, volume = 1000000, most = 0.4",
+     "output": "40000",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`price`, `volatility` and `volume` are above 0"
+   ],
+   "starter": "def largest_order(price: float, volatility: float, volume: int, most: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "largest_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "twenty cents",
+     "args": [
+      100,
+      0.02,
+      1000000,
+      0.2
+     ],
+     "expected": 10000,
+     "sample": true
+    },
+    {
+     "name": "forty cents",
+     "args": [
+      100,
+      0.02,
+      1000000,
+      0.4
+     ],
+     "expected": 40000,
+     "sample": true
+    },
+    {
+     "name": "no push allowed",
+     "args": [
+      100,
+      0.02,
+      1000,
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the volume is the limit",
+     "args": [
+      10,
+      0.01,
+      500,
+      5
+     ],
+     "expected": 500,
+     "sample": false
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      30,
+      0.03,
+      10000,
+      0.13
+     ],
+     "expected": 208,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How large a push does an order of 10,000 shares make in the first example?",
+    "If you know the root, how do you get back to the number itself?",
+    "Does a larger order always push more? What could you do with that, without turning the formula round?"
+   ],
+   "followups": [
+    "You want to buy ten times as much. How would you do it without pushing more?"
+   ],
+   "related": [],
+   "of": "pushing-the-price",
+   "stage": "interview"
+  },
+  {
+   "id": "fast-or-slow",
+   "type": "code",
+   "title": "Fast or slow?",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You have to buy `shares` shares within `slots` hours.\n\n- Buying `k` shares in one hour costs `push * k * k` cents extra, because you move the price\n- If `n` shares are still missing at the end of an hour, the price could run away from you. That risk counts as `worry * n * n` cents\n\nAfter the last hour, nothing may be missing. Return the lowest possible cost altogether.",
+   "examples": [
+    {
+     "input": "shares = 4, slots = 2, push = 1, worry = 1",
+     "output": "11",
+     "note": "3 shares and then 1: 9 + 1 + 1 = 11. With 2 and 2, it would be 4 + 4 + 4."
+    },
+    {
+     "input": "shares = 4, slots = 2, push = 1, worry = 0",
+     "output": "8",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`slots` is at least 1"
+   ],
+   "starter": "def least_cost(shares: int, slots: int, push: int, worry: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "least_cost"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two hours",
+     "args": [
+      4,
+      2,
+      1,
+      1
+     ],
+     "expected": 11,
+     "sample": true
+    },
+    {
+     "name": "no worries",
+     "args": [
+      4,
+      2,
+      1,
+      0
+     ],
+     "expected": 8,
+     "sample": true
+    },
+    {
+     "name": "nothing to buy",
+     "args": [
+      0,
+      3,
+      1,
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one hour",
+     "args": [
+      3,
+      1,
+      2,
+      9
+     ],
+     "expected": 18,
+     "sample": false
+    },
+    {
+     "name": "very worried",
+     "args": [
+      6,
+      3,
+      1,
+      100
+     ],
+     "expected": 36,
+     "sample": false
+    },
+    {
+     "name": "a longer plan",
+     "args": [
+      30,
+      5,
+      2,
+      1
+     ],
+     "expected": 904,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does it cost to buy 2 shares in each hour in the first example? And 3 and then 1?",
+    "After the first hour, does it matter how you got there? What's the only thing you have to know?",
+    "What would the answer be if there were only one hour? Can you use that for two hours?"
+   ],
+   "followups": [
+    "How does the plan change when you worry more?"
+   ],
+   "related": [],
+   "of": "the-cheapest-plan",
+   "stage": "interview"
+  },
+  {
+   "id": "what-stays-and-what-fades",
+   "type": "code",
+   "title": "What stays, and what fades?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You buy a lot of shares, and push the price up. When you're done, it falls back a little, but not all the way. So your cost has two parts:\n\n- one part **stays**: the market now believes that the share is worth more\n- the other part **fades**: you only paid it because you were in a hurry\n\nYou know the price `before` your order, the average price you `paid`, and the price `after` everything has calmed down. Return `[stays, fades]`, both in basis points of the price before. A **basis point** is a hundredth of a percent.",
+   "examples": [
+    {
+     "input": "before = 100, paid = 100.4, after = 100.2",
+     "output": "[20.0, 20.0]",
+     "note": null
+    },
+    {
+     "input": "before = 50, paid = 50.1, after = 50.1",
+     "output": "[20.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def stays_and_fades(before: float, paid: float, after: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stays_and_fades"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half of each",
+     "args": [
+      100,
+      100.4,
+      100.2
+     ],
+     "expected": [
+      20.00000000000028,
+      20.00000000000028
+     ],
+     "sample": true
+    },
+    {
+     "name": "all of it stays",
+     "args": [
+      50,
+      50.1,
+      50.1
+     ],
+     "expected": [
+      20.00000000000028,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "it went on rising",
+     "args": [
+      200,
+      200.2,
+      201
+     ],
+     "expected": [
+      50.0,
+      -40.00000000000056
+     ],
+     "sample": false
+    },
+    {
+     "name": "no cost at all",
+     "args": [
+      10,
+      10,
+      10
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far has the price moved for good in the example?",
+    "How much more did you pay than the share is worth afterwards?",
+    "What do the two parts give together?"
+   ],
+   "followups": [
+    "Which of the two could you have saved by trading more slowly?"
+   ],
+   "related": [],
+   "of": "pushing-the-price",
+   "stage": "interview"
+  }
+ ]
+}

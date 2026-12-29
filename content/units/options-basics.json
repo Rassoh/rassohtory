@@ -1,0 +1,1806 @@
+{
+ "id": "options-basics",
+ "title": "Options",
+ "goal": "Say what a right is worth, and price it by copying it.",
+ "proof": [
+  "the-worst-case",
+  "two-steps",
+  "now-or-later"
+ ],
+ "steps": [
+  {
+   "id": "watch-options",
+   "type": "resources",
+   "title": "Watch: the right to buy later",
+   "minutes": 7,
+   "items": [
+    {
+     "kind": "video",
+     "title": "American call options",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/watch?v=nnl3x1wo25g",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "What a call is, with an example."
+    },
+    {
+     "kind": "article",
+     "title": "Option",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Option_(finance)",
+     "section": null,
+     "minutes": 3,
+     "optional": true,
+     "why": "Terms and history. The first part is enough."
+    }
+   ]
+  },
+  {
+   "id": "the-right-but-not-the-duty",
+   "type": "lesson",
+   "title": "The right, but not the duty",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You see a house for $300,000. You like it, but you aren't sure. So you make a deal with the owner: you pay $3,000 today, and in return, you may buy the house for $300,000 at any time during the next three months. You don't have to.\n\n- If the area becomes popular, and the house is suddenly worth $340,000, you use your right. You win $40,000, minus the $3,000.\n- If somebody builds a motorway next to it, you walk away. You've lost $3,000, and nothing more.\n\nThat's an **option**. Options on shares work the same way.\n\n### The words\n\n- A **call** is the right to **buy** a share for a fixed price.\n- A **put** is the right to **sell** a share for a fixed price. It's an insurance against a fall.\n- The fixed price is called the **strike**.\n- What you pay for the option is the **premium**. It's gone in any case.\n- After the **expiry**, the option is worth nothing any more.\n\nA **European** option can only be used on the last day. An **American** one can be used on any day until then. That has nothing to do with where it's traded.\n\n### And the other side?\n\nSomebody has to **sell** you the option. The seller gets the premium, and has a duty instead of a right. The buyer can only lose the premium. The seller can lose much more. It's the same as with an insurance company: a small, certain income, and now and then a large loss.\n\nIf you've sold an option, you write the number with a minus: -2 means that you've sold two."
+    }
+   ]
+  },
+  {
+   "id": "what-is-a-chance-worth",
+   "type": "lesson",
+   "title": "What's a chance worth?",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A share costs $100. How much would you pay for the right to buy it for $100 in a year?\n\nIt would be worth nothing if you had to use it right now. But within a year, a lot can happen. If the price rises, you win. If it falls, you don't care. So the right is worth something, because of the **time** and the **uncertainty**.\n\nWhat makes a call more expensive?\n\n| If this rises | a call | a put |\n|---|---|---|\n| the price of the share | rises | falls |\n| the strike | falls | rises |\n| the time until the end | rises | usually rises |\n| how wild the share is | rises | rises |\n\nThe last line surprises most people. Usually, wild is bad. But with an option, you only have the good half of it: large moves in your favour bring more, and large moves against you cost no more than small ones.\n\n### The trick behind the price\n\nYou'd think that you have to know how likely the share is to rise. You don't. Imagine a share that costs $50, and tomorrow, it's either $60 or $40. Somebody promises you $10 if it rises, and nothing if it falls. What's this promise worth?\n\nBuy **half a share** for $25, and borrow $20 of that. Tomorrow, half a share is worth $30 or $20. Pay back the $20, and you have $10 or nothing. That's **exactly** the promise. The copy has cost you $5. So the promise is worth $5, whatever anybody thinks about tomorrow.\n\n(The bank would want a little interest for the $20. Then it's slightly more.)\n\nThis idea is worth remembering: **what you can copy costs as much as the copy**."
+    }
+   ]
+  },
+  {
+   "id": "quiz-options",
+   "type": "quiz",
+   "title": "Quick check: options",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You own a call with a strike of $50. On the last day, the share costs $45. What do you do?",
+     "code": null,
+     "options": [
+      "Buy the share for $50",
+      "Nothing, the option is worth nothing",
+      "Pay $5"
+     ],
+     "answer": 1,
+     "explain": "You'd have to be mad to pay $50 for something that costs $45 in the shop. You don't have to."
+    },
+    {
+     "id": "q2",
+     "prompt": "You own a share, and are afraid that it could crash. Which option protects you?",
+     "code": null,
+     "options": [
+      "A call",
+      "A put"
+     ],
+     "answer": 1,
+     "explain": "With a put, you can sell it for the strike, however low the price has fallen."
+    },
+    {
+     "id": "q3",
+     "prompt": "Two shares both cost $100. One is calm, the other is wild. Which one-year call with a strike of $100 is more expensive?",
+     "code": null,
+     "options": [
+      "The one on the calm share",
+      "The one on the wild share",
+      "Both are the same"
+     ],
+     "answer": 1,
+     "explain": "Large rises are more likely, and large falls don't cost you any more than small ones."
+    },
+    {
+     "id": "q4",
+     "prompt": "Who can lose more than the premium?",
+     "code": null,
+     "options": [
+      "The one who has bought the option",
+      "The one who has sold it"
+     ],
+     "answer": 1,
+     "explain": "The seller has a duty, not a right."
+    }
+   ]
+  },
+  {
+   "id": "what-is-the-call-worth",
+   "type": "code",
+   "title": "What's the call worth?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You own a call: the right to buy a share for `strike` dollars. It's the last day, and the share costs `price` dollars. If you use your right, you can sell the share again at once.\n\nReturn how much money the option brings you. You don't have to use it.",
+   "examples": [
+    {
+     "input": "strike = 50, price = 58",
+     "output": "8",
+     "note": "Buy for 50, sell for 58."
+    },
+    {
+     "input": "strike = 50, price = 45",
+     "output": "0.0",
+     "note": "You leave it."
+    }
+   ],
+   "constraints": [],
+   "starter": "def call_payoff(strike: float, price: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "call_payoff"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "worth using",
+     "args": [
+      50,
+      58
+     ],
+     "expected": 8,
+     "sample": true
+    },
+    {
+     "name": "not worth it",
+     "args": [
+      50,
+      45
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "exactly the strike",
+     "args": [
+      50,
+      50
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "much more",
+     "args": [
+      10,
+      99.5
+     ],
+     "expected": 89.5,
+     "sample": false
+    },
+    {
+     "name": "nearly nothing",
+     "args": [
+      20,
+      20.25
+     ],
+     "expected": 0.25,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you pay for the share, and for how much can you sell it?",
+    "What would happen in the second example if you used your right?",
+    "Can the answer ever be negative?"
+   ],
+   "followups": [
+    "What does the same thing look like for a put?"
+   ],
+   "related": [
+    {
+     "title": "Video: Call payoff diagram, by Khan Academy",
+     "url": "https://www.youtube.com/watch?v=MZQxeQYQCUg"
+    }
+   ]
+  },
+  {
+   "id": "the-payoff-of-a-mix",
+   "type": "code",
+   "title": "The payoff of a mix",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **call** is the right to buy a share for a fixed price, the **strike**. A **put** is the right to sell it for the strike. Nobody has to use this right.\n\nYou have several options on the same share. Each one is `[kind, strike, count]`, with `kind` as `\"call\"` or `\"put\"`. If `count` is negative, you've **sold** so many of them. Then **you** have to pay what they bring to their owners.\n\nIt's the last day, and the share costs `price` dollars. Return what all of them together bring you.",
+   "examples": [
+    {
+     "input": "options = [['call', 50, 1], ['call', 60, -1]], price = 75",
+     "output": "10.0",
+     "note": "The first brings 25. For the second, you have to pay 15."
+    },
+    {
+     "input": "options = [], price = 10",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def mix_payoff(options: list[list], price: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mix_payoff"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one bought, one sold",
+     "args": [
+      [
+       [
+        "call",
+        50,
+        1
+       ],
+       [
+        "call",
+        60,
+        -1
+       ]
+      ],
+      75
+     ],
+     "expected": 10.0,
+     "sample": true
+    },
+    {
+     "name": "no options",
+     "args": [
+      [],
+      10
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "a put and a call",
+     "args": [
+      [
+       [
+        "put",
+        50,
+        2
+       ],
+       [
+        "call",
+        50,
+        2
+       ]
+      ],
+      43
+     ],
+     "expected": 14.0,
+     "sample": false
+    },
+    {
+     "name": "only sold",
+     "args": [
+      [
+       [
+        "put",
+        50,
+        -3
+       ]
+      ],
+      40
+     ],
+     "expected": -30.0,
+     "sample": false
+    },
+    {
+     "name": "nothing is used",
+     "args": [
+      [
+       [
+        "put",
+        40,
+        5
+       ],
+       [
+        "call",
+        60,
+        5
+       ]
+      ],
+      50
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "four of them",
+     "args": [
+      [
+       [
+        "call",
+        90,
+        1
+       ],
+       [
+        "call",
+        100,
+        -2
+       ],
+       [
+        "call",
+        110,
+        1
+       ],
+       [
+        "put",
+        95,
+        1
+       ]
+      ],
+      104
+     ],
+     "expected": 6.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first option in the first example bring you?",
+    "The second one belongs to somebody else. Do they use it, and what does it cost you?",
+    "What does the sign of `count` do by itself, if you multiply?"
+   ],
+   "followups": [
+    "Draw the payoff of the first example for prices from 40 to 80. Why might somebody sell the second option?"
+   ],
+   "related": []
+  },
+  {
+   "id": "from-the-call-to-the-put",
+   "type": "code",
+   "title": "From the call to the put",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **call** is the right to buy a share for a fixed price, the **strike**. A **put** is the right to sell it for the strike. Nobody has to use this right.\n\nA call and a put have the same strike, and both can only be used on the last day, in `years` years. Compare these two bags:\n\n- the **call**, plus enough money in the bank to pay the strike on the last day\n- the **put**, plus one share\n\nYou know that the call costs `call` dollars today, and the share `price` dollars. Money in the bank grows by `rate` every year. The share pays nothing on the way.\n\nReturn what the put has to cost.",
+   "examples": [
+    {
+     "input": "call = 12, price = 100, strike = 105, rate = 0.05, years = 1",
+     "output": "12.0",
+     "note": "100 dollars in the bank become 105. So the first bag costs 112, and the second one has to cost the same."
+    },
+    {
+     "input": "call = 5, price = 50, strike = 50, rate = 0, years = 2",
+     "output": "5.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The answer isn't negative"
+   ],
+   "starter": "def put_price(call: float, price: float, strike: float, rate: float, years: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "put_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one year",
+     "args": [
+      12,
+      100,
+      105,
+      0.05,
+      1
+     ],
+     "expected": 12.0,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      5,
+      50,
+      50,
+      0,
+      2
+     ],
+     "expected": 5.0,
+     "sample": true
+    },
+    {
+     "name": "the call is worthless",
+     "args": [
+      0,
+      10,
+      30,
+      0,
+      1
+     ],
+     "expected": 20.0,
+     "sample": false
+    },
+    {
+     "name": "two years",
+     "args": [
+      20,
+      100,
+      90,
+      0.03,
+      2
+     ],
+     "expected": 4.833631822037901,
+     "sample": false
+    },
+    {
+     "name": "half a year",
+     "args": [
+      3.5,
+      40,
+      42,
+      0.04,
+      0.5
+     ],
+     "expected": 4.6843883790186425,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On the last day, the share costs more than the strike. What's in each of the two bags? And if it costs less?",
+    "If both bags are always worth the same at the end, what does that say about today?",
+    "In the first example, how much money has to be in the bank today so that it's 105 in a year?"
+   ],
+   "followups": [
+    "What would you do if the put were really $1 more expensive than your answer?"
+   ],
+   "related": []
+  },
+  {
+   "id": "price-it-by-playing",
+   "type": "code",
+   "title": "Price it by playing",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **call** is the right to buy a share for a fixed price, the **strike**. How much should it cost today?\n\nA computer has played through the next `years` years many times. `ends` holds the price of the share at the end of each game. (They were made so that the share grows on average as fast as money in the bank. You learned in the lesson why your own opinion isn't needed.)\n\nWork out what the call brings at the end of each game. The fair price is the average of that. But the money only comes in `years` years, and in the bank, money grows by `rate` every year. So return what this average is worth **today**.",
+   "examples": [
+    {
+     "input": "strike = 100, ends = [90, 105, 120, 95], rate = 0.05, years = 1",
+     "output": "5.9524",
+     "note": "0, 5, 20 and 0. The average is 6.25, and today, that's 6.25 / 1.05."
+    },
+    {
+     "input": "strike = 100, ends = [50, 60], rate = 0.05, years = 1",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one game"
+   ],
+   "starter": "def simulated_price(strike: float, ends: list[float], rate: float, years: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "simulated_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four games",
+     "args": [
+      100,
+      [
+       90,
+       105,
+       120,
+       95
+      ],
+      0.05,
+      1
+     ],
+     "expected": 5.9523809523809526,
+     "sample": true
+    },
+    {
+     "name": "it's never used",
+     "args": [
+      100,
+      [
+       50,
+       60
+      ],
+      0.05,
+      1
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "no interest",
+     "args": [
+      10,
+      [
+       12,
+       14
+      ],
+      0,
+      3
+     ],
+     "expected": 3.0,
+     "sample": false
+    },
+    {
+     "name": "two years",
+     "args": [
+      100,
+      [
+       121,
+       142
+      ],
+      0.1,
+      2
+     ],
+     "expected": 26.033057851239665,
+     "sample": false
+    },
+    {
+     "name": "eight games",
+     "args": [
+      95,
+      [
+       80.5,
+       99.1,
+       102.7,
+       94.9,
+       110.2,
+       89.3,
+       97.0,
+       130.6
+      ],
+      0.03,
+      0.5
+     ],
+     "expected": 7.956533921176667,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the call bring in each of the four games?",
+    "What's the average? Do the games in which it's worthless count as well?",
+    "That amount comes in a year. What's it worth today?"
+   ],
+   "followups": [
+    "You play 100 times as many games. How much more exact does the price get?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-world-with-two-outcomes",
+   "type": "code",
+   "title": "A world with two outcomes",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A share costs `price` dollars today. Tomorrow, it costs either `up` or `down`. Nobody knows how likely each of them is.\n\nA **call** gives you the right to buy the share for `strike` dollars tomorrow. Copy it: buy a certain number of shares, and pay for a part of them with money from the bank. For each dollar that you borrow, you have to pay back `1 + rate` tomorrow. In **both** cases, the copy has to be worth exactly as much as the call.\n\nReturn `[shares, value]`: how many shares the copy needs, and what it costs you today. That's also the fair price of the call.",
+   "examples": [
+    {
+     "input": "price = 100, up = 120, down = 90, strike = 105, rate = 0",
+     "output": "[0.5, 5.0]",
+     "note": "The call brings 15 or 0. Half a share is worth 60 or 45, so borrow 45. The copy costs 50 - 45."
+    },
+    {
+     "input": "price = 100, up = 130, down = 80, strike = 100, rate = 0.05",
+     "output": "[0.6, 14.2857]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`down` < `price * (1 + rate)` < `up`"
+   ],
+   "starter": "def one_step(price: float, up: float, down: float, strike: float, rate: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "one_step"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      120,
+      90,
+      105,
+      0
+     ],
+     "expected": [
+      0.5,
+      5.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "with interest",
+     "args": [
+      100,
+      130,
+      80,
+      100,
+      0.05
+     ],
+     "expected": [
+      0.6,
+      14.285714285714285
+     ],
+     "sample": true
+    },
+    {
+     "name": "never used",
+     "args": [
+      100,
+      110,
+      90,
+      115,
+      0.01
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "always used",
+     "args": [
+      100,
+      110,
+      90,
+      80,
+      0
+     ],
+     "expected": [
+      1.0,
+      20.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a small move",
+     "args": [
+      50,
+      51,
+      49.5,
+      50,
+      0.001
+     ],
+     "expected": [
+      0.6666666666666666,
+      0.3663003663003579
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the call bring tomorrow in each case of the first example?",
+    "Between the two cases, by how much does the call differ? By how much does one share differ?",
+    "With this number of shares, what do you have left in the bad case? How much may you borrow, so that it fits?"
+   ],
+   "followups": [
+    "You think that `up` is almost certain. Why is the call still not worth more?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-whole-tree",
+   "type": "code",
+   "title": "The whole tree",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now with many steps. A share costs `price` dollars. In every step, its price is multiplied by either `up` or `down`. In the bank, money is multiplied by `1 + rate` in every step.\n\nA **put** gives you the right to **sell** the share for `strike` dollars after `steps` steps, and only then.\n\nReturn its fair price today. At every point of the tree, the value comes from the two values one step later, in the same way:\n\n```text\nq     = (1 + rate - down) / (up - down)\nvalue = (q * value_up + (1 - q) * value_down)\n        / (1 + rate)\n```",
+   "examples": [
+    {
+     "input": "price = 100, up = 1.2, down = 0.8, strike = 100, rate = 0, steps = 2",
+     "output": "11.0",
+     "note": "It brings 0, 4 or 36. After one step, that's 2 or 20."
+    },
+    {
+     "input": "price = 100, up = 1.2, down = 0.8, strike = 110, rate = 0, steps = 0",
+     "output": "10.0",
+     "note": "Today is the last day, so you use it at once."
+    }
+   ],
+   "constraints": [
+    "`down` < `1 + rate` < `up`"
+   ],
+   "starter": "def tree_price(price: float, up: float, down: float, strike: float, rate: float, steps: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tree_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      100,
+      0,
+      2
+     ],
+     "expected": 10.999999999999996,
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      110,
+      0,
+      0
+     ],
+     "expected": 10.0,
+     "sample": true
+    },
+    {
+     "name": "one step",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      100,
+      0,
+      1
+     ],
+     "expected": 10.0,
+     "sample": false
+    },
+    {
+     "name": "never used",
+     "args": [
+      100,
+      1.1,
+      0.95,
+      10,
+      0.01,
+      5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "ten steps",
+     "args": [
+      100,
+      1.05,
+      0.96,
+      102,
+      0.002,
+      10
+     ],
+     "expected": 5.688022270396833,
+     "sample": false
+    },
+    {
+     "name": "a longer tree",
+     "args": [
+      50,
+      1.03,
+      0.97,
+      55,
+      0.0005,
+      60
+     ],
+     "expected": 6.6382530257184245,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the put bring after two steps in the first example, for each possible price?",
+    "Up and then down, or down and then up: does the share end at the same price?",
+    "How many **different** prices are there after 60 steps? And how many different ways?"
+   ],
+   "followups": [
+    "With more and more steps, the price settles down. Which famous formula does it come close to?"
+   ],
+   "related": [],
+   "stage": "optimise",
+   "speed": {
+    "title": "Fifteen hundred steps",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[100, 1.005, 0.9955, 101, 0.0001, 1500]",
+      "expected": 2.197235480201372,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "after-the-premium",
+   "type": "code",
+   "title": "After the premium",
+   "minutes": 9,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **call** is the right to buy a share for a fixed price, the **strike**. A **put** is the right to sell it for the strike. Nobody has to use this right.\n\nYou've bought one option for `premium` dollars. `kind` is `\"call\"` or `\"put\"`. It's the last day, and the share costs `price` dollars.\n\nReturn your whole profit, after what you've paid for the option. A loss is negative.",
+   "examples": [
+    {
+     "input": "kind = 'put', strike = 50, premium = 3, price = 41",
+     "output": "6",
+     "note": "You sell for 50 what costs 41. That's 9, minus the 3 that you've paid."
+    },
+    {
+     "input": "kind = 'call', strike = 50, premium = 2, price = 49",
+     "output": "-2",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def option_profit(kind: str, strike: float, premium: float, price: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "option_profit"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a put that helps",
+     "args": [
+      "put",
+      50,
+      3,
+      41
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "a call for nothing",
+     "args": [
+      "call",
+      50,
+      2,
+      49
+     ],
+     "expected": -2,
+     "sample": true
+    },
+    {
+     "name": "it only just pays off",
+     "args": [
+      "call",
+      50,
+      2,
+      52
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "used, but still a loss",
+     "args": [
+      "put",
+      50,
+      5,
+      48
+     ],
+     "expected": -3,
+     "sample": false
+    },
+    {
+     "name": "a good call",
+     "args": [
+      "call",
+      10,
+      1.5,
+      20
+     ],
+     "expected": 8.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You own the put of the first example. For how much can you sell a share?",
+    "What does the option bring you in each example, before the premium?",
+    "Is it worth using an option if you make a loss anyway?"
+   ],
+   "followups": [
+    "At which price of the share do you begin to make a profit?"
+   ],
+   "related": [
+    {
+     "title": "Video: Put payoff diagram, by Khan Academy",
+     "url": "https://www.youtube.com/watch?v=VST_U297pH0"
+    }
+   ],
+   "of": "what-is-the-call-worth",
+   "stage": "interview"
+  },
+  {
+   "id": "the-worst-case",
+   "type": "code",
+   "title": "The worst case",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **call** is the right to buy a share for a fixed price, the **strike**. A **put** is the right to sell it for the strike. Nobody has to use this right.\n\nYou have several options on the same share, and all of them end on the same day. Each one is `[kind, strike, count]`, with `kind` as `\"call\"` or `\"put\"`. A negative `count` means that you've **sold** so many. Altogether, they've cost you `paid` dollars. If it's negative, you've received money for them.\n\nThe share can cost anything on the last day, from 0 up to any height. Return your **worst** possible result, after what you've paid. A loss is negative. If your loss has no limit, return `None`.",
+   "examples": [
+    {
+     "input": "options = [['call', 50, 1], ['call', 60, -1]], paid = 4",
+     "output": "-4",
+     "note": "Below 50, everything is worthless, and the 4 dollars are gone."
+    },
+    {
+     "input": "options = [['call', 50, -1]], paid = -3",
+     "output": "None",
+     "note": "The higher the share, the more you have to pay."
+    }
+   ],
+   "constraints": [],
+   "starter": "def worst_case(options: list[list], paid: float) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "worst_case"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "limited",
+     "args": [
+      [
+       [
+        "call",
+        50,
+        1
+       ],
+       [
+        "call",
+        60,
+        -1
+       ]
+      ],
+      4
+     ],
+     "expected": -4,
+     "sample": true
+    },
+    {
+     "name": "no limit",
+     "args": [
+      [
+       [
+        "call",
+        50,
+        -1
+       ]
+      ],
+      -3
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no options",
+     "args": [
+      [],
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a put that was sold",
+     "args": [
+      [
+       [
+        "put",
+        50,
+        -1
+       ]
+      ],
+      -3
+     ],
+     "expected": -47,
+     "sample": false
+    },
+    {
+     "name": "it loses in the middle",
+     "args": [
+      [
+       [
+        "put",
+        50,
+        1
+       ],
+       [
+        "call",
+        50,
+        1
+       ]
+      ],
+      8
+     ],
+     "expected": -8,
+     "sample": false
+    },
+    {
+     "name": "or at both sides",
+     "args": [
+      [
+       [
+        "call",
+        45,
+        -1
+       ],
+       [
+        "call",
+        50,
+        2
+       ],
+       [
+        "call",
+        55,
+        -1
+       ],
+       [
+        "put",
+        50,
+        -1
+       ],
+       [
+        "put",
+        45,
+        1
+       ]
+      ],
+      -1
+     ],
+     "expected": -4,
+     "sample": false
+    },
+    {
+     "name": "always a profit",
+     "args": [
+      [
+       [
+        "call",
+        50,
+        1
+       ],
+       [
+        "call",
+        60,
+        -1
+       ]
+      ],
+      -2
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first example bring at prices of 0, 50, 60 and 100?",
+    "Between two strikes that are next to each other, what does the payoff look like: a curve, or a straight line?",
+    "So at which prices can the lowest point be? And what happens far beyond the highest strike?"
+   ],
+   "followups": [
+    "Why do exchanges ask exactly this question before they let somebody sell options?"
+   ],
+   "related": [],
+   "of": "the-payoff-of-a-mix",
+   "stage": "interview"
+  },
+  {
+   "id": "prices-that-cannot-be-right",
+   "type": "code",
+   "title": "Prices that can't be right",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **call** is the right to buy a share for a fixed price, the **strike**. You get the prices of several calls on the same share, all with the same last day. Each one is a pair `[strike, price]`, sorted by strike. You want to find mistakes in the data.\n\nTwo rules have to hold for each pair of neighbours:\n\n- The call with the **higher** strike can't be more expensive. The right to pay more is never worth more\n- It can't be cheaper by **more** than the difference between the two strikes. More than that, the lower strike can never save you\n\nReturn the places of the pairs that break a rule, counted from 0. The pair of the first two calls has the number 0.",
+   "examples": [
+    {
+     "input": "calls = [[50, 12], [55, 13], [60, 9], [65, 3]]",
+     "output": "[0, 2]",
+     "note": "55 costs more than 50. And from 60 to 65, the price falls by 6, although the strikes are only 5 apart."
+    },
+    {
+     "input": "calls = [[90, 15], [100, 8], [110, 4]]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def wrong_pairs(calls: list[list[float]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "wrong_pairs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both kinds of mistakes",
+     "args": [
+      [
+       [
+        50,
+        12
+       ],
+       [
+        55,
+        13
+       ],
+       [
+        60,
+        9
+       ],
+       [
+        65,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "everything is fine",
+     "args": [
+      [
+       [
+        90,
+        15
+       ],
+       [
+        100,
+        8
+       ],
+       [
+        110,
+        4
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only one call",
+     "args": [
+      [
+       [
+        10,
+        1
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no calls",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "exactly at the limits",
+     "args": [
+      [
+       [
+        10,
+        8
+       ],
+       [
+        12,
+        6
+       ],
+       [
+        15,
+        6
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "different distances",
+     "args": [
+      [
+       [
+        10,
+        9
+       ],
+       [
+        20,
+        1
+       ],
+       [
+        21,
+        0.5
+       ],
+       [
+        30,
+        0.6
+       ]
+      ]
+     ],
+     "expected": [
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rule does the first pair in the first example break?",
+    "How much cheaper is each call than the one before, and how far apart are the strikes?",
+    "How many pairs do four calls have?"
+   ],
+   "followups": [
+    "There's a third rule about three neighbours. Can you find it? Think of buying the outer two and selling the middle one twice."
+   ],
+   "related": [],
+   "of": "from-the-call-to-the-put",
+   "stage": "interview"
+  },
+  {
+   "id": "the-whole-way-counts",
+   "type": "code",
+   "title": "The whole way counts",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An airline needs fuel every month. It doesn't care about the price on one single day, but about the **average** price. For that, there are special options.\n\nSuch an option pays the **average price over the whole time** minus the `strike`, but never less than 0. It pays at the end, in `years` years.\n\nA computer has played through the time many times. `paths` holds the prices of each game, one after the other. In the bank, money grows by `rate` every year. Return what the option is worth **today**: the average of what it pays in all the games, brought back to today.",
+   "examples": [
+    {
+     "input": "strike = 100, paths = [[100, 110, 120], [100, 90, 80]], rate = 0.1, years = 1",
+     "output": "4.5455",
+     "note": "The averages are 110 and 90. So it pays 10 and 0."
+    },
+    {
+     "input": "strike = 10, paths = [[12]], rate = 0, years = 1",
+     "output": "2.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one game, and each has at least one price"
+   ],
+   "starter": "def average_option(strike: float, paths: list[list[float]], rate: float, years: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_option"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two games",
+     "args": [
+      100,
+      [
+       [
+        100,
+        110,
+        120
+       ],
+       [
+        100,
+        90,
+        80
+       ]
+      ],
+      0.1,
+      1
+     ],
+     "expected": 4.545454545454545,
+     "sample": true
+    },
+    {
+     "name": "one game",
+     "args": [
+      10,
+      [
+       [
+        12
+       ]
+      ],
+      0,
+      1
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "high at the end isn't enough",
+     "args": [
+      100,
+      [
+       [
+        80,
+        80,
+        130
+       ]
+      ],
+      0,
+      1
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "different lengths",
+     "args": [
+      50,
+      [
+       [
+        60
+       ],
+       [
+        40,
+        80
+       ],
+       [
+        50,
+        55,
+        60
+       ]
+      ],
+      0,
+      1
+     ],
+     "expected": 8.333333333333334,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      20,
+      [
+       [
+        19,
+        22,
+        24,
+        25
+       ],
+       [
+        21,
+        18,
+        17,
+        16
+       ],
+       [
+        20,
+        20,
+        21,
+        23
+       ]
+      ],
+      0.04,
+      2
+     ],
+     "expected": 1.0786489151873766,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average price in each of the two games?",
+    "What does the option pay in each game?",
+    "There are two different averages in this problem. Which one comes first?"
+   ],
+   "followups": [
+    "Is this option cheaper or more expensive than an ordinary call with the same strike?"
+   ],
+   "related": [],
+   "of": "price-it-by-playing",
+   "stage": "interview"
+  },
+  {
+   "id": "two-steps",
+   "type": "code",
+   "title": "Two steps",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A share costs `price` dollars. In each of the next **two** days, its price is multiplied by either `up` or `down`, such as 1.1 or 0.9. Nobody knows how likely that is. In the bank, money is multiplied by `1 + rate` every day.\n\nA **call** gives you the right to buy the share for `strike` dollars after the second day.\n\nReturn its fair price today: what it costs to copy the call with shares and borrowed money, if you may adjust the copy after the first day.",
+   "examples": [
+    {
+     "input": "price = 100, up = 1.2, down = 0.8, strike = 100, rate = 0",
+     "output": "11.0",
+     "note": "After the first day, the call is worth 22 or 0. That makes 11 today."
+    },
+    {
+     "input": "price = 100, up = 1.1, down = 0.9, strike = 95, rate = 0.02",
+     "output": "10.842",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`down` < `1 + rate` < `up`"
+   ],
+   "starter": "def two_steps(price: float, up: float, down: float, strike: float, rate: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "two_steps"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no interest",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      100,
+      0
+     ],
+     "expected": 11.0,
+     "sample": true
+    },
+    {
+     "name": "with interest",
+     "args": [
+      100,
+      1.1,
+      0.9,
+      95,
+      0.02
+     ],
+     "expected": 10.841983852364484,
+     "sample": true
+    },
+    {
+     "name": "never used",
+     "args": [
+      100,
+      1.1,
+      0.9,
+      130,
+      0.01
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "always used",
+     "args": [
+      100,
+      1.1,
+      0.9,
+      50,
+      0
+     ],
+     "expected": 50.0,
+     "sample": false
+    },
+    {
+     "name": "it doesn't rise and fall equally",
+     "args": [
+      80,
+      1.25,
+      0.9,
+      85,
+      0.01
+     ],
+     "expected": 5.985807713929606,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three prices can the share have after two days in the first example, and what does the call bring in each case?",
+    "Say the price has risen on the first day. Now there's only one day left. What's the call worth at that moment?",
+    "If you know both possible values after the first day, what's left to do?"
+   ],
+   "followups": [
+    "What changes in your calculation if there are 100 days?"
+   ],
+   "related": [],
+   "of": "a-world-with-two-outcomes",
+   "stage": "interview"
+  },
+  {
+   "id": "now-or-later",
+   "type": "code",
+   "title": "Now or later?",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A share costs `price` dollars. In every step, its price is multiplied by either `up` or `down`. In the bank, money is multiplied by `1 + rate` in every step.\n\nAn **American put** gives you the right to sell the share for `strike` dollars, at **any** time you like: today, after any step, or at the end. But only once.\n\nAt the end, it's worth what it brings. At every point before that, you can either use it at once, or keep it. Keeping it is worth\n\n```text\nq    = (1 + rate - down) / (up - down)\nkeep = (q * value_up + (1 - q) * value_down)\n       / (1 + rate)\n```\n\nwhere `value_up` and `value_down` are its values one step later. You always choose what's better. Return what the option is worth today.",
+   "examples": [
+    {
+     "input": "price = 100, up = 1.2, down = 0.8, strike = 100, rate = 0.05, steps = 2",
+     "output": "7.9932",
+     "note": "After a step down, using it brings 20, and keeping it is only worth about 15.24."
+    },
+    {
+     "input": "price = 50, up = 1.1, down = 0.9, strike = 100, rate = 0.05, steps = 3",
+     "output": "50.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`down` < `1 + rate` < `up`"
+   ],
+   "starter": "def american_put(price: float, up: float, down: float, strike: float, rate: float, steps: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "american_put"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "better early",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      100,
+      0.05,
+      2
+     ],
+     "expected": 7.993197278911563,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      50,
+      1.1,
+      0.9,
+      100,
+      0.05,
+      3
+     ],
+     "expected": 50.0,
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      90,
+      0,
+      0
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "without interest, nobody hurries",
+     "args": [
+      100,
+      1.2,
+      0.8,
+      100,
+      0,
+      2
+     ],
+     "expected": 11.0,
+     "sample": false
+    },
+    {
+     "name": "ten steps",
+     "args": [
+      100,
+      1.05,
+      0.96,
+      102,
+      0.01,
+      10
+     ],
+     "expected": 3.716824690182021,
+     "sample": false
+    },
+    {
+     "name": "never worth it",
+     "args": [
+      100,
+      1.1,
+      0.95,
+      10,
+      0.01,
+      5
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After one step down in the first example, the share costs 80. What do you get if you sell for 100 now?",
+    "At the same point, what's the option worth if you keep it?",
+    "What do you need to know at every point of the tree: only the values one step later, or something else as well?"
+   ],
+   "followups": [
+    "Why would you rather have the money for the share now than later? What does the interest rate have to do with it?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Eight hundred steps",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[100, 1.007, 0.9935, 101, 0.0002, 800]",
+      "expected": 3.896734663023991,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-whole-tree",
+   "stage": "interview"
+  },
+  {
+   "id": "build-this-shape",
+   "type": "code",
+   "title": "Build this shape",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You've seen what a mix of options pays. Now it's the other way round: somebody shows you a shape, and you find the options for it.\n\n`prices` holds some share prices, from low to high, and `payoffs` what the mix should pay at each of them. Between two prices, it's a straight line. The first payoff is always 0.\n\nYou may use calls with a **strike** at any of the prices, except the last one. A call pays nothing up to its strike, and one dollar more for each dollar above it. Return how many calls you need at each strike. If you have to sell some, the number is negative.",
+   "examples": [
+    {
+     "input": "prices = [90, 100, 110], payoffs = [0, 10, 0]",
+     "output": "[1.0, -2.0]",
+     "note": "Buy one call at 90. At 100, sell two: the first one stops the rise, and the second one turns it down."
+    },
+    {
+     "input": "prices = [50, 60, 70], payoffs = [0, 10, 10]",
+     "output": "[1.0, -1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least two prices"
+   ],
+   "starter": "def build(prices: list[int], payoffs: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "build"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a little tent",
+     "args": [
+      [
+       90,
+       100,
+       110
+      ],
+      [
+       0,
+       10,
+       0
+      ]
+     ],
+     "expected": [
+      1.0,
+      -2.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a ramp",
+     "args": [
+      [
+       50,
+       60,
+       70
+      ],
+      [
+       0,
+       10,
+       10
+      ]
+     ],
+     "expected": [
+      1.0,
+      -1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one call",
+     "args": [
+      [
+       10,
+       20
+      ],
+      [
+       0,
+       10
+      ]
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "uneven steps",
+     "args": [
+      [
+       100,
+       105,
+       120,
+       130
+      ],
+      [
+       0,
+       10,
+       10,
+       0
+      ]
+     ],
+     "expected": [
+      2.0,
+      -2.0,
+      -1.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the tent, how much does the payoff rise for each dollar between 90 and 100?",
+    "The call from 90 keeps on rising above 100. What do you need there, so that it falls?",
+    "What does a call at a certain strike change: the height there, or how steep it goes on?"
+   ],
+   "followups": [
+    "What does this mix cost, if you know the prices of all the calls? And what does it mean if a tent costs less than nothing?"
+   ],
+   "related": [],
+   "of": "the-payoff-of-a-mix",
+   "stage": "interview"
+  }
+ ]
+}

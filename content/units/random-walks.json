@@ -1,0 +1,1837 @@
+{
+ "id": "random-walks",
+ "title": "Random walks and Markov chains",
+ "goal": "Work out where chance leads, by asking only what the next step does.",
+ "proof": [
+  "how-long-does-it-last",
+  "in-the-long-run",
+  "at-least-this-high"
+ ],
+ "steps": [
+  {
+   "id": "watch-walks",
+   "type": "resources",
+   "title": "Watch: chains that forget",
+   "minutes": 9,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Markov Chains Clearly Explained, part 1",
+     "by": "Normalized Nerd",
+     "url": "https://www.youtube.com/watch?v=i3AkTO9HLXo",
+     "section": null,
+     "minutes": 9,
+     "optional": false,
+     "why": "A restaurant that decides on today's menu by looking at yesterday's."
+    },
+    {
+     "kind": "video",
+     "title": "The Strange Math That Predicts (Almost) Anything",
+     "by": "Veritasium",
+     "url": "https://www.youtube.com/watch?v=KZeIEiBrT_w",
+     "section": null,
+     "minutes": 33,
+     "optional": true,
+     "why": "Where these chains come from, and what they're used for. A good story, not needed for the problems."
+    }
+   ]
+  },
+  {
+   "id": "a-drunk-on-the-street",
+   "type": "lesson",
+   "title": "A walk without a plan",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Somebody comes out of a bar and has forgotten the way home. With every step, they go to the left or to the right, just by chance. Where are they after 100 steps?\n\nOn average, exactly where they started. But they're hardly ever really there. How far away are they usually? This is a **random walk**, and it's the simplest model of a price that nobody can predict."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "One possible walk",
+      "values": [
+       0,
+       1,
+       0,
+       -1,
+       -2,
+       -1
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The start.",
+        "vars": {
+         "place": 0
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A step to the right.",
+        "vars": {
+         "place": 1
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "And two to the left.",
+        "vars": {
+         "place": -1
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Another one to the left.",
+        "vars": {
+         "place": -2
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "And back again. After 5 steps, the place is -1.",
+        "vars": {
+         "place": -1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### How far?\n\nThe variances of independent steps add up. One step of 1 to the left or right has a variance of 1. So 100 steps have a variance of 100, and a standard deviation of 10. That's the usual distance: not 100, but the **root** of 100.\n\n### Many paths, few places\n\nAfter 20 steps, there are more than a million different walks. But there are only 21 places where they can end. If you keep the **probability of each place**, instead of each walk, the work becomes tiny.\n\n### Does a price really walk like this?\n\nNearly. The next step is close to unpredictable, otherwise somebody would already be using it. But the size of the steps changes, and there are sudden jumps. And a price can't fall below 0. That's why one usually lets the **logarithm** of the price walk, not the price itself."
+    }
+   ]
+  },
+  {
+   "id": "it-only-remembers-now",
+   "type": "lesson",
+   "title": "It only remembers now",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "In a board game, it doesn't matter how you got to your square. Only the square itself and the next roll decide what comes next.\n\nA system like that is called a **Markov chain**. It has a number of **states**, and from each one, fixed probabilities to move to the others. The past is forgotten.\n\nTake a machine that's either working or broken:\n\n| from / to | working | broken |\n|---|---|---|\n| **working** | 0.9 | 0.1 |\n| **broken** | 0.6 | 0.4 |\n\nEvery row adds up to 1, because something has to happen.\n\n### The most useful question\n\nMany problems about chance look impossible, until you ask: **what happens after the next step?**\n\nSay you want to know how many days it takes on average until the working machine breaks. Call it `x`. One day passes in any case. After it, the machine is broken with a chance of 0.1, or it's still working with a chance of 0.9, and you're exactly where you were before. So:\n\n```text\nx = 1 + 0.9 * x\n```\n\nThat gives you `x = 10`. No long sums, no list of all the cases. If there are several states, you get one such line for each of them.\n\n### How do you solve many lines at once?\n\nOften, you don't need any clever mathematics. Begin with any numbers, put them into the right sides, and get better ones. Do it again and again, until nothing changes any more."
+    }
+   ]
+  },
+  {
+   "id": "quiz-walks",
+   "type": "quiz",
+   "title": "Quick check: walking by chance",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A fair walk with steps of 1 has taken 400 steps. How far away from the start is it usually?",
+     "code": null,
+     "options": [
+      "About 20",
+      "About 200",
+      "About 400"
+     ],
+     "answer": 0,
+     "explain": "The usual distance is the root of the number of steps."
+    },
+    {
+     "id": "q2",
+     "prompt": "Can a walk with steps of 1 be back at the start after 7 steps?",
+     "code": null,
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "answer": 1,
+     "explain": "It would need as many steps to the left as to the right, so an even number."
+    },
+    {
+     "id": "q3",
+     "prompt": "A chain has rows that add up to 1. Why?",
+     "code": null,
+     "options": [
+      "Because one of the states has to come next",
+      "Because all the states are equally likely",
+      "It's only a habit"
+     ],
+     "answer": 0,
+     "explain": "The probabilities of everything that can happen always add up to 1."
+    },
+    {
+     "id": "q4",
+     "prompt": "You roll a die until you get a 6. How many rolls does that take on average?",
+     "code": null,
+     "options": [
+      "3.5",
+      "6",
+      "12"
+     ],
+     "answer": 1,
+     "explain": "x = 1 + 5/6 * x gives x = 6."
+    }
+   ]
+  },
+  {
+   "id": "after-many-steps",
+   "type": "code",
+   "title": "After many steps",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A price goes up by 1 with the probability `up`, and otherwise down by 1. The steps are independent of one another.\n\nReturn a list with two numbers for its total change after `steps` steps: the average, and the standard deviation.",
+   "examples": [
+    {
+     "input": "steps = 100, up = 0.5",
+     "output": "[0.0, 10.0]",
+     "note": "On average, nothing happens. The usual distance is the root of 100."
+    },
+    {
+     "input": "steps = 25, up = 0.8",
+     "output": "[15.0, 4.0]",
+     "note": "One step has an average of 0.6 and a variance of 1 - 0.36 = 0.64."
+    }
+   ],
+   "constraints": [
+    "Up to 1,000 steps"
+   ],
+   "starter": "def after_steps(steps: int, up: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "after_steps"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a fair walk",
+     "args": [
+      100,
+      0.5
+     ],
+     "expected": [
+      0.0,
+      10.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "mostly up",
+     "args": [
+      25,
+      0.8
+     ],
+     "expected": [
+      15.000000000000002,
+      3.9999999999999996
+     ],
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      0,
+      0.3
+     ],
+     "expected": [
+      -0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "always up",
+     "args": [
+      7,
+      1
+     ],
+     "expected": [
+      7,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one step",
+     "args": [
+      1,
+      0.25
+     ],
+     "expected": [
+      -0.5,
+      0.8660254037844386
+     ],
+     "sample": false
+    },
+    {
+     "name": "downhill",
+     "args": [
+      900,
+      0.4
+     ],
+     "expected": [
+      -179.99999999999997,
+      29.393876913398138
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average of a single step in the second example?",
+    "The average square of a step is always 1. What's the variance of one step in the second example?",
+    "Which of the two add up over the steps: the variances, or the standard deviations?"
+   ],
+   "followups": [
+    "After how many steps is the average larger than the usual distance from it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "where-does-it-end-up",
+   "type": "code",
+   "title": "Where does it end up?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A walk starts at 0. With every step, it goes up by 1 with the probability `up`, and otherwise down by 1.\n\nReturn the probability that it's **exactly** at `position` after `steps` steps.",
+   "examples": [
+    {
+     "input": "position = 0, steps = 2, up = 0.5",
+     "output": "0.5",
+     "note": "Up and down, or down and up: 0.25 each."
+    },
+    {
+     "input": "position = 1, steps = 2, up = 0.5",
+     "output": "0.0",
+     "note": "After two steps, it's at -2, 0 or 2."
+    }
+   ],
+   "constraints": [
+    "Up to 300 steps"
+   ],
+   "starter": "def end_chance(position: int, steps: int, up: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "end_chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back at the start",
+     "args": [
+      0,
+      2,
+      0.5
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "not possible",
+     "args": [
+      1,
+      2,
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      0,
+      0,
+      0.7
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "always up",
+     "args": [
+      3,
+      3,
+      0.5
+     ],
+     "expected": 0.125,
+     "sample": false
+    },
+    {
+     "name": "mostly up",
+     "args": [
+      2,
+      4,
+      0.75
+     ],
+     "expected": 0.421875,
+     "sample": false
+    },
+    {
+     "name": "too far",
+     "args": [
+      9,
+      3,
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "never up",
+     "args": [
+      -4,
+      4,
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "a long walk",
+     "args": [
+      10,
+      200,
+      0.5
+     ],
+     "expected": 0.043934433085492955,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which walks of two steps end at 0?",
+    "Write down all the places where you can be after 1, 2 and 3 steps, with their probabilities.",
+    "If you know the probability of every place now, how do you get those after the next step?"
+   ],
+   "followups": [
+    "After 100 fair steps, which place is the most likely, and how likely is it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "hit-the-target-first",
+   "type": "code",
+   "title": "Hit the target first",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have `money` dollars. Every round, you win $1 with the probability `up`, and otherwise you lose $1. You go on until you've either reached `target` dollars, or have nothing left.\n\nReturn the probability that you reach the target.",
+   "examples": [
+    {
+     "input": "money = 3, target = 10, up = 0.5",
+     "output": "0.3",
+     "note": "In a fair game, it's simply 3 out of 10."
+    },
+    {
+     "input": "money = 10, target = 20, up = 0.45",
+     "output": "0.1185",
+     "note": "In each round, the chance is nearly fair. But over many rounds, 45% is very bad."
+    }
+   ],
+   "constraints": [
+    "`target` is at least 1 and at most 30",
+    "`money` is at most `target`",
+    "`up` is below 1"
+   ],
+   "starter": "def reach_first(money: int, target: int, up: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "reach_first"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a fair game",
+     "args": [
+      3,
+      10,
+      0.5
+     ],
+     "expected": 0.299999999999193,
+     "sample": true
+    },
+    {
+     "name": "slightly unfair",
+     "args": [
+      10,
+      20,
+      0.45
+     ],
+     "expected": 0.11850053133770258,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      4,
+      4,
+      0.3
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      0,
+      5,
+      0.9
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "one step before",
+     "args": [
+      1,
+      2,
+      0.6
+     ],
+     "expected": 0.6,
+     "sample": false
+    },
+    {
+     "name": "a good game",
+     "args": [
+      2,
+      20,
+      0.6
+     ],
+     "expected": 0.5557226772903301,
+     "sample": false
+    },
+    {
+     "name": "never up",
+     "args": [
+      3,
+      5,
+      0
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With $1 and a target of $2, what's the chance?",
+    "For a target of $3, call the chances from $1 and $2 a and b. How does each depend on the other?",
+    "The chance from any amount is a mix of the chances from two others. Which two, and in which parts?"
+   ],
+   "followups": [
+    "You have to win $10 in a slightly unfair game. Is it better to bet $1 many times, or $10 once?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Gambler's ruin",
+     "url": "https://en.wikipedia.org/wiki/Gambler%27s_ruin"
+    }
+   ]
+  },
+  {
+   "id": "the-weather-of-the-market",
+   "type": "code",
+   "title": "The weather of the market",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A market has several moods, such as calm, nervous and wild. Overnight, the mood can change, and the probabilities only depend on today's mood.\n\n`changes` has a row for each mood, with the probabilities that it turns into each of the moods by tomorrow. `today` holds the probability of each mood today.\n\nReturn the probability of each mood in `days` days.",
+   "examples": [
+    {
+     "input": "changes = [[0.9, 0.1], [0.5, 0.5]], today = [1, 0], days = 1",
+     "output": "[0.9, 0.1]",
+     "note": "It's calm today, so the first row counts."
+    },
+    {
+     "input": "changes = [[0.9, 0.1], [0.5, 0.5]], today = [1, 0], days = 2",
+     "output": "[0.86, 0.14]",
+     "note": "0.9 * 0.9 + 0.1 * 0.5 = 0.86."
+    }
+   ],
+   "constraints": [
+    "Up to 1,000 days"
+   ],
+   "starter": "def moods_later(changes: list[list[float]], today: list[float], days: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "moods_later"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one day",
+     "args": [
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       1,
+       0
+      ],
+      1
+     ],
+     "expected": [
+      0.9,
+      0.1
+     ],
+     "sample": true
+    },
+    {
+     "name": "two days",
+     "args": [
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       1,
+       0
+      ],
+      2
+     ],
+     "expected": [
+      0.8600000000000001,
+      0.14
+     ],
+     "sample": true
+    },
+    {
+     "name": "today",
+     "args": [
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.3,
+       0.7
+      ],
+      0
+     ],
+     "expected": [
+      0.3,
+      0.7
+     ],
+     "sample": false
+    },
+    {
+     "name": "it swaps every day",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       1,
+       0
+      ],
+      7
+     ],
+     "expected": [
+      0.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three moods",
+     "args": [
+      [
+       [
+        0.8,
+        0.15,
+        0.05
+       ],
+       [
+        0.3,
+        0.5,
+        0.2
+       ],
+       [
+        0.1,
+        0.4,
+        0.5
+       ]
+      ],
+      [
+       0.2,
+       0.5,
+       0.3
+      ],
+      10
+     ],
+     "expected": [
+      0.52936043008,
+      0.29781978880000004,
+      0.17281978112000002
+     ],
+     "sample": false
+    },
+    {
+     "name": "one of them never ends",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0.25,
+        0.75
+       ]
+      ],
+      [
+       0,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      0.578125,
+      0.421875
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In how many ways can the market be calm in two days, if it's calm today?",
+    "For two days, write down the probabilities after the first day, and then where each part goes.",
+    "What do you hand on from one day to the next?"
+   ],
+   "followups": [
+    "What happens to the answer if you wait longer and longer?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred million days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[0.8, 0.15, 0.05], [0.3, 0.5, 0.2], [0.1, 0.4, 0.5]], [0.2, 0.5, 0.3], 100_000_000]",
+      "expected": [
+       0.5312500020807632,
+       0.2968750011627795,
+       0.17187500067318806
+      ],
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "a-simulated-price",
+   "type": "code",
+   "title": "A simulated price",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to invent prices that look like real ones, to test your programs with them.\n\nThe usual recipe: every day, the price is multiplied by\n\n```text\nexp(  (drift - volatility² / 2) / 252\n    + volatility * √(1/252) * z  )\n```\n\n`drift` is the average yearly growth, and `volatility` the yearly volatility. A year has 252 trading days. `z` is a random number for this day, mostly between -2 and 2. All the days are in `noise`.\n\nReturn the price at the end of each day.",
+   "examples": [
+    {
+     "input": "start = 100, drift = 0.0, volatility = 0.2, noise = [0]",
+     "output": "[99.9921]",
+     "note": "exp(-0.02 / 252) is slightly below 1."
+    },
+    {
+     "input": "start = 100, drift = 0.05, volatility = 0.2, noise = [1, -1]",
+     "output": "[101.2799, 100.0238]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def price_path(start: float, drift: float, volatility: float, noise: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "price_path"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one quiet day",
+     "args": [
+      100,
+      0.0,
+      0.2,
+      [
+       0
+      ]
+     ],
+     "expected": [
+      99.99206380699596
+     ],
+     "sample": true
+    },
+    {
+     "name": "up and down",
+     "args": [
+      100,
+      0.05,
+      0.2,
+      [
+       1,
+       -1
+      ]
+     ],
+     "expected": [
+      101.27990793431871,
+      100.02381235850162
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      50,
+      0.1,
+      0.3,
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "it can't be predicted, only calculated",
+     "args": [
+      80,
+      0.1,
+      0.4,
+      [
+       0.3,
+       -1.2,
+       2.1,
+       0.4,
+       -0.7
+      ]
+     ],
+     "expected": [
+      80.61343227903279,
+      78.21860199618646,
+      82.47555016270978,
+      83.31764116527722,
+      81.86743792359016
+     ],
+     "sample": false
+    },
+    {
+     "name": "without any chance",
+     "args": [
+      100,
+      0.252,
+      0,
+      [
+       5,
+       -5,
+       1
+      ]
+     ],
+     "expected": [
+      100.10005001667083,
+      100.20020013340003,
+      100.3004504503377
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which parts of the recipe are the same every day?",
+    "Work out the exponent for the first day of the second example.",
+    "What does the next day begin with?"
+   ],
+   "followups": [
+    "Why does the recipe take away half of the squared volatility?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Geometric Brownian motion",
+     "url": "https://en.wikipedia.org/wiki/Geometric_Brownian_motion"
+    }
+   ]
+  },
+  {
+   "id": "until-the-pattern-comes",
+   "type": "code",
+   "title": "Until the pattern comes",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A real classic from interviews at trading firms.\n\nYou flip a fair coin until the last flips are exactly `pattern`, such as `\"HTH\"`, with `H` for heads and `T` for tails. Return how many flips that takes on average.\n\nFor three flips, all the patterns are equally likely. Still, the answers are different.",
+   "examples": [
+    {
+     "input": "pattern = 'HT'",
+     "output": "4.0",
+     "note": "Wait for an H, which takes 2 flips. Then wait for a T, which takes 2 more."
+    },
+    {
+     "input": "pattern = 'HH'",
+     "output": "6.0",
+     "note": "After an H, a T throws you back to the very beginning."
+    }
+   ],
+   "constraints": [
+    "The pattern has 1 to 8 flips"
+   ],
+   "starter": "def expected_flips(pattern: str) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "expected_flips"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "heads, tails",
+     "args": [
+      "HT"
+     ],
+     "expected": 3.9999999999946567,
+     "sample": true
+    },
+    {
+     "name": "heads, heads",
+     "args": [
+      "HH"
+     ],
+     "expected": 5.999999999974371,
+     "sample": true
+    },
+    {
+     "name": "one flip",
+     "args": [
+      "T"
+     ],
+     "expected": 1.999999999992724,
+     "sample": false
+    },
+    {
+     "name": "three alike",
+     "args": [
+      "HHH"
+     ],
+     "expected": 13.999999999931184,
+     "sample": false
+    },
+    {
+     "name": "there and back",
+     "args": [
+      "HTH"
+     ],
+     "expected": 9.999999999956245,
+     "sample": false
+    },
+    {
+     "name": "no overlap",
+     "args": [
+      "HHT"
+     ],
+     "expected": 7.999999999971167,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      "HTHTH"
+     ],
+     "expected": 41.999999999802725,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long does it take on average until the first head comes up?",
+    "For HH: you have one H, and now comes a T. How much of your pattern is left? What about HT, if another H comes?",
+    "Draw a dot for each beginning of the pattern. Where does each flip take you, and what's the average number of flips from each dot?"
+   ],
+   "followups": [
+    "Your friend waits for HH, and you wait for HT. You both use the same coin. Who's done first more often?"
+   ],
+   "related": [
+    {
+     "title": "Wikipedia: Penney's game",
+     "url": "https://en.wikipedia.org/wiki/Penney%27s_game"
+    }
+   ],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-many-steps",
+   "type": "code",
+   "title": "How many steps?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A price goes up or down by `step` cents every second, both equally likely, and all independent of one another.\n\nReturn the smallest number of seconds after which the **usual distance** from the start is at least `distance` cents. The usual distance is the standard deviation of the total change.",
+   "examples": [
+    {
+     "input": "distance = 10, step = 1",
+     "output": "100",
+     "note": "The root of 100 is 10."
+    },
+    {
+     "input": "distance = 10, step = 3",
+     "output": "12",
+     "note": "After 11 seconds, it's 9.95 cents, and after 12 it's 10.39."
+    }
+   ],
+   "constraints": [
+    "`step` is at least 1"
+   ],
+   "starter": "def steps_needed(distance: int, step: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "steps_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten cents",
+     "args": [
+      10,
+      1
+     ],
+     "expected": 100,
+     "sample": true
+    },
+    {
+     "name": "larger steps",
+     "args": [
+      10,
+      3
+     ],
+     "expected": 12,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      0,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one step",
+     "args": [
+      4,
+      4
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "one step is more than enough",
+     "args": [
+      3,
+      10
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "a long way",
+     "args": [
+      1000,
+      7
+     ],
+     "expected": 20409,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How large is the usual distance after 4 seconds, and after 9, if a step is 1 cent?",
+    "For steps of 3 cents, write down the usual distance after 1, 4, 9 and 16 seconds.",
+    "The distance grows with the root of the time. How does the time grow with the distance?"
+   ],
+   "followups": [
+    "For twice the distance, how much longer do you have to wait?"
+   ],
+   "related": [],
+   "of": "after-many-steps",
+   "stage": "interview"
+  },
+  {
+   "id": "at-least-this-high",
+   "type": "code",
+   "title": "At least this high",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A price is at `price` now. With every step, it goes up by 1 with the probability `up`, and otherwise down by 1.\n\nReturn the probability that it's at `target` **or higher** after `steps` steps.",
+   "examples": [
+    {
+     "input": "price = 100, target = 101, steps = 2, up = 0.5",
+     "output": "0.25",
+     "note": "Only two steps up get it to 102."
+    },
+    {
+     "input": "price = 100, target = 100, steps = 2, up = 0.5",
+     "output": "0.75",
+     "note": "Now 100 counts as well."
+    }
+   ],
+   "constraints": [
+    "Up to 200 steps"
+   ],
+   "starter": "def chance_above(price: int, target: int, steps: int, up: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_above"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      100,
+      101,
+      2,
+      0.5
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "it's enough to stay",
+     "args": [
+      100,
+      100,
+      2,
+      0.5
+     ],
+     "expected": 0.75,
+     "sample": true
+    },
+    {
+     "name": "no steps left",
+     "args": [
+      5,
+      5,
+      0,
+      0.5
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "too far away",
+     "args": [
+      100,
+      110,
+      5,
+      0.9
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "certain",
+     "args": [
+      100,
+      90,
+      5,
+      0.1
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "mostly up",
+     "args": [
+      10,
+      12,
+      6,
+      0.7
+     ],
+     "expected": 0.7443099999999999,
+     "sample": false
+    },
+    {
+     "name": "a long time",
+     "args": [
+      100,
+      105,
+      120,
+      0.55
+     ],
+     "expected": 0.7401378350436125,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where can the price be after two steps in the first example?",
+    "Write down the probability of each of these places. Which ones count?",
+    "If one step is left, how does the answer depend on the two prices that can come next?"
+   ],
+   "followups": [
+    "What would you pay for a ticket that pays $1 if the price is above the target?"
+   ],
+   "related": [],
+   "of": "where-does-it-end-up",
+   "stage": "interview"
+  },
+  {
+   "id": "how-long-does-it-last",
+   "type": "code",
+   "title": "How long does it last?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The same game as in \"Hit the target first\": every round, you win $1 with the probability `up`, and otherwise you lose $1. It's over as soon as you have `target` dollars, or nothing.\n\nReturn how many rounds the game lasts **on average**.",
+   "examples": [
+    {
+     "input": "money = 1, target = 2, up = 0.5",
+     "output": "1.0",
+     "note": null
+    },
+    {
+     "input": "money = 3, target = 10, up = 0.5",
+     "output": "21.0",
+     "note": "3 dollars to one end, and 7 to the other."
+    }
+   ],
+   "constraints": [
+    "`target` is at least 1 and at most 30",
+    "`money` is at most `target`",
+    "`up` is below 1"
+   ],
+   "starter": "def rounds_until_over(money: int, target: int, up: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rounds_until_over"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one round for sure",
+     "args": [
+      1,
+      2,
+      0.5
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "a fair game",
+     "args": [
+      3,
+      10,
+      0.5
+     ],
+     "expected": 20.999999999991864,
+     "sample": true
+    },
+    {
+     "name": "already over",
+     "args": [
+      0,
+      5,
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "at the target",
+     "args": [
+      5,
+      5,
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a bad game",
+     "args": [
+      5,
+      10,
+      0.3
+     ],
+     "expected": 12.143695014660588,
+     "sample": false
+    },
+    {
+     "name": "never up",
+     "args": [
+      4,
+      9,
+      0
+     ],
+     "expected": 4.0,
+     "sample": false
+    },
+    {
+     "name": "one step before",
+     "args": [
+      2,
+      3,
+      0.75
+     ],
+     "expected": 1.5384615384615148,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With $1 and a target of $2, how many rounds are there?",
+    "For a target of $3, call the numbers from $1 and $2 a and b. What's a, if you know b?",
+    "One round passes in any case. What comes after it?"
+   ],
+   "followups": [
+    "Why does the fair game last longer than the unfair one?"
+   ],
+   "related": [],
+   "of": "hit-the-target-first",
+   "stage": "interview"
+  },
+  {
+   "id": "in-the-long-run",
+   "type": "code",
+   "title": "In the long run",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How many days of a year does the market spend in each mood?\n\n`changes` has a row for each mood, with the probabilities that it turns into each of the moods by tomorrow. If you wait long enough, the probability of each mood settles down to a fixed number. It no longer matters how it all began.\n\nReturn these numbers. Together, they make 1.",
+   "examples": [
+    {
+     "input": "changes = [[0.9, 0.1], [0.5, 0.5]]",
+     "output": "[0.8333, 0.1667]",
+     "note": "5/6 and 1/6. Check: 5/6 * 0.9 + 1/6 * 0.5 = 5/6."
+    },
+    {
+     "input": "changes = [[1]]",
+     "output": "[1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "It always settles down to the same numbers, wherever it begins"
+   ],
+   "starter": "def long_run(changes: list[list[float]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "long_run"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "mostly calm",
+     "args": [
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.5,
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      0.8333333333333299,
+      0.16666666666667074
+     ],
+     "sample": true
+    },
+    {
+     "name": "one mood",
+     "args": [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       [
+        0.5,
+        0.5
+       ],
+       [
+        0.5,
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "three moods",
+     "args": [
+      [
+       [
+        0.8,
+        0.15,
+        0.05
+       ],
+       [
+        0.3,
+        0.5,
+        0.2
+       ],
+       [
+        0.1,
+        0.4,
+        0.5
+       ]
+      ]
+     ],
+     "expected": [
+      0.5312499999999895,
+      0.296875000000006,
+      0.17187500000000583
+     ],
+     "sample": false
+    },
+    {
+     "name": "slow changes",
+     "args": [
+      [
+       [
+        0.99,
+        0.01
+       ],
+       [
+        0.03,
+        0.97
+       ]
+      ]
+     ],
+     "expected": [
+      0.7499999999997541,
+      0.250000000000236
+     ],
+     "sample": false
+    },
+    {
+     "name": "it always ends up in one",
+     "args": [
+      [
+       [
+        0.5,
+        0.5
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      7.105427357601002e-15,
+      0.9999999999999929
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Start with calm in the first example. What are the probabilities after one, two and three days?",
+    "If the numbers don't change any more, what do you get when you work out one more day?",
+    "How do you notice that you've waited long enough?"
+   ],
+   "followups": [
+    "How long does a calm phase last on average?"
+   ],
+   "related": [],
+   "of": "the-weather-of-the-market",
+   "stage": "interview"
+  },
+  {
+   "id": "how-often-does-it-fall-that-far",
+   "type": "code",
+   "title": "How often does it fall that far?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If the price falls to `limit`, you have to sell. How often does that happen?\n\nYou simulate many paths. `noises` holds a list for each path, with a random number `z` for every day. Each day, the price is multiplied by\n\n```text\nexp(  -volatility² / 2 / 252\n    + volatility * √(1/252) * z  )\n```\n\nReturn the share of the paths on which the price is at `limit` **or below** at the end of at least one day.",
+   "examples": [
+    {
+     "input": "start = 100, limit = 95, volatility = 0.4, noises = [[-1, -2], [1, -1]]",
+     "output": "0.5",
+     "note": null
+    },
+    {
+     "input": "start = 100, limit = 95, volatility = 0.4, noises = [[-3, 3]]",
+     "output": "1.0",
+     "note": "After the first day, it's at 92.7. That counts, even though it recovers."
+    }
+   ],
+   "constraints": [
+    "`limit` is below `start`",
+    "At least one path, and at least one day in each"
+   ],
+   "starter": "def share_that_falls(start: float, limit: float, volatility: float, noises: list[list[float]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "share_that_falls"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args": [
+      100,
+      95,
+      0.4,
+      [
+       [
+        -1,
+        -2
+       ],
+       [
+        1,
+        -1
+       ]
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "it comes back up",
+     "args": [
+      100,
+      95,
+      0.4,
+      [
+       [
+        -3,
+        3
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      100,
+      50,
+      0.2,
+      [
+       [
+        1,
+        1
+       ],
+       [
+        0,
+        -1
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "always",
+     "args": [
+      100,
+      99,
+      0.5,
+      [
+       [
+        -2
+       ],
+       [
+        -1
+       ],
+       [
+        -3
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "several paths",
+     "args": [
+      50,
+      47,
+      0.35,
+      [
+       [
+        0.2,
+        -1.5,
+        -2.0,
+        1.0
+       ],
+       [
+        1.1,
+        0.3,
+        -0.4,
+        0.9
+       ],
+       [
+        -2.9,
+        0.1,
+        2.0,
+        1.0
+       ],
+       [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+       ]
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where does the first path of the first example end?",
+    "For the second example, write down the price after each day. Does it count?",
+    "When can you stop looking at a path?"
+   ],
+   "followups": [
+    "You only look at the end of each day. Do you count too many, or too few?"
+   ],
+   "related": [],
+   "of": "a-simulated-price",
+   "stage": "interview"
+  },
+  {
+   "id": "which-comes-first",
+   "type": "code",
+   "title": "Which comes first?",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Two players watch the same fair coin. One waits for the pattern `first`, the other for `second`. Both patterns have the same length, and they're different. Whoever's pattern comes up first wins.\n\nReturn the probability that `first` wins.",
+   "examples": [
+    {
+     "input": "first = 'HH', second = 'TH'",
+     "output": "0.25",
+     "note": "HH only wins if it comes up right away. After any T, TH always gets there first."
+    },
+    {
+     "input": "first = 'H', second = 'T'",
+     "output": "0.5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The patterns have 1 to 4 flips"
+   ],
+   "starter": "def first_chance(first: str, second: str) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two against two",
+     "args": [
+      "HH",
+      "TH"
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "one flip",
+     "args": [
+      "H",
+      "T"
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "nobody has an advantage",
+     "args": [
+      "HH",
+      "HT"
+     ],
+     "expected": 0.49999999999994316,
+     "sample": false
+    },
+    {
+     "name": "three flips",
+     "args": [
+      "HHT",
+      "THH"
+     ],
+     "expected": 0.24999999999994316,
+     "sample": false
+    },
+    {
+     "name": "a clever choice",
+     "args": [
+      "HTH",
+      "HHT"
+     ],
+     "expected": 0.33333333333318493,
+     "sample": false
+    },
+    {
+     "name": "four flips",
+     "args": [
+      "HTHH",
+      "THTH"
+     ],
+     "expected": 0.35714285714232286,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When does HH win against TH? What if there's a single T at any time before?",
+    "After each flip, which part of the past still matters?",
+    "How does the chance now depend on the chance after H and the chance after T?"
+   ],
+   "followups": [
+    "You choose first, and your friend second. Is that fair?"
+   ],
+   "related": [],
+   "of": "until-the-pattern-comes",
+   "stage": "interview"
+  },
+  {
+   "id": "lost-in-the-city",
+   "type": "code",
+   "title": "Lost in the city",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody walks through a city where all the streets run north to south, or east to west. At every corner, they go in one of the four directions, each with the same chance.\n\nReturn the chance that they're back at the corner where they began, after exactly `steps` steps.",
+   "examples": [
+    {
+     "input": "steps = 2",
+     "output": "0.25",
+     "note": "Whatever the first step is, one of four second steps leads back."
+    },
+    {
+     "input": "steps = 3",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def back_home(steps: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "back_home"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      2
+     ],
+     "expected": 0.25,
+     "sample": true
+    },
+    {
+     "name": "three steps",
+     "args": [
+      3
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "four steps",
+     "args": [
+      4
+     ],
+     "expected": 0.140625,
+     "sample": false
+    },
+    {
+     "name": "ten steps",
+     "args": [
+      10
+     ],
+     "expected": 0.0605621337890625,
+     "sample": false
+    },
+    {
+     "name": "many",
+     "args": [
+      40
+     ],
+     "expected": 0.01571780931420612,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two-step walks lead back home, and how many are there altogether?",
+    "If you know the chance to be at each corner now, how do you get those for the next step?",
+    "Can they be back after an odd number of steps?"
+   ],
+   "followups": [
+    "Somebody who walks on forever comes home for certain. In three dimensions, that's no longer true. Can you see it in a simulation?"
+   ],
+   "related": [],
+   "of": "after-many-steps",
+   "stage": "interview"
+  }
+ ]
+}

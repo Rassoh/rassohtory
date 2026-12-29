@@ -1,0 +1,2297 @@
+{
+ "id": "linux",
+ "title": "Living in Linux",
+ "goal": "Find your way around a server, and know what the classic tools really do.",
+ "proof": [
+  "names-with-stars",
+  "stop-the-whole-family",
+  "restart-what-is-down"
+ ],
+ "steps": [
+  {
+   "id": "watch-linux",
+   "type": "resources",
+   "title": "Watch: commands and pipes",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Pipes, Grep, Sort Commands: Linux Tutorial 9",
+     "by": "Guru99",
+     "url": "https://www.youtube.com/watch?v=VgbnndezHbw",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "What a pipe does, with grep and sort as examples."
+    },
+    {
+     "kind": "video",
+     "title": "How to Use Pipes in Linux (Beginners)",
+     "by": "monstrado",
+     "url": "https://www.youtube.com/watch?v=VhOmiGBzBQE",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "The same idea on a real log."
+    },
+    {
+     "kind": "article",
+     "title": "The Missing Semester: The Shell",
+     "by": "MIT",
+     "url": "https://missing.csail.mit.edu/",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "A free course from MIT. The first lecture is the best start there is."
+    }
+   ]
+  },
+  {
+   "id": "the-other-window",
+   "type": "lesson",
+   "title": "A window with only text",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "The servers on which trading programs run usually have no mouse and no windows. You connect from your own computer and type commands. Nearly all of them run **Linux**. Your Mac understands nearly the same commands, because both come from the same family.\n\nA command is a small program. After its name come **options**, beginning with a minus, and then what it should work on:\n\n```\nls -l /var/log\n```\n\n`ls` lists files, `-l` means \"with details\", and `/var/log` is the folder.\n\n| Command | What it does |\n|---|---|\n| `pwd` | where am I? |\n| `cd logs` | go into the folder `logs` |\n| `cat day.log` | show the whole file |\n| `less day.log` | page through a long file, `q` to quit |\n| `tail -f day.log` | show the end, and everything new that's added |\n| `man ls` | the manual for `ls` |\n\n### Folders\n\nAll files hang in one big tree. Its root is `/`. A path that begins with `/` starts at the root. Any other path starts where you are now. `..` is the folder above, `.` is the one you're in, and `~` is your own home folder.\n\n### Who may do what?\n\n`ls -l` shows something like `rwxr-x---` for each file. That's three groups of three letters: for the **owner**, for the owner's **group**, and for **everybody else**. `r` means read, `w` write and `x` run. A minus means no.\n\nAs a number, `r` counts 4, `w` 2 and `x` 1, added up for each group. So `rwxr-x---` is 750. You'll see that in `chmod 750 start.sh`.\n\n### Programs that are running\n\nEach running program is a **process** with a number, its PID. `ps aux` lists them all, and `top` shows which ones are busy. `kill 4711` asks a process politely to stop. `kill -9 4711` doesn't ask. The program can't tidy up then, so use it only if nothing else helps."
+    }
+   ]
+  },
+  {
+   "id": "small-tools",
+   "type": "lesson",
+   "title": "Small tools, long pipes",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Every tool does only one thing. The trick is to join them. The sign `|` is a **pipe**: whatever comes out of the left command goes into the right one, line by line.\n\n```\ngrep ERROR day.log | wc -l\n```\n\n`grep` passes on only the lines with `ERROR`, and `wc -l` counts them. So you know how many errors there were.\n\nHere's the most famous pipe of all. It shows what comes up most often:\n\n```\ncut -d' ' -f3 day.log | sort | uniq -c | sort -rn | head -5\n```"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What the lines go through",
+      "values": [
+       "AXQ",
+       "BRZ",
+       "AXQ",
+       "CDL",
+       "AXQ"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "caption": "cut takes the third word of each line. Here are five of them."
+       },
+       {
+        "active": [
+         0,
+         2,
+         4
+        ],
+        "caption": "sort brings equal lines together.",
+        "vars": {
+         "now": "AXQ AXQ AXQ BRZ CDL"
+        }
+       },
+       {
+        "active": [
+         0,
+         2,
+         4
+        ],
+        "caption": "uniq -c puts equal neighbours together, and counts them.",
+        "vars": {
+         "now": "3 AXQ, 1 BRZ, 1 CDL"
+        }
+       },
+       {
+        "active": [
+         0
+        ],
+        "caption": "sort -rn puts the largest number first, and head -5 shows the first five lines.",
+        "vars": {
+         "now": "3 AXQ"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Why the first `sort`? Because `uniq` only looks at **neighbours**.\n\n| Tool | What it does |\n|---|---|\n| `grep word` | only lines with this word |\n| `grep -v word` | only lines without it |\n| `grep -i word` | large and small letters are the same |\n| `grep -C 2 word` | also show 2 lines before and after |\n| `cut -d',' -f2` | the second field, if commas separate the fields |\n| `sort`, `sort -n`, `sort -r` | sort as text, as numbers, backwards |\n| `head -5`, `tail -5` | the first or last 5 lines |\n\n`> result.txt` writes the output to a file and **overwrites** it. `>> result.txt` adds it at the end.\n\n### About these exercises\n\nThe game can't give you a Linux server. So you'll build small versions of the real tools in Python. Afterwards, you'll know exactly what they do. To practise the commands themselves, open the Terminal on your Mac. All the examples of this lesson work there."
+    }
+   ]
+  },
+  {
+   "id": "quiz-linux",
+   "type": "quiz",
+   "title": "Quick check: which command?",
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You want to see the new lines of a log as they come in. Which command?",
+     "code": null,
+     "options": [
+      "`cat day.log`",
+      "`head day.log`",
+      "`tail -f day.log`"
+     ],
+     "answer": 2,
+     "explain": "The `f` stands for \"follow\". Ctrl+C ends it."
+    },
+    {
+     "id": "q2",
+     "prompt": "You are in `/home/ivy/logs`, and type `cd ../../kai`. Where are you now?",
+     "code": null,
+     "options": [
+      "`/home/kai`",
+      "`/home/ivy/kai`",
+      "`/kai`"
+     ],
+     "answer": 0,
+     "explain": "Two steps up from `logs` lead to `/home`."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does `uniq` do with the lines A, B, A?",
+     "code": null,
+     "options": [
+      "It shows A and B",
+      "It shows A, B, A",
+      "It shows only B"
+     ],
+     "answer": 1,
+     "explain": "It only compares neighbours. That's why there's nearly always a `sort` in front of it."
+    },
+    {
+     "id": "q4",
+     "prompt": "What do the permissions 640 mean?",
+     "code": null,
+     "options": [
+      "The owner may read and write, the group may read, others nothing",
+      "Everybody may read",
+      "The owner may do everything, the group may read"
+     ],
+     "answer": 0,
+     "explain": "6 is 4 + 2, read and write. 4 is read. 0 is nothing."
+    },
+    {
+     "id": "q5",
+     "prompt": "A program doesn't react any more. What do you try first?",
+     "code": null,
+     "options": [
+      "`kill -9`",
+      "`kill`",
+      "Switching off the server"
+     ],
+     "answer": 1,
+     "explain": "A normal `kill` gives the program the chance to save its data and close its connections."
+    }
+   ]
+  },
+  {
+   "id": "find-the-lines",
+   "type": "code",
+   "title": "Find the lines",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Build a small `grep -n`.\n\nWrite `find_lines(lines, word)`. Return `\"number:line\"` for each line that has `word` somewhere in it. Lines are counted from 1.",
+   "examples": [
+    {
+     "input": "lines = ['start', 'ERROR no price', 'stop', 'ERROR late'], word = 'ERROR'",
+     "output": "['2:ERROR no price', '4:ERROR late']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Large and small letters are different",
+    "`word` has at least one letter"
+   ],
+   "starter": "def find_lines(lines: list[str], word: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_lines"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two errors",
+     "args": [
+      [
+       "start",
+       "ERROR no price",
+       "stop",
+       "ERROR late"
+      ],
+      "ERROR"
+     ],
+     "expected": [
+      "2:ERROR no price",
+      "4:ERROR late"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no lines",
+     "args": [
+      [],
+      "x"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "inside another word",
+     "args": [
+      [
+       "restart",
+       "art"
+      ],
+      "art"
+     ],
+     "expected": [
+      "1:restart",
+      "2:art"
+     ],
+     "sample": false
+    },
+    {
+     "name": "small letters do not count",
+     "args": [
+      [
+       "Error",
+       "error"
+      ],
+      "error"
+     ],
+     "expected": [
+      "2:error"
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty line",
+     "args": [
+      [
+       "",
+       "a"
+      ],
+      "a"
+     ],
+     "expected": [
+      "2:a"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the number of the first line in the list, and what's its position?",
+    "For the example, write down the number and the line for each hit.",
+    "While you go through the lines, how do you know which one you're at?"
+   ],
+   "followups": [
+    "`grep` can also search for patterns. Look up \"regular expressions\"."
+   ],
+   "related": []
+  },
+  {
+   "id": "what-comes-up-most",
+   "type": "code",
+   "title": "What comes up most?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Build the famous pipe `sort | uniq -c | sort -rn | head -k`.\n\nWrite `most_common_lines(lines, k)`. Return the `k` lines that come up most often, as `[count, line]`, with the most frequent first. If two come up equally often, take them in alphabetical order.",
+   "examples": [
+    {
+     "input": "lines = ['BRZ', 'AXQ', 'CDL', 'AXQ', 'BRZ', 'AXQ'], k = 2",
+     "output": "[[3, 'AXQ'], [2, 'BRZ']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`k` may be 0, or larger than the number of different lines"
+   ],
+   "starter": "def most_common_lines(lines: list[str], k: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_common_lines"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       "BRZ",
+       "AXQ",
+       "CDL",
+       "AXQ",
+       "BRZ",
+       "AXQ"
+      ],
+      2
+     ],
+     "expected": [
+      [
+       3,
+       "AXQ"
+      ],
+      [
+       2,
+       "BRZ"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no lines",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "equally often",
+     "args": [
+      [
+       "b",
+       "c",
+       "a"
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       "a"
+      ],
+      [
+       1,
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "fewer than k",
+     "args": [
+      [
+       "x",
+       "x"
+      ],
+      5
+     ],
+     "expected": [
+      [
+       2,
+       "x"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "k is 0",
+     "args": [
+      [
+       "x"
+      ],
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "mixed",
+     "args": [
+      [
+       "b",
+       "b",
+       "a",
+       "a",
+       "c"
+      ],
+      3
+     ],
+     "expected": [
+      [
+       2,
+       "a"
+      ],
+      [
+       2,
+       "b"
+      ],
+      [
+       1,
+       "c"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three different lines in the example, and how often does each come up?",
+    "Work out the answer for ['b', 'c', 'a'] with k = 2.",
+    "You have to sort by two things, and one of them backwards. How can a single key do that?"
+   ],
+   "followups": [
+    "Your real `sort -rn` treats equal counts differently. Try it out."
+   ],
+   "related": []
+  },
+  {
+   "id": "where-am-i-now",
+   "type": "code",
+   "title": "Where am I now?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build the brain of `cd`.\n\n`here` is the folder you're in, such as `\"/home/ivy\"`. Write `change_folder(here, path)`. Return the new folder.\n\n- If `path` begins with `/`, it starts at the root. Otherwise, it starts at `here`.\n- `..` goes one folder up. At the root, it does nothing.\n- `.` stays where it is.\n- Several `/` in a row are the same as one.\n\nThe answer always begins with `/`, and never ends with one, except for the root itself.",
+   "examples": [
+    {
+     "input": "here = '/home/ivy', path = '../kai/./logs/'",
+     "output": "'/home/kai/logs'",
+     "note": null
+    },
+    {
+     "input": "here = '/home/ivy', path = '/var//log'",
+     "output": "'/var/log'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`here` is always tidy already",
+    "An empty path stays where it is"
+   ],
+   "starter": "def change_folder(here: str, path: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "change_folder"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up and down",
+     "args": [
+      "/home/ivy",
+      "../kai/./logs/"
+     ],
+     "expected": "/home/kai/logs",
+     "sample": true
+    },
+    {
+     "name": "from the root",
+     "args": [
+      "/home/ivy",
+      "/var//log"
+     ],
+     "expected": "/var/log",
+     "sample": true
+    },
+    {
+     "name": "too far up",
+     "args": [
+      "/home",
+      "../../.."
+     ],
+     "expected": "/",
+     "sample": false
+    },
+    {
+     "name": "from the root folder",
+     "args": [
+      "/",
+      "etc"
+     ],
+     "expected": "/etc",
+     "sample": false
+    },
+    {
+     "name": "stay",
+     "args": [
+      "/a/b",
+      ""
+     ],
+     "expected": "/a/b",
+     "sample": false
+    },
+    {
+     "name": "three dots are a name",
+     "args": [
+      "/a",
+      "..."
+     ],
+     "expected": "/a/...",
+     "sample": false
+    },
+    {
+     "name": "down and up again",
+     "args": [
+      "/a",
+      "b/../c/.."
+     ],
+     "expected": "/a",
+     "sample": false
+    },
+    {
+     "name": "only slashes",
+     "args": [
+      "/a/b",
+      "//"
+     ],
+     "expected": "/",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Cut the path in the first example at every slash. What are the pieces, and which of them do something?",
+    "Go through the pieces, and write down the folders you're in after each one.",
+    "`..` takes back the latest folder. Which end of your list do you work at?"
+   ],
+   "followups": [
+    "On a real system, a folder can be a link to another place. Why does that make `..` difficult?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 71: Simplify Path",
+     "url": "https://leetcode.com/problems/simplify-path/"
+    },
+    {
+     "title": "Video: Simplify Path, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=qYlHrAKJfyA"
+    }
+   ]
+  },
+  {
+   "id": "who-may-do-what",
+   "type": "code",
+   "title": "Who may do what?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `mode_text(mode)`. Turn a number such as `750` into the text that `ls -l` shows.\n\n`mode` is a text with three digits: for the owner, the group, and everybody else. In each digit, reading counts 4, writing 2, and running 1. Show `r`, `w` and `x`, or `-` in the place of whatever isn't allowed.",
+   "examples": [
+    {
+     "input": "mode = '750'",
+     "output": "'rwxr-x---'",
+     "note": "7 is 4 + 2 + 1, and 5 is 4 + 1."
+    }
+   ],
+   "constraints": [
+    "Every digit is from 0 to 7"
+   ],
+   "starter": "def mode_text(mode: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mode_text"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "750",
+     "args": [
+      "750"
+     ],
+     "expected": "rwxr-x---",
+     "sample": true
+    },
+    {
+     "name": "nothing allowed",
+     "args": [
+      "000"
+     ],
+     "expected": "---------",
+     "sample": true
+    },
+    {
+     "name": "644",
+     "args": [
+      "644"
+     ],
+     "expected": "rw-r--r--",
+     "sample": false
+    },
+    {
+     "name": "each on its own",
+     "args": [
+      "421"
+     ],
+     "expected": "r---w---x",
+     "sample": false
+    },
+    {
+     "name": "everything",
+     "args": [
+      "777"
+     ],
+     "expected": "rwxrwxrwx",
+     "sample": false
+    },
+    {
+     "name": "unusual",
+     "args": [
+      "356"
+     ],
+     "expected": "-wxr-xrw-",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of 4, 2 and 1 add up to 5? And to 6?",
+    "Write down the three letters for each digit from 0 to 7.",
+    "For a single digit, how can you find out whether the 2 is in it?"
+   ],
+   "followups": [
+    "Which bits are set in 7, 5 and 0? What does that have to do with 4, 2 and 1?"
+   ],
+   "related": []
+  },
+  {
+   "id": "who-is-so-busy",
+   "type": "code",
+   "title": "Who is so busy?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The command `ps` shows a table of all processes as text. The first line is the heading:\n\n```\n  PID USER   CPU COMMAND\n   12 ivy    3.5 python feed.py\n  340 kai   81.0 python -m desk\n```\n\nWrite `busiest(table, k)`. `table` is the whole text. Return `(pid, command)` for the `k` processes that use the most CPU, with the busiest first. If two use the same, the smaller PID comes first.\n\nThe command is the last column, and may have spaces in it. The other columns never do.",
+   "examples": [
+    {
+     "input": "table = '  PID USER   CPU COMMAND\\n   12 ivy    3.5 python feed.py\\n  340 kai   81.0 python -m desk\\n', k = 1",
+     "output": "[(340, 'python -m desk')]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The columns always come in this order",
+    "There may be empty lines at the end"
+   ],
+   "starter": "def busiest(table: str, k: int) -> list[tuple[int, str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "busiest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args_py": "['  PID USER   CPU COMMAND\\n   12 ivy    3.5 python feed.py\\n  340 kai   81.0 python -m desk\\n', 1]",
+     "expected_py": "[(340, 'python -m desk')]",
+     "sample": true
+    },
+    {
+     "name": "only the heading",
+     "args_py": "['  PID USER   CPU COMMAND\\n', 3]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "as numbers, not as text",
+     "args_py": "['PID USER CPU COMMAND\\n1 a 9.0 x\\n2 a 10.0 y\\n3 a 9.5 z\\n', 3]",
+     "expected_py": "[(2, 'y'), (3, 'z'), (1, 'x')]",
+     "sample": false
+    },
+    {
+     "name": "equally busy",
+     "args_py": "['PID USER CPU COMMAND\\n30 a 1.0 x\\n4 a 1.0 y\\n', 2]",
+     "expected_py": "[(4, 'y'), (30, 'x')]",
+     "sample": false
+    },
+    {
+     "name": "empty lines",
+     "args_py": "['PID USER CPU COMMAND\\n7 a 0.0 sleep 10\\n\\n\\n', 5]",
+     "expected_py": "[(7, 'sleep 10')]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you cut the second line at every space, what happens to the command?",
+    "Write down the four parts of each line in the example.",
+    "How often do you want to cut a line, so that the command stays in one piece?"
+   ],
+   "followups": [
+    "How often would you run this to notice a program that's only busy for a moment?"
+   ],
+   "related": []
+  },
+  {
+   "id": "mind-the-gap",
+   "type": "code",
+   "title": "Where did it stop?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your program writes a line to its log all the time. If there's a long pause between two lines, something was stuck.\n\nEvery line begins with the time, such as `09:30:01.250`: hours, minutes, seconds and milliseconds. Then come a space and the text.\n\nWrite `long_pauses(lines, limit)`. Return `(pause, text)` for each pause of **more than** `limit` ms: how long it was, and the text of the line **before** it. That was the last thing the program said before it got stuck.\n\nLines that don't begin with a digit belong to the message above. Skip them.",
+   "examples": [
+    {
+     "input": "lines = ['09:30:01.250 load', '09:30:01.300 save', '  42 rows', '09:30:04.000 done'], limit = 1000",
+     "output": "[(2700, 'save')]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The times never go down, and there's no midnight in between",
+    "A text may be empty after the space"
+   ],
+   "starter": "def long_pauses(lines: list[str], limit: int) -> list[tuple[int, str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "long_pauses"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "stuck while saving",
+     "args_py": "[['09:30:01.250 load', '09:30:01.300 save', '  42 rows', '09:30:04.000 done'], 1000]",
+     "expected_py": "[(2700, 'save')]",
+     "sample": true
+    },
+    {
+     "name": "no lines",
+     "args_py": "[[], 5]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "exactly the limit",
+     "args_py": "[['00:00:00.000 a', '00:00:00.005 b', '00:00:00.011 c'], 5]",
+     "expected_py": "[(6, 'b')]",
+     "sample": false
+    },
+    {
+     "name": "over the hour",
+     "args_py": "[['09:59:59.999 a', '10:00:00.001 b'], 1]",
+     "expected_py": "[(2, 'a')]",
+     "sample": false
+    },
+    {
+     "name": "text with spaces",
+     "args_py": "[['01:00:00.000 wait for AXQ', '02:00:00.000 go'], 0]",
+     "expected_py": "[(3600000, 'wait for AXQ')]",
+     "sample": false
+    },
+    {
+     "name": "two pauses",
+     "args_py": "[['00:00:01.000 a', '00:00:03.000 b', '00:00:09.000 c'], 1500]",
+     "expected_py": "[(2000, 'a'), (6000, 'b')]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many ms after midnight is 09:30:01.250?",
+    "For each line of the example that counts, write down the time in ms and the text.",
+    "When you're at a line, which two things from the line before do you need?"
+   ],
+   "followups": [
+    "How would you deal with a log that goes past midnight?"
+   ],
+   "related": []
+  },
+  {
+   "id": "build-a-shell",
+   "type": "code",
+   "title": "Build a small shell",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now join the tools with pipes. A command line is a text such as `grep ERROR | sort | head 2`. The commands are separated by ` | `, with a space on each side.\n\nWrite `run(command, lines)`. The lines go into the first command, its output goes into the second one, and so on. Return the lines that come out at the end. These are the commands:\n\n- `grep word`: only lines that contain the word\n- `cut n`: only the word number `n` of each line, counted from 1. Lines with fewer words are dropped\n- `sort`: sort in alphabetical order\n- `uniq`: from equal **neighbours**, keep only one\n- `head n`: only the first `n` lines\n- `count`: a single line with the number of lines, as text\n\nIf there's an unknown command, raise a `ValueError`.",
+   "examples": [
+    {
+     "input": "command = 'grep buy | cut 2 | sort | uniq', lines = ['buy BRZ', 'sell AXQ', 'buy AXQ', 'buy BRZ']",
+     "output": "['AXQ', 'BRZ']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's always at least one command",
+    "A word after `grep` has no spaces",
+    "Leave `lines` unchanged"
+   ],
+   "starter": "def run(command: str, lines: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four commands",
+     "args": [
+      "grep buy | cut 2 | sort | uniq",
+      [
+       "buy BRZ",
+       "sell AXQ",
+       "buy AXQ",
+       "buy BRZ"
+      ]
+     ],
+     "expected": [
+      "AXQ",
+      "BRZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "count",
+     "args": [
+      "count",
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": [
+      "2"
+     ],
+     "sample": true
+    },
+    {
+     "name": "uniq only looks at neighbours",
+     "args": [
+      "uniq",
+      [
+       "a",
+       "a",
+       "b",
+       "a"
+      ]
+     ],
+     "expected": [
+      "a",
+      "b",
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "count nothing",
+     "args": [
+      "grep x | count",
+      [
+       "a"
+      ]
+     ],
+     "expected": [
+      "0"
+     ],
+     "sample": false
+    },
+    {
+     "name": "short lines are dropped",
+     "args": [
+      "cut 2",
+      [
+       "a b",
+       "c",
+       "d  e f"
+      ]
+     ],
+     "expected": [
+      "b",
+      "e"
+     ],
+     "sample": false
+    },
+    {
+     "name": "head",
+     "args": [
+      "sort | head 2",
+      [
+       "c",
+       "a",
+       "b"
+      ]
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "more than there is",
+     "args": [
+      "head 5",
+      [
+       "a"
+      ]
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "unknown",
+     "args_py": "['sort | dance', ['a']]",
+     "raises": "ValueError",
+     "sample": false
+    },
+    {
+     "name": "grep for a command name",
+     "args": [
+      "grep sort",
+      [
+       "sort",
+       "a"
+      ]
+     ],
+     "expected": [
+      "sort"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What goes into `cut 2` in the example, and what comes out?",
+    "Write down the lines after each of the four commands in the example.",
+    "Each command takes lines and returns lines. How can you use that to treat them all the same way?"
+   ],
+   "followups": [
+    "A real shell runs all the commands at the same time, and passes on each line at once. How could you do that with generators?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "with-some-context",
+   "type": "code",
+   "title": "With some context",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An error alone often doesn't help. You also want to see what happened just before and after it. That's what `grep -C 2` does.\n\nWrite `with_context(lines, word, around)`. Return all the lines with `word`, and also up to `around` lines before and after each of them. Every line is shown only once, in the order of the file. If something was left out **between** two lines that you show, put in a line `\"--\"`.",
+   "examples": [
+    {
+     "input": "lines = ['a', 'b', 'ERROR', 'c', 'd', 'e', 'f', 'ERROR'], word = 'ERROR', around = 1",
+     "output": "['b', 'ERROR', 'c', '--', 'f', 'ERROR']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`around` may be 0"
+   ],
+   "starter": "def with_context(lines: list[str], word: str, around: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_context"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two places",
+     "args": [
+      [
+       "a",
+       "b",
+       "ERROR",
+       "c",
+       "d",
+       "e",
+       "f",
+       "ERROR"
+      ],
+      "ERROR",
+      1
+     ],
+     "expected": [
+      "b",
+      "ERROR",
+      "c",
+      "--",
+      "f",
+      "ERROR"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing found",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      "x",
+      2
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "they overlap",
+     "args": [
+      [
+       "a",
+       "x1",
+       "b",
+       "x2",
+       "c"
+      ],
+      "x",
+      1
+     ],
+     "expected": [
+      "a",
+      "x1",
+      "b",
+      "x2",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "they touch",
+     "args": [
+      [
+       "x1",
+       "a",
+       "b",
+       "x2"
+      ],
+      "x",
+      1
+     ],
+     "expected": [
+      "x1",
+      "a",
+      "b",
+      "x2"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no context",
+     "args": [
+      [
+       "x1",
+       "a",
+       "x2",
+       "x3"
+      ],
+      "x",
+      0
+     ],
+     "expected": [
+      "x1",
+      "--",
+      "x2",
+      "x3"
+     ],
+     "sample": false
+    },
+    {
+     "name": "more than there is",
+     "args": [
+      [
+       "a",
+       "x",
+       "b"
+      ],
+      "x",
+      9
+     ],
+     "expected": [
+      "a",
+      "x",
+      "b"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which positions are shown in the example, and between which two of them is something missing?",
+    "For 'they overlap', write down the positions that each hit wants to show.",
+    "If you know all the positions that should be shown, how do you notice a gap?"
+   ],
+   "followups": [
+    "The log has 50 GB. How would you do it without keeping all the lines?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200,000 hits, lots of context",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[['x'] * 200000, 'x', 1000]",
+      "expected_py": "['x'] * 200000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "find-the-lines",
+   "stage": "interview"
+  },
+  {
+   "id": "add-up-a-column",
+   "type": "code",
+   "title": "Add up a column",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A tool called `awk` can add up numbers in a text. Build something like it.\n\nEach line has several words with one or more spaces between them. Write `sum_by(lines, key, value)`. `key` and `value` are positions, counted from 1. For each different word at position `key`, add up the numbers at position `value`. Skip lines that are too short, or in which there's no whole number at `value`. Return a dictionary.",
+   "examples": [
+    {
+     "input": "lines = ['AXQ buy 10', 'BRZ  buy 5', 'AXQ sell 7', '# end'], key = 1, value = 3",
+     "output": "{'AXQ': 17, 'BRZ': 5}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A number may have a minus in front"
+   ],
+   "starter": "def sum_by(lines: list[str], key: int, value: int) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sum_by"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "by stock",
+     "args": [
+      [
+       "AXQ buy 10",
+       "BRZ  buy 5",
+       "AXQ sell 7",
+       "# end"
+      ],
+      1,
+      3
+     ],
+     "expected": {
+      "AXQ": 17,
+      "BRZ": 5
+     },
+     "sample": true
+    },
+    {
+     "name": "no lines",
+     "args": [
+      [],
+      1,
+      2
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "by side",
+     "args": [
+      [
+       "AXQ buy 10",
+       "BRZ buy 5",
+       "AXQ sell 7"
+      ],
+      2,
+      3
+     ],
+     "expected": {
+      "buy": 15,
+      "sell": 7
+     },
+     "sample": false
+    },
+    {
+     "name": "a heading",
+     "args": [
+      [
+       "name count",
+       "a 3",
+       "a -1"
+      ],
+      1,
+      2
+     ],
+     "expected": {
+      "a": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "the number comes first",
+     "args": [
+      [
+       "5 x",
+       "6 x",
+       "7 y"
+      ],
+      2,
+      1
+     ],
+     "expected": {
+      "x": 11,
+      "y": 7
+     },
+     "sample": false
+    },
+    {
+     "name": "spaces in front",
+     "args": [
+      [
+       "   a 1",
+       "",
+       "a 2"
+      ],
+      1,
+      2
+     ],
+     "expected": {
+      "a": 3
+     },
+     "sample": false
+    },
+    {
+     "name": "adds up to nothing",
+     "args": [
+      [
+       "a 1",
+       "a -1"
+      ],
+      1,
+      2
+     ],
+     "expected": {
+      "a": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the words of the second line in the example, although there are two spaces?",
+    "For each line of the example, write down its words, and whether it counts.",
+    "Two things can go wrong with a line. How do you find out about each of them?"
+   ],
+   "followups": [
+    "How would you also work out the average?"
+   ],
+   "related": [],
+   "of": "what-comes-up-most",
+   "stage": "interview"
+  },
+  {
+   "id": "names-with-stars",
+   "type": "code",
+   "title": "Names with stars",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`ls *.log` lists every file that ends with `.log`. The star stands for **any** text, even for none at all.\n\nWrite `matching_files(names, pattern)`. Return the names that fit the **whole** pattern, in the same order. A pattern can have several stars.",
+   "examples": [
+    {
+     "input": "names = ['a.log', 'day.log', 'day.txt', 'log'], pattern = 'd*.log'",
+     "output": "['day.log']",
+     "note": null
+    },
+    {
+     "input": "names = ['a.log', 'day.log', 'day.txt', 'log'], pattern = '*a*'",
+     "output": "['a.log', 'day.log', 'day.txt']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Only the star has a special meaning"
+   ],
+   "starter": "def matching_files(names: list[str], pattern: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "matching_files"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one star",
+     "args": [
+      [
+       "a.log",
+       "day.log",
+       "day.txt",
+       "log"
+      ],
+      "d*.log"
+     ],
+     "expected": [
+      "day.log"
+     ],
+     "sample": true
+    },
+    {
+     "name": "two stars",
+     "args": [
+      [
+       "a.log",
+       "day.log",
+       "day.txt",
+       "log"
+      ],
+      "*a*"
+     ],
+     "expected": [
+      "a.log",
+      "day.log",
+      "day.txt"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no star",
+     "args": [
+      [
+       "a",
+       "ab"
+      ],
+      "a"
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "only a star",
+     "args": [
+      [
+       "a",
+       ""
+      ],
+      "*"
+     ],
+     "expected": [
+      "a",
+      ""
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first way is a dead end",
+     "args": [
+      [
+       "abab",
+       "aba",
+       "abb"
+      ],
+      "a*ab"
+     ],
+     "expected": [
+      "abab"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a star for nothing",
+     "args": [
+      [
+       "ab"
+      ],
+      "a*b"
+     ],
+     "expected": [
+      "ab"
+     ],
+     "sample": false
+    },
+    {
+     "name": "it may not overlap",
+     "args": [
+      [
+       "aba"
+      ],
+      "ab*ba"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a dot is a dot",
+     "args": [
+      [
+       "axb",
+       "a.b"
+      ],
+      "a.b"
+     ],
+     "expected": [
+      "a.b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "many stars",
+     "args": [
+      [
+       "aXbXc",
+       "abc",
+       "acb"
+      ],
+      "a*b*c"
+     ],
+     "expected": [
+      "aXbXc",
+      "abc"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Does 'aba' fit the pattern 'ab*ba'? Where would each letter have to go?",
+    "Cut the pattern 'a*b*c' at the stars. Where do the pieces have to be in 'aXbXc'?",
+    "If a piece from the middle fits in several places, which place is best for everything that follows?"
+   ],
+   "followups": [
+    "On Linux, the star doesn't match names that begin with a dot. Why could that be useful?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 44: Wildcard Matching",
+     "url": "https://leetcode.com/problems/wildcard-matching/"
+    }
+   ],
+   "speed": {
+    "title": "a trap for slow ones",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[['a' * 3000 + 'b'], '*a' * 30 + '*c']",
+      "expected_py": "[]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "where-am-i-now",
+   "stage": "interview"
+  },
+  {
+   "id": "is-it-allowed",
+   "type": "code",
+   "title": "Is it allowed?",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `may_do(text, owner, group, user, groups, what)`. Return whether `user` may do something with a file.\n\n- `text` is what `ls -l` shows, such as `\"rwxr-x---\"`.\n- `owner` and `group` belong to the file. `groups` is a list of the groups that the user is in.\n- `what` is `\"r\"`, `\"w\"` or `\"x\"`.\n\nOnly **one** of the three parts counts. If the user is the owner, it's the first one. Otherwise, if the user is in the group, it's the second. Otherwise, it's the third.",
+   "examples": [
+    {
+     "input": "text = 'rwxr-x---', owner = 'ivy', group = 'desk', user = 'kai', groups = ['desk'], what = 'w'",
+     "output": "False",
+     "note": "Kai is in the group, and the group may not write."
+    }
+   ],
+   "constraints": [
+    "The owner may be in the group as well. Still, only the first part counts"
+   ],
+   "starter": "def may_do(text: str, owner: str, group: str, user: str, groups: list[str], what: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "may_do"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the group may not write",
+     "args": [
+      "rwxr-x---",
+      "ivy",
+      "desk",
+      "kai",
+      [
+       "desk"
+      ],
+      "w"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "the owner may",
+     "args": [
+      "rwxr-x---",
+      "ivy",
+      "desk",
+      "ivy",
+      [],
+      "w"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "everybody else",
+     "args": [
+      "rwxr-x--x",
+      "ivy",
+      "desk",
+      "max",
+      [
+       "news"
+      ],
+      "x"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "others may more than the owner",
+     "args": [
+      "---rwxrwx",
+      "ivy",
+      "desk",
+      "ivy",
+      [
+       "desk"
+      ],
+      "r"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "the group may less than others",
+     "args": [
+      "rwx---rwx",
+      "ivy",
+      "desk",
+      "kai",
+      [
+       "news",
+       "desk"
+      ],
+      "r"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "in no group",
+     "args": [
+      "rwxrwx---",
+      "ivy",
+      "desk",
+      "kai",
+      [],
+      "r"
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three letters count for Kai in the example?",
+    "For 'others may more than the owner', which part counts, and why doesn't it help that the group may read?",
+    "Which of the three parts begins where? How do you get from the user to the right one?"
+   ],
+   "followups": [
+    "There's one user for whom all this doesn't count. What is it called?"
+   ],
+   "related": [],
+   "of": "who-may-do-what",
+   "stage": "interview"
+  },
+  {
+   "id": "stop-the-whole-family",
+   "type": "code",
+   "title": "Stop the whole family",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A process can start others. If you stop only the first one, its children may run on.\n\n`processes` is a list of `[pid, parent]`. Write `stop_order(processes, pid)`. Return the PIDs of the process and of everything below it, in the order in which to stop them:\n\n- Every process is stopped only **after** all of its children.\n- Among the children of the same parent, the one with the smaller PID is stopped first, together with everything below it.\n\nIf there's no process with this `pid`, return an empty list.",
+   "examples": [
+    {
+     "input": "processes = [[1, 0], [7, 1], [3, 1], [9, 3]], pid = 1",
+     "output": "[9, 3, 7, 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The list is in any order",
+    "The parent 0 means that nobody in the list started it"
+   ],
+   "starter": "def stop_order(processes: list[list[int]], pid: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stop_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a small family",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        9,
+        3
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      9,
+      3,
+      7,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "no such process",
+     "args": [
+      [
+       [
+        1,
+        0
+       ]
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no children",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        7,
+        1
+       ]
+      ],
+      7
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "only a part of the tree",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      4,
+      9,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "children before parents in the list",
+     "args": [
+      [
+       [
+        9,
+        3
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      9,
+      3,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "one below the other",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        4,
+        3
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      4,
+      3,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does 9 have to be stopped before 3 in the example?",
+    "Draw the tree of the example, and number the processes in the order in which they're stopped.",
+    "For a process with children: what has to happen first, and what comes last?"
+   ],
+   "followups": [
+    "While you stop them, a process starts another child. How could you prevent that?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 582: Kill Process (needs Premium)",
+     "url": "https://leetcode.com/problems/kill-process/"
+    }
+   ],
+   "of": "who-is-so-busy",
+   "stage": "interview"
+  },
+  {
+   "id": "how-big-are-the-folders",
+   "type": "code",
+   "title": "How big are the folders?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The disk is full. `du` tells you which folders are to blame.\n\n`files` is a list of `[path, size]`, such as `[\"/logs/old/a.log\", 50]`. Write `folder_sizes(files)`. Return a dictionary with the total size of each folder that has something in it. A folder also counts everything in the folders **below** it. The root is called `/`.",
+   "examples": [
+    {
+     "input": "files = [['/logs/old/a.log', 50], ['/logs/b.log', 7], ['/c', 1]]",
+     "output": "{'/logs/old': 50, '/logs': 57, '/': 58}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All paths begin with `/` and are tidy",
+    "A file is not a folder"
+   ],
+   "starter": "def folder_sizes(files: list[list]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "folder_sizes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three folders",
+     "args": [
+      [
+       [
+        "/logs/old/a.log",
+        50
+       ],
+       [
+        "/logs/b.log",
+        7
+       ],
+       [
+        "/c",
+        1
+       ]
+      ]
+     ],
+     "expected": {
+      "/logs/old": 50,
+      "/logs": 57,
+      "/": 58
+     },
+     "sample": true
+    },
+    {
+     "name": "no files",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "only in the root",
+     "args": [
+      [
+       [
+        "/a",
+        3
+       ],
+       [
+        "/b",
+        4
+       ]
+      ]
+     ],
+     "expected": {
+      "/": 7
+     },
+     "sample": false
+    },
+    {
+     "name": "deep down",
+     "args": [
+      [
+       [
+        "/a/b/c/d",
+        2
+       ]
+      ]
+     ],
+     "expected": {
+      "/a/b/c": 2,
+      "/a/b": 2,
+      "/a": 2,
+      "/": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "similar names",
+     "args": [
+      [
+       [
+        "/log/a",
+        1
+       ],
+       [
+        "/logs/a",
+        2
+       ]
+      ]
+     ],
+     "expected": {
+      "/log": 1,
+      "/logs": 2,
+      "/": 3
+     },
+     "sample": false
+    },
+    {
+     "name": "an empty file",
+     "args": [
+      [
+       [
+        "/x/a",
+        0
+       ]
+      ]
+     ],
+     "expected": {
+      "/x": 0,
+      "/": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which folders does /logs/old/a.log belong?",
+    "For each file in the example, write down all the folders that get bigger because of it.",
+    "How do you get from a path to the folder above it? And when do you stop?"
+   ],
+   "followups": [
+    "How would you list the five largest folders with commands instead?"
+   ],
+   "related": [],
+   "of": "mind-the-gap",
+   "stage": "interview"
+  },
+  {
+   "id": "restart-what-is-down",
+   "type": "code",
+   "title": "Restart what is down",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Servers have a program that starts others again if they crash. But if one crashes again and again, it should give up. Otherwise, it only makes things worse.\n\n`crashes` is a list of `[time, name]`, in the order of time. Write `restarts(crashes, most, window)`. For each crash, the program is started again, unless it has already been **restarted** `most` times within the last `window` ms. Then it's given up on, and all its later crashes are ignored.\n\nReturn `[restarted, given_up]`: the number of restarts, and the names that were given up on, in alphabetical order. A restart exactly `window` ms ago doesn't count any more.",
+   "examples": [
+    {
+     "input": "crashes = [[0, 'feed'], [5, 'feed'], [8, 'desk'], [9, 'feed']], most = 2, window = 10",
+     "output": "[3, ['feed']]",
+     "note": "The crash at 9 is the third one of feed within 10 ms."
+    }
+   ],
+   "constraints": [
+    "`most` may be 0",
+    "`window` is at least 1"
+   ],
+   "starter": "def restarts(crashes: list[list], most: int, window: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "restarts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one too many",
+     "args": [
+      [
+       [
+        0,
+        "feed"
+       ],
+       [
+        5,
+        "feed"
+       ],
+       [
+        8,
+        "desk"
+       ],
+       [
+        9,
+        "feed"
+       ]
+      ],
+      2,
+      10
+     ],
+     "expected": [
+      3,
+      [
+       "feed"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no crashes",
+     "args": [
+      [],
+      1,
+      5
+     ],
+     "expected": [
+      0,
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "slowly enough",
+     "args": [
+      [
+       [
+        0,
+        "a"
+       ],
+       [
+        10,
+        "a"
+       ],
+       [
+        20,
+        "a"
+       ]
+      ],
+      1,
+      10
+     ],
+     "expected": [
+      3,
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "ignored afterwards",
+     "args": [
+      [
+       [
+        0,
+        "a"
+       ],
+       [
+        1,
+        "a"
+       ],
+       [
+        500,
+        "a"
+       ]
+      ],
+      1,
+      10
+     ],
+     "expected": [
+      1,
+      [
+       "a"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "never restart",
+     "args": [
+      [
+       [
+        0,
+        "b"
+       ],
+       [
+        1,
+        "a"
+       ]
+      ],
+      0,
+      10
+     ],
+     "expected": [
+      0,
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the old ones drop out",
+     "args": [
+      [
+       [
+        0,
+        "a"
+       ],
+       [
+        6,
+        "a"
+       ],
+       [
+        11,
+        "a"
+       ],
+       [
+        12,
+        "a"
+       ]
+      ],
+      2,
+      10
+     ],
+     "expected": [
+      3,
+      [
+       "a"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which restarts still count at time 9 in the example?",
+    "For 'the old ones drop out', write down at each crash which restarts are less than 10 ms old.",
+    "For each program, what do you have to remember, and what can you forget as time goes on?"
+   ],
+   "followups": [
+    "Why is it better to wait a little longer before each restart?"
+   ],
+   "related": [],
+   "of": "build-a-shell",
+   "stage": "interview"
+  },
+  {
+   "id": "only-if-it-worked",
+   "type": "code",
+   "title": "Only if it worked",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In a shell, you can connect commands:\n\n- `a && b`: run `b` only if the last command that **ran** has worked\n- `a || b`: run `b` only if the last command that **ran** has failed\n\n`line` holds the commands and the signs between them, from left to right. `works` says whether each command would work.\n\nReturn the commands that really run, in order.",
+   "examples": [
+    {
+     "input": "line = ['build', '&&', 'test', '&&', 'release', '||', 'alarm'], works = {'build': True, 'test': False, 'release': True, 'alarm': True}",
+     "output": "['build', 'test', 'alarm']",
+     "note": "The test has failed. So the release is skipped, and the last command that ran is still the test."
+    },
+    {
+     "input": "line = ['a', '&&', 'b'], works = {'a': True, 'b': True}",
+     "output": "['a', 'b']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def commands_that_run(line: list[str], works: dict[str, bool]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "commands_that_run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the test fails",
+     "args": [
+      [
+       "build",
+       "&&",
+       "test",
+       "&&",
+       "release",
+       "||",
+       "alarm"
+      ],
+      {
+       "build": true,
+       "test": false,
+       "release": true,
+       "alarm": true
+      }
+     ],
+     "expected": [
+      "build",
+      "test",
+      "alarm"
+     ],
+     "sample": true
+    },
+    {
+     "name": "all works",
+     "args": [
+      [
+       "a",
+       "&&",
+       "b"
+      ],
+      {
+       "a": true,
+       "b": true
+      }
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      {}
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "skipped and then on",
+     "args": [
+      [
+       "a",
+       "||",
+       "b",
+       "&&",
+       "c"
+      ],
+      {
+       "a": true,
+       "b": false,
+       "c": true
+      }
+     ],
+     "expected": [
+      "a",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "both fail",
+     "args": [
+      [
+       "a",
+       "||",
+       "b",
+       "||",
+       "c"
+      ],
+      {
+       "a": false,
+       "b": false,
+       "c": true
+      }
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which commands run in the example, and why does the alarm run?",
+    "If a command is skipped, which result counts for the next sign?",
+    "What do you have to remember while you walk along the line?"
+   ],
+   "followups": [
+    "In a script, you often see `cd folder && rm *`. What could happen with `;` instead of `&&`?"
+   ],
+   "related": [],
+   "of": "where-am-i-now",
+   "stage": "interview"
+  }
+ ]
+}

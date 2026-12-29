@@ -1,0 +1,2754 @@
+{
+ "id": "stacks",
+ "title": "Stacks",
+ "goal": "Use the most recent unfinished thing first, and spot the problems where that is all you need.",
+ "steps": [
+  {
+   "id": "watch-stacks",
+   "type": "resources",
+   "title": "Watch and read: what a stack is",
+   "minutes": 6,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Stacks in 3 minutes",
+     "by": "Michael Sambol",
+     "url": "https://www.youtube.com/watch?v=KcT3aVgrrpU",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "The idea and its two moves, push and pop."
+    },
+    {
+     "kind": "docs",
+     "title": "Using Lists as Stacks",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+     "section": "Using Lists as Stacks",
+     "minutes": 2,
+     "optional": false,
+     "why": "A normal Python list is all you need."
+    },
+    {
+     "kind": "video",
+     "title": "Learn Stack data structures in 10 minutes",
+     "by": "Bro Code",
+     "url": "https://www.youtube.com/watch?v=KInG04mAjO0",
+     "section": null,
+     "minutes": 10,
+     "optional": true,
+     "why": "A slower explanation. The code may not be Python, but the idea is the same."
+    }
+   ]
+  },
+  {
+   "id": "last-in-first-out",
+   "type": "lesson",
+   "title": "Last in, first out",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A **stack** is a pile. You add to the top, and you can only take from the top. The last thing in is the first thing out.\n\nThink of a pile of plates. Step through it. The row shows what happens at each moment, and `pile` shows the plates from bottom to top."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A pile of plates",
+      "values": [
+       "add red",
+       "add blue",
+       "take",
+       "add green",
+       "take",
+       "take"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Red goes on the empty pile.",
+        "vars": {
+         "pile": [
+          "red"
+         ]
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Blue goes on top of red.",
+        "vars": {
+         "pile": [
+          "red",
+          "blue"
+         ]
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "You get blue. It went on last.",
+        "vars": {
+         "pile": [
+          "red"
+         ],
+         "got": "blue"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Green goes on top of red.",
+        "vars": {
+         "pile": [
+          "red",
+          "green"
+         ]
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "You get green.",
+        "vars": {
+         "pile": [
+          "red"
+         ],
+         "got": "green"
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "Red was the first in and is the last out.",
+        "vars": {
+         "pile": [],
+         "got": "red"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "In Python, a list does the job. The end of the list is the top of the pile:\n\n```python\npile = []\npile.append(\"red\")     # put on top\npile.append(\"blue\")\npile[-1]               # 'blue', look at the top without taking it\npile.pop()             # 'blue', take the top\nlen(pile)              # 1\n```\n\nBoth `append` and `pop()` take the same tiny amount of time however tall the pile is.\n\n### The empty pile\n\n`pile.pop()` and `pile[-1]` both raise an `IndexError` when the list is empty. Check first. An empty list counts as false, so `if pile:` means \"if there is anything in it\".\n\n### When to think of a stack\n\nReach for one when the **most recent** unfinished thing is the one you need next: undo, the back button, or brackets inside brackets."
+    }
+   ]
+  },
+  {
+   "id": "quiz-stacks",
+   "type": "quiz",
+   "title": "Quick check: push and pop",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "s = ['a']\ns.append('b')\ns.pop()\ns.append('c')\nprint(s)",
+     "options": [
+      "`['a', 'c']`",
+      "`['b', 'c']`",
+      "`['a', 'b']`"
+     ],
+     "answer": 0,
+     "explain": "`pop()` takes `'b'`, the latest one in. Then `'c'` goes on top of `'a'`."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "s = [1, 2, 3]\nprint(s[-1], len(s))",
+     "options": [
+      "`3 3`",
+      "`1 3`",
+      "`3 2`"
+     ],
+     "answer": 0,
+     "explain": "`s[-1]` only looks. Nothing leaves the list, so there are still three items."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does `[].pop()` do?",
+     "code": null,
+     "options": [
+      "Returns `None`",
+      "Raises an `IndexError`",
+      "Returns `[]`"
+     ],
+     "answer": 1,
+     "explain": "There is nothing to take. Check that the list has something in it first."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which job suits a stack best?",
+     "code": null,
+     "options": [
+      "Serving customers in the order they arrived",
+      "Finding the cheapest item in a list",
+      "Undoing edits, latest first"
+     ],
+     "answer": 2,
+     "explain": "Undo wants the most recent thing first. Customers want the opposite, which is a queue."
+    }
+   ]
+  },
+  {
+   "id": "latest-order",
+   "type": "code",
+   "title": "The latest order",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `latest_order(orders)`. An **order** is an instruction to buy or sell shares. The list holds your open orders, oldest first. Return the latest one **without removing it**. If there are no orders, return `None`.",
+   "examples": [
+    {
+     "input": "orders = [\"buy AXQ\", \"sell BRZ\"]",
+     "output": "\"sell BRZ\"",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def latest_order(orders: list[str]) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "latest_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two orders",
+     "args": [
+      [
+       "buy AXQ",
+       "sell BRZ"
+      ]
+     ],
+     "expected": "sell BRZ",
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args": [
+      [
+       "buy CVN"
+      ]
+     ],
+     "expected": "buy CVN",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which end of the list has the latest order?",
+    "What does `[][-1]` do? Try it with an empty list.",
+    "Which case has no latest order, and what should you return for it?"
+   ],
+   "followups": [
+    "How would you get the two latest orders? What if there is only one?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "undo-orders",
+   "type": "code",
+   "title": "Undo the last order",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `undo_orders(actions)`. Each action is either the name of an order to add, or the word `\"undo\"`, which removes the most recent order that is still there. Return the orders left at the end, oldest first.\n\nAn undo with no orders left does nothing.",
+   "examples": [
+    {
+     "input": "actions = [\"A\", \"B\", \"undo\", \"C\"]",
+     "output": "[\"A\", \"C\"]",
+     "note": "The undo removes B."
+    }
+   ],
+   "constraints": [
+    "`actions` may be empty",
+    "Leave `actions` unchanged"
+   ],
+   "starter": "def undo_orders(actions: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "undo_orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one undo",
+     "args": [
+      [
+       "A",
+       "B",
+       "undo",
+       "C"
+      ]
+     ],
+     "expected": [
+      "A",
+      "C"
+     ],
+     "sample": true
+    },
+    {
+     "name": "undo with nothing there",
+     "args": [
+      [
+       "undo",
+       "A"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": true
+    },
+    {
+     "name": "two undos in a row",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "undo",
+       "undo"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       "A",
+       "undo",
+       "undo"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no actions",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "same order twice",
+     "args": [
+      [
+       "A",
+       "A",
+       "undo"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After A and B, which order does an undo remove?",
+    "Trace `[\"A\", \"undo\", \"undo\"]`. What is left before the second undo?",
+    "What do you need to keep while you go through the actions? What must be true before you take something away?"
+   ],
+   "followups": [
+    "How would you add a \"redo\"? What else would you need to remember?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "deepest-bracket",
+   "type": "code",
+   "title": "How deep do the brackets go?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **strategy** is a set of rules for when to buy and sell. Its formulas can have brackets inside brackets. Write `deepest(formula)`. Return the largest number of round brackets open at the same time.\n\nThe brackets in this problem always match up.",
+   "examples": [
+    {
+     "input": "formula = \"(a+(b*c))-(d)\"",
+     "output": "2",
+     "note": "Around b*c, two brackets are open."
+    }
+   ],
+   "constraints": [
+    "The formula may have no brackets, or be empty",
+    "Only `(` and `)` are used"
+   ],
+   "starter": "def deepest(formula: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "deepest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      "(a+(b*c))-(d)"
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no brackets",
+     "args": [
+      "a+b"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "side by side is not deeper",
+     "args": [
+      "(a)(b)(c)"
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args": [
+      "((a+(b))+c)"
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how many brackets are open when you reach b? How many when you reach d?",
+    "Trace `(a)(b)`. How many are open after each character?",
+    "Which two numbers do you need as you read along: one about now, and one about the past?"
+   ],
+   "followups": [
+    "You only had one kind of bracket. Did you need a pile at all?"
+   ],
+   "related": []
+  },
+  {
+   "id": "close-the-latest",
+   "type": "lesson",
+   "title": "The latest one closes first",
+   "minutes": 5,
+   "blocks": [
+    {
+     "md": "Say you are on the phone to Ana. Ben calls, so you put Ana on hold. Then Cy calls, so you put Ben on hold. When a call ends, you go back to the person you put on hold **most recently**.\n\nThat gives a rule for whether a phone log makes sense: the call that ends must be the latest one that is still going."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A phone log that makes sense",
+      "values": [
+       "Ana starts",
+       "Ben starts",
+       "Ben ends",
+       "Cy starts",
+       "Cy ends",
+       "Ana ends"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Ana is on the line.",
+        "vars": {
+         "open calls": [
+          "Ana"
+         ]
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Ben is the latest call.",
+        "vars": {
+         "open calls": [
+          "Ana",
+          "Ben"
+         ]
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Ben hangs up. That call was the latest, so that is fine.",
+        "vars": {
+         "open calls": [
+          "Ana"
+         ]
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Cy starts.",
+        "vars": {
+         "open calls": [
+          "Ana",
+          "Cy"
+         ]
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Again, that call was the latest. Fine.",
+        "vars": {
+         "open calls": [
+          "Ana"
+         ]
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "Ana ends and nobody is left. The log makes sense.",
+        "vars": {
+         "open calls": []
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "A log can go wrong in three different ways:\n\n1. Someone ends a call that isn't the latest one.\n2. A call ends when no call is open.\n3. The log finishes with a call still open.\n\nIt is easy to handle the first and forget the other two."
+    }
+   ]
+  },
+  {
+   "id": "check-formula",
+   "type": "code",
+   "title": "Check a strategy formula",
+   "minutes": 20,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before the desk runs a formula, it checks the brackets. Write `brackets_match(formula)`. Return `True` if every bracket is closed by the same kind, in the right order, and `False` otherwise.\n\nThe kinds are `()`, `[]` and `{}`. Ignore every other character.",
+   "examples": [
+    {
+     "input": "formula = \"max(p[0], p[1])\"",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "formula = \"(p[0)]\"",
+     "output": "False",
+     "note": "The round bracket closes while the square one is still open."
+    }
+   ],
+   "constraints": [
+    "The formula may be empty, which counts as matching"
+   ],
+   "starter": "def brackets_match(formula: str) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "brackets_match"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a real formula",
+     "args": [
+      "max(p[0], p[1])"
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "closed in the wrong order",
+     "args": [
+      "(p[0)]"
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "never closed",
+     "args": [
+      "((a)"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "closed but never opened",
+     "args": [
+      "a)"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "all three kinds",
+     "args": [
+      "{[()]}()"
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "wrong kind",
+     "args": [
+      "(a]"
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "starts with a closer",
+     "args": [
+      ")("
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In `(p[0)]`, which bracket is the latest still open when you reach `)`?",
+    "Trace `((a)`. What is still open at the end?",
+    "When a closing bracket arrives, what do you need to know about the ones before it? What if there aren't any?"
+   ],
+   "followups": [
+    "How would you tell the player where the first mistake is?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 20: Valid Parentheses",
+     "url": "https://leetcode.com/problems/valid-parentheses/"
+    },
+    {
+     "title": "Video: Valid Parentheses, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=WTzjTskDFMg"
+    }
+   ]
+  },
+  {
+   "id": "lowest-with-undo",
+   "type": "code",
+   "title": "Lowest price, with undo",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **feed** is the live stream of prices from the market. Sometimes it sends a price by mistake and then takes it back. The desk still needs the lowest price at every moment.\n\nWrite a class `PriceHistory`:\n\n- `add(price)` records a new price and returns `None`.\n- `undo()` removes the latest price and returns it.\n- `lowest()` returns the lowest price still recorded.\n\n`undo` and `lowest` return `None` when there are no prices.",
+   "examples": [
+    {
+     "input": "add(5), add(3), lowest(), undo(), lowest()",
+     "output": "None, None, 3, 3, 5",
+     "note": "Once the 3 is taken back, the lowest is 5 again."
+    }
+   ],
+   "constraints": [
+    "Prices are whole numbers, and the same price can arrive twice"
+   ],
+   "starter": "class PriceHistory:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, price: int) -> None:\n        raise NotImplementedError\n\n    def undo(self) -> int | None:\n        raise NotImplementedError\n\n    def lowest(self) -> int | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "PriceHistory"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [],
+       3
+      ],
+      [
+       "undo",
+       [],
+       3
+      ],
+      [
+       "lowest",
+       [],
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing recorded",
+     "init": [],
+     "calls": [
+      [
+       "lowest",
+       [],
+       null
+      ],
+      [
+       "undo",
+       [],
+       null
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [],
+       7
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the lowest came first",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        8
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        6
+       ],
+       null
+      ],
+      [
+       "lowest",
+       [],
+       2
+      ],
+      [
+       "undo",
+       [],
+       6
+      ],
+      [
+       "undo",
+       [],
+       8
+      ],
+      [
+       "lowest",
+       [],
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same low twice",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        4
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       null
+      ],
+      [
+       "undo",
+       [],
+       4
+      ],
+      [
+       "lowest",
+       [],
+       4
+      ],
+      [
+       "undo",
+       [],
+       4
+      ],
+      [
+       "lowest",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a falling price",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        9
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "undo",
+       [],
+       5
+      ],
+      [
+       "lowest",
+       [],
+       7
+      ],
+      [
+       "undo",
+       [],
+       7
+      ],
+      [
+       "lowest",
+       [],
+       9
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After adding 5 and 3, the lowest is 3. When the 3 is taken back, how do you know the answer is 5?",
+    "Trace `add(4)`, `add(4)`, `undo()`, `lowest()`. Does your object still know about a 4?",
+    "What was the lowest just before each price arrived? Would it help to be able to look that up later?"
+   ],
+   "followups": [
+    "How much extra does your object store for each price?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 155: Min Stack",
+     "url": "https://leetcode.com/problems/min-stack/"
+    }
+   ],
+   "speed": {
+    "title": "30,000 falling prices, checked every time",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "falling price",
+      "init": [],
+      "calls_py": "[c for i in range(30000, 0, -1) for c in (['add', [i], None], ['lowest', [], i])]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "still-waiting",
+   "type": "lesson",
+   "title": "Who can still see the sea?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Houses stand in a row, with the sea at the right-hand end. A house can see the sea only if every house to its right is lower.\n\nThe houses are built one at a time, from left to right. Who still has a view at the end? You could stand at each house and look along the row, but that means a lot of looking.\n\nInstead, keep a list of the houses that **still have a view**, and update it each time a house goes up."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "House heights in metres, sea on the right",
+      "values": [
+       7,
+       3,
+       5,
+       2,
+       4
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first house has a view.",
+        "vars": {
+         "view": [
+          7
+         ]
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The 3 is lower than the 7, so both can see.",
+        "vars": {
+         "view": [
+          7,
+          3
+         ]
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The 5 goes up and blocks the 3.",
+        "vars": {
+         "view": [
+          7,
+          5
+         ],
+         "blocked": "3"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The 2 is lower, so nobody loses their view. Look at the list: it goes down from left to right.",
+        "vars": {
+         "view": [
+          7,
+          5,
+          2
+         ]
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "The 4 blocks the 2. It is lower than the 5, so stop there.",
+        "vars": {
+         "view": [
+          7,
+          5,
+          4
+         ],
+         "blocked": "2"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Each new house only ever dealt with the **end** of the list. The first house it didn't block told us that none of the ones before it were blocked either.\n\nEach house joins the list once and leaves at most once. That keeps the total work small, even when one tall house blocks many at once.\n\nWhen you meet a new problem, ask what your list should hold, what a new arrival does to the end of it, and what it means to be left at the finish."
+    }
+   ]
+  },
+  {
+   "id": "quiz-waiting",
+   "type": "quiz",
+   "title": "Quick check: sea views",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The heights of the houses that can still see the sea are always in which order, left to right?",
+     "code": null,
+     "options": [
+      "Rising",
+      "Falling",
+      "No particular order"
+     ],
+     "answer": 1,
+     "explain": "If a taller house stood to the right of a lower one, the lower one would have lost its view."
+    },
+    {
+     "id": "q2",
+     "prompt": "There are 10,000 houses. At most, how many times can houses leave the list in total?",
+     "code": null,
+     "options": [
+      "10,000",
+      "About 50 million",
+      "Only once"
+     ],
+     "answer": 0,
+     "explain": "Each house joins once, so it can leave only once."
+    },
+    {
+     "id": "q3",
+     "prompt": "Houses of 7, 5 and 4 metres have a view. A 6 metre house goes up on the right. Which ones lose their view?",
+     "code": null,
+     "options": [
+      "Only the 4",
+      "All three",
+      "The 5 and the 4"
+     ],
+     "answer": 2,
+     "explain": "The 6 is taller than the 4 and the 5, and lower than the 7."
+    }
+   ]
+  },
+  {
+   "id": "days-until-higher",
+   "type": "code",
+   "title": "Days until a higher price",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **close** is the last price of the day. You bought one share at the close on each of several days. For every one of those days, how long until you could have sold for more?\n\nWrite `days_until_higher(prices)`. Return a list with, for each day, the number of days until the first strictly higher price. Use 0 if no later price is higher.",
+   "examples": [
+    {
+     "input": "prices = [50, 48, 47, 49, 52]",
+     "output": "[4, 2, 1, 1, 0]",
+     "note": "From the second day, 48, the first higher price is 49, two days later."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty"
+   ],
+   "starter": "def days_until_higher(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "days_until_higher"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       50,
+       48,
+       47,
+       49,
+       52
+      ]
+     ],
+     "expected": [
+      4,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "never higher",
+     "args": [
+      [
+       9,
+       8,
+       7
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "equal is not higher",
+     "args": [
+      [
+       5,
+       5,
+       6
+      ]
+     ],
+     "expected": [
+      2,
+      1,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "always rising",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one day answers several",
+     "args": [
+      [
+       10,
+       4,
+       3,
+       2,
+       6,
+       11
+      ]
+     ],
+     "expected": [
+      5,
+      3,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "some never answered",
+     "args": [
+      [
+       8,
+       1,
+       2,
+       7
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which earlier days get their answer when 49 arrives?",
+    "Trace `[5, 5, 6]`. What happens when the second 5 arrives, and what happens when the 6 arrives?",
+    "At any moment, which days still have no answer? Which of them should you check first when a new price arrives?"
+   ],
+   "followups": [
+    "How would you change it to find the most recent **earlier** day with a higher price?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 739: Daily Temperatures",
+     "url": "https://leetcode.com/problems/daily-temperatures/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 prices that only fall",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000, 0, -1))]",
+      "expected_py": "[0] * 100000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "biggest-block",
+   "type": "code",
+   "title": "The biggest block",
+   "minutes": 50,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Sellers ask different prices. For each price, called a **level**, you know how many shares are for sale, from the lowest price up. To buy a block, you take the **same number of shares at each** of several neighbouring levels.\n\nWrite `biggest_block(depth)`. Return the most shares you can buy in one block, which is the number of levels times the shares taken at each.",
+   "examples": [
+    {
+     "input": "depth = [2, 1, 5, 6, 2, 3]",
+     "output": "10",
+     "note": "Take 5 at the levels with 5 and 6. That is 2 levels x 5 shares."
+    }
+   ],
+   "constraints": [
+    "Depths are whole numbers, 0 or more",
+    "`depth` may be empty"
+   ],
+   "starter": "def biggest_block(depth: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "biggest_block"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       2,
+       1,
+       5,
+       6,
+       2,
+       3
+      ]
+     ],
+     "expected": 10,
+     "sample": true
+    },
+    {
+     "name": "two levels",
+     "args": [
+      [
+       2,
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "one level",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "no levels",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       3,
+       3,
+       3
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "an empty level splits it",
+     "args": [
+      [
+       4,
+       4,
+       0,
+       4
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "wide beats tall",
+     "args": [
+      [
+       2,
+       2,
+       2,
+       2,
+       7
+      ]
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "climb then fall",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, if you take 2 shares at each level, starting from the level with 5, how far can you go in each direction?",
+    "Trace `[2, 4]`. List every block you could buy. Two of them tie for the best.",
+    "For the level with 5 shares, what stops a block of 5 from growing to the left, and to the right? When you read along, at what moment do you find out about the right side?"
+   ],
+   "followups": [
+    "Which part of this is like losing a sea view?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 84: Largest Rectangle in Histogram",
+     "url": "https://leetcode.com/problems/largest-rectangle-in-histogram/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 equal levels",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 100000]",
+      "expected_py": "100000",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "swap-the-latest",
+   "type": "code",
+   "title": "Swap the latest order",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `swap_latest(orders, order)`. The list holds your open orders, oldest first. Take off the latest order and put the new one in its place. Return a tuple with the order you took off and the list as it is now.\n\nIf there are no orders yet, just add the new one. The order you took off is then `None`.",
+   "examples": [
+    {
+     "input": "orders = ['A', 'B'], order = 'C'",
+     "output": "('B', ['A', 'C'])",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "You may change the list you are given, or make a new one"
+   ],
+   "starter": "def swap_latest(orders: list[str], order: str) -> tuple[str | None, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "swap_latest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two orders",
+     "args_py": "[['A', 'B'], 'C']",
+     "expected_py": "('B', ['A', 'C'])",
+     "sample": true
+    },
+    {
+     "name": "no orders yet",
+     "args_py": "[[], 'C']",
+     "expected_py": "(None, ['C'])",
+     "sample": true
+    },
+    {
+     "name": "one order",
+     "args_py": "[['A'], 'B']",
+     "expected_py": "('A', ['B'])",
+     "sample": false
+    },
+    {
+     "name": "three orders",
+     "args_py": "[['A', 'B', 'C'], 'D']",
+     "expected_py": "('C', ['A', 'B', 'D'])",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which end of the list holds the latest order?",
+    "Trace ['A'] with a new order 'B'. What is in the list after each step?",
+    "Order matters here. What do you have to save before the new one goes in?"
+   ],
+   "followups": [
+    "Which operations did you use, and what does each of them cost?"
+   ],
+   "related": [],
+   "of": "latest-order",
+   "stage": "interview"
+  },
+  {
+   "id": "undo-and-redo",
+   "type": "code",
+   "title": "Undo and redo",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now there is a second word. `\"undo\"` removes the latest order, and `\"redo\"` brings back the order that was **undone last**.\n\nWrite `undo_redo(actions)`. Return the orders left at the end, oldest first. An undo or redo with nothing to do does nothing. As in a text editor, **placing a new order** clears everything that could be redone.",
+   "examples": [
+    {
+     "input": "actions = ['A', 'B', 'undo', 'undo', 'redo']",
+     "output": "['A']",
+     "note": null
+    },
+    {
+     "input": "actions = ['A', 'undo', 'B', 'redo']",
+     "output": "['B']",
+     "note": "Placing B cleared the undone A."
+    }
+   ],
+   "constraints": [
+    "No order is called \"undo\" or \"redo\"",
+    "`actions` may be empty"
+   ],
+   "starter": "def undo_redo(actions: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "undo_redo"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two back, one forward",
+     "args": [
+      [
+       "A",
+       "B",
+       "undo",
+       "undo",
+       "redo"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": true
+    },
+    {
+     "name": "a new order clears it",
+     "args": [
+      [
+       "A",
+       "undo",
+       "B",
+       "redo"
+      ]
+     ],
+     "expected": [
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      [
+       "undo",
+       "redo",
+       "A"
+      ]
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no actions",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "back in the right order",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "undo",
+       "undo",
+       "redo",
+       "redo"
+      ]
+     ],
+     "expected": [
+      "A",
+      "B",
+      "C"
+     ],
+     "sample": false
+    },
+    {
+     "name": "undo a redo",
+     "args": [
+      [
+       "A",
+       "undo",
+       "redo",
+       "undo"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After two undos in the example, which order should come back first?",
+    "Trace A, B, undo, undo, redo. Keep a note of what is there, and of what was taken away.",
+    "The undone orders come back last out, first in. What does that remind you of?"
+   ],
+   "followups": [
+    "Which programs that you use work exactly like this?"
+   ],
+   "related": [],
+   "of": "undo-orders",
+   "stage": "interview"
+  },
+  {
+   "id": "outer-brackets",
+   "type": "code",
+   "title": "Take off the outer brackets",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A formula is made of one or more parts, each in its own pair of round brackets, such as `(ab)(c(d))`.\n\nWrite `without_outer(formula)`. Return the formula with the **outermost** pair of each part taken off, and everything else as it was.",
+   "examples": [
+    {
+     "input": "formula = '(ab)(c(d))'",
+     "output": "'abc(d)'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The brackets always match up",
+    "There is nothing outside of the outermost brackets"
+   ],
+   "starter": "def without_outer(formula: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "without_outer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two parts",
+     "args": [
+      "(ab)(c(d))"
+     ],
+     "expected": "abc(d)",
+     "sample": true
+    },
+    {
+     "name": "nothing inside",
+     "args": [
+      "()()"
+     ],
+     "expected": "",
+     "sample": true
+    },
+    {
+     "name": "no formula",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "deep inside",
+     "args": [
+      "(((x)))"
+     ],
+     "expected": "((x))",
+     "sample": false
+    },
+    {
+     "name": "side by side inside",
+     "args": [
+      "((a)(b))"
+     ],
+     "expected": "(a)(b)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In '(((x)))', which two brackets have to go?",
+    "Trace '(c(d))'. How many brackets are open before each character?",
+    "What is special about the number of open brackets when you meet an outermost one, at the start and at the end?"
+   ],
+   "followups": [
+    "Do you need a real stack here, or is a number enough? When would a number not be enough?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1021: Remove Outermost Parentheses",
+     "url": "https://leetcode.com/problems/remove-outermost-parentheses/"
+    }
+   ],
+   "of": "deepest-bracket",
+   "stage": "interview"
+  },
+  {
+   "id": "work-it-out",
+   "type": "code",
+   "title": "Work out a formula without brackets",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Old trading machines wrote formulas without any brackets. The sign comes **after** its two numbers: `3 4 +` means 3 + 4, and `3 4 + 2 *` means (3 + 4) * 2.\n\nWrite `work_out(parts)`. The formula arrives as a list of strings, each a whole number or one of `+`, `-` and `*`. A sign always works on the two latest results. Return the answer.",
+   "examples": [
+    {
+     "input": "parts = ['3', '4', '+', '2', '*']",
+     "output": "14",
+     "note": "(3 + 4) * 2"
+    }
+   ],
+   "constraints": [
+    "The formula is always complete and correct",
+    "Numbers can be negative, such as \"-7\""
+   ],
+   "starter": "def work_out(parts: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "work_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two signs",
+     "args": [
+      [
+       "3",
+       "4",
+       "+",
+       "2",
+       "*"
+      ]
+     ],
+     "expected": 14,
+     "sample": true
+    },
+    {
+     "name": "the order matters",
+     "args": [
+      [
+       "9",
+       "2",
+       "-"
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "just a number",
+     "args": [
+      [
+       "5"
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a negative number",
+     "args": [
+      [
+       "-7",
+       "3",
+       "*"
+      ]
+     ],
+     "expected": -21,
+     "sample": false
+    },
+    {
+     "name": "two groups",
+     "args": [
+      [
+       "1",
+       "2",
+       "+",
+       "3",
+       "4",
+       "+",
+       "*"
+      ]
+     ],
+     "expected": 21,
+     "sample": false
+    },
+    {
+     "name": "signs at the end",
+     "args": [
+      [
+       "10",
+       "6",
+       "2",
+       "-",
+       "-"
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When you reach the first +, which numbers does it need? And what replaces them?",
+    "Trace ['10', '6', '2', '-', '-']. What results are waiting after each part?",
+    "For a minus, it matters which of the two numbers was there first. In which order do you get them back?"
+   ],
+   "followups": [
+    "Why does this kind of formula never need brackets?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 150: Evaluate Reverse Polish Notation",
+     "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
+    }
+   ],
+   "of": "check-formula",
+   "stage": "interview"
+  },
+  {
+   "id": "undo-with-total",
+   "type": "code",
+   "title": "A total you can undo",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `TradeLog` that keeps the profit of each trade, and can take trades back.\n\n- `add(profit)` records a trade and returns nothing.\n- `undo(count)` removes the latest `count` trades, or all of them if there are fewer. It returns how many were removed.\n- `best_total()` returns the **highest total** the desk has reached with the trades that are still recorded. The total starts at 0, so the answer is never below 0.",
+   "examples": [
+    {
+     "input": "add(5), add(-3), add(9), best_total(), undo(1), best_total()",
+     "output": "None, None, None, 11, 1, 5",
+     "note": "The totals were 5, 2 and 11. Without the 9, the best was 5."
+    }
+   ],
+   "constraints": [
+    "Profits are whole numbers, and `count` is 0 or more"
+   ],
+   "starter": "class TradeLog:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, profit: int) -> None:\n        raise NotImplementedError\n\n    def undo(self, count: int) -> int:\n        raise NotImplementedError\n\n    def best_total(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "TradeLog"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        -3
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        9
+       ],
+       null
+      ],
+      [
+       "best_total",
+       [],
+       11
+      ],
+      [
+       "undo",
+       [
+        1
+       ],
+       1
+      ],
+      [
+       "best_total",
+       [],
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init": [],
+     "calls": [
+      [
+       "best_total",
+       [],
+       0
+      ],
+      [
+       "undo",
+       [
+        3
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only losses",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        -4
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        -1
+       ],
+       null
+      ],
+      [
+       "best_total",
+       [],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "undo too many",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "undo",
+       [
+        9
+       ],
+       2
+      ],
+      [
+       "best_total",
+       [],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "go on after an undo",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        10
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        -8
+       ],
+       null
+      ],
+      [
+       "undo",
+       [
+        1
+       ],
+       1
+      ],
+      [
+       "add",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "best_total",
+       [],
+       11
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "undo nothing",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "undo",
+       [
+        0
+       ],
+       0
+      ],
+      [
+       "best_total",
+       [],
+       3
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what does the desk need to know again once the 9 is gone?",
+    "For 5, -3, 9, write down the total and the best total after each trade.",
+    "What if every trade remembered how things stood just after it?"
+   ],
+   "followups": [
+    "How would you make `undo` of a million trades quick?"
+   ],
+   "related": [],
+   "of": "lowest-with-undo",
+   "stage": "interview"
+  },
+  {
+   "id": "next-lower-offer",
+   "type": "code",
+   "title": "Wait for a discount?",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You buy one share at each price in the list, one after the other. The shop gives a discount: on each purchase you get back the amount of the **first later price that is the same or lower**. If there's none, you pay in full.\n\nWrite `after_discounts(prices)`. Return what you really pay for each share.",
+   "examples": [
+    {
+     "input": "prices = [8, 4, 6, 2, 3]",
+     "output": "[4, 2, 4, 2, 3]",
+     "note": "For the 8, the next price that is no higher is 4, so you pay 4."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def after_discounts(prices: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "after_discounts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       8,
+       4,
+       6,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      4,
+      2,
+      4,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "always rising",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same price",
+     "args": [
+      [
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "always falling",
+     "args": [
+      [
+       9,
+       6,
+       1
+      ]
+     ],
+     "expected": [
+      3,
+      5,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "one low price settles several",
+     "args": [
+      [
+       4,
+       6,
+       8,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      5,
+      3
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For the 6 in the example, which later price gives the discount? Why isn't it the nearest lower one before it?",
+    "Trace [4, 6, 8, 3]. Which prices are still waiting for a discount when the 3 arrives?",
+    "When a new price arrives, which of the waiting ones can it settle? In what order do you find them?"
+   ],
+   "followups": [
+    "What is the longest that a price can keep waiting?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1475: Final Prices With a Special Discount in a Shop",
+     "url": "https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "20,000 rising prices",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(1, 20001))]",
+      "expected_py": "list(range(1, 20001))",
+      "sample": false
+     }
+    ]
+   },
+   "of": "days-until-higher",
+   "stage": "interview"
+  },
+  {
+   "id": "sum-of-lows",
+   "type": "code",
+   "title": "The lowest price of every stretch",
+   "minutes": 50,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A risk report looks at **every** stretch of neighbouring days: each single day, each two days in a row, and so on up to the whole list. For each stretch it notes the lowest price.\n\nWrite `sum_of_lows(prices)`. Return the total of all those lowest prices.",
+   "examples": [
+    {
+     "input": "prices = [3, 1, 2]",
+     "output": "9",
+     "note": "Single days: 3 + 1 + 2. Two days: 1 + 1. All three: 1."
+    }
+   ],
+   "constraints": [
+    "Prices are 0 or more",
+    "`prices` may be empty"
+   ],
+   "starter": "def sum_of_lows(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sum_of_lows"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three days",
+     "args": [
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     "expected": 9,
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "rising",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "falling",
+     "args": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "low in the middle",
+     "args": [
+      [
+       4,
+       5,
+       1,
+       5,
+       4
+      ]
+     ],
+     "expected": 35,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In how many stretches of the example is the 1 the lowest price?",
+    "For [4, 5, 1, 5, 4], count the stretches in which each price is the lowest. How far can each one reach to the left and to the right?",
+    "If you know how far a price reaches on both sides, how many stretches is that? And who gets the stretch if two equal prices are in it?"
+   ],
+   "followups": [
+    "How would you find the total of all the highest prices?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 907: Sum of Subarray Minimums",
+     "url": "https://leetcode.com/problems/sum-of-subarray-minimums/"
+    }
+   ],
+   "speed": {
+    "title": "20,000 days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 20000]",
+      "expected_py": "200010000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "biggest-block",
+   "stage": "interview"
+  },
+  {
+   "id": "repair-the-brackets",
+   "type": "code",
+   "title": "Repair the brackets",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody has typed a formula too quickly. Some of the round brackets have no partner.\n\nRemove as few brackets as possible, so that every bracket has a partner again. Go through the text from left to right. A closing bracket always belongs to the **latest** open one before it that's still waiting. Remove exactly those that never find a partner. All the other signs stay.",
+   "examples": [
+    {
+     "input": "text = 'a)b(c)(d'",
+     "output": "'ab(c)d'",
+     "note": null
+    },
+    {
+     "input": "text = '(a)(b)'",
+     "output": "'(a)(b)'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def repair(text: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "repair"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one too many at each end",
+     "args": [
+      "a)b(c)(d"
+     ],
+     "expected": "ab(c)d",
+     "sample": true
+    },
+    {
+     "name": "correct already",
+     "args": [
+      "(a)(b)"
+     ],
+     "expected": "(a)(b)",
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "only wrong ones",
+     "args": [
+      ")))((("
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "nested",
+     "args": [
+      "((a)"
+     ],
+     "expected": "(a)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which brackets of the example have no partner?",
+    "When do you know that a closing bracket is wrong? And an open one?",
+    "What do you have to remember about the open ones, so that you can remove the right ones later?"
+   ],
+   "followups": [
+    "How would you do it with several kinds of brackets?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1249: Minimum Remove to Make Valid Parentheses",
+     "url": "https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/"
+    }
+   ],
+   "of": "check-formula",
+   "stage": "interview"
+  },
+  {
+   "id": "multiply-first",
+   "type": "code",
+   "title": "Multiply first",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A formula consists of whole numbers, spaces and the signs `+ - * /`. There are no brackets. Work it out with the usual rules: times and divided by come before plus and minus, and otherwise you go from left to right.\n\nWhen dividing, cut off everything after the dot: 7 / 2 is 3, and minus 7 divided by 2 is minus 3.\n\nDon't use `eval`.",
+   "examples": [
+    {
+     "input": "formula = '3 + 2 * 4'",
+     "output": "11",
+     "note": null
+    },
+    {
+     "input": "formula = '14 - 7 / 2 * 3'",
+     "output": "5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The formula is always correct, and never divides by 0"
+   ],
+   "starter": "def work_out(formula: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "work_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "times first",
+     "args": [
+      "3 + 2 * 4"
+     ],
+     "expected": 11,
+     "sample": true
+    },
+    {
+     "name": "dividing",
+     "args": [
+      "14 - 7 / 2 * 3"
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "one number",
+     "args": [
+      " 42 "
+     ],
+     "expected": 42,
+     "sample": false
+    },
+    {
+     "name": "from left to right",
+     "args": [
+      "100/10/5"
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "a negative part",
+     "args": [
+      "1 - 7 / 2"
+     ],
+     "expected": -2,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      "2*3-8/4+5"
+     ],
+     "expected": 9,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which order do you work out the example?",
+    "When you've read 3 + 2, may you already add them up?",
+    "Which part of what you've read so far could still change?"
+   ],
+   "followups": [
+    "How would you add brackets?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 227: Basic Calculator II",
+     "url": "https://leetcode.com/problems/basic-calculator-ii/"
+    }
+   ],
+   "of": "check-formula",
+   "stage": "interview"
+  },
+  {
+   "id": "make-it-small",
+   "type": "code",
+   "title": "Make it small",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`number` is a long number, written as a text. You have to remove exactly `remove` of its digits. The others keep their order.\n\nReturn the smallest number that you can get, as a text without zeros in front. If nothing is left, return `\"0\"`.",
+   "examples": [
+    {
+     "input": "number = '1432219', remove = 3",
+     "output": "'1219'",
+     "note": "4, 3 and one 2. What's left is 1219."
+    },
+    {
+     "input": "number = '10200', remove = 1",
+     "output": "'200'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`remove` is never larger than the number of digits"
+   ],
+   "starter": "def smallest(number: str, remove: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "smallest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three digits",
+     "args": [
+      "1432219",
+      3
+     ],
+     "expected": "1219",
+     "sample": true
+    },
+    {
+     "name": "zeros in front",
+     "args": [
+      "10200",
+      1
+     ],
+     "expected": "200",
+     "sample": true
+    },
+    {
+     "name": "everything",
+     "args": [
+      "10",
+      2
+     ],
+     "expected": "0",
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "507",
+      0
+     ],
+     "expected": "507",
+     "sample": false
+    },
+    {
+     "name": "rising already",
+     "args": [
+      "12345",
+      2
+     ],
+     "expected": "123",
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      "111",
+      1
+     ],
+     "expected": "11",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three digits do you remove in the example?",
+    "If you may remove only one digit, which one helps the most?",
+    "When a small digit comes, what about the larger ones right before it?"
+   ],
+   "followups": [
+    "And the largest number?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 402: Remove K Digits",
+     "url": "https://leetcode.com/problems/remove-k-digits/"
+    }
+   ],
+   "speed": {
+    "title": "A long number",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[\"1\" * 20_000 + \"0\", 5_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm3F#!Mo3<97yzS_UsDl7ny0RR910000000000006*4bBS>{JO')))"
+     }
+    ]
+   },
+   "of": "days-until-higher",
+   "stage": "interview"
+  },
+  {
+   "id": "the-largest-free-field",
+   "type": "code",
+   "title": "The largest free field",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A heat map has a 1 for each cell where nothing is going on, and a 0 for all the others.\n\nReturn how many cells the largest rectangle has that consists only of ones.",
+   "examples": [
+    {
+     "input": "grid = [[1, 0, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]]",
+     "output": "6",
+     "note": "Two rows of three, at the lower right. That's 6."
+    },
+    {
+     "input": "grid = [[0]]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def largest_field(grid: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "largest_field"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "six cells",
+     "args": [
+      [
+       [
+        1,
+        0,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "no ones",
+     "args": [
+      [
+       [
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no rows",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all ones",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "one column",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        0
+       ],
+       [
+        1
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where's the largest rectangle in the example?",
+    "Stand on one row, and look up. What do the ones look like that stand on top of each other?",
+    "Do you already know a problem about blocks that stand side by side?"
+   ],
+   "followups": [
+    "And the largest **square**? Why is that so much easier?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 85: Maximal Rectangle",
+     "url": "https://leetcode.com/problems/maximal-rectangle/"
+    }
+   ],
+   "speed": {
+    "title": "A large map",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[1 if (i * j) % 97 else 0 for j in range(280)] for i in range(280)]]",
+      "expected": 9216,
+      "sample": false
+     }
+    ]
+   },
+   "of": "biggest-block",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "undo-and-redo",
+  "work-it-out"
+ ]
+}

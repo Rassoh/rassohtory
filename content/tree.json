@@ -1,0 +1,6073 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "python",
+      "title": "Python fundamentals",
+      "priority": 1,
+      "role": "Junior Developer",
+      "requires": []
+    },
+    {
+      "id": "algorithms",
+      "title": "Algorithms and data structures",
+      "priority": 2,
+      "role": "Software Engineer",
+      "requires": [
+        "python"
+      ]
+    },
+    {
+      "id": "agents",
+      "title": "Agentic AI",
+      "priority": 3,
+      "role": "AI Engineer",
+      "requires": [
+        "python"
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "title": "Machine learning",
+      "priority": 4,
+      "role": "Data Scientist",
+      "requires": [
+        "python"
+      ]
+    },
+    {
+      "id": "first-ai-job",
+      "title": "Your first AI job",
+      "priority": 5,
+      "role": "Junior AI Engineer",
+      "requires": [
+        "agents"
+      ]
+    },
+    {
+      "id": "maths",
+      "title": "Quant maths",
+      "priority": 6,
+      "role": "Quant Researcher",
+      "requires": [
+        "python"
+      ]
+    },
+    {
+      "id": "markets",
+      "title": "Trading and markets",
+      "priority": 7,
+      "role": "Quant Trader",
+      "requires": [
+        "maths"
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Systems engineering",
+      "priority": 8,
+      "role": "Low-latency Engineer",
+      "requires": [
+        "algorithms"
+      ]
+    },
+    {
+      "id": "algo-trading",
+      "title": "Algorithmic trading",
+      "priority": 9,
+      "role": "Strategy Builder",
+      "requires": [
+        "systems",
+        "markets"
+      ]
+    },
+    {
+      "id": "hft",
+      "title": "High-frequency trading",
+      "priority": 10,
+      "role": "Head of the firm",
+      "requires": [
+        "algo-trading"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "numbers-and-rules",
+      "track": "python",
+      "title": "Numbers, decisions and functions",
+      "summary": "Work something out, decide, and wrap it up for next time.",
+      "requires": [],
+      "status": "ready",
+      "start": "review",
+      "topics": [
+        "Arithmetic and rounding",
+        "if, elif and else",
+        "Functions and return values"
+      ],
+      "practice": [
+        "What does this trade cost?",
+        "Should this order be refused?",
+        "A fee with steps",
+        "The exchange takes its share"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Integers and Floats",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=khKv-8q7YmY",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "Arithmetic, // and %, and comparing numbers."
+        },
+        {
+          "kind": "video",
+          "title": "Conditionals and Booleans",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=DZwmZ8Usvnk",
+          "section": null,
+          "minutes": 16,
+          "optional": false,
+          "why": "if, elif and else, and what counts as false."
+        }
+      ],
+      "unlocks": "Fees and order checks"
+    },
+    {
+      "id": "loops-and-state",
+      "track": "python",
+      "title": "Loops and what to remember",
+      "summary": "Walk through a list once and keep just enough state to answer the question.",
+      "requires": [],
+      "status": "ready",
+      "start": "review",
+      "topics": [
+        "for loops and enumerate",
+        "Running totals",
+        "Tracking the best so far",
+        "First and last item traps"
+      ],
+      "practice": [
+        "Count the up ticks",
+        "Highest price so far",
+        "Longest winning streak",
+        "Biggest fall from a high"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Loops and Iterations",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=6iF8Xb7Z3wQ",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "A refresher on for and while loops, with break and continue."
+        },
+        {
+          "kind": "docs",
+          "title": "for Statements",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+          "section": "for Statements",
+          "minutes": null,
+          "optional": true,
+          "why": "The official short version."
+        }
+      ],
+      "unlocks": "Reading trades as they come in"
+    },
+    {
+      "id": "text-messages",
+      "track": "python",
+      "title": "Reading market messages",
+      "summary": "Take a line of text apart and get clean data out of it.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "review",
+      "topics": [
+        "Splitting and joining",
+        "Cleaning up text",
+        "Turning text into numbers"
+      ],
+      "practice": [
+        "Read one quote",
+        "Which side is it?",
+        "Read a whole feed",
+        "Pack the moves"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Strings: Working with Textual Data",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=k9TUPpGqYTo",
+          "section": null,
+          "minutes": 21,
+          "optional": false,
+          "why": "Indexing, common string methods and f-strings."
+        },
+        {
+          "kind": "docs",
+          "title": "String Methods",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/stdtypes.html#string-methods",
+          "section": "String Methods",
+          "minutes": null,
+          "optional": true,
+          "why": "Every method a string has. Look things up here."
+        }
+      ],
+      "unlocks": "Market data messages"
+    },
+    {
+      "id": "slices-and-tuples",
+      "track": "python",
+      "title": "Lists, slices and rows of data",
+      "summary": "Pull rows apart and pick out the pieces you need.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Slicing",
+        "Tuples and unpacking",
+        "Nested lists",
+        "List comprehensions"
+      ],
+      "practice": [
+        "Column of closing prices",
+        "Every few ticks, latest first",
+        "Split a tape into days",
+        "Turn the table on its side",
+        "Read the grid in a spiral"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Slicing Lists and Strings",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=ajrtAuDg3yw",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "Start, stop and step, with plenty of examples."
+        },
+        {
+          "kind": "video",
+          "title": "Tuples & Tuple Unpacking in Python",
+          "by": "Academind",
+          "url": "https://www.youtube.com/watch?v=LaswEEqcgv0",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "The tidy way to read rows with a fixed shape."
+        },
+        {
+          "kind": "video",
+          "title": "Comprehensions",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=3dt4OGnU5sM",
+          "section": null,
+          "minutes": 18,
+          "optional": true,
+          "why": "How to read and write comprehensions."
+        },
+        {
+          "kind": "docs",
+          "title": "List Comprehensions",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
+          "section": "List Comprehensions",
+          "minutes": null,
+          "optional": true,
+          "why": "The official short version."
+        }
+      ],
+      "unlocks": "Price histories and signal filters"
+    },
+    {
+      "id": "dicts-and-sets",
+      "track": "python",
+      "title": "Dictionaries and sets",
+      "summary": "Look things up instantly instead of searching for them.",
+      "requires": [
+        "slices-and-tuples"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Keys and values",
+        "Counting and grouping",
+        "Sets and duplicates",
+        "What can be a key"
+      ],
+      "practice": [
+        "Shares held per stock",
+        "Sort trades into piles",
+        "Spot a repeated ID",
+        "Echoes: remove duplicate trades",
+        "Do our records match theirs?",
+        "Two orders that fill the request",
+        "Fills that arrive in pieces",
+        "Same basket, different order",
+        "The longest unbroken run",
+        "Two feeds, one stream"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Dictionaries: Working with Key-Value Pairs",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=daefaLgNkw0",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "Making, reading and changing a dictionary, and what to do when a key is missing."
+        },
+        {
+          "kind": "video",
+          "title": "Sets: Set Methods and Operations",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=r3R3h5ly_8g",
+          "section": null,
+          "minutes": 19,
+          "optional": true,
+          "why": "What a set is, and how to compare two of them. The last few minutes show why `in` is quicker on a set."
+        }
+      ],
+      "unlocks": "Holdings, and spotting duplicate trades",
+      "stays_open": true
+    },
+    {
+      "id": "sorting",
+      "track": "python",
+      "title": "Sorting by anything",
+      "summary": "Put records in the order your problem needs.",
+      "requires": [
+        "slices-and-tuples"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "sorted and key",
+        "Ties and stable sorting",
+        "Sorting by two things"
+      ],
+      "practice": [
+        "Cheapest venue first",
+        "Biggest trades first",
+        "Best price, then earliest",
+        "The most traded stocks",
+        "Rank the desks",
+        "Sells, holds and buys",
+        "Build your own sort"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Sorting Lists, Tuples, and Objects",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=D3JvDWO-BY4",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "sorted, sort, reverse and key, one after another."
+        }
+      ],
+      "unlocks": "Ranking what to trade",
+      "stays_open": true
+    },
+    {
+      "id": "classes",
+      "track": "python",
+      "title": "Classes that hold a desk together",
+      "summary": "Build objects that remember things and protect them.",
+      "requires": [
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "__init__ and self",
+        "Class and instance data",
+        "Special methods",
+        "Inheritance"
+      ],
+      "practice": [
+        "A trade ticket",
+        "A position that adds up",
+        "An account that refuses bad orders",
+        "A basket that behaves like a list",
+        "Three venues, three kinds of fee",
+        "A speed limit on orders"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "OOP 1: Classes and Instances",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=ZDa-Z5JzLYM",
+          "section": null,
+          "minutes": 15,
+          "optional": false,
+          "why": "What a class is for, and what self means."
+        },
+        {
+          "kind": "video",
+          "title": "OOP 2: Class Variables",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=BJ-VvGyQxho",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "What belongs to the class, and what belongs to each object."
+        },
+        {
+          "kind": "video",
+          "title": "OOP 4: Inheritance",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=RSl87lqOXDE",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "The same idea with a longer example."
+        }
+      ],
+      "unlocks": "Orders, positions and accounts"
+    },
+    {
+      "id": "function-factories",
+      "track": "python",
+      "title": "Functions that build functions",
+      "summary": "Pass functions around, let them remember things, and wrap them.",
+      "requires": [
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Arguments",
+        "Closures",
+        "Decorators",
+        "Partial"
+      ],
+      "practice": [
+        "Run them all",
+        "Build a fee",
+        "One after the other",
+        "Remember the answer",
+        "Keep trying",
+        "Call me back"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Closures - How to Use Them and Why They Are Useful",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=swU3c34d2NQ",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "Builds up slowly, line by line."
+        },
+        {
+          "kind": "video",
+          "title": "Python decorators in 7 minutes",
+          "by": "Bro Code",
+          "url": "https://www.youtube.com/watch?v=U-G-mSd4KAE",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "What the @ means, with an ice cream shop."
+        },
+        {
+          "kind": "docs",
+          "title": "functools",
+          "by": "Python docs",
+          "url": "https://docs.python.org/3/library/functools.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "For looking things up later."
+        }
+      ],
+      "unlocks": "Rules that you can plug together"
+    },
+    {
+      "id": "names-and-copies",
+      "track": "python",
+      "title": "Names, objects and copies",
+      "summary": "Know when two names mean the same thing, and when they only look alike.",
+      "requires": [
+        "slices-and-tuples"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "References",
+        "Mutable and immutable",
+        "Shallow and deep copies",
+        "Default arguments"
+      ],
+      "practice": [
+        "How many lists are there?",
+        "Leave my list alone",
+        "The basket that is never empty",
+        "Count the baskets",
+        "Set something deep inside",
+        "Do they share anything?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Mutable vs Immutable Objects",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=5qQQ3yzbKp8",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "What can change in place, and what can't."
+        },
+        {
+          "kind": "article",
+          "title": "Facts and myths about Python names and values",
+          "by": "Ned Batchelder",
+          "url": "https://nedbatchelder.com/text/names.html",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "A classic. Read it once completely, it's worth it."
+        }
+      ],
+      "unlocks": "No more mysterious changes"
+    },
+    {
+      "id": "when-data-is-broken",
+      "track": "python",
+      "title": "When the data is broken",
+      "summary": "Expect bad input, and decide what happens to it.",
+      "requires": [
+        "text-messages"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "try and except",
+        "Raising your own errors",
+        "Catching only what you expect"
+      ],
+      "practice": [
+        "A price or nothing",
+        "Refuse a bad order loudly",
+        "Sort the good lines from the bad"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Using Try/Except Blocks for Error Handling",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=NIWwJbo-9_8",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "try, except, else and finally, and raising an error yourself."
+        },
+        {
+          "kind": "docs",
+          "title": "Errors and Exceptions",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/errors.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Every form there is, with short examples."
+        }
+      ],
+      "unlocks": "A feed that survives bad data"
+    },
+    {
+      "id": "files-and-history",
+      "track": "python",
+      "title": "Files and trading history",
+      "summary": "Load history from a file, and save results you can reopen.",
+      "requires": [
+        "when-data-is-broken",
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Opening files with with",
+        "CSV files",
+        "JSON files"
+      ],
+      "practice": [
+        "Count the trades in a file",
+        "Load a day of trades",
+        "A journal that stays"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "File Objects: Reading and Writing to Files",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=Uh2ebFW8OYM",
+          "section": null,
+          "minutes": 25,
+          "optional": false,
+          "why": "Opening, reading and writing files with `with`."
+        },
+        {
+          "kind": "video",
+          "title": "CSV Module",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=q5uM4VKywbA",
+          "section": null,
+          "minutes": 16,
+          "optional": true,
+          "why": "Reading and writing tables."
+        },
+        {
+          "kind": "video",
+          "title": "Working with JSON Data",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=9N6a-VLBa2I",
+          "section": null,
+          "minutes": 21,
+          "optional": true,
+          "why": "Saving lists and dictionaries as text."
+        },
+        {
+          "kind": "docs",
+          "title": "Reading and Writing Files",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files",
+          "section": "Reading and Writing Files",
+          "minutes": null,
+          "optional": true,
+          "why": "The official short version, with JSON at the end."
+        }
+      ],
+      "unlocks": "Historical trades"
+    },
+    {
+      "id": "streams",
+      "track": "python",
+      "title": "One at a time: generators",
+      "summary": "Handle a million updates without holding them all.",
+      "requires": [
+        "classes"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Iterators",
+        "yield",
+        "Chaining small steps"
+      ],
+      "practice": [
+        "A clock that never stops",
+        "Only the changes",
+        "Batches of updates"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Generators",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=bD05uGo_sVI",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "What yield does, and why it saves memory."
+        },
+        {
+          "kind": "docs",
+          "title": "Generators",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/classes.html#generators",
+          "section": "Generators",
+          "minutes": null,
+          "optional": true,
+          "why": "The official short version."
+        }
+      ],
+      "unlocks": "Streaming price updates"
+    },
+    {
+      "id": "comprehensions",
+      "track": "python",
+      "title": "Short and clear: comprehensions and itertools",
+      "summary": "Say in one line what you want, instead of how to collect it.",
+      "requires": [
+        "dicts-and-sets",
+        "streams"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Comprehensions",
+        "zip and enumerate",
+        "itertools",
+        "collections"
+      ],
+      "practice": [
+        "Only the large ones",
+        "Every stock everywhere",
+        "Side by side",
+        "The same again and again",
+        "Most talked about",
+        "Baskets in the budget"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Itertools: useful tools for loops",
+          "by": "Tech With Tim",
+          "url": "https://www.youtube.com/watch?v=p8FUoSIyIVY",
+          "section": null,
+          "minutes": 15,
+          "optional": false,
+          "why": "Shows what each tool does. You don't have to remember them all, only that they exist."
+        },
+        {
+          "kind": "docs",
+          "title": "itertools",
+          "by": "Python docs",
+          "url": "https://docs.python.org/3/library/itertools.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "The table at the top shows all of them with one example each."
+        }
+      ],
+      "unlocks": "Clean code for signals"
+    },
+    {
+      "id": "splitting-up-a-program",
+      "track": "python",
+      "title": "Splitting a program into parts",
+      "summary": "Keep pricing, data and orders in places of their own.",
+      "requires": [
+        "classes"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Modules and import",
+        "What belongs together",
+        "Passing functions around"
+      ],
+      "practice": [
+        "Swap the pricing rule",
+        "An assembly line",
+        "Untangle a long function"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Import Modules and Exploring The Standard Library",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=CqvZ3vGoGs0",
+          "section": null,
+          "minutes": 22,
+          "optional": false,
+          "why": "Putting code in files of its own, and importing it."
+        },
+        {
+          "kind": "docs",
+          "title": "Modules",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/modules.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "How import finds a file, and what __name__ is for."
+        }
+      ],
+      "unlocks": "Separate engine parts"
+    },
+    {
+      "id": "testing-your-code",
+      "track": "python",
+      "title": "Testing and tracking down bugs",
+      "summary": "Find the broken case yourself before the market does.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Choosing edge cases",
+        "assert and pytest",
+        "Reading a traceback",
+        "Tracing one small input"
+      ],
+      "practice": [
+        "Catch the broken version",
+        "Find the mistakes",
+        "Where do they differ?"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Get Started",
+          "by": "pytest",
+          "url": "https://docs.pytest.org/en/stable/getting-started.html",
+          "section": "Create your first test",
+          "minutes": null,
+          "optional": false,
+          "why": "Write and run your first test. Read as far as \"Run multiple tests\"."
+        },
+        {
+          "kind": "video",
+          "title": "Unit Testing Your Code with the unittest Module",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=6tNS--WetLI",
+          "section": null,
+          "minutes": 39,
+          "optional": true,
+          "why": "A longer look, with the tool that comes with Python."
+        }
+      ],
+      "unlocks": "Catching money mistakes early"
+    },
+    {
+      "id": "exact-numbers",
+      "track": "python",
+      "title": "Why 0.1 + 0.2 is not 0.3",
+      "summary": "Handle money without losing half a cent.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Floats and rounding",
+        "Whole cents",
+        "Decimal",
+        "Comparing floats safely"
+      ],
+      "practice": [
+        "Dollars to cents",
+        "Split a fee fairly",
+        "Exact half-cent midpoints"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Floating Point Approximation",
+          "by": "b001",
+          "url": "https://www.youtube.com/watch?v=2gIxbTn7GSc",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "Why the computer gets it slightly wrong."
+        },
+        {
+          "kind": "docs",
+          "title": "Floating-Point Arithmetic: Issues and Limitations",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "The official explanation."
+        },
+        {
+          "kind": "docs",
+          "title": "decimal",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/decimal.html",
+          "section": "Quick-start tutorial",
+          "minutes": null,
+          "optional": true,
+          "why": "The exact alternative. Read the quick-start part."
+        }
+      ],
+      "unlocks": "Money that adds up to the cent"
+    },
+    {
+      "id": "dates-and-times",
+      "track": "python",
+      "title": "Dates, times and time zones",
+      "summary": "Work with trading days, clocks and time zones without surprises.",
+      "requires": [
+        "classes"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "datetime",
+        "Time differences",
+        "Time zones",
+        "Calendars"
+      ],
+      "practice": [
+        "How many days between?",
+        "The next trading day",
+        "The third Friday",
+        "How long was it open?",
+        "What time is it there?",
+        "Into bars"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "The Problem with Time & Timezones",
+          "by": "Computerphile",
+          "url": "https://www.youtube.com/watch?v=-5wpm-gesOY",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "A programmer slowly loses their mind. Very entertaining, and all of it is true."
+        },
+        {
+          "kind": "docs",
+          "title": "datetime",
+          "by": "Python docs",
+          "url": "https://docs.python.org/3/library/datetime.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Look up the table of format codes at the end when you need it."
+        },
+        {
+          "kind": "video",
+          "title": "Python Tutorial: Datetime Module",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=eirjjyP2qcQ",
+          "section": null,
+          "minutes": 28,
+          "optional": true,
+          "why": "If you'd like to see everything on the screen."
+        }
+      ],
+      "unlocks": "A trading calendar"
+    },
+    {
+      "id": "text-patterns",
+      "track": "python",
+      "title": "Patterns in text",
+      "summary": "Pull exactly what you need out of messy lines.",
+      "requires": [
+        "text-messages",
+        "files-and-history"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Regular expressions",
+        "Groups",
+        "Replacing",
+        "Checking input"
+      ],
+      "practice": [
+        "All the numbers",
+        "Is this an order number?",
+        "Read the log",
+        "Hide the account",
+        "Cut it into pieces",
+        "Build your own search"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Regular expressions, explained with pictures",
+          "by": "Visually Explained",
+          "url": "https://www.youtube.com/watch?v=V_DzcyGTXW0",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "From single letters to groups."
+        },
+        {
+          "kind": "article",
+          "title": "regex101",
+          "by": "regex101.com",
+          "url": "https://regex101.com/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Try a pattern, and see at once what it finds. Choose Python on the left."
+        },
+        {
+          "kind": "docs",
+          "title": "Regular expression HOWTO",
+          "by": "Python docs",
+          "url": "https://docs.python.org/3/howto/regex.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A thorough introduction, to look things up in."
+        }
+      ],
+      "unlocks": "Reading logs"
+    },
+    {
+      "id": "numpy-and-pandas",
+      "track": "python",
+      "title": "NumPy and pandas for prices",
+      "summary": "Do in one line what took you a loop, and know what that line does.",
+      "requires": [
+        "sliding-window"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Arrays",
+        "Series and DataFrames",
+        "Dates",
+        "Rolling windows"
+      ],
+      "practice": [
+        "Cents to dollars",
+        "Days above the line",
+        "Daily returns",
+        "Check your moving average",
+        "The busiest hour",
+        "An honest strategy test",
+        "What did each trade cost?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Learn NUMPY in 5 minutes",
+          "by": "Python Programmer",
+          "url": "https://www.youtube.com/watch?v=xECXZ3tyONo",
+          "section": null,
+          "minutes": 14,
+          "optional": false,
+          "why": "A quick tour of arrays and slicing. Skip it if you already use NumPy."
+        },
+        {
+          "kind": "docs",
+          "title": "NumPy: the absolute basics for beginners",
+          "by": "NumPy",
+          "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A reference to dip into while you work."
+        },
+        {
+          "kind": "video",
+          "title": "Complete Python NumPy Tutorial",
+          "by": "Keith Galli",
+          "url": "https://www.youtube.com/watch?v=GB9ByFAIAH4",
+          "section": null,
+          "minutes": 59,
+          "optional": true,
+          "why": "The long version, if you want more depth."
+        },
+        {
+          "kind": "video",
+          "title": "Moving Average in Pandas and Python",
+          "by": "datagy",
+          "url": "https://www.youtube.com/watch?v=FYji-5S8D2s",
+          "section": "1:58 - 9:02",
+          "minutes": 7,
+          "optional": false,
+          "why": "The rolling function and its settings, on a real table."
+        },
+        {
+          "kind": "docs",
+          "title": "10 minutes to pandas",
+          "by": "pandas",
+          "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The official quick tour. Skim the headings and come back when you need one."
+        },
+        {
+          "kind": "docs",
+          "title": "Windowing operations",
+          "by": "pandas",
+          "url": "https://pandas.pydata.org/docs/user_guide/window.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Everything a rolling window can do."
+        },
+        {
+          "kind": "video",
+          "title": "Pandas: Working with Dates and Time Series Data",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=UFuo7EHI8zc",
+          "section": null,
+          "minutes": 36,
+          "optional": true,
+          "why": "Dates, filtering and resampling in depth."
+        },
+        {
+          "kind": "video",
+          "title": "Look-Ahead Bias: Future Data",
+          "by": "Quantra",
+          "url": "https://www.youtube.com/watch?v=az7M5X3BEWU",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The same trap in a trading test."
+        },
+        {
+          "kind": "docs",
+          "title": "Group by: split-apply-combine",
+          "by": "pandas",
+          "url": "https://pandas.pydata.org/docs/user_guide/groupby.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A reference for groupby."
+        }
+      ],
+      "unlocks": "Fast work on price history"
+    },
+    {
+      "id": "big-o",
+      "track": "algorithms",
+      "title": "How slow will it get?",
+      "summary": "Work out what happens to your code when the data grows.",
+      "requires": [
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "What n means",
+        "Loops inside loops",
+        "The cost of common list and dict operations",
+        "Memory used"
+      ],
+      "practice": [
+        "How long will it take?",
+        "Speed up a slow report",
+        "Pairs with a certain gap",
+        "The missing ticket"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Big-O Notation: For Coding Interviews",
+          "by": "NeetCode",
+          "url": "https://www.youtube.com/watch?v=BgLTDT03QtU",
+          "section": null,
+          "minutes": 20,
+          "optional": false,
+          "why": "All the common ones with drawings. If you already know them, skip through it."
+        },
+        {
+          "kind": "docs",
+          "title": "Time complexity of operations on built-in types",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/builtins/time-complexity.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Look up what list, dict and set operations cost."
+        },
+        {
+          "kind": "article",
+          "title": "Big-O Cheat Sheet",
+          "by": "Eric Rowell",
+          "url": "https://www.bigocheatsheet.com/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A handy chart to come back to."
+        }
+      ],
+      "unlocks": "Faster market data"
+    },
+    {
+      "id": "two-pointers",
+      "track": "algorithms",
+      "title": "Two pointers",
+      "summary": "Walk a list from two places at once.",
+      "requires": [
+        "big-o",
+        "sorting"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Pointers from both ends",
+        "Pointers in two lists",
+        "Knowing what you can forget"
+      ],
+      "practice": [
+        "Do the outside pairs balance?",
+        "Pair from the outside in",
+        "Each price once",
+        "Pair up a target price",
+        "Merge two trade tapes",
+        "Best three-way basket",
+        "Days spent underwater"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Two Pointers in 7 minutes",
+          "by": "AlgoMasterIO",
+          "url": "https://www.youtube.com/watch?v=QzZ7nmouLTI",
+          "section": "0:00 - 2:48",
+          "minutes": 3,
+          "optional": false,
+          "why": "The main patterns, with pictures. This part stops before the worked problems."
+        }
+      ],
+      "unlocks": "Matching orders and tapes",
+      "stays_open": true
+    },
+    {
+      "id": "sliding-window",
+      "track": "algorithms",
+      "title": "Sliding windows and moving averages",
+      "summary": "Keep a running view of the latest prices, and build the average lines your trading desk will use.",
+      "requires": [
+        "slices-and-tuples",
+        "big-o"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Fixed-size windows",
+        "Keeping state in a class",
+        "deque",
+        "Moving and weighted averages"
+      ],
+      "practice": [
+        "The latest prices",
+        "Average of one window",
+        "Total volume in every window",
+        "Moving average of a live price",
+        "Weighted average of a live price",
+        "Rolling high"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Sliding Window Technique",
+          "by": "Profound Academy",
+          "url": "https://www.youtube.com/watch?v=dOonV4byDEg",
+          "section": "0:00 - 2:23",
+          "minutes": 3,
+          "optional": false,
+          "why": "A short animated look at a window moving along a list. Stop before the code if you want to work that part out yourself."
+        },
+        {
+          "kind": "video",
+          "title": "Stock Trading: Moving Averages",
+          "by": "Charles Schwab",
+          "url": "https://www.youtube.com/watch?v=IvvUbh-cnX4",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "What a simple moving average is, how traders read it, and where it falls short."
+        },
+        {
+          "kind": "video",
+          "title": "A Very Fast And Memory Efficient Alternative To Python Lists (Deque)",
+          "by": "Indently",
+          "url": "https://www.youtube.com/watch?v=34SNQHapJYE",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "See a deque in use."
+        },
+        {
+          "kind": "docs",
+          "title": "collections: deque objects",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/collections.html#deque-objects",
+          "section": "deque objects",
+          "minutes": 5,
+          "optional": false,
+          "why": "The full list of what a deque can do."
+        },
+        {
+          "kind": "video",
+          "title": "Python OOP Tutorial 1: Classes and Instances",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=ZDa-Z5JzLYM",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "Watch this if `self` and `__init__` still feel shaky."
+        },
+        {
+          "kind": "video",
+          "title": "Forecasting: How to Calculate a Weighted Moving Average",
+          "by": "Zach's Math Zone",
+          "url": "https://www.youtube.com/watch?v=EyXk-0Z5PSo",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "One calculation, step by step."
+        }
+      ],
+      "unlocks": "Moving averages on the desk",
+      "stays_open": true
+    },
+    {
+      "id": "stretchy-windows",
+      "track": "algorithms",
+      "title": "Windows that stretch and shrink",
+      "summary": "Grow a window until a rule breaks, then shrink it.",
+      "requires": [
+        "sliding-window",
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "When to grow and when to shrink",
+        "Counting inside a window",
+        "Longest and shortest windows"
+      ],
+      "practice": [
+        "Is this stretch calm?",
+        "How long to fill the order?",
+        "The busiest burst",
+        "Shortest time to fill an order",
+        "Longest run without a repeat",
+        "Smallest run that covers every stock",
+        "Longest calm stretch"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Sliding Window Technique",
+          "by": "Profound Academy",
+          "url": "https://www.youtube.com/watch?v=dOonV4byDEg",
+          "section": "3:32 - 4:36",
+          "minutes": 2,
+          "optional": false,
+          "why": "The second half of the video from Sliding windows: a window that grows and shrinks. This part stops before the code."
+        }
+      ],
+      "unlocks": "Busy and calm spells"
+    },
+    {
+      "id": "prefix-sums",
+      "track": "algorithms",
+      "title": "Running totals that answer anything",
+      "summary": "Prepare once, then answer any \"from here to there\" question in one step.",
+      "requires": [
+        "sliding-window",
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Totals up to here",
+        "Any range in one step",
+        "Totals in a dictionary"
+      ],
+      "practice": [
+        "Profit so far",
+        "Profit between any two days",
+        "Where does it balance?",
+        "Runs that add up to a target",
+        "As many buys as sells",
+        "Any block of the heat map",
+        "How many traders on duty?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Prefix Sum Array",
+          "by": "Profound Academy",
+          "url": "https://www.youtube.com/watch?v=xbYr9JOC2Lk",
+          "section": "0:00 - 4:25",
+          "minutes": 4,
+          "optional": false,
+          "why": "How many views did a video get up to each day? \"Prefix\" just means the part of a list from the start up to some point."
+        }
+      ],
+      "unlocks": "Profit over any period"
+    },
+    {
+      "id": "stacks",
+      "track": "algorithms",
+      "title": "Stacks",
+      "summary": "Last in, first out, and why that keeps turning up.",
+      "requires": [
+        "big-o"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Push and pop",
+        "Matching pairs",
+        "Keeping a stack in order"
+      ],
+      "practice": [
+        "The latest order",
+        "Undo the last order",
+        "How deep do the brackets go?",
+        "Check a strategy formula",
+        "Lowest price, with undo",
+        "Days until a higher price",
+        "The biggest block"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Stacks in 3 minutes",
+          "by": "Michael Sambol",
+          "url": "https://www.youtube.com/watch?v=KcT3aVgrrpU",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The idea and its two moves, push and pop."
+        },
+        {
+          "kind": "docs",
+          "title": "Using Lists as Stacks",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+          "section": "Using Lists as Stacks",
+          "minutes": 2,
+          "optional": false,
+          "why": "A normal Python list is all you need."
+        },
+        {
+          "kind": "video",
+          "title": "Learn Stack data structures in 10 minutes",
+          "by": "Bro Code",
+          "url": "https://www.youtube.com/watch?v=KInG04mAjO0",
+          "section": null,
+          "minutes": 10,
+          "optional": true,
+          "why": "A slower explanation. The code may not be Python, but the idea is the same."
+        }
+      ],
+      "unlocks": "Undoing orders",
+      "stays_open": true
+    },
+    {
+      "id": "queues-and-deques",
+      "track": "algorithms",
+      "title": "Queues and deques",
+      "summary": "First in, first out, and what to do when both ends matter.",
+      "requires": [
+        "stacks"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "First in, first out",
+        "Taking turns",
+        "A queue that stays in order"
+      ],
+      "practice": [
+        "Serve the queue",
+        "Everyone gets a turn",
+        "Orders that expire",
+        "Buy, but sell in time",
+        "The shortest run to a target"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Queue Data Structure Explained",
+          "by": "PatternStack",
+          "url": "https://www.youtube.com/watch?v=3QfStFHsljY",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "A line of people, drawn. It takes less than two minutes."
+        },
+        {
+          "kind": "docs",
+          "title": "collections.deque",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/collections.html#deque-objects",
+          "section": "deque objects",
+          "minutes": null,
+          "optional": true,
+          "why": "Everything a deque can do."
+        }
+      ],
+      "unlocks": "First come, first served"
+    },
+    {
+      "id": "binary-search",
+      "track": "algorithms",
+      "title": "Binary search",
+      "summary": "Halve the problem every step.",
+      "requires": [
+        "two-pointers"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Searching a sorted list",
+        "First and last match",
+        "Searching for an answer",
+        "bisect"
+      ],
+      "practice": [
+        "How many halvings?",
+        "One look",
+        "Find a price level",
+        "First and last trade at a price",
+        "What was the price then?",
+        "Smallest order size that finishes in time",
+        "Split the day fairly"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Binary search in 4 minutes",
+          "by": "Michael Sambol",
+          "url": "https://www.youtube.com/watch?v=fDKIpRe8GW4",
+          "section": "0:00 - 1:55",
+          "minutes": 2,
+          "optional": false,
+          "why": "The idea, fast. This part stops before the code."
+        }
+      ],
+      "unlocks": "Finding a price in history"
+    },
+    {
+      "id": "linked-lists",
+      "track": "algorithms",
+      "title": "Linked lists",
+      "summary": "Chains of objects, and rewiring them without losing any.",
+      "requires": [
+        "classes"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Nodes and next",
+        "Rewiring",
+        "Doubly linked lists",
+        "Fast and slow pointers"
+      ],
+      "practice": [
+        "Walk the queue",
+        "How many shares are ahead of you?",
+        "Cancel an order",
+        "Reverse the queue",
+        "The middle of the queue",
+        "Stuck in a loop",
+        "Remember the most recent quotes"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Linked lists in 4 minutes",
+          "by": "Michael Sambol",
+          "url": "https://www.youtube.com/watch?v=F8AbOfQwl1c",
+          "section": "0:00 - 1:24",
+          "minutes": 2,
+          "optional": false,
+          "why": "The idea and its different shapes. This part stops before the code."
+        },
+        {
+          "kind": "video",
+          "title": "Learn Linked Lists in 13 minutes",
+          "by": "Bro Code",
+          "url": "https://www.youtube.com/watch?v=N6dOwBde7-M",
+          "section": "0:00 - 4:40",
+          "minutes": 5,
+          "optional": false,
+          "why": "Drawings of how items are added and removed. This part stops before the Java code."
+        },
+        {
+          "kind": "article",
+          "title": "Linked List",
+          "by": "VisuAlgo",
+          "url": "https://visualgo.net/en/list",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Add and remove items and watch the links move."
+        }
+      ],
+      "unlocks": "Order queues",
+      "stays_open": true
+    },
+    {
+      "id": "recursion",
+      "track": "algorithms",
+      "title": "Recursion",
+      "summary": "Functions that call themselves, without the headache.",
+      "requires": [
+        "big-o"
+      ],
+      "status": "ready",
+      "start": "part",
+      "topics": [
+        "Base case",
+        "The call stack",
+        "Trusting the smaller answer"
+      ],
+      "practice": [
+        "Count down to the open",
+        "Add up the bill",
+        "The highest price",
+        "Add up nested fees",
+        "What do you really own?",
+        "Growth over a very long time",
+        "All the ways to pay a price",
+        "Expand the order script"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "This is a Better Way to Understand Recursion",
+          "by": "Alex Hyett",
+          "url": "https://www.youtube.com/watch?v=Q83nN97LVOU",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "What it is, and what the computer keeps track of."
+        },
+        {
+          "kind": "video",
+          "title": "5 Simple Steps for Solving Any Recursive Problem",
+          "by": "Reducible",
+          "url": "https://www.youtube.com/watch?v=ngCos392W4w",
+          "section": "0:00 - 6:20",
+          "minutes": 6,
+          "optional": false,
+          "why": "A method you can reuse, worked through on one small example."
+        }
+      ],
+      "unlocks": "Funds inside funds",
+      "stays_open": true
+    },
+    {
+      "id": "trees",
+      "track": "algorithms",
+      "title": "Trees",
+      "summary": "Data that branches, and two ways to walk it.",
+      "requires": [
+        "recursion",
+        "classes",
+        "binary-search"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Nodes and children",
+        "Depth-first",
+        "Breadth-first",
+        "Binary search trees"
+      ],
+      "practice": [
+        "Count the desks",
+        "List every desk, top first",
+        "The desks that do the trading",
+        "How many levels?",
+        "Company chart by level",
+        "Keep price levels in order",
+        "Is this tree in order?",
+        "Nearest shared boss"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Binary tree traversal: breadth-first and depth-first",
+          "by": "mycodeschool",
+          "url": "https://www.youtube.com/watch?v=9RHO6jU--GU",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "Both walks, drawn out by hand. There is no code in it."
+        },
+        {
+          "kind": "article",
+          "title": "Binary Search Tree",
+          "by": "VisuAlgo",
+          "url": "https://visualgo.net/en/bst",
+          "section": null,
+          "minutes": 5,
+          "optional": true,
+          "why": "Add and look for values, and watch which way it turns."
+        }
+      ],
+      "unlocks": "Price levels in order"
+    },
+    {
+      "id": "heaps",
+      "track": "algorithms",
+      "title": "Heaps",
+      "summary": "Always have the best item ready.",
+      "requires": [
+        "trees"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Smallest and largest first",
+        "heapq",
+        "Top k",
+        "Two heaps"
+      ],
+      "practice": [
+        "The cheapest offers",
+        "Best bid, always ready",
+        "Cancel out the two biggest",
+        "The biggest trades of the day",
+        "One tape from many venues",
+        "Running median price"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Heaps Visually Explained",
+          "by": "ByteQuest",
+          "url": "https://www.youtube.com/watch?v=XycnarZEBvQ",
+          "section": "0:00 - 3:00",
+          "minutes": 3,
+          "optional": false,
+          "why": "How a heap is laid out, and what happens when you add something. It shows the kind with the largest item on top, and Python's has the smallest on top."
+        }
+      ],
+      "unlocks": "Best price, always ready"
+    },
+    {
+      "id": "intervals",
+      "track": "algorithms",
+      "title": "Time ranges",
+      "summary": "Work with things that start and stop.",
+      "requires": [
+        "sorting"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Overlaps",
+        "Merging ranges",
+        "Start and end events"
+      ],
+      "practice": [
+        "Was the feed up?",
+        "Both desks open",
+        "Feed outage: total downtime",
+        "Merge trading halts",
+        "One more halt",
+        "Fewest screens needed",
+        "Take part in the most auctions"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Overlapping intervals, the first minute",
+          "by": "Algolab",
+          "url": "https://www.youtube.com/watch?v=T5t73Fsv1-s",
+          "section": "0:00 - 0:55",
+          "minutes": 1,
+          "optional": false,
+          "why": "Shows how a list of start and end numbers turns into bars on a line. \"Interval\" is another word for range."
+        }
+      ],
+      "unlocks": "Outages and trading halts",
+      "stays_open": true
+    },
+    {
+      "id": "greedy",
+      "track": "algorithms",
+      "title": "Take the best one now",
+      "summary": "When grabbing the best option at each step really works, and when it does not.",
+      "requires": [
+        "sorting",
+        "heaps"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Choosing by one rule",
+        "Finding a case that breaks the rule",
+        "Why a rule is safe"
+      ],
+      "practice": [
+        "Pay with the fewest notes",
+        "As many trades as the budget allows",
+        "Can you reach the close?",
+        "Orders with a deadline",
+        "Where should the round trip start?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Introduction to Greedy Algorithms",
+          "by": "edutechional",
+          "url": "https://www.youtube.com/watch?v=rOOyJNgyW_o",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "What \"greedy\" means, in five minutes."
+        }
+      ],
+      "unlocks": "Sharing out limited orders"
+    },
+    {
+      "id": "backtracking",
+      "track": "algorithms",
+      "title": "Backtracking",
+      "summary": "Try a choice, undo it, try the next.",
+      "requires": [
+        "recursion"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Choices, limits and goals",
+        "Undoing a choice",
+        "Skipping dead ends"
+      ],
+      "practice": [
+        "Every pair of stocks",
+        "One route through each step",
+        "Every possible watchlist",
+        "Send the orders in every order",
+        "Baskets that hit a budget",
+        "Share the orders out evenly"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Backtracking was HARD until I learned it this way",
+          "by": "AlgoMonster",
+          "url": "https://www.youtube.com/watch?v=Ak-fxEwAR14",
+          "section": "0:00 - 4:00",
+          "minutes": 4,
+          "optional": false,
+          "why": "A short picture of choices branching out, and of stepping back to try another."
+        },
+        {
+          "kind": "video",
+          "title": "The Backtracking Blueprint",
+          "by": "Back To Back SWE",
+          "url": "https://www.youtube.com/watch?v=Zq4upTEaQyM",
+          "section": null,
+          "minutes": 14,
+          "optional": true,
+          "why": "Three questions to ask every time: what can I choose, what is not allowed, and when am I done?"
+        }
+      ],
+      "unlocks": "Baskets and combinations"
+    },
+    {
+      "id": "graphs",
+      "track": "algorithms",
+      "title": "Graphs",
+      "summary": "Networks of things, and finding a way through.",
+      "requires": [
+        "trees"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Nodes and edges",
+        "Breadth-first and depth-first on a graph",
+        "Loops in a network"
+      ],
+      "practice": [
+        "Turn links into a map",
+        "The account with the most links",
+        "Can this currency reach that one?",
+        "Fewest conversions",
+        "Groups of linked accounts",
+        "Busy blocks on the heat map",
+        "Can the day start?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Graph Data Structure Intro",
+          "by": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=DBRW8nwZV-g",
+          "section": null,
+          "minutes": 5,
+          "optional": true,
+          "why": "What a graph is, and three ways to store one. The code is JavaScript, and we only use the first way, the adjacency list."
+        },
+        {
+          "kind": "video",
+          "title": "Breadth First Search (BFS): Visualized and Explained",
+          "by": "Reducible",
+          "url": "https://www.youtube.com/watch?v=xlVX7dXLS64",
+          "section": "0:00 - 2:40",
+          "minutes": 3,
+          "optional": false,
+          "why": "A walk that spreads out evenly from one point."
+        },
+        {
+          "kind": "article",
+          "title": "Graph Traversal",
+          "by": "VisuAlgo",
+          "url": "https://visualgo.net/en/dfsbfs",
+          "section": null,
+          "minutes": 6,
+          "optional": true,
+          "why": "Draw a network and watch both walks go through it."
+        }
+      ],
+      "unlocks": "Networks of exchanges"
+    },
+    {
+      "id": "shortest-paths",
+      "track": "algorithms",
+      "title": "Fastest and cheapest routes",
+      "summary": "Find the best way through a network when every step has its own cost.",
+      "requires": [
+        "graphs",
+        "heaps"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Steps with different costs",
+        "Dijkstra's algorithm",
+        "Bellman-Ford and loops that pay"
+      ],
+      "practice": [
+        "The delay along one route",
+        "The fastest route to the exchange",
+        "The route with the mildest worst link",
+        "The cheapest way with few links",
+        "A loop that never stops paying"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Dijkstra's Algorithm",
+          "by": "Computerphile",
+          "url": "https://www.youtube.com/watch?v=GazC3A4OQTE",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "The idea, drawn on paper with a small map."
+        },
+        {
+          "kind": "video",
+          "title": "Bellman-Ford in 5 minutes: Step by step example",
+          "by": "Michael Sambol",
+          "url": "https://www.youtube.com/watch?v=obWXjtg0L64",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "Going through all the links again and again, until nothing changes."
+        }
+      ],
+      "unlocks": "Lowest-delay routes, and loops of currencies"
+    },
+    {
+      "id": "joining-groups",
+      "track": "algorithms",
+      "title": "Joining groups",
+      "summary": "Find out quickly who belongs together, while new connections keep coming.",
+      "requires": [
+        "graphs"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Union-find",
+        "Path compression",
+        "Minimum spanning trees",
+        "Going backwards in time"
+      ],
+      "practice": [
+        "Follow the arrows",
+        "How many groups are left?",
+        "The cable too many",
+        "The same person",
+        "The cheapest net",
+        "Islands that appear"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "An Animated Introduction to the Union Find (Disjoint Set)",
+          "by": "Robbie Hammond",
+          "url": "https://www.youtube.com/watch?v=1Z6uc5gwMrI",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "The whole idea with moving pictures."
+        },
+        {
+          "kind": "video",
+          "title": "Kruskal's algorithm in 2 minutes",
+          "by": "Michael Sambol",
+          "url": "https://www.youtube.com/watch?v=71UQH7Pr9kU",
+          "section": null,
+          "minutes": 2,
+          "optional": true,
+          "why": "How to connect everything for as little money as possible. It gives away one of the later problems, so watch it when you get there."
+        }
+      ],
+      "unlocks": "Cheap networks"
+    },
+    {
+      "id": "range-questions",
+      "track": "algorithms",
+      "title": "Questions about a range",
+      "summary": "Change single values, and still answer questions about a whole stretch at once.",
+      "requires": [
+        "prefix-sums",
+        "trees"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Block sums",
+        "Fenwick trees",
+        "Segment trees",
+        "Sparse tables"
+      ],
+      "practice": [
+        "Sums in blocks",
+        "Totals that stay up to date",
+        "The lowest in between",
+        "Where is share number k?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Fenwick Tree (Binary Index Tree) - Quick Tutorial",
+          "by": "Stable Sort",
+          "url": "https://www.youtube.com/watch?v=uSFzHCZ4E-8",
+          "section": "0:00 to 5:00",
+          "minutes": 5,
+          "optional": false,
+          "why": "A clever way to keep sums of many lengths at once. It shows code for one of the later problems, so stop when the code begins if you want to find it yourself."
+        },
+        {
+          "kind": "article",
+          "title": "Segment tree",
+          "by": "cp-algorithms",
+          "url": "https://cp-algorithms.com/data_structures/segment_tree.html",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "A thorough description with pictures. For later."
+        }
+      ],
+      "unlocks": "Live totals over many prices"
+    },
+    {
+      "id": "tries",
+      "track": "algorithms",
+      "title": "Tries",
+      "summary": "Search by the first few letters.",
+      "requires": [
+        "trees"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Prefix trees",
+        "Autocomplete"
+      ],
+      "practice": [
+        "Names that begin with this",
+        "Build a tree of letters",
+        "Suggestions while you type",
+        "Search with a missing letter",
+        "Tickers without spaces"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Trie Data Structure Explained: Prefix Trees for Beginners",
+          "by": "CodeLucky",
+          "url": "https://www.youtube.com/watch?v=v39yngMYf9s",
+          "section": "0:00 - 1:28",
+          "minutes": 2,
+          "optional": false,
+          "why": "Only the first minute and a half, for the picture. What comes after gives away a problem."
+        }
+      ],
+      "unlocks": "Finding a stock by its first letters"
+    },
+    {
+      "id": "searching-text",
+      "track": "algorithms",
+      "title": "Searching for a pattern",
+      "summary": "Find a pattern in a long stream without ever going back.",
+      "requires": [
+        "dicts-and-sets",
+        "sliding-window"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "KMP",
+        "Rolling hashes",
+        "Repeated parts",
+        "Palindromes"
+      ],
+      "practice": [
+        "Every place where it appears",
+        "The end looks like the beginning",
+        "The pattern on the tape",
+        "Seen more than once",
+        "The longest mirror"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Rolling Hash Function Tutorial, used by Rabin-Karp",
+          "by": "Stable Sort",
+          "url": "https://www.youtube.com/watch?v=BfUejqd07yo",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "How a window full of letters becomes a single number that you can update."
+        },
+        {
+          "kind": "video",
+          "title": "Knuth-Morris-Pratt Algorithm Visually Explained",
+          "by": "ByteQuest",
+          "url": "https://www.youtube.com/watch?v=ynv7bbcSLKE",
+          "section": null,
+          "minutes": 6,
+          "optional": true,
+          "why": "How to search without ever going back. It gives away one of the later problems, so watch it after that."
+        }
+      ],
+      "unlocks": "Patterns in the tape"
+    },
+    {
+      "id": "dynamic-programming",
+      "track": "algorithms",
+      "title": "Dynamic programming",
+      "summary": "Solve small versions once and build up.",
+      "requires": [
+        "recursion",
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Remembering answers",
+        "What the state is",
+        "Building from the bottom up"
+      ],
+      "practice": [
+        "Ways to climb the price ladder",
+        "The cheapest way across",
+        "Best single trade in hindsight",
+        "No two days in a row",
+        "Pay with the fewest notes",
+        "Best trades with a rest day",
+        "The best k trades"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "What Is Dynamic Programming and How To Use It",
+          "by": "CS Dojo",
+          "url": "https://www.youtube.com/watch?v=vYquumk4nWw",
+          "section": null,
+          "minutes": 14,
+          "optional": false,
+          "why": "The Fibonacci numbers, worked out three ways: slowly, with a memory, and from the bottom up."
+        }
+      ],
+      "unlocks": "The best decision, looking back",
+      "stays_open": true
+    },
+    {
+      "id": "dp-tables",
+      "track": "algorithms",
+      "title": "Tables of answers",
+      "summary": "Solve problems that depend on two things at once.",
+      "requires": [
+        "dynamic-programming"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Two-dimensional DP",
+        "Longest common subsequence",
+        "Edit distance",
+        "Knapsack",
+        "Intervals of choices"
+      ],
+      "practice": [
+        "The same stretch",
+        "In the same order",
+        "How many corrections?",
+        "Two equal halves",
+        "The longest rise, with gaps",
+        "Join the neighbours"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Intro to 2D Dynamic Programming",
+          "by": "AlgoJS",
+          "url": "https://www.youtube.com/watch?v=bxPH1neh2z4",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "Why some questions need a table with rows and columns."
+        },
+        {
+          "kind": "video",
+          "title": "Top 5 Dynamic Programming Patterns for Coding Interviews",
+          "by": "NeetCode",
+          "url": "https://www.youtube.com/watch?v=mBNrRy2_hVs",
+          "section": null,
+          "minutes": 29,
+          "optional": true,
+          "why": "An overview of the kinds that come up again and again. Leave it for later, because it talks about solutions."
+        }
+      ],
+      "unlocks": "Comparing feeds, and choosing under limits"
+    },
+    {
+      "id": "bits",
+      "track": "algorithms",
+      "title": "Bits and binary messages",
+      "summary": "Read and pack data one bit at a time, as exchanges send it.",
+      "requires": [
+        "big-o"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Binary numbers",
+        "And, or, xor and shift",
+        "Packing small numbers together"
+      ],
+      "practice": [
+        "Is this flag on?",
+        "Count the flags",
+        "The order with no partner",
+        "Unpack an order",
+        "Cover everything with the fewest feeds"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Bit manipulation explained: binary, AND OR XOR, shifts",
+          "by": "rebcoder",
+          "url": "https://www.youtube.com/watch?v=rsuly6rfIvk",
+          "section": "0:44 - 9:47",
+          "minutes": 9,
+          "optional": false,
+          "why": "Slowly, on a board. Stop at 9:47, because the rest gives away some of the problems."
+        },
+        {
+          "kind": "docs",
+          "title": "Bitwise operations on integer types",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types",
+          "section": "Bitwise Operations on Integer Types",
+          "minutes": null,
+          "optional": true,
+          "why": "All the operators in one table."
+        }
+      ],
+      "unlocks": "Binary market messages"
+    },
+    {
+      "id": "design-a-structure",
+      "track": "algorithms",
+      "title": "Design a data structure",
+      "summary": "Combine what you know, so that every operation is fast.",
+      "requires": [
+        "linked-lists",
+        "heaps",
+        "binary-search"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Caches",
+        "Snapshots",
+        "Counting",
+        "Feeds"
+      ],
+      "practice": [
+        "Prices through time",
+        "Seats at the table",
+        "The most frequent one goes first",
+        "Throw out the least used",
+        "The newswire"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "TimeComplexity",
+          "by": "Python Wiki",
+          "url": "https://wiki.python.org/moin/TimeComplexity",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "A table with the cost of each operation on lists, dictionaries, sets and deques. Keep it open next to you."
+        },
+        {
+          "kind": "article",
+          "title": "Cache replacement policies",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "Only the introduction, LRU and LFU."
+        }
+      ],
+      "unlocks": "Building blocks for bigger systems"
+    },
+    {
+      "id": "probability",
+      "track": "maths",
+      "title": "Probability",
+      "summary": "Dice, coins and cards, and what you learn from a clue.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Counting equal chances",
+        "Conditional probability",
+        "Bayes' theorem"
+      ],
+      "practice": [
+        "Two dice",
+        "At least one",
+        "After the signal",
+        "How good is this signal?",
+        "Exactly this many",
+        "Which die was it?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Probability explained: Independent and dependent events",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=uzkc-qNVoOk",
+          "section": null,
+          "minutes": 8,
+          "optional": true,
+          "why": "The basics with a coin and a die. Skip it if you still remember them from school."
+        },
+        {
+          "kind": "video",
+          "title": "Bayes theorem, the geometry of changing beliefs",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+          "section": null,
+          "minutes": 15,
+          "optional": false,
+          "why": "The best picture there is of what a clue does to a chance."
+        },
+        {
+          "kind": "article",
+          "title": "Basic Probability",
+          "by": "Seeing Theory, Brown University",
+          "url": "https://seeing-theory.brown.edu/basic-probability/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Flip coins and roll dice on the page, and watch the averages settle."
+        }
+      ],
+      "unlocks": "Fair odds"
+    },
+    {
+      "id": "expected-value",
+      "track": "maths",
+      "title": "Odds and expected value",
+      "summary": "Decide if a bet is worth taking.",
+      "requires": [
+        "probability"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Probability basics",
+        "Expected value",
+        "Simulation",
+        "A good decision with a bad result"
+      ],
+      "practice": [
+        "The fair price of a dice game",
+        "Is this trade worth it?",
+        "Play it 10,000 times",
+        "Roll again?",
+        "The highest of several",
+        "Red and black"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Expected Value: E(X)",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=j__Kredt7vY",
+          "section": null,
+          "minutes": 15,
+          "optional": false,
+          "why": "Where the formula comes from, with an ordinary average as the starting point."
+        },
+        {
+          "kind": "video",
+          "title": "Expected profit from lottery ticket",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=6vlBOHckmzU",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "The same idea for a real decision: should you buy the ticket?"
+        },
+        {
+          "kind": "article",
+          "title": "Law of Large Numbers",
+          "by": "University of Illinois",
+          "url": "https://discovery.cs.illinois.edu/learn/Simulation-and-Distributions/Law-of-Large-Numbers/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A simulation in Python that gets closer and closer to the right answer."
+        }
+      ],
+      "unlocks": "Pricing uncertain outcomes"
+    },
+    {
+      "id": "counting",
+      "track": "maths",
+      "title": "Counting without listing",
+      "summary": "Permutations and combinations.",
+      "requires": [
+        "probability"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Orders and choices",
+        "Counting the opposite",
+        "Paths on a grid"
+      ],
+      "practice": [
+        "Ways to line up orders",
+        "Ways to pick a basket",
+        "Orders that look alike",
+        "Paths of a price",
+        "A hand of cards",
+        "The hundredth line-up"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Permutations",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=XqQTXW7XfYA",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "People on chairs: how many ways are there if the order matters?"
+        },
+        {
+          "kind": "video",
+          "title": "Introduction to combinations",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=iKy-d5_erhI",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "The same people, but now the order doesn't matter."
+        },
+        {
+          "kind": "docs",
+          "title": "math: comb, perm and factorial",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/math.html",
+          "section": "math.comb, math.perm and math.factorial",
+          "minutes": null,
+          "optional": false,
+          "why": "Three functions that do this work. Try it by hand first."
+        }
+      ],
+      "unlocks": "How many portfolios are there?"
+    },
+    {
+      "id": "statistics",
+      "track": "maths",
+      "title": "Average, spread and correlation",
+      "summary": "Describe a pile of numbers, and see which ones move together.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Mean and median",
+        "Variance and standard deviation",
+        "Covariance and correlation"
+      ],
+      "practice": [
+        "The average move",
+        "Standard deviation by hand",
+        "The spread so far",
+        "Do these move together?",
+        "The best line",
+        "Together lately"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Calculating the Mean, Variance and Standard Deviation",
+          "by": "StatQuest",
+          "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
+          "section": null,
+          "minutes": 14,
+          "optional": false,
+          "why": "What the spread means, with pictures instead of formulas."
+        },
+        {
+          "kind": "video",
+          "title": "Pearson's Correlation, Clearly Explained",
+          "by": "StatQuest",
+          "url": "https://www.youtube.com/watch?v=xZ_z8KWkhXE",
+          "section": null,
+          "minutes": 19,
+          "optional": false,
+          "why": "How to tell whether two things move together, and how sure you can be."
+        },
+        {
+          "kind": "docs",
+          "title": "statistics",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "section": "Averages and measures of spread",
+          "minutes": null,
+          "optional": true,
+          "why": "Python has all of this built in. Write it yourself first."
+        }
+      ],
+      "unlocks": "Reading price history"
+    },
+    {
+      "id": "returns",
+      "track": "maths",
+      "title": "Returns and compounding",
+      "summary": "Measure a gain so you can compare it with any other.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Percentage return",
+        "Compounding",
+        "Log returns",
+        "Why -50% needs +100%"
+      ],
+      "practice": [
+        "The return on one trade",
+        "The growth of $100",
+        "The yearly return",
+        "Many questions about returns",
+        "The worst fall",
+        "How much should you bet?"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Rate of return",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Rate_of_return",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Only the first part, up to compounding."
+        },
+        {
+          "kind": "video",
+          "title": "Why we use log returns in finance",
+          "by": "Bionic Turtle",
+          "url": "https://www.youtube.com/watch?v=PtoUlt3V0CI",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "Why traders add up logarithms instead of multiplying returns."
+        },
+        {
+          "kind": "article",
+          "title": "Compound Interest Calculator",
+          "by": "Investor.gov",
+          "url": "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Play with it: what does a small change of the yearly return do over 30 years?"
+        }
+      ],
+      "unlocks": "Measuring profit"
+    },
+    {
+      "id": "time-value",
+      "track": "maths",
+      "title": "Money now or money later",
+      "summary": "Work out what a future payment is worth today.",
+      "requires": [
+        "returns"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Present value",
+        "Discounting",
+        "Interest rates"
+      ],
+      "practice": [
+        "A hundred dollars next year",
+        "A row of payments",
+        "The price of a bond",
+        "Interest on interest",
+        "Find the interest rate",
+        "A dollar in every year"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Time value of money",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=733mgqrzNKs",
+          "section": null,
+          "minutes": 8,
+          "optional": false,
+          "why": "Would you rather have $100 now, or $109 in a year?"
+        },
+        {
+          "kind": "video",
+          "title": "Introduction to present value",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=ks33lMoxst0",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "How to compare payments from different years."
+        },
+        {
+          "kind": "video",
+          "title": "Introduction to interest",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=GtaoP0skPWc",
+          "section": null,
+          "minutes": 10,
+          "optional": true,
+          "why": "Simple and compound interest. Skip it if you know what interest is."
+        }
+      ],
+      "unlocks": "Bonds and interest"
+    },
+    {
+      "id": "volatility",
+      "track": "maths",
+      "title": "Volatility",
+      "summary": "Put a number on how wild a price is.",
+      "requires": [
+        "returns",
+        "statistics"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Mean and spread",
+        "Standard deviation",
+        "Rolling volatility"
+      ],
+      "practice": [
+        "From a day to a year",
+        "How wild is it?",
+        "Rolling volatility",
+        "Recent days count more",
+        "The same risk for each",
+        "One bad week"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Standard Deviation in Finance: Volatility Explained",
+          "by": "Ryan O'Connell",
+          "url": "https://www.youtube.com/watch?v=ExPK9V2wf1g",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The spread of returns, worked out step by step for a stock."
+        },
+        {
+          "kind": "article",
+          "title": "Volatility",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Volatility_(finance)",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "The first part is enough."
+        }
+      ],
+      "unlocks": "Calm or wild markets"
+    },
+    {
+      "id": "linear-algebra",
+      "track": "maths",
+      "title": "Portfolios as vectors",
+      "summary": "Weights, matrices and risk in a few lines.",
+      "requires": [
+        "statistics",
+        "numpy-and-pandas"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Vectors and dot products",
+        "Matrices",
+        "Covariance matrix"
+      ],
+      "practice": [
+        "What is it all worth?",
+        "Exposure to each sector",
+        "Everybody with everybody",
+        "The risk of a mix",
+        "Find the holdings",
+        "The main direction"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Vectors, chapter 1",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "What a vector is, seen in three different ways. The start of a famous series."
+        },
+        {
+          "kind": "video",
+          "title": "Dot products and duality, chapter 9",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=LyGKycYT2v0",
+          "section": null,
+          "minutes": 14,
+          "optional": true,
+          "why": "Beautiful, but goes much deeper than you need here."
+        }
+      ],
+      "unlocks": "Portfolio risk"
+    },
+    {
+      "id": "random-walks",
+      "track": "maths",
+      "title": "Random walks and Markov chains",
+      "summary": "Prices that wander, and systems that only remember now.",
+      "requires": [
+        "expected-value",
+        "volatility"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Random walks",
+        "Markov chains",
+        "Brownian motion"
+      ],
+      "practice": [
+        "After many steps",
+        "Where does it end up?",
+        "Hit the target first",
+        "The weather of the market",
+        "A simulated price",
+        "Until the pattern comes"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Markov Chains Clearly Explained, part 1",
+          "by": "Normalized Nerd",
+          "url": "https://www.youtube.com/watch?v=i3AkTO9HLXo",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "A restaurant that decides on today's menu by looking at yesterday's."
+        },
+        {
+          "kind": "video",
+          "title": "The Strange Math That Predicts (Almost) Anything",
+          "by": "Veritasium",
+          "url": "https://www.youtube.com/watch?v=KZeIEiBrT_w",
+          "section": null,
+          "minutes": 33,
+          "optional": true,
+          "why": "Where these chains come from, and what they're used for. A good story, not needed for the problems."
+        }
+      ],
+      "unlocks": "Simulated prices"
+    },
+    {
+      "id": "numerical-methods",
+      "track": "maths",
+      "title": "Answers by calculation",
+      "summary": "Simulate, search and improve when there is no neat formula.",
+      "requires": [
+        "random-walks",
+        "binary-search"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Monte Carlo",
+        "Root finding",
+        "Optimisation"
+      ],
+      "practice": [
+        "Estimate pi",
+        "Error bars",
+        "Where is it zero?",
+        "How steep is it?",
+        "The top of the hill",
+        "The average under the bell"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Approximating Pi (Monte Carlo integration)",
+          "by": "Think Twice",
+          "url": "https://www.youtube.com/watch?v=ELetCV_wX_c",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "Two minutes without a word. You see at once how it works."
+        },
+        {
+          "kind": "video",
+          "title": "Monte Carlo Simulation",
+          "by": "MarbleScience",
+          "url": "https://www.youtube.com/watch?v=7ESK5SaP-bc",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "The same idea, and what else it's used for."
+        },
+        {
+          "kind": "video",
+          "title": "Monte Carlo Simulation, MIT 6.0002",
+          "by": "MIT OpenCourseWare",
+          "url": "https://www.youtube.com/watch?v=OgO1gpXSUzU",
+          "section": null,
+          "minutes": 50,
+          "optional": true,
+          "why": "A full lecture, if you want to know how sure you can be of a simulation."
+        }
+      ],
+      "unlocks": "Pricing by simulation"
+    },
+    {
+      "id": "quotes-and-spreads",
+      "track": "markets",
+      "title": "Bids, asks and the spread",
+      "summary": "Read a price quote and see what trading really costs.",
+      "requires": [
+        "loops-and-state"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Bid and ask",
+        "The spread",
+        "Midprice",
+        "Ticks"
+      ],
+      "practice": [
+        "What would you pay?",
+        "Spread of every quote",
+        "Profit from a round trip",
+        "The most expensive moment",
+        "An exact midprice",
+        "Average spread over time",
+        "Calm enough to trade"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "What Is the Bid-Ask Spread?",
+          "by": "Ryan O'Connell",
+          "url": "https://www.youtube.com/watch?v=1LNgRcjY_lo",
+          "section": "0:00 - 1:36",
+          "minutes": 2,
+          "optional": false,
+          "why": "The two prices of a stock and the gap between them."
+        },
+        {
+          "kind": "video",
+          "title": "What Does The Bid & Ask Mean?",
+          "by": "Whyze",
+          "url": "https://www.youtube.com/watch?v=C8javNC7pwQ",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "Another explanation, if you want one."
+        },
+        {
+          "kind": "docs",
+          "title": "Format string syntax",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/string.html#formatspec",
+          "section": "Format specification mini-language",
+          "minutes": null,
+          "optional": true,
+          "why": "A reference for padding and decimal places. Look things up here, there is no need to read it all."
+        }
+      ],
+      "unlocks": "Reading a quote",
+      "stays_open": true
+    },
+    {
+      "id": "orders-and-fills",
+      "track": "markets",
+      "title": "Orders and fills",
+      "summary": "What happens after you press buy.",
+      "requires": [
+        "quotes-and-spreads"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Market and limit orders",
+        "Fills and partial fills",
+        "Fees"
+      ],
+      "practice": [
+        "Will it fill?",
+        "The average price",
+        "Filled or waiting?",
+        "Bit by bit",
+        "The broker's bill",
+        "What's still open?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Understanding Market, Limit, and Stop Orders",
+          "by": "Charles Schwab",
+          "url": "https://www.youtube.com/watch?v=Tiyystl8x40",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "The three orders you will meet first."
+        },
+        {
+          "kind": "article",
+          "title": "Types of Orders",
+          "by": "US SEC, Investor.gov",
+          "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "Plain definitions of the same three."
+        }
+      ],
+      "unlocks": "Placing orders"
+    },
+    {
+      "id": "crossed-markets",
+      "track": "markets",
+      "title": "Crossed wires",
+      "summary": "Spot when two exchanges disagree, then see how delay changes the result.",
+      "requires": [
+        "orders-and-fills"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Arbitrage",
+        "Two venues",
+        "Fees on both legs",
+        "Delay"
+      ],
+      "practice": [
+        "Ticket 01: Crossed wires"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Arbitrage basics",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=AuCH7fHZsZ4",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The idea in its simplest form."
+        },
+        {
+          "kind": "article",
+          "title": "Arbitrage",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Arbitrage",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Longer background."
+        }
+      ],
+      "unlocks": "Two exchanges at once"
+    },
+    {
+      "id": "order-book",
+      "track": "markets",
+      "title": "The order book",
+      "summary": "Build the queue of buyers and sellers behind every price.",
+      "requires": [
+        "orders-and-fills",
+        "heaps",
+        "linked-lists"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Price levels",
+        "Add and cancel",
+        "Price then time priority",
+        "Matching"
+      ],
+      "practice": [
+        "How much at this price?",
+        "Who's next?",
+        "Match an order",
+        "Leave the queue",
+        "The best prices, all the time",
+        "Your own exchange"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Understand the orderbook like a quant",
+          "by": "Coding Jesus",
+          "url": "https://www.youtube.com/watch?v=C24m5WEYWxE",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "How to picture the book."
+        },
+        {
+          "kind": "video",
+          "title": "How traders orders get matched",
+          "by": "Coding Jesus",
+          "url": "https://www.youtube.com/watch?v=dLfnEKf1AFo",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "The rules an exchange follows."
+        },
+        {
+          "kind": "video",
+          "title": "Limit order book",
+          "by": "Initial Return",
+          "url": "https://www.youtube.com/watch?v=BJt6PGKeO9I",
+          "section": "0:00 - 7:45",
+          "minutes": 8,
+          "optional": true,
+          "why": "Another explanation, with an example at every step."
+        },
+        {
+          "kind": "article",
+          "title": "Order book",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Order_book",
+          "section": null,
+          "minutes": 3,
+          "optional": true,
+          "why": "A few terms that you'll meet again."
+        }
+      ],
+      "unlocks": "A live order book"
+    },
+    {
+      "id": "profit-and-positions",
+      "track": "markets",
+      "title": "Positions and profit",
+      "summary": "Know what you hold and what it is worth.",
+      "requires": [
+        "orders-and-fills",
+        "dicts-and-sets"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Long, short and flat",
+        "Average cost",
+        "Realised and unrealised profit",
+        "Marking to market"
+      ],
+      "practice": [
+        "What do you hold?",
+        "Money in the till",
+        "The average cost",
+        "Profit in the bank",
+        "The daily result",
+        "The whole story"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "\"Unrealized\" vs. \"Realized\" in Trading Explained",
+          "by": "ClayTrader",
+          "url": "https://www.youtube.com/watch?v=dgXIMU3ly2o",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "The difference between a paper gain and a real one."
+        }
+      ],
+      "unlocks": "A profit report"
+    },
+    {
+      "id": "volume-and-vwap",
+      "track": "markets",
+      "title": "Volume and VWAP",
+      "summary": "Judge a fill against what everyone else paid.",
+      "requires": [
+        "orders-and-fills",
+        "sliding-window"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Volume",
+        "Volume-weighted average price",
+        "Benchmarks",
+        "Zero-volume cases"
+      ],
+      "practice": [
+        "How much changed hands?",
+        "The price that counts",
+        "Did we beat the market?",
+        "The line on the chart",
+        "Only the last few minutes",
+        "Split the big order"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "VWAP Explained For Beginners In Under 5 Minutes",
+          "by": "MHFIN",
+          "url": "https://www.youtube.com/watch?v=ZMp-nvV5Kw0",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "What the line is. Treat the strategy tips as opinion."
+        },
+        {
+          "kind": "article",
+          "title": "Volume-weighted average price",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Volume-weighted_average_price",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The formula, and what it's used for."
+        }
+      ],
+      "unlocks": "Volume benchmarks"
+    },
+    {
+      "id": "slippage-and-costs",
+      "track": "markets",
+      "title": "What a trade really costs",
+      "summary": "Slippage, fees and moving the price against yourself.",
+      "requires": [
+        "order-book"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Slippage",
+        "Market impact",
+        "Total cost"
+      ],
+      "practice": [
+        "Worse than expected",
+        "Walk the book",
+        "What it really costs",
+        "From the idea to the trade",
+        "Pushing the price",
+        "The cheapest plan"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Slippage in Financial Trading Explained",
+          "by": "liquidity1",
+          "url": "https://www.youtube.com/watch?v=bD4B0JyRNx8",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "The word and the idea in a minute and a half."
+        },
+        {
+          "kind": "article",
+          "title": "Market impact",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Market_impact",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "How a trade moves the price against itself."
+        },
+        {
+          "kind": "video",
+          "title": "Limit order book",
+          "by": "Initial Return",
+          "url": "https://www.youtube.com/watch?v=BJt6PGKeO9I",
+          "section": "0:00 - 7:45",
+          "minutes": 8,
+          "optional": true,
+          "why": "A reminder of how the book works, if you need one."
+        }
+      ],
+      "unlocks": "Cost estimates"
+    },
+    {
+      "id": "book-imbalance",
+      "track": "markets",
+      "title": "Reading the balance of the book",
+      "summary": "What more buyers than sellers may tell you, and who knows more than you.",
+      "requires": [
+        "order-book"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Order book imbalance",
+        "Adverse selection"
+      ],
+      "practice": [
+        "Which side is heavier?",
+        "The pulled price",
+        "Does it tell you anything?",
+        "What happened after your trade?",
+        "Your own two prices",
+        "Follow the flow"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Adverse selection",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Adverse_selection",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The first part is enough. The idea comes from insurance, but it fits trading just as well."
+        },
+        {
+          "kind": "video",
+          "title": "Adverse Selection in Market Making: The Glosten-Milgrom Model",
+          "by": "Algorithmic Trading & Quant Finance",
+          "url": "https://www.youtube.com/watch?v=F0OS-Die8zo",
+          "section": null,
+          "minutes": 12,
+          "optional": true,
+          "why": "Quite mathematical. Best watched after this topic."
+        },
+        {
+          "kind": "video",
+          "title": "Order Book Imbalance: Mathematical Formulations of Liquidity Depth",
+          "by": "Algorithmic Trading & Quant Finance",
+          "url": "https://www.youtube.com/watch?v=AI5q1sCGfNc",
+          "section": null,
+          "minutes": 29,
+          "optional": true,
+          "why": "A long, detailed look, for later."
+        }
+      ],
+      "unlocks": "Book signals"
+    },
+    {
+      "id": "options-basics",
+      "track": "markets",
+      "title": "Options",
+      "summary": "The right to buy or sell later, and what that is worth.",
+      "requires": [
+        "expected-value",
+        "time-value",
+        "volatility"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Calls and puts",
+        "Payoff at expiry",
+        "What moves the price"
+      ],
+      "practice": [
+        "What's the call worth?",
+        "The payoff of a mix",
+        "From the call to the put",
+        "Price it by playing",
+        "A world with two outcomes",
+        "The whole tree"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "American call options",
+          "by": "Khan Academy",
+          "url": "https://www.youtube.com/watch?v=nnl3x1wo25g",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "What a call is, with an example."
+        },
+        {
+          "kind": "article",
+          "title": "Option",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Option_(finance)",
+          "section": null,
+          "minutes": 3,
+          "optional": true,
+          "why": "Terms and history. The first part is enough."
+        }
+      ],
+      "unlocks": "Options"
+    },
+    {
+      "id": "greeks-and-hedging",
+      "track": "markets",
+      "title": "Greeks and hedging",
+      "summary": "How an option price moves, and how to cancel that risk.",
+      "requires": [
+        "options-basics"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Delta, gamma, vega, theta",
+        "Black-Scholes",
+        "Delta hedging"
+      ],
+      "practice": [
+        "A small move",
+        "How many shares?",
+        "The famous formula",
+        "A gentle nudge",
+        "Hedge once a day",
+        "The whole machine"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Option Greeks: Delta, Gamma, Theta and Vega",
+          "by": "Sarwa",
+          "url": "https://www.youtube.com/watch?v=_g07gHCtvEI",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "What each of the four tells you about an option."
+        },
+        {
+          "kind": "video",
+          "title": "Delta Hedging Explained",
+          "by": "projectoption",
+          "url": "https://www.youtube.com/watch?v=jZTkpKUbTHk",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "How people get rid of the risk, with real examples."
+        },
+        {
+          "kind": "video",
+          "title": "The Black-Scholes Formula Explained",
+          "by": "Quant Next",
+          "url": "https://www.youtube.com/watch?v=Kp84Rk-Yx4E",
+          "section": null,
+          "minutes": 6,
+          "optional": true,
+          "why": "What the two parts of the formula mean. For later."
+        }
+      ],
+      "unlocks": "Hedged options"
+    },
+    {
+      "id": "memory-and-caches",
+      "track": "systems",
+      "title": "Memory and caches",
+      "summary": "Why the same work can be ten times slower.",
+      "requires": [
+        "big-o"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "How Python stores things",
+        "Cache-friendly loops",
+        "Preallocating"
+      ],
+      "practice": [
+        "Where is it in memory?",
+        "A row of its own",
+        "How many lines are fetched?",
+        "Only the fields you need",
+        "A store that never grows",
+        "A cache with fixed places"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "How CPU caches work - SIMPLY Explained",
+          "by": "ML Guy",
+          "url": "https://www.youtube.com/watch?v=bc2kjxFj2Ho",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "What the small, fast memory next to the processor is good for."
+        },
+        {
+          "kind": "video",
+          "title": "Cache, Memory and Latency in 10 Minutes: Why Data Layout Wins",
+          "by": "TomJNET",
+          "url": "https://www.youtube.com/watch?v=fgVRR2KTx8U",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "A C++ course for fast trading systems. You can follow it without knowing C++."
+        },
+        {
+          "kind": "video",
+          "title": "A Python list versus a NumPy array",
+          "by": "John Philip Jones",
+          "url": "https://www.youtube.com/watch?v=FQbbkCFWNjY",
+          "section": null,
+          "minutes": 16,
+          "optional": true,
+          "why": "How the two are stored, drawn slowly."
+        },
+        {
+          "kind": "docs",
+          "title": "Why are lists of lists tricky?",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/faq/programming.html#how-do-i-create-a-multidimensional-list",
+          "section": "How do I create a multidimensional list?",
+          "minutes": null,
+          "optional": true,
+          "why": "The official answer to a classic trap."
+        }
+      ],
+      "unlocks": "Higher message capacity"
+    },
+    {
+      "id": "inside-a-dictionary",
+      "track": "systems",
+      "title": "Inside a dictionary",
+      "summary": "Build the structure that nearly every program depends on.",
+      "requires": [
+        "classes",
+        "big-o"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Hashing",
+        "Collisions",
+        "Growing",
+        "Open addressing"
+      ],
+      "practice": [
+        "Which drawer?",
+        "Everybody in one drawer",
+        "Build your own dictionary",
+        "When does it grow?",
+        "The next free place",
+        "Leave a marker"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Hash Tables",
+          "by": "Michael Sambol",
+          "url": "https://www.youtube.com/watch?v=knV86FlSXJ8",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "The idea in four minutes, with drawings."
+        },
+        {
+          "kind": "video",
+          "title": "How Python dictionaries work inside",
+          "by": "A Byte of Code",
+          "url": "https://www.youtube.com/watch?v=vJvqYFKXo5E",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "Very short, to see what Python really does."
+        },
+        {
+          "kind": "video",
+          "title": "Hash Tables (CS50)",
+          "by": "CS50",
+          "url": "https://www.youtube.com/watch?v=nvzVHwrrub0",
+          "section": null,
+          "minutes": 19,
+          "optional": true,
+          "why": "A bit longer, with everything from the beginning."
+        }
+      ],
+      "unlocks": "Your own dictionary"
+    },
+    {
+      "id": "measure-first",
+      "track": "systems",
+      "title": "Measure first: profiling",
+      "summary": "Find the slow part before you fix it.",
+      "requires": [
+        "big-o",
+        "testing-your-code"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Timing code",
+        "Profilers",
+        "Percentiles"
+      ],
+      "practice": [
+        "Which version is faster?",
+        "Time some work yourself",
+        "Find p99",
+        "Each function's own time",
+        "What is worth fixing?",
+        "A report on the latest delays"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "How To FIND SLOW CODE In Python & OPTIMIZE IT (FT. cProfile)",
+          "by": "Indently",
+          "url": "https://www.youtube.com/watch?v=qXLh5sZLpHE",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "A slow program, the profiler that ships with Python, and the fix."
+        },
+        {
+          "kind": "video",
+          "title": "P50, P90, P99: latency percentiles explained",
+          "by": "Quetic CS",
+          "url": "https://www.youtube.com/watch?v=zkWFyo0W-Lo",
+          "section": null,
+          "minutes": 1,
+          "optional": false,
+          "why": "One minute on why the average hides the worst moments."
+        },
+        {
+          "kind": "docs",
+          "title": "time.perf_counter",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/time.html#time.perf_counter",
+          "section": "time.perf_counter",
+          "minutes": null,
+          "optional": true,
+          "why": "The right clock for measuring short times."
+        },
+        {
+          "kind": "docs",
+          "title": "The Python Profilers",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/profile.html",
+          "section": "Instant User's Manual",
+          "minutes": null,
+          "optional": true,
+          "why": "What each column of a profile means."
+        }
+      ],
+      "unlocks": "Delay reports"
+    },
+    {
+      "id": "binary-messages",
+      "track": "systems",
+      "title": "Packing messages",
+      "summary": "Turn objects into bytes and back.",
+      "requires": [
+        "bits"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "struct",
+        "JSON against binary",
+        "Versions"
+      ],
+      "practice": [
+        "Read a number from bytes",
+        "Pack a quote",
+        "Was the message damaged?",
+        "Many quotes in a row",
+        "Messages in pieces",
+        "Old and new orders",
+        "Small numbers, small space"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Bytes Objects: Handling Binary Data in Python",
+          "by": "Real Python",
+          "url": "https://realpython.com/python-bytes/",
+          "section": null,
+          "minutes": null,
+          "optional": false,
+          "why": "What a bytes object is and how it differs from text."
+        },
+        {
+          "kind": "article",
+          "title": "struct: Binary Data Structures",
+          "by": "Python Module of the Week",
+          "url": "https://pymotw.com/3/struct/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Packing and unpacking with small examples."
+        },
+        {
+          "kind": "docs",
+          "title": "struct: Interpret bytes as packed binary data",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/struct.html",
+          "section": "Format Characters",
+          "minutes": null,
+          "optional": false,
+          "why": "Keep the table of format letters open while you work."
+        }
+      ],
+      "unlocks": "Faster market messages"
+    },
+    {
+      "id": "networks",
+      "track": "systems",
+      "title": "TCP and UDP",
+      "summary": "How data reaches an exchange, and what gets lost.",
+      "requires": [
+        "binary-messages"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Packets",
+        "TCP and UDP",
+        "Sequence numbers and gaps"
+      ],
+      "practice": [
+        "Spot the gap",
+        "Two lines, one answer",
+        "Put them in order",
+        "How many envelopes?",
+        "Only so many at once",
+        "Build a feed handler"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "TCP vs UDP Comparison",
+          "by": "PowerCert Animated Videos",
+          "url": "https://www.youtube.com/watch?v=uwoD5YsGACg",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "Short and animated. This is what every interviewer expects you to know."
+        },
+        {
+          "kind": "video",
+          "title": "TCP vs UDP Explained: Handshake, Lost Packets & Live Video",
+          "by": "kodblok",
+          "url": "https://www.youtube.com/watch?v=ZVDZ-ds8JTw",
+          "section": null,
+          "minutes": 11,
+          "optional": true,
+          "why": "More detail: what the promises of TCP cost."
+        }
+      ],
+      "unlocks": "Exchange connections"
+    },
+    {
+      "id": "event-loops",
+      "track": "systems",
+      "title": "Events and async",
+      "summary": "Do many slow things at once without threads.",
+      "requires": [
+        "streams"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Events",
+        "async and await",
+        "Queues between parts"
+      ],
+      "practice": [
+        "Who deals with it?",
+        "Ring the timers",
+        "Ask everybody at once",
+        "Not too many at once",
+        "One cook, many pots",
+        "Listen to all the feeds"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Asyncio Explained: Event Loop & Tasks",
+          "by": "CodeLucky",
+          "url": "https://www.youtube.com/watch?v=TUBL6rDSNvM",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "Four minutes with drawings: the loop, coroutines and tasks."
+        },
+        {
+          "kind": "video",
+          "title": "Python tricks: Demystifying async, await, and asyncio",
+          "by": "Sebastiaan Mathôt",
+          "url": "https://www.youtube.com/watch?v=tSLDcRkgTsY",
+          "section": null,
+          "minutes": 16,
+          "optional": false,
+          "why": "A small program, built step by step."
+        },
+        {
+          "kind": "video",
+          "title": "Python Tutorial: AsyncIO - Complete Guide to Asynchronous Programming with Animations",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=oAkLSJNr5zY",
+          "section": null,
+          "minutes": 103,
+          "optional": true,
+          "why": "Very thorough, and 1 hour 43 long. Watch it in parts, if at all."
+        },
+        {
+          "kind": "docs",
+          "title": "Coroutines and Tasks",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/asyncio-task.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "gather, wait_for, create_task and all the others."
+        }
+      ],
+      "unlocks": "Many feeds at once"
+    },
+    {
+      "id": "threads-and-races",
+      "track": "systems",
+      "title": "Threads, processes and races",
+      "summary": "Share work, and stop two workers from spoiling it.",
+      "requires": [
+        "event-loops"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Threads and the GIL",
+        "Processes",
+        "Locks and race conditions"
+      ],
+      "practice": [
+        "Replay a race",
+        "Waiting for the key",
+        "Count it safely",
+        "Who waits for whom?",
+        "Split the days fairly",
+        "Share out the jobs",
+        "Find the race"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Python GIL Explained in 60 Seconds",
+          "by": "Pathak Saurabh",
+          "url": "https://www.youtube.com/watch?v=AZtHxdJwMsE",
+          "section": null,
+          "minutes": 1,
+          "optional": false,
+          "why": "One minute on the question every Python interviewer asks."
+        },
+        {
+          "kind": "video",
+          "title": "The race condition or the lost update problem in python and Python Lock clearly explained",
+          "by": "MDPT",
+          "url": "https://www.youtube.com/watch?v=ucOiKxFnmHA",
+          "section": null,
+          "minutes": 14,
+          "optional": false,
+          "why": "A lost update, drawn step by step, and the lock that prevents it."
+        },
+        {
+          "kind": "video",
+          "title": "Python Threading Tutorial: Run Code Concurrently Using the Threading Module",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=IEEhzQoKtQU",
+          "section": "Start to about 14:00 is enough",
+          "minutes": 14,
+          "optional": true,
+          "why": "How to start threads and pools."
+        },
+        {
+          "kind": "video",
+          "title": "Python Multiprocessing Tutorial: Run Code in Parallel Using the Multiprocessing Module",
+          "by": "Corey Schafer",
+          "url": "https://www.youtube.com/watch?v=fKl2JW_qrso",
+          "section": null,
+          "minutes": 44,
+          "optional": true,
+          "why": "The same with processes."
+        },
+        {
+          "kind": "docs",
+          "title": "Thread-based parallelism",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/threading.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Look up Thread, Lock and Semaphore."
+        }
+      ],
+      "unlocks": "Parallel backtests"
+    },
+    {
+      "id": "sql",
+      "track": "systems",
+      "title": "SQL for trades",
+      "summary": "Ask questions of a database.",
+      "requires": [
+        "files-and-history"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "SELECT and WHERE",
+        "GROUP BY",
+        "JOIN and indexes"
+      ],
+      "practice": [
+        "Trades of one stock",
+        "Volume by stock",
+        "Orders without a fill",
+        "More expensive than usual",
+        "The latest price of each stock",
+        "The position over time",
+        "One-minute bars"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "SQL joins explained: your tables have a group chat",
+          "by": "Appwrite",
+          "url": "https://www.youtube.com/watch?v=w0mHzCyNCXI",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "Two minutes, one picture."
+        },
+        {
+          "kind": "video",
+          "title": "SQL Window Functions Explained | OVER, PARTITION BY, RANK, LAG & LEAD",
+          "by": "Sam Whitby Coding",
+          "url": "https://www.youtube.com/watch?v=GmkQ4dUKBi0",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "Four minutes on the part that most courses leave until last."
+        },
+        {
+          "kind": "article",
+          "title": "SQLBolt",
+          "by": "SQLBolt",
+          "url": "https://sqlbolt.com/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Short interactive lessons, if you want to refresh the basics."
+        },
+        {
+          "kind": "article",
+          "title": "Use The Index, Luke",
+          "by": "Markus Winand",
+          "url": "https://use-the-index-luke.com/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A free book about indexes, for later."
+        },
+        {
+          "kind": "docs",
+          "title": "Window Functions",
+          "by": "SQLite",
+          "url": "https://www.sqlite.org/windowfunctions.html",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "Every window function that works in the game."
+        }
+      ],
+      "unlocks": "A trading database"
+    },
+    {
+      "id": "linux",
+      "track": "systems",
+      "title": "Living in Linux",
+      "summary": "Find your way around the machine the desk runs on.",
+      "requires": [
+        "files-and-history"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Files and processes",
+        "Pipes",
+        "Logs"
+      ],
+      "practice": [
+        "Find the lines",
+        "What comes up most?",
+        "Where am I now?",
+        "Who may do what?",
+        "Who is so busy?",
+        "Where did it stop?",
+        "Build a small shell"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Pipes, Grep, Sort Commands: Linux Tutorial 9",
+          "by": "Guru99",
+          "url": "https://www.youtube.com/watch?v=VgbnndezHbw",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "What a pipe does, with grep and sort as examples."
+        },
+        {
+          "kind": "video",
+          "title": "How to Use Pipes in Linux (Beginners)",
+          "by": "monstrado",
+          "url": "https://www.youtube.com/watch?v=VhOmiGBzBQE",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "The same idea on a real log."
+        },
+        {
+          "kind": "article",
+          "title": "The Missing Semester: The Shell",
+          "by": "MIT",
+          "url": "https://missing.csail.mit.edu/",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "A free course from MIT. The first lecture is the best start there is."
+        }
+      ],
+      "unlocks": "Running it on a server"
+    },
+    {
+      "id": "version-control",
+      "track": "systems",
+      "title": "How Git works",
+      "summary": "Snapshots, branches and merges, built in small pieces.",
+      "requires": [
+        "graphs",
+        "files-and-history"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Commits",
+        "Branches",
+        "Finding the common ancestor",
+        "Merging"
+      ],
+      "practice": [
+        "What did it look like?",
+        "What has changed?",
+        "Where did they part?",
+        "Bring them together",
+        "The smallest difference",
+        "Named by its content"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "How Git Works: Explained in 4 Minutes",
+          "by": "ByteByteGo",
+          "url": "https://www.youtube.com/watch?v=e9lnsKot_SQ",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "The four places where a change can be."
+        },
+        {
+          "kind": "video",
+          "title": "Inside the Hidden Git Folder",
+          "by": "Computerphile",
+          "url": "https://www.youtube.com/watch?v=bSA91XTzeuA",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "A look into the .git folder. You'll recognise it in the problems."
+        },
+        {
+          "kind": "article",
+          "title": "Git Internals",
+          "by": "Pro Git book",
+          "url": "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "The best book about Git, free to read."
+        }
+      ],
+      "unlocks": "A history for your code"
+    },
+    {
+      "id": "web-apis",
+      "track": "systems",
+      "title": "Talking to a web service",
+      "summary": "Ask other programs for data, and give clear answers yourself.",
+      "requires": [
+        "classes",
+        "when-data-is-broken"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "HTTP",
+        "JSON",
+        "Pages of results",
+        "Status codes",
+        "Tokens"
+      ],
+      "practice": [
+        "What does the number mean?",
+        "Take the address apart",
+        "Read the answer",
+        "Page after page",
+        "Answer the requests",
+        "Is it genuine?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "What Is REST API? Examples And How To Use It",
+          "by": "ByteByteGo",
+          "url": "https://www.youtube.com/watch?v=-mN3VyJuCjM",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "Short, with clear pictures."
+        },
+        {
+          "kind": "video",
+          "title": "What is a REST API?",
+          "by": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=lsMQRaeKNDk",
+          "section": null,
+          "minutes": 9,
+          "optional": true,
+          "why": "The same with an ice cream shop."
+        },
+        {
+          "kind": "docs",
+          "title": "HTTP overview",
+          "by": "MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+          "section": null,
+          "minutes": null,
+          "optional": true,
+          "why": "For looking things up."
+        }
+      ],
+      "unlocks": "Connections to brokers"
+    },
+    {
+      "id": "many-machines",
+      "track": "systems",
+      "title": "When one machine is not enough",
+      "summary": "Copies, delays and things that fail.",
+      "requires": [
+        "networks",
+        "threads-and-races"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Copies of data",
+        "Agreeing on order",
+        "Failing safely"
+      ],
+      "practice": [
+        "Which copy is newest?",
+        "Try again safely",
+        "Wait longer each time",
+        "How much has to move?",
+        "Number the events",
+        "Elect a leader",
+        "Get up after a crash"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Idempotency in Distributed Systems: Safe Retries and Request Deduplication",
+          "by": "CodeLucky",
+          "url": "https://www.youtube.com/watch?v=qqkMpwmGv7U",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "Why asking twice can be dangerous, and what helps."
+        },
+        {
+          "kind": "video",
+          "title": "Idempotency, a key term in distributed systems",
+          "by": "Studying With Alex",
+          "url": "https://www.youtube.com/watch?v=QhTj3Ax98sY",
+          "section": null,
+          "minutes": 8,
+          "optional": false,
+          "why": "The same word again, explained differently."
+        },
+        {
+          "kind": "article",
+          "title": "Raft: Understandable Distributed Consensus",
+          "by": "The Secret Lives of Data",
+          "url": "https://thesecretlivesofdata.com/raft/",
+          "section": null,
+          "minutes": 10,
+          "optional": true,
+          "why": "An animation you can click through: how servers agree on something."
+        }
+      ],
+      "unlocks": "Several trading locations"
+    },
+    {
+      "id": "signals-and-averages",
+      "track": "algo-trading",
+      "title": "Trading around an average",
+      "summary": "Turn a line on a chart into a rule, and see how often it is wrong.",
+      "requires": [
+        "sliding-window",
+        "profit-and-positions"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Trend and reversion",
+        "Crossovers",
+        "Lag",
+        "Noise and false signals"
+      ],
+      "practice": [
+        "Above or below?",
+        "Where the lines cross",
+        "How late is the line?",
+        "How many false alarms?",
+        "What happens after a signal?",
+        "The big swings"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Stock Trading: Moving Averages",
+          "by": "Charles Schwab",
+          "url": "https://www.youtube.com/watch?v=IvvUbh-cnX4",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "How a moving average is drawn, and what people read from it."
+        },
+        {
+          "kind": "article",
+          "title": "Moving average crossover",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Moving_average_crossover",
+          "section": null,
+          "minutes": 2,
+          "optional": true,
+          "why": "A short article about two lines that cross."
+        }
+      ],
+      "unlocks": "Your first strategy"
+    },
+    {
+      "id": "mean-reversion",
+      "track": "algo-trading",
+      "title": "Pairs and mean reversion",
+      "summary": "Two stocks that usually move together, and what to do when they part.",
+      "requires": [
+        "signals-and-averages",
+        "statistics"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Z-scores",
+        "Pairs trading",
+        "Statistical arbitrage"
+      ],
+      "practice": [
+        "The gap between the two",
+        "How long until it closes?",
+        "How far is it stretched?",
+        "Two legs, one trade",
+        "How strong is the pull?",
+        "Find the closest pair"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Statistical Arbitrage with Cointegration for Beginners",
+          "by": "Crypto Wizards",
+          "url": "https://www.youtube.com/watch?v=aaNgZpSIm0U",
+          "section": null,
+          "minutes": 19,
+          "optional": false,
+          "why": "The idea of a gap that comes back, and how to measure how unusual it is."
+        },
+        {
+          "kind": "video",
+          "title": "Introduction to Pairs Trading",
+          "by": "Quantopian",
+          "url": "https://www.youtube.com/watch?v=JTucMRYMOyY",
+          "section": null,
+          "minutes": 48,
+          "optional": true,
+          "why": "A long lecture with code. For later, if you want to go deeper."
+        },
+        {
+          "kind": "article",
+          "title": "Pairs trade",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Pairs_trade",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "A short summary."
+        }
+      ],
+      "unlocks": "Pairs trading"
+    },
+    {
+      "id": "execution-algorithms",
+      "track": "algo-trading",
+      "title": "Trading a big order quietly",
+      "summary": "Split a big order over time.",
+      "requires": [
+        "volume-and-vwap",
+        "slippage-and-costs"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "TWAP",
+        "VWAP",
+        "Keeping to a schedule"
+      ],
+      "practice": [
+        "Even slices",
+        "Are you on schedule?",
+        "Only whole lots",
+        "First wait, then take",
+        "A usual day",
+        "The slicing machine"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "VWAP vs TWAP: How They Actually Work",
+          "by": "The Fintech Builder",
+          "url": "https://www.youtube.com/watch?v=GDLLCfM2vE4",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "Two ways to spread an order, shown with numbers."
+        },
+        {
+          "kind": "video",
+          "title": "TWAP vs VWAP vs POV Explained",
+          "by": "Vishal Nagpal",
+          "url": "https://www.youtube.com/watch?v=wUwCHLMQ3a4",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "The same, with a third way."
+        },
+        {
+          "kind": "article",
+          "title": "Algorithmic trading",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Algorithmic_trading",
+          "section": null,
+          "minutes": 5,
+          "optional": true,
+          "why": "Only the part about strategies for large orders."
+        }
+      ],
+      "unlocks": "TWAP and VWAP"
+    },
+    {
+      "id": "honest-backtests",
+      "track": "algo-trading",
+      "title": "Backtests that don't lie",
+      "summary": "Test a strategy on the past without cheating by accident.",
+      "requires": [
+        "signals-and-averages",
+        "testing-your-code"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Looking ahead",
+        "Overfitting",
+        "Fees and delay",
+        "Unseen data"
+      ],
+      "practice": [
+        "Decide today, trade tomorrow",
+        "Does it peek?",
+        "Replay it with fees",
+        "Tune, and then test",
+        "Who is missing?",
+        "Would it have been filled?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Look-Ahead Bias: Future Data",
+          "by": "Quantra",
+          "url": "https://www.youtube.com/watch?v=az7M5X3BEWU",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The most common way to fool yourself."
+        },
+        {
+          "kind": "article",
+          "title": "Backtesting",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Backtesting",
+          "section": null,
+          "minutes": 3,
+          "optional": true,
+          "why": "Background and limits."
+        }
+      ],
+      "unlocks": "Honest results"
+    },
+    {
+      "id": "risk-limits",
+      "track": "algo-trading",
+      "title": "Risk limits and drawdown",
+      "summary": "Stay in the game.",
+      "requires": [
+        "profit-and-positions"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Position limits",
+        "Drawdown",
+        "Stopping rules",
+        "Bet size"
+      ],
+      "practice": [
+        "Not more than this",
+        "When do you stop?",
+        "The switch that stays off",
+        "How many shares?",
+        "Too much of one thing",
+        "Orders that could still fill"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "The Maximum Drawdown explained in 3 minutes",
+          "by": "letYourMoneyGrow.com",
+          "url": "https://www.youtube.com/watch?v=sgqQWb3tT6U",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The most common way to measure a bad time."
+        },
+        {
+          "kind": "video",
+          "title": "The Kelly Criterion",
+          "by": "Mutual Information",
+          "url": "https://www.youtube.com/watch?v=-9JM9suCIHs",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "Why betting too much ruins you, even if you're right."
+        },
+        {
+          "kind": "article",
+          "title": "Drawdown",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Drawdown_(economics)",
+          "section": null,
+          "minutes": 2,
+          "optional": true,
+          "why": "The definition."
+        }
+      ],
+      "unlocks": "Risk limits"
+    },
+    {
+      "id": "risk-and-reward",
+      "track": "algo-trading",
+      "title": "Risk against reward",
+      "summary": "Compare two strategies fairly.",
+      "requires": [
+        "volatility",
+        "risk-limits"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Sharpe ratio",
+        "Benchmarks",
+        "Luck and small samples"
+      ],
+      "practice": [
+        "How often, and how much?",
+        "The scorecard",
+        "Better than doing nothing?",
+        "How long until you know?",
+        "Without the best days",
+        "The worst year"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "The Sharpe Ratio",
+          "by": "Edspira",
+          "url": "https://www.youtube.com/watch?v=fWnyg0UeQkg",
+          "section": null,
+          "minutes": 6,
+          "optional": false,
+          "why": "The formula, simply."
+        },
+        {
+          "kind": "video",
+          "title": "The Sharpe Ratio Explained (by a quant trader)",
+          "by": "Wall Street Quants",
+          "url": "https://www.youtube.com/watch?v=9HD6xo2iO1g",
+          "section": null,
+          "minutes": 16,
+          "optional": true,
+          "why": "How it's used and misused."
+        },
+        {
+          "kind": "article",
+          "title": "Sharpe ratio",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sharpe_ratio",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "Definition and limits."
+        }
+      ],
+      "unlocks": "A strategy scorecard"
+    },
+    {
+      "id": "diversification",
+      "track": "algo-trading",
+      "title": "Not all eggs in one basket",
+      "summary": "See why two risky things together can be safer.",
+      "requires": [
+        "volatility",
+        "statistics"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Correlation",
+        "Portfolios",
+        "When correlations jump"
+      ],
+      "practice": [
+        "It moves by itself",
+        "Back to the plan",
+        "How many bets is that?",
+        "When it rains",
+        "Never all on the same day",
+        "The calmest of all"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Ray Dalio Breaks Down His \"Holy Grail\"",
+          "by": "Investopedia",
+          "url": "https://www.youtube.com/watch?v=Nu4lHaSh7D4",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The idea on one whiteboard."
+        },
+        {
+          "kind": "video",
+          "title": "Efficient Frontier and Portfolio Optimization Explained",
+          "by": "Ryan O'Connell",
+          "url": "https://www.youtube.com/watch?v=pwyR9uAM0iU",
+          "section": null,
+          "minutes": 13,
+          "optional": true,
+          "why": "The maths behind it."
+        },
+        {
+          "kind": "article",
+          "title": "Diversification",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Diversification_(finance)",
+          "section": null,
+          "minutes": 5,
+          "optional": true,
+          "why": "Background."
+        }
+      ],
+      "unlocks": "Several strategies together"
+    },
+    {
+      "id": "market-making",
+      "track": "hft",
+      "title": "Market making",
+      "summary": "Quote both sides, earn the spread and avoid getting run over.",
+      "requires": [
+        "order-book",
+        "profit-and-positions"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Quoting both sides",
+        "What the spread earns",
+        "Being on the wrong side of a move"
+      ],
+      "practice": [
+        "What did the gap bring?",
+        "On the grid",
+        "Two ways to earn",
+        "Keep your place",
+        "Replay your quotes",
+        "The price that earns the most"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "What is a Market Maker?",
+          "by": "IMC Trading",
+          "url": "https://www.youtube.com/watch?v=x92YrwJ7MvQ",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "From a firm that does it."
+        },
+        {
+          "kind": "video",
+          "title": "How Market Makers Manage Risk",
+          "by": "QuantIntuition",
+          "url": "https://www.youtube.com/watch?v=Ww1mUnCjtLo",
+          "section": null,
+          "minutes": 13,
+          "optional": false,
+          "why": "What happens when too many people want the same side."
+        },
+        {
+          "kind": "article",
+          "title": "Market maker",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Market_maker",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "Background."
+        }
+      ],
+      "unlocks": "Quoting both sides"
+    },
+    {
+      "id": "inventory",
+      "track": "hft",
+      "title": "Holding just enough",
+      "summary": "What holding shares costs you, and how to see it coming.",
+      "requires": [
+        "market-making",
+        "book-imbalance"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Inventory risk",
+        "Time spent holding",
+        "Limits",
+        "Getting flat"
+      ],
+      "practice": [
+        "How often are you flat?",
+        "How much did you hold?",
+        "Ask your own desk first",
+        "When must you begin?",
+        "The walk to the limit",
+        "How old is it?",
+        "Quickly or quietly?"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Market maker",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Market_maker",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "Only the part \"How a market maker makes money\"."
+        },
+        {
+          "kind": "article",
+          "title": "Inventory theory",
+          "by": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Inventory_theory",
+          "section": null,
+          "minutes": 4,
+          "optional": true,
+          "why": "The same problem in a shop with real goods."
+        }
+      ],
+      "unlocks": "A closer look at what you hold"
+    },
+    {
+      "id": "latency-arbitrage",
+      "track": "hft",
+      "title": "Being first",
+      "summary": "What a millisecond is worth.",
+      "requires": [
+        "networks",
+        "measure-first"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Stale quotes",
+        "Races",
+        "What delay costs",
+        "Speed bumps"
+      ],
+      "practice": [
+        "Who gets there first?",
+        "What's a millisecond worth?",
+        "How long is it wrong?",
+        "The chance to win the race",
+        "A bump in the road",
+        "All at the same moment",
+        "Who follows whom?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Trading at the Speed of Light: Superman III and HFT",
+          "by": "Bloomberg",
+          "url": "https://www.youtube.com/watch?v=uw0NO84yqu4",
+          "section": null,
+          "minutes": 2,
+          "optional": false,
+          "why": "Why a few milliseconds are worth so much."
+        },
+        {
+          "kind": "video",
+          "title": "What Is Latency? How to Minimize Order Entry Execution Time",
+          "by": "FXCM",
+          "url": "https://www.youtube.com/watch?v=6V8BgYAqV3U",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "Where the time goes."
+        },
+        {
+          "kind": "video",
+          "title": "How the IEX speed bump works",
+          "by": "IEX",
+          "url": "https://www.youtube.com/watch?v=KjwZ8lnNN84",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "An exchange that slows everybody down on purpose."
+        }
+      ],
+      "unlocks": "Racing other firms"
+    },
+    {
+      "id": "what-is-an-agent",
+      "track": "agents",
+      "title": "What is an agent?",
+      "summary": "Tell a chat, a workflow and an agent apart, and build the small loop they share.",
+      "requires": [],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Chats, workflows, agents",
+        "Messages and roles",
+        "A first loop",
+        "Reading a run"
+      ],
+      "practice": [
+        "What is it?",
+        "Ask it one question",
+        "One step after the other",
+        "It decides, you act",
+        "Read what it did"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "What are AI Agents?",
+          "by": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=F8NKVhkZZWI",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "From a single model to a system that decides on its own steps."
+        },
+        {
+          "kind": "article",
+          "title": "Building effective agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "section": "What are agents?",
+          "minutes": 6,
+          "optional": false,
+          "why": "The text that many people in this field quote. Read the first two sections for now."
+        },
+        {
+          "kind": "article",
+          "title": "What is an agent?",
+          "by": "Hugging Face",
+          "url": "https://huggingface.co/learn/agents-course/unit1/what-are-agents",
+          "section": null,
+          "minutes": 8,
+          "optional": true,
+          "why": "The first lesson of a course about agents."
+        },
+        {
+          "kind": "video",
+          "title": "How AI Agents Really Work: The Loop Inside Every Agent",
+          "by": "AlgoBlueprint AI",
+          "url": "https://www.youtube.com/watch?v=njCYz3971Zc",
+          "section": null,
+          "minutes": 9,
+          "optional": true,
+          "why": "The loop once more, drawn as a circle."
+        }
+      ],
+      "unlocks": "Knowing when an agent is worth it"
+    },
+    {
+      "id": "talking-to-a-model",
+      "track": "agents",
+      "title": "Talking to a model",
+      "summary": "Know what a model sees, what it costs, and why it stops.",
+      "requires": [
+        "what-is-an-agent"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Tokens and prices",
+        "Memory",
+        "Streaming",
+        "Temperature"
+      ],
+      "practice": [
+        "What does one call cost?",
+        "A chat that remembers",
+        "The chat gets longer",
+        "It was cut off",
+        "How sure is it?",
+        "Cut it into tokens"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Large Language Models explained briefly",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=LPZh9BOjkQs",
+          "section": null,
+          "minutes": 8,
+          "optional": false,
+          "why": "The best eight minutes on what happens inside."
+        }
+      ],
+      "unlocks": "Your own chat"
+    },
+    {
+      "id": "tools-for-agents",
+      "track": "agents",
+      "title": "Giving a model tools",
+      "summary": "Let a model use your functions, and give it answers it can work with.",
+      "requires": [
+        "talking-to-a-model"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Tool calls",
+        "Schemas",
+        "Errors as answers",
+        "Long results"
+      ],
+      "practice": [
+        "Run the call",
+        "Check the input",
+        "Describe a function",
+        "Errors are answers",
+        "Several calls at once",
+        "Too long to read",
+        "Calls in plain text"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "LLM Tool Calling Explained in 4 Minutes",
+          "by": "TechPrep",
+          "url": "https://www.youtube.com/watch?v=NhB72P52sos",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "The whole round trip in four minutes."
+        },
+        {
+          "kind": "article",
+          "title": "Writing effective tools for agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+          "section": "Principles for writing effective tools",
+          "minutes": 6,
+          "optional": false,
+          "why": "What makes a tool easy to use for a model. Read the principles, and skip the part about tests for now."
+        },
+        {
+          "kind": "video",
+          "title": "How LLM Function Calling Works",
+          "by": "Cloud Explainers",
+          "url": "https://www.youtube.com/watch?v=5JKAp-gzk80",
+          "section": null,
+          "minutes": 9,
+          "optional": true,
+          "why": "The same again, more slowly."
+        }
+      ],
+      "unlocks": "A model that can look things up"
+    },
+    {
+      "id": "the-agent-loop",
+      "track": "agents",
+      "title": "Build the agent loop",
+      "summary": "Put it all together: a small agent of your own, with limits, a log and permissions.",
+      "requires": [
+        "tools-for-agents"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "The loop",
+        "Limits",
+        "Going in circles",
+        "Approval"
+      ],
+      "practice": [
+        "The smallest agent",
+        "Not forever",
+        "Tell me as you go",
+        "Going in circles",
+        "Ask before you act",
+        "A budget for tokens",
+        "Pick up where you left off"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "How AI Agents Actually Work (Tokens, Context, Tools, Loops)",
+          "by": "Hallucinate LLM",
+          "url": "https://www.youtube.com/watch?v=tNuoKIfLG_g",
+          "section": null,
+          "minutes": 11,
+          "optional": false,
+          "why": "Everything from the last three topics, put together."
+        },
+        {
+          "kind": "article",
+          "title": "How to Build an Agent",
+          "by": "Thorsten Ball, Amp",
+          "url": "https://ampcode.com/how-to-build-an-agent",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "An agent that changes files, in fewer than 400 lines. It's written in Go, but you can follow the idea without knowing the language."
+        },
+        {
+          "kind": "article",
+          "title": "How to Build a General-Purpose AI Agent in 131 Lines of Python",
+          "by": "O'Reilly",
+          "url": "https://www.oreilly.com/radar/how-to-build-a-general-purpose-ai-agent-in-131-lines-of-python/",
+          "section": null,
+          "minutes": 12,
+          "optional": true,
+          "why": "The same in Python."
+        }
+      ],
+      "unlocks": "Your first complete agent"
+    },
+    {
+      "id": "answers-you-can-use",
+      "track": "agents",
+      "title": "Answers your code can use",
+      "summary": "Get clean data out of a model, and repair it when it is not.",
+      "requires": [
+        "talking-to-a-model"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "JSON out of text",
+        "Checking a schema",
+        "Asking again",
+        "Partial JSON"
+      ],
+      "practice": [
+        "JSON in the text",
+        "One of these",
+        "Is it right?",
+        "Ask again",
+        "Before it's finished"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "EP26: Structured Output in AI (JSON Schema / Constrained Decoding) Explained with Real Examples.",
+          "by": "H Learning Fun",
+          "url": "https://www.youtube.com/watch?v=xoUkqquIIYc",
+          "section": null,
+          "minutes": 4,
+          "optional": false,
+          "why": "What a schema is good for, in four minutes."
+        },
+        {
+          "kind": "video",
+          "title": "Structured Output with Claude Explained: Tool Use & JSON Schemas Made Simple (Whiteboard)",
+          "by": "theAI Dev",
+          "url": "https://www.youtube.com/watch?v=kZ8dgN0s7kU",
+          "section": null,
+          "minutes": 5,
+          "optional": true,
+          "why": "The same idea with one real provider."
+        }
+      ],
+      "unlocks": "Orders and reports from plain text"
+    },
+    {
+      "id": "context-and-memory",
+      "track": "agents",
+      "title": "Context and memory",
+      "summary": "Decide what the model gets to see when not everything fits.",
+      "requires": [
+        "the-agent-loop"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Token budgets",
+        "Shortening a chat",
+        "Notes",
+        "Long-term memory"
+      ],
+      "practice": [
+        "What fits?",
+        "Sum it up",
+        "Keep the notes tidy",
+        "Which memories?",
+        "Make the most of the space"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Effective context engineering for AI agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "Look for three things: compaction, notes, and splitting the work."
+        },
+        {
+          "kind": "article",
+          "title": "Context Engineering - Short-Term Memory Management with Sessions",
+          "by": "OpenAI Cookbook",
+          "url": "https://developers.openai.com/cookbook/examples/agents_sdk/session_memory",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "Trimming and summing up, compared side by side."
+        }
+      ],
+      "unlocks": "Agents that work for hours"
+    },
+    {
+      "id": "finding-the-right-text",
+      "track": "agents",
+      "title": "Finding the right text",
+      "summary": "Build a search over documents, and measure how good it is.",
+      "requires": [
+        "answers-you-can-use"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Cutting up documents",
+        "Keyword search",
+        "Embeddings",
+        "Recall and ranking"
+      ],
+      "practice": [
+        "Cut it up",
+        "Words in common",
+        "Close in meaning",
+        "Two searches, one list",
+        "Did it find them?",
+        "A search engine"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "What is Retrieval-Augmented Generation (RAG)?",
+          "by": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=T-D1OfcDW1M",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "Why a model needs a search in the first place."
+        },
+        {
+          "kind": "video",
+          "title": "What is BM25?",
+          "by": "Standarity",
+          "url": "https://www.youtube.com/watch?v=q9ethe8uzPA",
+          "section": null,
+          "minutes": 5,
+          "optional": false,
+          "why": "The classic search by words."
+        },
+        {
+          "kind": "article",
+          "title": "Contextual Retrieval",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+          "section": null,
+          "minutes": 10,
+          "optional": true,
+          "why": "How several kinds of search work together, with numbers that show how much each step brings."
+        }
+      ],
+      "unlocks": "Search over company reports"
+    },
+    {
+      "id": "answers-with-sources",
+      "track": "agents",
+      "title": "Answers with sources",
+      "summary": "Answer from documents, and prove where every sentence comes from.",
+      "requires": [
+        "finding-the-right-text"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "RAG",
+        "Quotes",
+        "Saying \"I don't know\"",
+        "Faithfulness"
+      ],
+      "practice": [
+        "Put it together",
+        "Which sources?",
+        "Is the quote real?",
+        "Better say nothing",
+        "Who is to blame?",
+        "Every sentence counts"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "RAG Explained: Why LLM Guesses Without Retrieval",
+          "by": "AI Mechanics",
+          "url": "https://www.youtube.com/watch?v=qxN9X9nMPmE",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "What the model does with the texts that the search has found, and without them."
+        },
+        {
+          "kind": "article",
+          "title": "Effective context engineering for AI agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "section": null,
+          "minutes": 12,
+          "optional": true,
+          "why": "Why more text isn't always better."
+        }
+      ],
+      "unlocks": "A research helper you can check"
+    },
+    {
+      "id": "testing-agents",
+      "track": "agents",
+      "title": "Testing agents",
+      "summary": "Measure whether a change has really made it better.",
+      "requires": [
+        "the-agent-loop"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Test sets",
+        "Graders",
+        "Models as judges",
+        "Chance and noise"
+      ],
+      "practice": [
+        "How many were right?",
+        "Did it behave?",
+        "Once, or every time?",
+        "Judge the judge",
+        "Whoever comes first",
+        "Better, or just lucky?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "LLM Evals: How to Test AI Agents, explained on one whiteboard",
+          "by": "AI Agents Drawn",
+          "url": "https://www.youtube.com/watch?v=k-mXe4_W2lk",
+          "section": null,
+          "minutes": 3,
+          "optional": false,
+          "why": "The most important words in three minutes."
+        },
+        {
+          "kind": "article",
+          "title": "Demystifying evals for AI agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "section": "The structure of an evaluation",
+          "minutes": 8,
+          "optional": false,
+          "why": "The clearest text on this. Read the first parts, and come back for the rest later."
+        },
+        {
+          "kind": "article",
+          "title": "Your AI Product Needs Evals",
+          "by": "Hamel Husain",
+          "url": "https://hamel.dev/blog/posts/evals/",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "A real example from a company, from simple checks to people who judge."
+        },
+        {
+          "kind": "video",
+          "title": "AI Evals Explained: How to Evaluate AI Agents with LLM-as-a-Judge (Step by Step)",
+          "by": "clearreach",
+          "url": "https://www.youtube.com/watch?v=kSPJlRVEEmE",
+          "section": null,
+          "minutes": 5,
+          "optional": true,
+          "why": "More about models that judge other models."
+        }
+      ],
+      "unlocks": "Changes without guesswork"
+    },
+    {
+      "id": "workflows",
+      "track": "agents",
+      "title": "Workflows",
+      "summary": "Combine several calls, when you know the steps.",
+      "requires": [
+        "the-agent-loop"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Routing",
+        "Working in parallel",
+        "Voting",
+        "Write and improve"
+      ],
+      "practice": [
+        "To the right desk",
+        "Write and improve",
+        "From many to one",
+        "All at once",
+        "Follow the plan"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Building effective agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "section": "Workflow: Prompt chaining, up to Evaluator-optimizer",
+          "minutes": 10,
+          "optional": false,
+          "why": "You know the beginning already. Now read the five patterns, with their drawings."
+        },
+        {
+          "kind": "article",
+          "title": "Design Patterns for Building Agentic Workflows",
+          "by": "Hugging Face",
+          "url": "https://huggingface.co/blog/dcarpintero/design-patterns-for-building-agentic-workflows",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "The same patterns with code."
+        }
+      ],
+      "unlocks": "Morning reports that write themselves"
+    },
+    {
+      "id": "mcp",
+      "track": "agents",
+      "title": "MCP: tools for every agent",
+      "summary": "Speak the common language between agents and tools.",
+      "requires": [
+        "the-agent-loop"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "JSON-RPC",
+        "Listing tools",
+        "Calling tools",
+        "Resources"
+      ],
+      "practice": [
+        "What kind of message?",
+        "Here are my tools",
+        "Two kinds of errors",
+        "Several servers",
+        "A whole server"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "MCP Explained in 7 Minutes (Model Context Protocol)",
+          "by": "CodeWithMasood",
+          "url": "https://www.youtube.com/watch?v=84B0dPlcvE0",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "What MCP is for, and who talks to whom."
+        },
+        {
+          "kind": "article",
+          "title": "Tools",
+          "by": "Model Context Protocol",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "section": "Protocol Messages",
+          "minutes": 8,
+          "optional": false,
+          "why": "The official description. It's easier to read than most of its kind."
+        },
+        {
+          "kind": "article",
+          "title": "Key Changes",
+          "by": "Model Context Protocol",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+          "section": null,
+          "minutes": 6,
+          "optional": true,
+          "why": "What's new since July 2026. Good to know, because many older articles and videos show the old way."
+        }
+      ],
+      "unlocks": "Connect your desk to any assistant"
+    },
+    {
+      "id": "many-agents",
+      "track": "agents",
+      "title": "Many agents",
+      "summary": "Share work between agents, without losing track.",
+      "requires": [
+        "workflows",
+        "context-and-memory"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "A lead and helpers",
+        "Handing over",
+        "Shared results",
+        "When one is enough"
+      ],
+      "practice": [
+        "Hand out the work",
+        "Hand it over",
+        "The lead and the helpers",
+        "The shared board",
+        "A fair share"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Building multi-agent systems: When and how to use them",
+          "by": "Anthropic",
+          "url": "https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "Look for the three cases in which several agents are worth it."
+        },
+        {
+          "kind": "article",
+          "title": "Choosing the right multi-agent architecture",
+          "by": "LangChain",
+          "url": "https://www.langchain.com/blog/choosing-the-right-multi-agent-architecture",
+          "section": null,
+          "minutes": 12,
+          "optional": true,
+          "why": "Four ways to divide the work, with their costs."
+        }
+      ],
+      "unlocks": "A research team"
+    },
+    {
+      "id": "safe-agents",
+      "track": "agents",
+      "title": "Safe agents",
+      "summary": "Keep an agent harmless, even if somebody tries to trick it.",
+      "requires": [
+        "mcp"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Prompt injection",
+        "Permissions",
+        "Approval",
+        "Secrets"
+      ],
+      "practice": [
+        "Three dangers",
+        "Ask first",
+        "Keep secrets out",
+        "Where may it go?",
+        "Where did it come from?"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "The lethal trifecta for AI agents: private data, untrusted content, and external communication",
+          "by": "Simon Willison",
+          "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+          "section": null,
+          "minutes": 8,
+          "optional": false,
+          "why": "The most useful idea in this field, on a few pages."
+        },
+        {
+          "kind": "article",
+          "title": "Agentic AI and Security",
+          "by": "martinfowler.com",
+          "url": "https://martinfowler.com/articles/agentic-ai-security.html",
+          "section": null,
+          "minutes": 15,
+          "optional": true,
+          "why": "How the same idea looks in a real project."
+        }
+      ],
+      "unlocks": "Agents that may touch real money"
+    },
+    {
+      "id": "agents-in-production",
+      "track": "agents",
+      "title": "Agents in production",
+      "summary": "Find out what happened, and keep cost and waiting times down.",
+      "requires": [
+        "testing-agents"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Traces",
+        "Retries",
+        "Caching",
+        "Choosing a model"
+      ],
+      "practice": [
+        "What did it cost?",
+        "Try again",
+        "Where did the time go?",
+        "The same beginning",
+        "Getting slower"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Inside the LLM Call: GenAI Observability with OpenTelemetry",
+          "by": "OpenTelemetry",
+          "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+          "section": null,
+          "minutes": 12,
+          "optional": false,
+          "why": "You don't have to install anything. Look at the pictures: which steps does a run consist of, and what's written down for each one?"
+        }
+      ],
+      "unlocks": "Agents that run every day"
+    },
+    {
+      "id": "long-running-agents",
+      "track": "agents",
+      "title": "Long-running agents",
+      "summary": "Stop, continue, and survive a crash.",
+      "requires": [
+        "agents-in-production",
+        "safe-agents"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Checkpoints",
+        "Doing it only once",
+        "Waiting for people",
+        "Schedules"
+      ],
+      "practice": [
+        "Where was I?",
+        "Only once",
+        "Waiting for a yes",
+        "When is it time?",
+        "Play it again"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "Effective harnesses for long-running agents",
+          "by": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "How an agent picks up its work again with an empty desk."
+        },
+        {
+          "kind": "article",
+          "title": "Durable Agent Workflows Need Idempotency Before They Need Checkpoints",
+          "by": "HackerNoon",
+          "url": "https://hackernoon.com/durable-agent-workflows-need-idempotency-before-they-need-checkpoints",
+          "section": null,
+          "minutes": 12,
+          "optional": true,
+          "why": "Why saving alone isn't enough. It's harder to read, so come back to it after the problems."
+        }
+      ],
+      "unlocks": "Night shifts"
+    },
+    {
+      "id": "design-an-ai-system",
+      "track": "agents",
+      "title": "Design an AI system",
+      "summary": "Work through the open questions from AI engineering interviews.",
+      "requires": [
+        "answers-with-sources",
+        "agents-in-production"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Requirements",
+        "Trade-offs",
+        "Cost estimates",
+        "What can go wrong"
+      ],
+      "practice": [
+        "What will it cost?",
+        "How reliable is it?",
+        "When to ask a person",
+        "The first ten percent",
+        "How many workers?"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "How to Answer AI System Design Interview Questions",
+          "by": "KDnuggets",
+          "url": "https://www.kdnuggets.com/how-to-answer-ai-system-design-interview-questions",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "Seven steps, and the mistakes that people make most often."
+        },
+        {
+          "kind": "article",
+          "title": "LLM System Design Interview",
+          "by": "DataTalks.Club",
+          "url": "https://datatalks.club/wiki/llm-system-design-interview",
+          "section": null,
+          "minutes": 10,
+          "optional": true,
+          "why": "More questions to practise with."
+        }
+      ],
+      "unlocks": "System design interviews"
+    },
+    {
+      "id": "the-research-desk",
+      "track": "agents",
+      "title": "The research desk",
+      "summary": "Build a complete agent that you can show in interviews.",
+      "requires": [
+        "design-an-ai-system",
+        "many-agents",
+        "long-running-agents"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Tools",
+        "Search",
+        "Tests",
+        "A log"
+      ],
+      "practice": [
+        "Read the reports",
+        "Only what was read",
+        "Run the evals",
+        "The research desk"
+      ],
+      "resources": [
+        {
+          "kind": "article",
+          "title": "The AI Portfolio: What \"Built With AI\" Means in 2026 Interviews",
+          "by": "techinterview.org",
+          "url": "https://www.techinterview.org/post/3233475399/ai-portfolio-built-with-ai-2026-interviews/",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "Pay attention to what belongs in the README."
+        },
+        {
+          "kind": "article",
+          "title": "AI Engineering Portfolios",
+          "by": "DataTalks.Club",
+          "url": "https://datatalks.club/wiki/ai-engineering-portfolio-projects",
+          "section": null,
+          "minutes": 8,
+          "optional": true,
+          "why": "What people who hire want to be able to check."
+        },
+        {
+          "kind": "docs",
+          "title": "Tool calling",
+          "by": "Ollama",
+          "url": "https://docs.ollama.com/capabilities/tool-calling",
+          "section": null,
+          "minutes": 8,
+          "optional": true,
+          "why": "For later: how to give tools to a free model that runs on your own computer."
+        }
+      ],
+      "unlocks": "A project for your portfolio"
+    },
+    {
+      "id": "learning-from-data",
+      "track": "machine-learning",
+      "title": "Learning from data",
+      "summary": "Let a program find the rule, and test it honestly.",
+      "requires": [],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Examples and labels",
+        "Training and test data",
+        "Baselines",
+        "Leaks"
+      ],
+      "practice": [
+        "Put some aside",
+        "Beat the simplest guess",
+        "Ask the neighbours",
+        "Every row once",
+        "Which k?"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "A Gentle Introduction to Machine Learning",
+          "by": "StatQuest with Josh Starmer",
+          "url": "https://www.youtube.com/watch?v=Gv9_4yMHFhI",
+          "section": null,
+          "minutes": 13,
+          "optional": false,
+          "why": "Why the model that fits best isn't always the best one."
+        },
+        {
+          "kind": "article",
+          "title": "Datasets, Generalization, and Overfitting",
+          "by": "Google",
+          "url": "https://developers.google.com/machine-learning/crash-course/overfitting",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "A free course with pictures. Read only this part for now."
+        }
+      ],
+      "unlocks": "Your first model"
+    },
+    {
+      "id": "fitting-a-line",
+      "track": "machine-learning",
+      "title": "Fitting a line",
+      "summary": "Predict a number, and get a little better with every step.",
+      "requires": [
+        "learning-from-data"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Errors",
+        "Gradient descent",
+        "Scaling",
+        "Overfitting"
+      ],
+      "practice": [
+        "How wrong is it?",
+        "One step downhill",
+        "Several inputs",
+        "Bring them in line",
+        "The exact answer"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Gradient Descent, Step-by-Step",
+          "by": "StatQuest with Josh Starmer",
+          "url": "https://www.youtube.com/watch?v=sDv4f4s2SB8",
+          "section": null,
+          "minutes": 24,
+          "optional": false,
+          "why": "The most important idea behind nearly all models. Take your time."
+        },
+        {
+          "kind": "article",
+          "title": "Linear Regression",
+          "by": "Google",
+          "url": "https://developers.google.com/machine-learning/crash-course/linear-regression",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "The same in text, with something to play with."
+        }
+      ],
+      "unlocks": "Predicting prices and costs"
+    },
+    {
+      "id": "yes-or-no",
+      "track": "machine-learning",
+      "title": "Yes or no",
+      "summary": "Sort things into two groups, and choose which mistakes you can live with.",
+      "requires": [
+        "fitting-a-line"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Probabilities",
+        "Precision and recall",
+        "Thresholds",
+        "Rare cases"
+      ],
+      "practice": [
+        "From points to a chance",
+        "Four boxes",
+        "Teach it",
+        "More than two",
+        "Any random pair"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "StatQuest: Logistic Regression",
+          "by": "StatQuest with Josh Starmer",
+          "url": "https://www.youtube.com/watch?v=yIYKR4sgzI8",
+          "section": null,
+          "minutes": 9,
+          "optional": false,
+          "why": "How a line turns into a chance."
+        },
+        {
+          "kind": "video",
+          "title": "Machine Learning Fundamentals: The Confusion Matrix",
+          "by": "StatQuest with Josh Starmer",
+          "url": "https://www.youtube.com/watch?v=Kdsp6soqA7o",
+          "section": null,
+          "minutes": 7,
+          "optional": false,
+          "why": "Four boxes that you'll need in every interview."
+        },
+        {
+          "kind": "article",
+          "title": "Classification",
+          "by": "Google",
+          "url": "https://developers.google.com/machine-learning/crash-course/classification",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "Precision, recall and thresholds, with something to try out."
+        }
+      ],
+      "unlocks": "Fraud alarms"
+    },
+    {
+      "id": "trees-and-forests",
+      "track": "machine-learning",
+      "title": "Trees and forests",
+      "summary": "Ask one question after the other, and let many trees vote.",
+      "requires": [
+        "learning-from-data"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Splits",
+        "Decision trees",
+        "Random forests",
+        "Boosting"
+      ],
+      "practice": [
+        "How mixed is it?",
+        "The best question",
+        "Walk down the tree",
+        "Ask the whole forest",
+        "Grow a tree"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Decision and Classification Trees, Clearly Explained!!!",
+          "by": "StatQuest with Josh Starmer",
+          "url": "https://www.youtube.com/watch?v=_L39rN6gz7Y",
+          "section": null,
+          "minutes": 18,
+          "optional": false,
+          "why": "How a tree finds its first question."
+        }
+      ],
+      "unlocks": "The best models for tables"
+    },
+    {
+      "id": "neural-networks",
+      "track": "machine-learning",
+      "title": "Neural networks",
+      "summary": "Build a small network by hand, and teach it.",
+      "requires": [
+        "yes-or-no"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Layers",
+        "Activations",
+        "Backpropagation",
+        "Training"
+      ],
+      "practice": [
+        "One neuron",
+        "Through the network",
+        "Feel the slope",
+        "When to stop",
+        "Teach a network"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "But what is a neural network? | Deep learning chapter 1",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+          "section": null,
+          "minutes": 19,
+          "optional": false,
+          "why": "The best pictures there are for this topic."
+        },
+        {
+          "kind": "video",
+          "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w",
+          "section": null,
+          "minutes": 21,
+          "optional": false,
+          "why": "You know how to go downhill already. Now with thousands of weights."
+        },
+        {
+          "kind": "article",
+          "title": "Neural Networks",
+          "by": "Google",
+          "url": "https://developers.google.com/machine-learning/crash-course/neural-networks",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "With small networks that you can train in the browser."
+        }
+      ],
+      "unlocks": "Everything called deep learning"
+    },
+    {
+      "id": "inside-a-language-model",
+      "track": "machine-learning",
+      "title": "Inside a language model",
+      "summary": "Open up the machine you have been talking to.",
+      "requires": [
+        "neural-networks"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Embeddings",
+        "Attention",
+        "Masks",
+        "Sampling"
+      ],
+      "practice": [
+        "Guess the next word",
+        "Learn the pieces",
+        "Word arithmetic",
+        "Pay attention",
+        "A whole attention layer"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+          "section": null,
+          "minutes": 27,
+          "optional": false,
+          "why": "What happens between your question and the next word."
+        },
+        {
+          "kind": "video",
+          "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+          "by": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+          "section": null,
+          "minutes": 26,
+          "optional": false,
+          "why": "The heart of it. Watch it twice if you like, everybody does."
+        },
+        {
+          "kind": "article",
+          "title": "Introduction to Large Language Models",
+          "by": "Google",
+          "url": "https://developers.google.com/machine-learning/crash-course/llm",
+          "section": null,
+          "minutes": 20,
+          "optional": true,
+          "why": "A short summary in text."
+        }
+      ],
+      "unlocks": "Knowing why models fail"
+    },
+    {
+      "id": "teaching-a-model",
+      "track": "machine-learning",
+      "title": "Teaching a finished model",
+      "summary": "Decide between a better prompt, a search, and fine-tuning.",
+      "requires": [
+        "inside-a-language-model"
+      ],
+      "status": "ready",
+      "start": "new",
+      "topics": [
+        "Fine-tuning",
+        "LoRA",
+        "Training examples",
+        "Smaller numbers"
+      ],
+      "practice": [
+        "Tidy up the examples",
+        "Only the answer counts",
+        "A small addition",
+        "Fewer bits",
+        "Train the addition"
+      ],
+      "resources": [
+        {
+          "kind": "video",
+          "title": "LoRA & QLoRA Fine-tuning Explained In-Depth",
+          "by": "Mark Hennings",
+          "url": "https://www.youtube.com/watch?v=t1caDsMzWBk",
+          "section": null,
+          "minutes": 15,
+          "optional": false,
+          "why": "How a small addition can teach a huge model."
+        },
+        {
+          "kind": "article",
+          "title": "Fine Tuning vs Prompting, When to Use Each",
+          "by": "Pramodh Kumar M, KodeKloud",
+          "url": "https://kodekloud.com/blog/fine-tuning-vs-prompting-when-to-use-each/",
+          "section": null,
+          "minutes": 18,
+          "optional": false,
+          "why": "Which way to choose, and what it costs. Exactly what you'll be asked in an interview."
+        }
+      ],
+      "unlocks": "Models of your own"
+    },
+    {
+      "id": "an-ai-service",
+      "track": "first-ai-job",
+      "title": "Turn it into a service",
+      "summary": "Put your agent behind a web address that others can use.",
+      "requires": [],
+      "status": "planned",
+      "start": "new",
+      "topics": [
+        "Checking requests",
+        "Keys and limits",
+        "Streaming",
+        "Background jobs"
+      ],
+      "practice": [
+        "..."
+      ],
+      "resources": [],
+      "unlocks": "An app with AI inside"
+    },
+    {
+      "id": "ship-it",
+      "track": "first-ai-job",
+      "title": "Ship it",
+      "summary": "From your computer to the cloud, without surprises.",
+      "requires": [
+        "an-ai-service"
+      ],
+      "status": "planned",
+      "start": "new",
+      "topics": [
+        "Settings and secrets",
+        "Docker",
+        "Automatic checks",
+        "Cloud basics"
+      ],
+      "practice": [
+        "..."
+      ],
+      "resources": [],
+      "unlocks": "A link you can put into your application"
+    },
+    {
+      "id": "coding-with-ai",
+      "track": "first-ai-job",
+      "title": "Coding with AI",
+      "summary": "Use AI tools at work, and find the mistakes they make.",
+      "requires": [],
+      "status": "planned",
+      "start": "new",
+      "topics": [
+        "Reading code critically",
+        "Tests first",
+        "Small changes",
+        "Clear tasks"
+      ],
+      "practice": [
+        "..."
+      ],
+      "resources": [],
+      "unlocks": "Working faster without breaking things"
+    },
+    {
+      "id": "data-with-care",
+      "track": "first-ai-job",
+      "title": "Handle data with care",
+      "summary": "Privacy, risks and approval, before an agent goes live.",
+      "requires": [
+        "coding-with-ai"
+      ],
+      "status": "planned",
+      "start": "new",
+      "topics": [
+        "Personal data",
+        "Access rights",
+        "A register of agents",
+        "Rules in Australia"
+      ],
+      "practice": [
+        "..."
+      ],
+      "resources": [],
+      "unlocks": "Agents a bank would allow"
+    },
+    {
+      "id": "is-it-worth-it",
+      "track": "first-ai-job",
+      "title": "Is it worth it?",
+      "summary": "Find the right problem, and explain the answer in plain words.",
+      "requires": [
+        "data-with-care"
+      ],
+      "status": "planned",
+      "start": "new",
+      "topics": [
+        "Benefit and cost",
+        "Choosing a project",
+        "Showing results",
+        "Talking to people"
+      ],
+      "practice": [
+        "..."
+      ],
+      "resources": [],
+      "unlocks": "Projects that people really use"
+    },
+    {
+      "id": "the-application",
+      "track": "first-ai-job",
+      "title": "The application",
+      "summary": "Read job ads, show your project, and practise the interviews.",
+      "requires": [
+        "ship-it",
+        "is-it-worth-it"
+      ],
+      "status": "planned",
+      "start": "new",
+      "topics": [
+        "Job ads in Sydney",
+        "Your README",
+        "Coding rounds",
+        "A practice take-home"
+      ],
+      "practice": [
+        "..."
+      ],
+      "resources": [],
+      "unlocks": "Your first application"
+    }
+  ]
+}

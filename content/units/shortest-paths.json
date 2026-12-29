@@ -1,0 +1,2339 @@
+{
+ "id": "shortest-paths",
+ "title": "Fastest and cheapest routes",
+ "goal": "Find the best way through a network in which every step has its own cost.",
+ "proof": [
+  "names-along-the-way",
+  "one-free-link"
+ ],
+ "steps": [
+  {
+   "id": "watch-dijkstra",
+   "type": "resources",
+   "title": "Watch: how a sat nav finds the way",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Dijkstra's Algorithm",
+     "by": "Computerphile",
+     "url": "https://www.youtube.com/watch?v=GazC3A4OQTE",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "The idea, drawn on paper with a small map."
+    }
+   ]
+  },
+  {
+   "id": "closest-next",
+   "type": "lesson",
+   "title": "Always go on from the closest place",
+   "minutes": 9,
+   "blocks": [
+    {
+     "md": "In the graphs topic, every step counted the same, and the ripple in the pond found the shortest way. Real links have **costs**: minutes, euros, or thousandths of a second. Then two quick steps can beat a single slow one.\n\nA dictionary inside a dictionary is a good way to store that:\n\n```python\nwalk = {\n    \"Ash\": {\"Bay\": 7, \"Cob\": 2},\n    \"Bay\": {\"Dun\": 1},\n    \"Cob\": {\"Bay\": 3, \"Dun\": 8},\n    \"Dun\": {},\n}\nwalk[\"Cob\"][\"Bay\"]       # 3 minutes from Cob to Bay\n```\n\n### Who arrives first?\n\nImagine that somebody sets out from Ash in **every** direction at once, and whenever they reach a new place, they set out from there in every direction again. In which order are the places reached?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Minutes after leaving Ash",
+      "values": [
+       "Ash",
+       "Cob",
+       "Bay",
+       "Dun"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "We start at Ash, at minute 0. The next arrivals would be Cob at 2 and Bay at 7.",
+        "vars": {
+         "expected": [
+          "Cob 2",
+          "Bay 7"
+         ]
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Cob is the earliest, so nothing can get there sooner. That is settled. From Cob, Bay would be reached at 2 + 3 = 5, and Dun at 10.",
+        "vars": {
+         "expected": [
+          "Bay 5",
+          "Bay 7",
+          "Dun 10"
+         ]
+        },
+        "enter": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Bay is next, at 5. From there, Dun would be reached at 6.",
+        "vars": {
+         "expected": [
+          "Dun 6",
+          "Bay 7",
+          "Dun 10"
+         ]
+        },
+        "enter": [
+         2
+        ]
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "Dun, at 6. The two that are still expected come too late, because both places have been reached.",
+        "vars": {
+         "expected": [
+          "Bay 7",
+          "Dun 10"
+         ]
+        },
+        "enter": [
+         3
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "This is **Dijkstra's algorithm** (say \"dyke-stra\"). It rests on one thought: of all the expected arrivals, the **earliest** can't be beaten any more. Every other way there would have to go through a place that's reached later, and links never take less than 0 minutes.\n\n### What you need\n\n- A **heap** of expected arrivals, as tuples with the time first: `(5, \"Bay\")`. The earliest is always on top.\n- A record of the places that are settled. If a place comes off the heap a second time, skip it.\n\nFor `n` places and `e` links, that costs about `O(e log e)`. If all links took the same time, the heap would work like a plain queue, and you'd be back at the ripple."
+    }
+   ]
+  },
+  {
+   "id": "quiz-dijkstra",
+   "type": "quiz",
+   "title": "Quick check: who arrives first?",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "import heapq\nh = [(7, 'Bay'), (2, 'Cob'), (5, 'Bay')]\nheapq.heapify(h)\nprint(h[0])",
+     "options": [
+      "`(2, 'Cob')`",
+      "`(7, 'Bay')`",
+      "`(5, 'Bay')`"
+     ],
+     "answer": 0,
+     "explain": "Tuples are compared by their first item, and 2 is the smallest."
+    },
+    {
+     "id": "q2",
+     "prompt": "Bay comes off the heap at minute 5, and later again at minute 7. What do you do the second time?",
+     "code": null,
+     "options": [
+      "Skip it",
+      "Change the time to 7",
+      "Go on from Bay once more"
+     ],
+     "answer": 0,
+     "explain": "The first time was the earliest. The second one is only a slower way."
+    },
+    {
+     "id": "q3",
+     "prompt": "A link leads from Cob to Bay in 3 minutes. Does that mean you can get from Bay to Cob in 3 minutes?",
+     "code": null,
+     "options": [
+      "Yes",
+      "Not necessarily"
+     ],
+     "answer": 1,
+     "explain": "Here, every link goes one way. For both directions, there would have to be two entries."
+    }
+   ]
+  },
+  {
+   "id": "delay-along-a-route",
+   "type": "code",
+   "title": "The delay along one route",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A **market data** message travels from the exchange to you through several computers. Every link between two of them takes some time.\n\n`links[a][b]` is the time from `a` to `b` in milliseconds. A link only works in that direction.\n\nWrite `route_delay(links, route)`. `route` is a list of names. Return the total time along the route. If one of the links doesn't exist, return `None`.",
+   "examples": [
+    {
+     "input": "links = {\"A\": {\"B\": 4}, \"B\": {\"C\": 3}, \"C\": {}}, route = [\"A\", \"B\", \"C\"]",
+     "output": "7",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`route` has at least one name, and every name is a key in `links`"
+   ],
+   "starter": "def route_delay(links: dict[str, dict[str, int]], route: list[str]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "route_delay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two links",
+     "args": [
+      {
+       "A": {
+        "B": 4
+       },
+       "B": {
+        "C": 3
+       },
+       "C": {}
+      },
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "a missing link",
+     "args": [
+      {
+       "A": {
+        "B": 4
+       },
+       "B": {}
+      },
+      [
+       "B",
+       "A"
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "only one place",
+     "args": [
+      {
+       "A": {}
+      },
+      [
+       "A"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "there and back",
+     "args": [
+      {
+       "A": {
+        "B": 4
+       },
+       "B": {
+        "A": 1
+       }
+      },
+      [
+       "A",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a link of 0",
+     "args": [
+      {
+       "A": {
+        "B": 0
+       },
+       "B": {}
+      },
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many links does a route with three names have?",
+    "Work through the example, link by link.",
+    "How do you go through a list so that you always see two neighbours at once?"
+   ],
+   "followups": [
+    "What is the difference between a link of 0 and no link at all?"
+   ],
+   "related": []
+  },
+  {
+   "id": "fastest-route",
+   "type": "code",
+   "title": "The fastest route to the exchange",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your order should be at the exchange as soon as possible. `links[a][b]` is the time from `a` to `b` in milliseconds, in that direction only.\n\nWrite `fastest(links, start, end)`. Return the shortest possible time from `start` to `end`. If there's no way, return `None`.",
+   "examples": [
+    {
+     "input": "links = {\"Me\": {\"P\": 9, \"Q\": 2}, \"Q\": {\"P\": 4, \"Ex\": 10}, \"P\": {\"Ex\": 1}, \"Ex\": {}}, start = \"Me\", end = \"Ex\"",
+     "output": "7",
+     "note": "Me, Q, P, Ex"
+    }
+   ],
+   "constraints": [
+    "Times are 0 or more",
+    "Every name is a key in `links`",
+    "There may be loops"
+   ],
+   "starter": "def fastest(links: dict[str, dict[str, int]], start: str, end: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fastest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three quick links",
+     "args": [
+      {
+       "Me": {
+        "P": 9,
+        "Q": 2
+       },
+       "Q": {
+        "P": 4,
+        "Ex": 10
+       },
+       "P": {
+        "Ex": 1
+       },
+       "Ex": {}
+      },
+      "Me",
+      "Ex"
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      {
+       "A": {},
+       "B": {
+        "A": 1
+       }
+      },
+      "A",
+      "B"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      {
+       "A": {
+        "A": 5
+       }
+      },
+      "A",
+      "A"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a loop",
+     "args": [
+      {
+       "A": {
+        "B": 1
+       },
+       "B": {
+        "A": 1,
+        "C": 5
+       },
+       "C": {}
+      },
+      "A",
+      "C"
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "the direct one is best",
+     "args": [
+      {
+       "A": {
+        "B": 3,
+        "C": 1
+       },
+       "C": {
+        "B": 3
+       },
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a late improvement",
+     "args": [
+      {
+       "S": {
+        "A": 10,
+        "B": 1
+       },
+       "B": {
+        "C": 1
+       },
+       "C": {
+        "D": 1
+       },
+       "D": {
+        "A": 1
+       },
+       "A": {
+        "E": 1
+       },
+       "E": {}
+      },
+      "S",
+      "E"
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why isn't the first way you find to P the best one?",
+    "Write down all expected arrivals after leaving Me. Take the earliest one, go on from there, and repeat.",
+    "At which moment are you sure that there's no quicker way to a place?"
+   ],
+   "followups": [
+    "How would you find the times to all places at once?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 743: Network Delay Time",
+     "url": "https://leetcode.com/problems/network-delay-time/"
+    },
+    {
+     "title": "Video: Network Delay Time, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=EaphyqKU4PQ"
+    }
+   ],
+   "speed": {
+    "title": "a network with 6,001 places",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{**{i:{(i,'a'):1,(i,'b'):1} for i in range(2000)},**{(i,'a'):{i+1:1} for i in range(2000)},**{(i,'b'):{i+1:2} for i in range(2000)},2000:{}},0,2000]",
+      "expected_py": "4000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "weakest-link",
+   "type": "code",
+   "title": "The route with the mildest worst link",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Links between computers can be unsteady. `links[a][b]` says how much the time varies on that link. For a trading system, a steady route matters more than a short one, and a route is only as steady as its **worst** link.\n\nWrite `calmest(links, start, end)`. For every route from `start` to `end`, look at its largest number. Return the smallest of these that is possible, or `None` if there's no way.",
+   "examples": [
+    {
+     "input": "links = {\"A\": {\"B\": 9, \"C\": 3}, \"C\": {\"D\": 5}, \"D\": {\"B\": 4}, \"B\": {}}, start = \"A\", end = \"B\"",
+     "output": "5",
+     "note": "Through C and D, the worst link is 5."
+    }
+   ],
+   "constraints": [
+    "The numbers are 0 or more",
+    "If `start` is `end`, the answer is 0"
+   ],
+   "starter": "def calmest(links: dict[str, dict[str, int]], start: str, end: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calmest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the long way is calmer",
+     "args": [
+      {
+       "A": {
+        "B": 9,
+        "C": 3
+       },
+       "C": {
+        "D": 5
+       },
+       "D": {
+        "B": 4
+       },
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      {
+       "A": {},
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      {
+       "A": {
+        "A": 3
+       }
+      },
+      "A",
+      "A"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the first link is the worst",
+     "args": [
+      {
+       "A": {
+        "B": 8
+       },
+       "B": {
+        "C": 1
+       },
+       "C": {}
+      },
+      "A",
+      "C"
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "a loop",
+     "args": [
+      {
+       "A": {
+        "B": 2
+       },
+       "B": {
+        "A": 1,
+        "C": 6,
+        "D": 3
+       },
+       "D": {
+        "C": 4
+       },
+       "C": {}
+      },
+      "A",
+      "C"
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "direct is best",
+     "args": [
+      {
+       "A": {
+        "B": 2,
+        "C": 1
+       },
+       "C": {
+        "B": 3
+       },
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the worst link on each of the two routes in the example?",
+    "For every place, write down the smallest \"worst link so far\" with which you can get there.",
+    "If you know that number for one place, how do you get it for the next one along a link?"
+   ],
+   "followups": [
+    "Could you also solve this by guessing the answer and checking it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1631: Path With Minimum Effort",
+     "url": "https://leetcode.com/problems/path-with-minimum-effort/"
+    }
+   ]
+  },
+  {
+   "id": "watch-bellman",
+   "type": "resources",
+   "title": "Watch: when a step can give something back",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Bellman-Ford in 5 minutes: Step by step example",
+     "by": "Michael Sambol",
+     "url": "https://www.youtube.com/watch?v=obWXjtg0L64",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "Going through all the links again and again, until nothing changes."
+    }
+   ]
+  },
+  {
+   "id": "rounds",
+   "type": "lesson",
+   "title": "Round after round",
+   "minutes": 9,
+   "blocks": [
+    {
+     "md": "Dijkstra's thought was that the earliest arrival can't be beaten. Two kinds of problems break it.\n\n### Limits\n\n\"The cheapest way, but with at most two changes of train.\" The cheapest way to a place may have used up all your changes, while a dearer one has some left. So the place alone doesn't tell you enough.\n\n### Steps that give something back\n\nIn a board game, some steps cost coins and others **bring** you coins, which is a cost below 0. Then a way that looks bad now can turn out to be the best later.\n\n### Go through all the links\n\nThere's a simpler method, called **Bellman-Ford**. Write down the best cost you know for every place, and at the start that's 0 for your own and \"unknown\" for the others. Then go through **all** the links, and see whether one of them gives you something better. Do that again and again."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Best known cost. The links: A to B costs 4, A to C costs 5, C to B costs -3, B to D costs 2.",
+      "values": [
+       "A 0",
+       "B 4",
+       "C 5",
+       "D 6",
+       "B 2",
+       "D 4"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Round 1 uses only what was known before: one link from A. That gives B 4 and C 5.",
+        "vars": {
+         "round": 1
+        }
+       },
+       {
+        "active": [
+         0,
+         2,
+         3,
+         4
+        ],
+        "caption": "Round 2: routes with two links. C to B gives 5 - 3 = 2, better than 4. And B to D gives 4 + 2 = 6.",
+        "vars": {
+         "round": 2
+        },
+        "enter": [
+         3,
+         4
+        ],
+        "leave": [
+         1
+        ]
+       },
+       {
+        "active": [
+         0,
+         2,
+         4,
+         5
+        ],
+        "caption": "Round 3: three links. With the better B, D costs only 4.",
+        "vars": {
+         "round": 3
+        },
+        "enter": [
+         5
+        ],
+        "leave": [
+         3
+        ]
+       },
+       {
+        "active": [
+         0,
+         2,
+         4,
+         5
+        ],
+        "caption": "Another round changes nothing. We are done.",
+        "vars": {
+         "round": 4
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "After round 1, you know the best routes with 1 link. After round 2, those with **at most 2**. That's the key, as long as each round only builds on the results of the round **before**. So work with a copy:\n\n```python\nnew = dict(best)\nfor a, b, cost in links:\n    ...                 # read from best, write to new\nbest = new\n```\n\n### When does it stop?\n\nWith `n` places, a route without loops has at most `n - 1` links. So after `n - 1` rounds, nothing can get better any more, unless there is a **loop that brings something back** each time you go round it. Then you could go round forever, and there is no best route at all.\n\nThis costs `O(n * e)` for `e` links. It's slower than Dijkstra, but it needs less to be true."
+    }
+   ]
+  },
+  {
+   "id": "quiz-rounds",
+   "type": "quiz",
+   "title": "Quick check: rounds",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "There are 5 places and no loop that brings anything back. How many links can the best route have at most?",
+     "code": null,
+     "options": [
+      "4",
+      "5",
+      "25"
+     ],
+     "answer": 0,
+     "explain": "A route that visits every place once has one link less than places."
+    },
+    {
+     "id": "q2",
+     "prompt": "The links are A to B for 3, B to C for -4 and C to A for 2. What happens on one trip round the loop?",
+     "code": null,
+     "options": [
+      "It costs 1",
+      "It brings 1 back",
+      "It costs 9"
+     ],
+     "answer": 0,
+     "explain": "3 - 4 + 2 = 1. A step below 0 is not enough, the whole loop has to be below 0."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "best = {'A': 0}\nnew = dict(best)\nnew['B'] = best['A'] + 3\nprint(best)",
+     "options": [
+      "`{'A': 0}`",
+      "`{'A': 0, 'B': 3}`"
+     ],
+     "answer": 0,
+     "explain": "`new` is a copy, so the old dictionary stays as it was."
+    }
+   ]
+  },
+  {
+   "id": "cheapest-with-few-links",
+   "type": "code",
+   "title": "The cheapest way with few links",
+   "minutes": 32,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every link has a price, and every link is also something that can break. So you want a cheap route that doesn't use too many of them.\n\nWrite `cheapest(links, start, end, most)`. `links` is a list of `[from, to, price]`. Return the lowest price from `start` to `end` with **at most `most` links**, or `None` if that's impossible.",
+   "examples": [
+    {
+     "input": "links = [[\"A\", \"B\", 1], [\"B\", \"C\", 1], [\"A\", \"C\", 5]], start = \"A\", end = \"C\", most = 1",
+     "output": "5",
+     "note": "Through B, it would cost 2, but that needs two links."
+    }
+   ],
+   "constraints": [
+    "Prices are 0 or more, and `most` is at least 1",
+    "`start` and `end` are different"
+   ],
+   "starter": "def cheapest(links: list[list], start: str, end: str, most: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "only one link allowed",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "C",
+        1
+       ],
+       [
+        "A",
+        "C",
+        5
+       ]
+      ],
+      "A",
+      "C",
+      1
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "two are allowed",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "C",
+        1
+       ],
+       [
+        "A",
+        "C",
+        5
+       ]
+      ],
+      "A",
+      "C",
+      2
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "too far",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "C",
+        1
+       ]
+      ],
+      "A",
+      "C",
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no links",
+     "args": [
+      [],
+      "A",
+      "B",
+      3
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the order of the links does not matter",
+     "args": [
+      [
+       [
+        "C",
+        "D",
+        1
+       ],
+       [
+        "B",
+        "C",
+        1
+       ],
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "A",
+        "D",
+        9
+       ]
+      ],
+      "A",
+      "D",
+      2
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "cheap but long",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "C",
+        1
+       ],
+       [
+        "C",
+        "D",
+        1
+       ],
+       [
+        "A",
+        "C",
+        5
+       ]
+      ],
+      "A",
+      "D",
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "a loop",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "A",
+        1
+       ],
+       [
+        "B",
+        "C",
+        7
+       ]
+      ],
+      "A",
+      "C",
+      5
+     ],
+     "expected": 8,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In 'cheap but long', what is the cheapest way to C? Does it help you to get to D?",
+    "Write down the best price for every place with at most 1 link, and then with at most 2.",
+    "If you know all the best prices with at most 2 links, how do you get those with at most 3?"
+   ],
+   "followups": [
+    "How would you solve it with a heap?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 787: Cheapest Flights Within K Stops",
+     "url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+    },
+    {
+     "title": "Video: Cheapest Flights Within K Stops, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=5eIK3zUdYmE"
+    }
+   ]
+  },
+  {
+   "id": "a-loop-that-pays",
+   "type": "code",
+   "title": "A loop that never stops paying",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Some links cost something, and others give something back, which is a cost below 0. If a loop gives back more than it costs, you could go round and round forever and get richer each time. A real network should never have one, so you write an alarm.\n\nWrite `has_paying_loop(links)`. `links` is a list of `[from, to, cost]`. Return `True` if there is a loop **anywhere** whose costs add up to less than 0.",
+   "examples": [
+    {
+     "input": "links = [[\"A\", \"B\", 2], [\"B\", \"C\", -4], [\"C\", \"A\", 1]]",
+     "output": "True",
+     "note": "2 - 4 + 1 = -1"
+    },
+    {
+     "input": "links = [[\"A\", \"B\", 2], [\"B\", \"A\", -2]]",
+     "output": "False",
+     "note": "Exactly 0 pays nothing."
+    }
+   ],
+   "constraints": [
+    "Costs are whole numbers",
+    "The network can have parts that are not connected"
+   ],
+   "starter": "def has_paying_loop(links: list[list]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "has_paying_loop"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a loop of three",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        2
+       ],
+       [
+        "B",
+        "C",
+        -4
+       ],
+       [
+        "C",
+        "A",
+        1
+       ]
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "exactly 0",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        2
+       ],
+       [
+        "B",
+        "A",
+        -2
+       ]
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "no links",
+     "args": [
+      []
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "below 0, but no loop",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        -5
+       ],
+       [
+        "B",
+        "C",
+        -5
+       ]
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "in a separate part",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "X",
+        "Y",
+        1
+       ],
+       [
+        "Y",
+        "X",
+        -2
+       ]
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "to itself",
+     "args": [
+      [
+       [
+        "A",
+        "A",
+        -1
+       ]
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "two loops, one pays",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "A",
+        1
+       ],
+       [
+        "B",
+        "C",
+        3
+       ],
+       [
+        "C",
+        "D",
+        -2
+       ],
+       [
+        "D",
+        "B",
+        -2
+       ]
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "two ways, no loop",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "A",
+        "C",
+        5
+       ],
+       [
+        "C",
+        "B",
+        -9
+       ],
+       [
+        "B",
+        "D",
+        1
+       ]
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Go round the loop in the first example twice. What do you have then?",
+    "Do the rounds from the lesson for A, B and C, and begin with 0 for all three. What do you see in the 4th round?",
+    "After how many rounds must everything have settled down, if there's no such loop? And how can you begin so that no part of the network is missed?"
+   ],
+   "followups": [
+    "How would you find out which places are part of the loop?"
+   ],
+   "related": [
+    {
+     "title": "CP-Algorithms: Finding a negative cycle in the graph",
+     "url": "https://cp-algorithms.com/graph/finding-negative-cycle-in-graph.html"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "quickest-of-these",
+   "type": "code",
+   "title": "The quickest of these routes",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have several routes to choose from. `links[a][b]` is the time from `a` to `b`, in that direction only.\n\nWrite `quickest(links, routes)`. Return the **number** of the quickest route in the list, counting from 0. Leave out routes with a link that doesn't exist. If two are equally quick, return the first one. If none of them works, return `None`.",
+   "examples": [
+    {
+     "input": "links = {\"A\": {\"B\": 4, \"C\": 9}, \"B\": {\"C\": 3}, \"C\": {}}, routes = [[\"A\", \"C\"], [\"A\", \"B\", \"C\"]]",
+     "output": "1",
+     "note": "7 is less than 9."
+    }
+   ],
+   "constraints": [
+    "Every route has at least two names, and every name is a key in `links`",
+    "`routes` may be empty"
+   ],
+   "starter": "def quickest(links: dict[str, dict[str, int]], routes: list[list[str]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "quickest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two links beat one",
+     "args": [
+      {
+       "A": {
+        "B": 4,
+        "C": 9
+       },
+       "B": {
+        "C": 3
+       },
+       "C": {}
+      },
+      [
+       [
+        "A",
+        "C"
+       ],
+       [
+        "A",
+        "B",
+        "C"
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "none works",
+     "args": [
+      {
+       "A": {},
+       "B": {}
+      },
+      [
+       [
+        "A",
+        "B"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no routes",
+     "args": [
+      {
+       "A": {}
+      },
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      {
+       "A": {
+        "B": 5,
+        "C": 2
+       },
+       "B": {},
+       "C": {
+        "B": 3
+       }
+      },
+      [
+       [
+        "A",
+        "C",
+        "B"
+       ],
+       [
+        "A",
+        "B"
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "skip the broken one",
+     "args": [
+      {
+       "A": {
+        "B": 5
+       },
+       "B": {
+        "A": 5
+       }
+      },
+      [
+       [
+        "A",
+        "B",
+        "B"
+       ],
+       [
+        "B",
+        "A"
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the total for each route in the example?",
+    "Go through the tie. Which of the two should win, and why?",
+    "What do you have to remember while you go through the routes?"
+   ],
+   "followups": [
+    "How would you return them all, sorted by time?"
+   ],
+   "related": [],
+   "of": "delay-along-a-route",
+   "stage": "interview"
+  },
+  {
+   "id": "names-along-the-way",
+   "type": "code",
+   "title": "Which way was it?",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Knowing the shortest time is good, but the message also needs to know where to go.\n\nWrite `best_route(links, start, end)`. Return the list of names along the fastest route, with `start` and `end`. If there's no way, return an empty list. In every test, there is only one fastest route.",
+   "examples": [
+    {
+     "input": "links = {\"Me\": {\"P\": 9, \"Q\": 2}, \"Q\": {\"P\": 4, \"Ex\": 10}, \"P\": {\"Ex\": 1}, \"Ex\": {}}, start = \"Me\", end = \"Ex\"",
+     "output": "['Me', 'Q', 'P', 'Ex']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Times are 1 or more",
+    "Every name is a key in `links`"
+   ],
+   "starter": "def best_route(links: dict[str, dict[str, int]], start: str, end: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_route"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three links",
+     "args": [
+      {
+       "Me": {
+        "P": 9,
+        "Q": 2
+       },
+       "Q": {
+        "P": 4,
+        "Ex": 10
+       },
+       "P": {
+        "Ex": 1
+       },
+       "Ex": {}
+      },
+      "Me",
+      "Ex"
+     ],
+     "expected": [
+      "Me",
+      "Q",
+      "P",
+      "Ex"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      {
+       "A": {},
+       "B": {
+        "A": 1
+       }
+      },
+      "A",
+      "B"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      {
+       "A": {}
+      },
+      "A",
+      "A"
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "direct",
+     "args": [
+      {
+       "A": {
+        "B": 3,
+        "C": 1
+       },
+       "C": {
+        "B": 3
+       },
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a late improvement",
+     "args": [
+      {
+       "S": {
+        "A": 10,
+        "B": 1
+       },
+       "B": {
+        "C": 1
+       },
+       "C": {
+        "D": 1
+       },
+       "D": {
+        "A": 1
+       },
+       "A": {
+        "E": 1
+       },
+       "E": {}
+      },
+      "S",
+      "E"
+     ],
+     "expected": [
+      "S",
+      "B",
+      "C",
+      "D",
+      "A",
+      "E"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When a place is settled, from which place did you get there?",
+    "For the example, write next to every place the one just before it on the best way.",
+    "If you know the place before each one, at which end can you begin to put the route together?"
+   ],
+   "followups": [
+    "How would you return the second-fastest route?"
+   ],
+   "related": [],
+   "of": "fastest-route",
+   "stage": "interview"
+  },
+  {
+   "id": "keep-the-most",
+   "type": "code",
+   "title": "The route that keeps the most",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You change money through several currencies, and with each change you only keep a part of it. `keep[a][b]` is the part you keep from `a` to `b`: with 0.9, there are 90 left out of 100.\n\nWrite `best_share(keep, start, end)`. Return the largest part of your money that you can still have at `end`. If there's no way, return 0.",
+   "examples": [
+    {
+     "input": "keep = {\"USD\": {\"EUR\": 0.5, \"GBP\": 0.9}, \"GBP\": {\"EUR\": 0.8}, \"EUR\": {}}, start = \"USD\", end = \"EUR\"",
+     "output": "0.72",
+     "note": "0.9 times 0.8 is better than 0.5."
+    }
+   ],
+   "constraints": [
+    "Every number is above 0 and at most 1",
+    "Tiny rounding differences are fine"
+   ],
+   "starter": "def best_share(keep: dict[str, dict[str, float]], start: str, end: str) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_share"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "through another currency",
+     "args": [
+      {
+       "USD": {
+        "EUR": 0.5,
+        "GBP": 0.9
+       },
+       "GBP": {
+        "EUR": 0.8
+       },
+       "EUR": {}
+      },
+      "USD",
+      "EUR"
+     ],
+     "expected": 0.72,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      {
+       "A": {},
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      {
+       "A": {}
+      },
+      "A",
+      "A"
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "direct is best",
+     "args": [
+      {
+       "A": {
+        "B": 0.75,
+        "C": 0.8
+       },
+       "C": {
+        "B": 0.9
+       },
+       "B": {}
+      },
+      "A",
+      "B"
+     ],
+     "expected": 0.75,
+     "sample": false
+    },
+    {
+     "name": "a loop",
+     "args": [
+      {
+       "A": {
+        "B": 0.5
+       },
+       "B": {
+        "A": 1,
+        "C": 0.5
+       },
+       "C": {}
+      },
+      "A",
+      "C"
+     ],
+     "expected": 0.25,
+     "sample": false
+    },
+    {
+     "name": "three changes",
+     "args": [
+      {
+       "A": {
+        "B": 1,
+        "D": 0.7
+       },
+       "B": {
+        "C": 0.9
+       },
+       "C": {
+        "D": 0.9
+       },
+       "D": {}
+      },
+      "A",
+      "D"
+     ],
+     "expected": 0.81,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much of 100 is left after 0.9 and then 0.8?",
+    "For each currency, write down the best part so far. Which one can you be sure of first?",
+    "With every step, the part gets smaller or stays the same. Which place can't be beaten any more?"
+   ],
+   "followups": [
+    "What goes wrong if one number could be above 1?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1514: Path with Maximum Probability",
+     "url": "https://leetcode.com/problems/path-with-maximum-probability/"
+    }
+   ],
+   "of": "weakest-link",
+   "stage": "interview"
+  },
+  {
+   "id": "one-free-link",
+   "type": "code",
+   "title": "One link for free",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You have a voucher: **one** link of your choice costs you nothing. You don't have to use it.\n\nWrite `with_voucher(links, start, end)`. `links` is a list of `[from, to, price]`. Return the lowest price from `start` to `end`, or `None` if there's no way.",
+   "examples": [
+    {
+     "input": "links = [[\"A\", \"B\", 5], [\"B\", \"C\", 5], [\"A\", \"C\", 8], [\"C\", \"D\", 6]], start = \"A\", end = \"D\"",
+     "output": "6",
+     "note": "Straight to C with the voucher, and then 6."
+    }
+   ],
+   "constraints": [
+    "Prices are 0 or more"
+   ],
+   "starter": "def with_voucher(links: list[list], start: str, end: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_voucher"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the best way changes",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        5
+       ],
+       [
+        "B",
+        "C",
+        5
+       ],
+       [
+        "A",
+        "C",
+        8
+       ],
+       [
+        "C",
+        "D",
+        6
+       ]
+      ],
+      "A",
+      "D"
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      [
+       [
+        "B",
+        "A",
+        1
+       ]
+      ],
+      "A",
+      "B"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      [],
+      "A",
+      "A"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a single link",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        9
+       ]
+      ],
+      "A",
+      "B"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "save it for later",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "C",
+        50
+       ],
+       [
+        "A",
+        "C",
+        20
+       ]
+      ],
+      "A",
+      "C"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "B",
+        "C",
+        2
+       ],
+       [
+        "C",
+        "D",
+        50
+       ],
+       [
+        "A",
+        "D",
+        4
+       ],
+       [
+        "D",
+        "E",
+        90
+       ]
+      ],
+      "A",
+      "E"
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "a loop",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        3
+       ],
+       [
+        "B",
+        "A",
+        3
+       ],
+       [
+        "B",
+        "C",
+        3
+       ]
+      ],
+      "A",
+      "C"
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You stand at C. What else, besides the price so far, decides how cheaply you can go on?",
+    "For the example, write down two prices for each place: with the voucher still in your pocket, and without it.",
+    "Think of two copies of the map, one with the voucher and one without. How do you get from one to the other?"
+   ],
+   "followups": [
+    "How would it work with three vouchers?"
+   ],
+   "related": [],
+   "of": "cheapest-with-few-links",
+   "stage": "interview"
+  },
+  {
+   "id": "routes-with-rebates",
+   "type": "code",
+   "title": "Routes with rebates",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On some links, the exchange pays **you** for your order. That's called a **rebate**, and here it's a cost below 0. There is no loop that pays, so every reachable place has a cheapest route.\n\nWrite `all_costs(links, start)`. `links` is a list of `[from, to, cost]`. Return a dictionary from every place you can get to, `start` included, to its lowest cost.",
+   "examples": [
+    {
+     "input": "links = [[\"A\", \"B\", 4], [\"A\", \"C\", 5], [\"C\", \"B\", -3]], start = \"A\"",
+     "output": "{'A': 0, 'B': 2, 'C': 5}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Costs are whole numbers",
+    "`start` may not appear in `links` at all"
+   ],
+   "starter": "def all_costs(links: list[list], start: str) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_costs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the detour pays",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        4
+       ],
+       [
+        "A",
+        "C",
+        5
+       ],
+       [
+        "C",
+        "B",
+        -3
+       ]
+      ],
+      "A"
+     ],
+     "expected": {
+      "A": 0,
+      "B": 2,
+      "C": 5
+     },
+     "sample": true
+    },
+    {
+     "name": "not everything can be reached",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        1
+       ],
+       [
+        "X",
+        "Y",
+        1
+       ]
+      ],
+      "A"
+     ],
+     "expected": {
+      "A": 0,
+      "B": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "no links",
+     "args": [
+      [],
+      "A"
+     ],
+     "expected": {
+      "A": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "the improvement travels on",
+     "args": [
+      [
+       [
+        "B",
+        "D",
+        2
+       ],
+       [
+        "C",
+        "B",
+        -3
+       ],
+       [
+        "A",
+        "C",
+        5
+       ],
+       [
+        "A",
+        "B",
+        4
+       ]
+      ],
+      "A"
+     ],
+     "expected": {
+      "A": 0,
+      "B": 2,
+      "C": 5,
+      "D": 4
+     },
+     "sample": false
+    },
+    {
+     "name": "a loop that costs",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        -2
+       ],
+       [
+        "B",
+        "A",
+        3
+       ]
+      ],
+      "A"
+     ],
+     "expected": {
+      "A": 0,
+      "B": -2
+     },
+     "sample": false
+    },
+    {
+     "name": "below 0 all the way",
+     "args": [
+      [
+       [
+        "A",
+        "B",
+        -1
+       ],
+       [
+        "B",
+        "C",
+        -1
+       ]
+      ],
+      "A"
+     ],
+     "expected": {
+      "A": 0,
+      "B": -1,
+      "C": -2
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is 4 not the final answer for B in the example?",
+    "Go through the links of the example twice, and write down what gets better.",
+    "When can you stop going through the links?"
+   ],
+   "followups": [
+    "Why doesn't the method with the heap work here?"
+   ],
+   "related": [],
+   "of": "a-loop-that-pays",
+   "stage": "interview"
+  },
+  {
+   "id": "until-everybody-knows",
+   "type": "code",
+   "title": "Until everybody knows",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "News spreads from office to office. `links` says for each office to which others it sends everything at once, and how many milliseconds that takes. Each office passes the news on as soon as it arrives.\n\nThe news begins in the office `start` at time 0. After how many milliseconds does **every** office know it? If some office never hears it, return `None`.",
+   "examples": [
+    {
+     "input": "links = {'NY': {'LN': 35, 'SY': 200}, 'LN': {'SY': 120}, 'SY': {}}, start = 'NY'",
+     "output": "155",
+     "note": "Sydney hears it from London after 35 + 120."
+    },
+    {
+     "input": "links = {'A': {'B': 1}, 'B': {}, 'C': {'A': 1}}, start = 'A'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every office is a key in `links`"
+   ],
+   "starter": "def everybody_knows(links: dict[str, dict[str, int]], start: str) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "everybody_knows"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three offices",
+     "args": [
+      {
+       "NY": {
+        "LN": 35,
+        "SY": 200
+       },
+       "LN": {
+        "SY": 120
+       },
+       "SY": {}
+      },
+      "NY"
+     ],
+     "expected": 155,
+     "sample": true
+    },
+    {
+     "name": "one is left out",
+     "args": [
+      {
+       "A": {
+        "B": 1
+       },
+       "B": {},
+       "C": {
+        "A": 1
+       }
+      },
+      "A"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "only one office",
+     "args": [
+      {
+       "A": {}
+      },
+      "A"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a detour is quicker",
+     "args": [
+      {
+       "A": {
+        "B": 10,
+        "C": 1
+       },
+       "B": {},
+       "C": {
+        "B": 2
+       }
+      },
+      "A"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "round in a circle",
+     "args": [
+      {
+       "A": {
+        "B": 1
+       },
+       "B": {
+        "C": 1
+       },
+       "C": {
+        "A": 1
+       }
+      },
+      "B"
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When does each office of the example hear the news first?",
+    "In which order do the offices hear it?",
+    "Which one decides about the answer?"
+   ],
+   "followups": [
+    "Who should begin, so that everybody knows as early as possible?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 743: Network Delay Time",
+     "url": "https://leetcode.com/problems/network-delay-time/"
+    }
+   ],
+   "of": "fastest-route",
+   "stage": "interview"
+  },
+  {
+   "id": "the-gentlest-way",
+   "type": "code",
+   "title": "The gentlest way",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You walk across a map from the upper left field to the lower right one, always to a neighbour above, below, left or right. Each field has a height. How hard a way is depends only on its **largest step**: the largest difference in height between two fields that follow one another, up or down.\n\nReturn the largest step of the gentlest way.",
+   "examples": [
+    {
+     "input": "heights = [[1, 2, 2], [3, 8, 2], [5, 3, 5]]",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "heights = [[4]]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def gentlest(heights: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "gentlest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "round the outside",
+     "args": [
+      [
+       [
+        1,
+        2,
+        2
+       ],
+       [
+        3,
+        8,
+        2
+       ],
+       [
+        5,
+        3,
+        5
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "one field",
+     "args": [
+      [
+       [
+        4
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "all flat",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no way round",
+     "args": [
+      [
+       [
+        1,
+        9
+       ]
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "a long detour",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        9,
+        9,
+        9,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        9,
+        9,
+        9
+       ],
+       [
+        1,
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the largest step on the direct way down the left side and along the bottom?",
+    "If you've reached a field with a largest step of 2, and the next step is 1, what's the largest step now?",
+    "Which field do you go on from, so that you never have to correct an answer?"
+   ],
+   "followups": [
+    "If a way exists with steps of at most 5, what does that say about 6? What could you do with it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1631: Path With Minimum Effort",
+     "url": "https://leetcode.com/problems/path-with-minimum-effort/"
+    }
+   ],
+   "of": "weakest-link",
+   "stage": "interview"
+  }
+ ]
+}

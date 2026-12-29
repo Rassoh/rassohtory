@@ -1,0 +1,1078 @@
+{
+ "id": "workflows",
+ "title": "Workflows",
+ "goal": "Combine several calls, when you know the steps.",
+ "proof": [
+  "the-small-one-first",
+  "the-best-of-several",
+  "enough-votes"
+ ],
+ "steps": [
+  {
+   "id": "read-workflows",
+   "type": "resources",
+   "title": "Read: five patterns that solve most problems",
+   "minutes": 14,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Building effective agents",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/research/building-effective-agents",
+     "section": "Workflow: Prompt chaining, up to Evaluator-optimizer",
+     "minutes": 10,
+     "optional": false,
+     "why": "You know the beginning already. Now read the five patterns, with their drawings."
+    },
+    {
+     "kind": "article",
+     "title": "Design Patterns for Building Agentic Workflows",
+     "by": "Hugging Face",
+     "url": "https://huggingface.co/blog/dcarpintero/design-patterns-for-building-agentic-workflows",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "The same patterns with code."
+    }
+   ]
+  },
+  {
+   "id": "five-patterns",
+   "type": "lesson",
+   "title": "Five patterns",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Most systems that companies really use aren't free agents. They're **workflows**: you know the steps, and a model does some of them. They're cheaper, easier to test, and they fail in ways that you can foresee.\n\nYou've already built the first pattern, the chain. Here are all five:\n\n| Pattern | At a trading desk |\n|---|---|\n| **Chain** | shorten a report, then translate it |\n| **Routing** | find out what a message is about, and send it to the right place |\n| **In parallel** | read 50 reports at the same time |\n| **Lead and helpers** | one model splits a big question, and others work on the parts |\n| **Write and improve** | one model writes, and another one criticises |\n\n### How do you choose?\n\n- If the questions are of **different kinds**, use routing. Each kind gets its own instructions, and the simple ones can go to a small, cheap model\n- If the parts **don't depend on each other**, do them at the same time\n- If you can **say what a good result is**, let it write and improve\n\n### The oldest trick\n\nFor the difficult part, ask yourself: does this need a model at all? If a table or an `if` can do it, that's faster, free of charge, and right every time. The best workflows have surprisingly few calls in them."
+    }
+   ]
+  },
+  {
+   "id": "side-by-side",
+   "type": "lesson",
+   "title": "Side by side",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Five reports have to be read, and each one takes 4 seconds. The provider allows two calls at the same time."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "When each report is finished (seconds)",
+      "values": [
+       4,
+       4,
+       8,
+       8,
+       12
+      ],
+      "frames": [
+       {
+        "active": [],
+        "caption": "One after the other, it would take 5 times 4 seconds, so 20.",
+        "vars": {
+         "one by one": "20 s"
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Two calls begin at once, and both are finished after 4 seconds.",
+        "vars": {
+         "time": "4 s"
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "As soon as there's room, the next ones begin.",
+        "vars": {
+         "time": "8 s"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "The last one is alone.",
+        "vars": {
+         "time": "12 s"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "With five at a time, it would only be 4 seconds. But then the provider may refuse some of them, because you've gone over your limit.\n\n### async in one minute\n\nWaiting for a model is like waiting for a parcel: there's nothing for your computer to do. With `async`, it can start other things in the meantime.\n\n- `async def` marks a function that can wait\n- `await` means: go on here as soon as the result is there\n- `asyncio.gather` starts several, and waits for all of them\n\nIf that's new to you, there's a whole topic on it in the systems tree. For this topic, these three are nearly enough.\n\n### Steps that need each other\n\nSome steps have to wait for others: first load the prices, then draw the chart. If you write down for each step what it needs, a program can find out by itself what may run at the same time. That's what tools such as LangGraph and Airflow do inside, and the last problem lets you build a small one."
+    }
+   ]
+  },
+  {
+   "id": "quiz-workflows",
+   "type": "quiz",
+   "title": "Quick check: which pattern?",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Customers ask about fees, about errors, and about their password. Which pattern comes first?",
+     "code": null,
+     "options": [
+      "Routing",
+      "Write and improve",
+      "A free agent"
+     ],
+     "answer": 0,
+     "explain": "Each kind needs different instructions and tools."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which steps can run at the same time?",
+     "code": null,
+     "options": [
+      "Those that don't need each other's results",
+      "Those that use the same model"
+     ],
+     "answer": 0,
+     "explain": "It only depends on who needs what."
+    },
+    {
+     "id": "q3",
+     "prompt": "Ten calls of 3 seconds, five at a time. How long does it take?",
+     "code": null,
+     "options": [
+      "30 seconds",
+      "15 seconds",
+      "6 seconds"
+     ],
+     "answer": 2,
+     "explain": "Two rounds with 3 seconds each."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "import asyncio\n\nasync def wait(n, seconds):\n    await asyncio.sleep(seconds)\n    return n\n\nasync def main():\n    print(await asyncio.gather(wait(1, 0.02), wait(2, 0)))\n\nasyncio.run(main())",
+     "options": [
+      "[2, 1]",
+      "[1, 2]"
+     ],
+     "answer": 1,
+     "explain": "`gather` keeps the order, no matter who is finished first."
+    }
+   ]
+  },
+  {
+   "id": "to-the-right-desk",
+   "type": "code",
+   "title": "To the right desk",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every question should go to the right place. `desks` holds a function for each kind of question. The model only has to say which one.\n\nSend it one message with the role `user`, and this text, with the names of the desks in alphabetical order:\n\n```\nAnswer with one word: errors, fees.\n<the question>\n```\n\nTake the text of the reply without spaces around it and in small letters. If there's a desk with this name, call its function with the question. Otherwise, call `other` with the question. Return what the function returns.\n\nIn the tests, a small function stands in for the model.",
+   "examples": [
+    {
+     "input": "model: ' Fees'\ndesks = {'fees': ..., 'errors': ...}\nquestion = 'Why did I pay $5?'",
+     "output": "'Fees: Why did I pay $5?'",
+     "note": null
+    },
+    {
+     "input": "model: 'weather'\nquestion = 'Is it raining?'",
+     "output": "'A person will look at: Is it raining?'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def route(model, desks: dict, other, question: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "route"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "fees",
+     "args_py": "[scripted({'text': ' Fees'}), {'fees': lambda q: 'Fees: ' + q, 'errors': lambda q: 'Errors: ' + q}, lambda q: 'A person will look at: ' + q, 'Why did I pay $5?']",
+     "expected": "Fees: Why did I pay $5?",
+     "sample": true
+    },
+    {
+     "name": "no such desk",
+     "args_py": "[scripted({'text': 'weather'}), {'fees': lambda q: 'Fees: ' + q, 'errors': lambda q: 'Errors: ' + q}, lambda q: 'A person will look at: ' + q, 'Is it raining?']",
+     "expected": "A person will look at: Is it raining?",
+     "sample": true
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': 'x' if messages == [{'role': 'user', 'text': 'Answer with one word: errors, fees.\\nHi'}] else 'fees'}), {'fees': lambda q: 'Fees: ' + q, 'errors': lambda q: 'Errors: ' + q}, lambda q: 'A person will look at: ' + q, 'Hi']",
+     "expected": "A person will look at: Hi",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which function should be called in the example, and with what?",
+    "The model wrote ` Fees`. What do you do before you look it up?",
+    "What if it makes up a name?"
+   ],
+   "followups": [
+    "How would you test whether your routing is any good?"
+   ],
+   "related": []
+  },
+  {
+   "id": "write-and-improve",
+   "type": "code",
+   "title": "Write and improve",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two roles: `writer(text)` writes a draft, and `critic(draft)` returns what's wrong with it, or an empty text if it's good.\n\nThe first draft is written with the `task` alone. For each further draft, the writer gets three lines:\n\n```\n<task>\nDraft: <the last draft>\nProblem: <what the critic said>\n```\n\nStop as soon as the critic is happy, or after `most` drafts. Return `[last draft, number of drafts]`.",
+   "examples": [
+    {
+     "input": "writer: 1. 'AXQ rose.'\n        2. 'AXQ rose by 3%.'\ncritic: 1. 'By how much?'\n        2. ''\nmost = 5",
+     "output": "['AXQ rose by 3%.', 2]",
+     "note": null
+    },
+    {
+     "input": "writer: 'Fine.'\ncritic: ''\nmost = 3",
+     "output": "['Fine.', 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def improve(writer, critic, task: str, most: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "improve"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second one is good",
+     "args_py": "[scripted('AXQ rose.', 'AXQ rose by 3%.', name='writer'), scripted('By how much?', '', name='critic'), 'Write about AXQ.', 5]",
+     "expected": [
+      "AXQ rose by 3%.",
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "good at once",
+     "args_py": "[scripted('Fine.', name='writer'), scripted('', name='critic'), 'Write.', 3]",
+     "expected": [
+      "Fine.",
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "it never gets good",
+     "args_py": "[scripted('a', 'b', name='writer'), (lambda f: (setattr(f,'__name__','critic'), setattr(f,'__qualname__','critic'), f)[2])(lambda draft: 'no'), 'Write.', 2]",
+     "expected": [
+      "b",
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "what the writer gets",
+     "args_py": "[scripted('one', lambda text: text, name='writer'), scripted('Too short.', '', name='critic'), 'Write.', 4]",
+     "expected": [
+      "Write.\nDraft: one\nProblem: Too short.",
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the writer get for the second draft of the example?",
+    "Which two reasons are there to stop?",
+    "Does it make sense to ask the critic about the very last draft?"
+   ],
+   "followups": [
+    "When would you let the same model do both jobs, and when not?"
+   ],
+   "related": []
+  },
+  {
+   "id": "from-many-to-one",
+   "type": "code",
+   "title": "From many to one",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A report with 300 pages doesn't fit into one question. So it was cut into `pieces`. Make one summary out of them:\n\n1. Sum up each piece on its own\n2. Put the summaries into groups of `group`, in their order. Join the texts of each group with `\\n`, and sum that up.\n3. Repeat step 2 until only one is left. If a group has only one text, it moves up without a call.\n\nTo sum something up, send the model one message with the role `user`. Its text is `Sum this up:`, a new line, and then the text.",
+   "examples": [
+    {
+     "input": "model puts brackets around the text,\nand a + where a new line was\npieces = ['a', 'b', 'c'], group = 2",
+     "output": "'(((a)+(b))+(c))'",
+     "note": null
+    },
+    {
+     "input": "the same model\npieces = ['a'], group = 5",
+     "output": "'(a)'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one piece, and `group` is at least 2"
+   ],
+   "starter": "def one_summary(model, pieces: list[str], group: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "one_summary"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three pieces",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': '(' + messages[0]['text'].split('\\n', 1)[1].replace('\\n', '+') + ')'}), ['a', 'b', 'c'], 2]",
+     "expected": "(((a)+(b))+(c))",
+     "sample": true
+    },
+    {
+     "name": "one piece",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': '(' + messages[0]['text'].split('\\n', 1)[1].replace('\\n', '+') + ')'}), ['a'], 5]",
+     "expected": "(a)",
+     "sample": true
+    },
+    {
+     "name": "all in one group",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': '(' + messages[0]['text'].split('\\n', 1)[1].replace('\\n', '+') + ')'}), ['a', 'b', 'c'], 3]",
+     "expected": "((a)+(b)+(c))",
+     "sample": false
+    },
+    {
+     "name": "five pieces",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': '(' + messages[0]['text'].split('\\n', 1)[1].replace('\\n', '+') + ')'}), list('abcde'), 2]",
+     "expected": "((((a)+(b))+((c)+(d)))+(e))",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which texts do you have after the first step of the example?",
+    "Which groups do they form, and which one is alone?",
+    "When are you finished?"
+   ],
+   "followups": [
+    "What gets lost if a number is only in one of 300 pages?"
+   ],
+   "related": []
+  },
+  {
+   "id": "all-at-once",
+   "type": "code",
+   "title": "All at once",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Ask many questions at the same time, but never more than `most` at once. Otherwise the provider refuses them.\n\n`model` is an `async` function. It gets a list with one message, `{\"role\": \"user\", \"text\": question}`, and you have to `await` its reply, a dictionary with the answer under `text`.\n\nReturn the answers in the order of the questions, no matter which one was finished first. As soon as there's room, the next question should begin.",
+   "examples": [
+    {
+     "input": "model writes the question in capitals,\nand refuses a third call at once\nquestions = ['how much', 'why', 'when']\nmost = 2",
+     "output": "['HOW MUCH', 'WHY', 'WHEN']",
+     "note": null
+    },
+    {
+     "input": "questions = [], most = 3",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "async def ask_all(model, questions: list[str], most: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ask_all"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two at a time",
+     "args_py": "[(lambda ns: (exec(\"import asyncio\\nrunning = 0\\nasync def model(messages):\\n    global running\\n    running += 1\\n    try:\\n        if running > 2:\\n            raise RuntimeError('Too many calls at the same time')\\n        text = messages[0]['text']\\n        for _ in range(len(text)):\\n            await asyncio.sleep(0)\\n        return {'text': text.upper()}\\n    finally:\\n        running -= 1\", ns), ns['model'])[1])({}), ['how much', 'why', 'when'], 2]",
+     "expected": [
+      "HOW MUCH",
+      "WHY",
+      "WHEN"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no questions",
+     "args_py": "[(lambda ns: (exec(\"import asyncio\\nrunning = 0\\nasync def model(messages):\\n    global running\\n    running += 1\\n    try:\\n        if running > 1:\\n            raise RuntimeError('Too many calls at the same time')\\n        text = messages[0]['text']\\n        for _ in range(1):\\n            await asyncio.sleep(0)\\n        return {'text': text.upper()}\\n    finally:\\n        running -= 1\", ns), ns['model'])[1])({}), [], 3]",
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one at a time",
+     "args_py": "[(lambda ns: (exec(\"import asyncio\\nrunning = 0\\nasync def model(messages):\\n    global running\\n    running += 1\\n    try:\\n        if running > 1:\\n            raise RuntimeError('Too many calls at the same time')\\n        text = messages[0]['text']\\n        for _ in range(3):\\n            await asyncio.sleep(0)\\n        return {'text': text.upper()}\\n    finally:\\n        running -= 1\", ns), ns['model'])[1])({}), ['a', 'b', 'c', 'd'], 1]",
+     "expected": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "sample": false
+    },
+    {
+     "name": "really at the same time",
+     "args_py": "[(lambda ns: (exec(\"import asyncio\\nrunning = 0\\nboth = asyncio.Event()\\nasync def model(messages):\\n    global running\\n    running += 1\\n    if running == 3:\\n        both.set()\\n    try:\\n        await asyncio.wait_for(both.wait(), 1)\\n    except asyncio.TimeoutError:\\n        raise RuntimeError('The calls did not run at the same time') from None\\n    return {'text': messages[0]['text']}\", ns), ns['model'])[1])({}), ['a', 'b', 'c'], 3]",
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "more room than questions",
+     "args_py": "[(lambda ns: (exec(\"import asyncio\\nrunning = 0\\nasync def model(messages):\\n    global running\\n    running += 1\\n    try:\\n        if running > 9:\\n            raise RuntimeError('Too many calls at the same time')\\n        text = messages[0]['text']\\n        for _ in range(2):\\n            await asyncio.sleep(0)\\n        return {'text': text.upper()}\\n    finally:\\n        running -= 1\", ns), ns['model'])[1])({}), ['a', 'b'], 9]",
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many calls may be running at any moment in the example?",
+    "What does a question have to do if there's no room right now?",
+    "How do the answers get back into the right order?"
+   ],
+   "followups": [
+    "One of 1,000 calls fails. What should happen to the others?"
+   ],
+   "related": []
+  },
+  {
+   "id": "follow-the-plan",
+   "type": "code",
+   "title": "Follow the plan",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A plan has steps that need each other. Each one has two entries:\n\n- `needs`: the names of the steps whose results it needs\n- `do`: a function. It gets these results, in the order of `needs`\n\nRun every step exactly once, as soon as everything it needs is there. The steps are in no special order. If a function raises an error, the step has failed. Steps that need a failed or skipped one can't run, and are skipped.\n\nReturn for each step, in the order of the plan, `[state, result]`. The state is `'done'`, `'failed'` or `'skipped'`, and for the last two, the result is `None`.",
+   "examples": [
+    {
+     "input": "report needs prices and news\nprices gives '52'\nnews gives 'rain'",
+     "output": "{'report': ['done', '52 and rain'], 'prices': ['done', '52'], 'news': ['done', 'rain']}",
+     "note": null
+    },
+    {
+     "input": "load fails, chart needs load,\nmail needs chart, joke needs nothing",
+     "output": "{'load': ['failed', None], 'chart': ['skipped', None], 'mail': ['skipped', None], 'joke': ['done', 'ha']}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The needs never go round in a circle"
+   ],
+   "starter": "def run_plan(plan: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_plan"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a report",
+     "args_py": "[{'report': {'needs': ['prices', 'news'], 'do': lambda p, n: f'{p} and {n}'}, 'prices': {'needs': [], 'do': lambda: '52'}, 'news': {'needs': [], 'do': lambda: 'rain'}}]",
+     "expected": {
+      "report": [
+       "done",
+       "52 and rain"
+      ],
+      "prices": [
+       "done",
+       "52"
+      ],
+      "news": [
+       "done",
+       "rain"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "the first one fails",
+     "args_py": "[{'load': {'needs': [], 'do': lambda: 1 / 0}, 'chart': {'needs': ['load'], 'do': lambda x: x}, 'mail': {'needs': ['chart'], 'do': lambda x: x}, 'joke': {'needs': [], 'do': lambda: 'ha'}}]",
+     "expected": {
+      "load": [
+       "failed",
+       null
+      ],
+      "chart": [
+       "skipped",
+       null
+      ],
+      "mail": [
+       "skipped",
+       null
+      ],
+      "joke": [
+       "done",
+       "ha"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args_py": "[{}]",
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "only once",
+     "args_py": "[{'a': {'needs': [], 'do': scripted(5)}, 'b': {'needs': ['a'], 'do': lambda x: x + 1}, 'c': {'needs': ['a', 'b'], 'do': lambda x, y: x * y}}]",
+     "expected": {
+      "a": [
+       "done",
+       5
+      ],
+      "b": [
+       "done",
+       6
+      ],
+      "c": [
+       "done",
+       30
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "the order of the needs",
+     "args_py": "[{'d': {'needs': ['x', 'y'], 'do': lambda a, b: a - b}, 'y': {'needs': [], 'do': lambda: 1}, 'x': {'needs': ['y'], 'do': lambda y: y + 9}}]",
+     "expected": {
+      "d": [
+       "done",
+       9
+      ],
+      "y": [
+       "done",
+       1
+      ],
+      "x": [
+       "done",
+       10
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which steps can run first in the example?",
+    "How do you know that a step is ready?",
+    "What does a failed step mean for all those that come after it?"
+   ],
+   "followups": [
+    "Two steps are ready at the same time. How would you run them side by side?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-small-one-first",
+   "type": "code",
+   "title": "The small one first",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A small model costs a tenth of a large one, and is right most of the time. So ask it first, and use the large one only if it's needed.\n\n`models` is sorted from the cheapest to the most expensive. Each one gets a list with one message with the role `user`, and returns `{\"text\": ..., \"sure\": ..., \"cost\": ...}`. `sure` says from 0 to 1 how sure it is.\n\nReturn the text of the first reply with at least `enough`. If none is sure enough, take the reply of the last model. Return `[text, cost of all the calls together]`.",
+   "examples": [
+    {
+     "input": "small: 'Maybe 5', sure 0.4, cost 1\nlarge: '7', sure 0.9, cost 10\nenough = 0.8",
+     "output": "['7', 11]",
+     "note": null
+    },
+    {
+     "input": "small: '5', sure 0.8, cost 1\nenough = 0.8",
+     "output": "['5', 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one model"
+   ],
+   "starter": "def cascade(models: list, question: str, enough: float) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cascade"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second one is sure",
+     "args_py": "[[scripted({'text': 'Maybe 5', 'sure': 0.4, 'cost': 1}, name='small'), scripted({'text': '7', 'sure': 0.9, 'cost': 10}, name='large')], 'How many?', 0.8]",
+     "expected": [
+      "7",
+      11
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first one is enough",
+     "args_py": "[[scripted({'text': '5', 'sure': 0.8, 'cost': 1}, name='small'), scripted(name='large')], 'How many?', 0.8]",
+     "expected": [
+      "5",
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "none is sure",
+     "args_py": "[[scripted({'text': 'a', 'sure': 0.1, 'cost': 1}, name='small'), scripted({'text': 'b', 'sure': 0.3, 'cost': 3}, name='middle'), scripted({'text': 'c', 'sure': 0.2, 'cost': 9}, name='large')], 'Q', 0.5]",
+     "expected": [
+      "c",
+      13
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the example cost altogether?",
+    "When do you stop asking?",
+    "What's special about the last model?"
+   ],
+   "followups": [
+    "Models are often surer than they should be. How else could you decide whether to ask the large one?"
+   ],
+   "related": [],
+   "of": "to-the-right-desk",
+   "stage": "interview"
+  },
+  {
+   "id": "the-best-of-several",
+   "type": "code",
+   "title": "The best of several",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Instead of improving one draft, write several, and keep the best. `writer(task)` writes a draft, and `judge(draft)` gives it points.\n\nWrite at most `most` drafts. As soon as one has at least `enough` points, stop. Return `[best draft, its points]`. If two are equal, take the earlier one.",
+   "examples": [
+    {
+     "input": "writer: 'a', 'b', 'c'\njudge: 3, 7, 5\nmost = 3, enough = 9",
+     "output": "['b', 7]",
+     "note": null
+    },
+    {
+     "input": "writer: 'a', 'b'\njudge: 3, 8\nmost = 5, enough = 8",
+     "output": "['b', 8]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def best_draft(writer, judge, task: str, most: int, enough: float) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_draft"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second one is best",
+     "args_py": "[scripted('a', 'b', 'c', name='writer'), scripted(3, 7, 5, name='judge'), 'Write.', 3, 9]",
+     "expected": [
+      "b",
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "good enough",
+     "args_py": "[scripted('a', 'b', name='writer'), scripted(3, 8, name='judge'), 'Write.', 5, 8]",
+     "expected": [
+      "b",
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args_py": "[scripted('a', 'b', name='writer'), scripted(4, 4, name='judge'), 'Write.', 2, 9]",
+     "expected": [
+      "a",
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args_py": "[scripted('a', name='writer'), scripted(-1, name='judge'), 'Write.', 1, 0]",
+     "expected": [
+      "a",
+      -1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which draft wins in the example, and how many were written?",
+    "What do you compare each new draft with?",
+    "What do you start with, if points can be below 0?"
+   ],
+   "followups": [
+    "Five drafts cost five times as much. For which tasks is that worth it?"
+   ],
+   "related": [],
+   "of": "write-and-improve",
+   "stage": "interview"
+  },
+  {
+   "id": "enough-votes",
+   "type": "code",
+   "title": "Enough votes",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before a text goes out, several reviewers look at it. Each one is a function that gets the text, and returns `True` if it has found a problem. If at least `needed` of them do, the text is stopped.\n\nEvery review costs money. So ask them in their order, and **stop as soon as the result is certain**, one way or the other. In the tests, a reviewer that needn't be asked raises an error.\n\nReturn whether the text is stopped.",
+   "examples": [
+    {
+     "input": "first: True, second: True\nthird must not be asked\nneeded = 2",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "first: False, second: False\nthird must not be asked\nneeded = 2",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def flagged(reviewers: list, text: str, needed: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "flagged"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are enough",
+     "args_py": "[[scripted(True, name='first'), scripted(True, name='second'), scripted(name='third')], 'Buy now!', 2]",
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "no chance any more",
+     "args_py": "[[scripted(False, name='first'), scripted(False, name='second'), scripted(name='third')], 'Hello.', 2]",
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "the last one decides",
+     "args_py": "[[scripted(True, name='first'), scripted(False, name='second'), scripted(True, name='third')], 'Hm.', 2]",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "nobody needed",
+     "args_py": "[[scripted(name='first')], 'Hi', 0]",
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "too few reviewers",
+     "args_py": "[[scripted(name='first')], 'Hi', 2]",
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "no reviewers",
+     "args_py": "[[], 'Hi', 1]",
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why doesn't the third reviewer matter in the first example?",
+    "And why not in the second one?",
+    "Which two numbers do you need to know to decide whether to go on?"
+   ],
+   "followups": [
+    "If you ask them all at the same time, you're faster. What does that cost you?"
+   ],
+   "related": [],
+   "of": "from-many-to-one",
+   "stage": "interview"
+  },
+  {
+   "id": "whoever-is-first",
+   "type": "code",
+   "title": "Whoever is first",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The answer has to be there quickly. So ask several models at the same time, and take the first **good** answer.\n\nEach model is an `async` function that gets a list with one message, `{\"role\": \"user\", \"text\": question}`, and returns a dictionary with a `text`. `is_good(text)` returns `True` or `False`.\n\nReturn the text of the first reply that's good. Don't wait for the slower models: stop them. If a model raises an error, or its answer isn't good, go on waiting for the others. If none of them has a good answer, return `None`.",
+   "examples": [
+    {
+     "input": "first: '?', quick\nsecond: '52 dollars', a bit later\nthird: takes a minute\ngood = more than 2 letters",
+     "output": "'52 dollars'",
+     "note": null
+    },
+    {
+     "input": "first: '?', second: 'no'\ngood = more than 2 letters",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "async def first_good(models: list, question: str, is_good) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_good"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the fast one isn't good",
+     "args_py": "[[(lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(1):\\n        await asyncio.sleep(0)\\n    return {'text': '?'}\", ns), ns['model'])[1])({}), (lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(5):\\n        await asyncio.sleep(0)\\n    return {'text': '52 dollars'}\", ns), ns['model'])[1])({}), (lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    await asyncio.sleep(60)\\n    return {'text': 'far too late'}\", ns), ns['model'])[1])({})], 'How much?', (lambda f: (setattr(f,'__name__','is_good'), setattr(f,'__qualname__','is_good'), f)[2])(lambda text: len(text) > 2)]",
+     "expected": "52 dollars",
+     "sample": true
+    },
+    {
+     "name": "nobody is good",
+     "args_py": "[[(lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(1):\\n        await asyncio.sleep(0)\\n    return {'text': '?'}\", ns), ns['model'])[1])({}), (lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(2):\\n        await asyncio.sleep(0)\\n    return {'text': 'no'}\", ns), ns['model'])[1])({})], 'How much?', (lambda f: (setattr(f,'__name__','is_good'), setattr(f,'__qualname__','is_good'), f)[2])(lambda text: len(text) > 2)]",
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "one fails",
+     "args_py": "[[(lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(1):\\n        await asyncio.sleep(0)\\n    raise ConnectionError('lost')\", ns), ns['model'])[1])({}), (lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(3):\\n        await asyncio.sleep(0)\\n    return {'text': 'yes, 5'}\", ns), ns['model'])[1])({})], 'How much?', (lambda f: (setattr(f,'__name__','is_good'), setattr(f,'__qualname__','is_good'), f)[2])(lambda text: len(text) > 2)]",
+     "expected": "yes, 5",
+     "sample": false
+    },
+    {
+     "name": "all fail",
+     "args_py": "[[(lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(1):\\n        await asyncio.sleep(0)\\n    raise ConnectionError('lost')\", ns), ns['model'])[1])({})], 'How much?', (lambda f: (setattr(f,'__name__','is_good'), setattr(f,'__qualname__','is_good'), f)[2])(lambda text: len(text) > 2)]",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no models",
+     "args_py": "[[], 'How much?', (lambda f: (setattr(f,'__name__','is_good'), setattr(f,'__qualname__','is_good'), f)[2])(lambda text: len(text) > 2)]",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the last in the list is first",
+     "args_py": "[[(lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    await asyncio.sleep(60)\\n    return {'text': 'far too late'}\", ns), ns['model'])[1])({}), (lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(6):\\n        await asyncio.sleep(0)\\n    return {'text': 'slower'}\", ns), ns['model'])[1])({}), (lambda ns: (exec(\"import asyncio\\nasync def model(messages):\\n    for _ in range(1):\\n        await asyncio.sleep(0)\\n    return {'text': 'faster'}\", ns), ns['model'])[1])({})], 'Hi', (lambda f: (setattr(f,'__name__','is_good'), setattr(f,'__qualname__','is_good'), f)[2])(lambda text: len(text) > 2)]",
+     "expected": "faster",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which model answers first in the example, and why isn't that the result?",
+    "How can you get replies in the order in which they come in, instead of in the order of the list?",
+    "What happens to the calls that are still running when you have your answer?"
+   ],
+   "followups": [
+    "You pay for all the calls, also for the stopped ones. When is that worth it?"
+   ],
+   "related": [],
+   "of": "all-at-once",
+   "stage": "interview"
+  },
+  {
+   "id": "how-long-will-it-take",
+   "type": "code",
+   "title": "How long will it take?",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "How long does a plan take if several helpers work on it at the same time? Each step is `[minutes, needs]`, and `needs` lists the steps that have to be finished first.\n\nA helper works on one step at a time, and never stops in between. Whenever a helper is free, it takes the step that's ready and comes **first in the alphabet**. If nothing is ready, it waits. If several steps finish at the same moment, first note all of them, and then hand out new ones.\n\nReturn after how many minutes everything is finished.",
+   "examples": [
+    {
+     "input": "plan = {'chart': [3, ['prices']], 'news': [5, []], 'prices': [2, []], 'report': [4, ['chart', 'news']]}, helpers = 2",
+     "output": "9",
+     "note": null
+    },
+    {
+     "input": "plan = {'chart': [3, ['prices']], 'news': [5, []], 'prices': [2, []], 'report': [4, ['chart', 'news']]}, helpers = 1",
+     "output": "14",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`helpers` is at least 1, and every step takes at least 1 minute"
+   ],
+   "starter": "def finish_time(plan: dict[str, list], helpers: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "finish_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two helpers",
+     "args": [
+      {
+       "chart": [
+        3,
+        [
+         "prices"
+        ]
+       ],
+       "news": [
+        5,
+        []
+       ],
+       "prices": [
+        2,
+        []
+       ],
+       "report": [
+        4,
+        [
+         "chart",
+         "news"
+        ]
+       ]
+      },
+      2
+     ],
+     "expected": 9,
+     "sample": true
+    },
+    {
+     "name": "one helper",
+     "args": [
+      {
+       "chart": [
+        3,
+        [
+         "prices"
+        ]
+       ],
+       "news": [
+        5,
+        []
+       ],
+       "prices": [
+        2,
+        []
+       ],
+       "report": [
+        4,
+        [
+         "chart",
+         "news"
+        ]
+       ]
+      },
+      1
+     ],
+     "expected": 14,
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      {},
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "more helpers than steps",
+     "args": [
+      {
+       "a": [
+        2,
+        []
+       ],
+       "b": [
+        7,
+        []
+       ]
+      },
+      9
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "it has to wait",
+     "args": [
+      {
+       "a": [
+        1,
+        []
+       ],
+       "b": [
+        1,
+        [
+         "a"
+        ]
+       ],
+       "c": [
+        1,
+        [
+         "b"
+        ]
+       ]
+      },
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "the alphabet decides",
+     "args": [
+      {
+       "a": [
+        1,
+        []
+       ],
+       "b": [
+        1,
+        []
+       ],
+       "z": [
+        10,
+        []
+       ]
+      },
+      2
+     ],
+     "expected": 11,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the two helpers doing during the first two minutes of the example?",
+    "At which moments can something change at all?",
+    "What do you need to know about each step to notice that it's ready?"
+   ],
+   "followups": [
+    "The rule with the alphabet isn't always the best one. Which step would you rather begin with?"
+   ],
+   "related": [],
+   "of": "follow-the-plan",
+   "stage": "interview"
+  }
+ ]
+}

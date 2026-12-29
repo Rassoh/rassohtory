@@ -1,0 +1,2234 @@
+{
+ "id": "latency-arbitrage",
+ "title": "Being first",
+ "goal": "Find out what a millisecond is worth, and what it costs to be late.",
+ "proof": [
+  "the-whole-curve",
+  "picked-off",
+  "spend-it-on-speed"
+ ],
+ "steps": [
+  {
+   "id": "watch-speed",
+   "type": "resources",
+   "title": "Watch: a race of milliseconds",
+   "minutes": 9,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Trading at the Speed of Light: Superman III and HFT",
+     "by": "Bloomberg",
+     "url": "https://www.youtube.com/watch?v=uw0NO84yqu4",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "Why a few milliseconds are worth so much."
+    },
+    {
+     "kind": "video",
+     "title": "What Is Latency? How to Minimize Order Entry Execution Time",
+     "by": "FXCM",
+     "url": "https://www.youtube.com/watch?v=6V8BgYAqV3U",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "Where the time goes."
+    },
+    {
+     "kind": "video",
+     "title": "How the IEX speed bump works",
+     "by": "IEX",
+     "url": "https://www.youtube.com/watch?v=KjwZ8lnNN84",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "An exchange that slows everybody down on purpose."
+    }
+   ]
+  },
+  {
+   "id": "thunder-and-lightning",
+   "type": "lesson",
+   "title": "Thunder and lightning",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You see the lightning, and the thunder comes later. Somebody who stands next to the storm knows about it before you hear anything.\n\nWith prices, it's the same. If a price changes in Chicago, New York learns about it a few milliseconds later. For this short time, the old price is still on display there. Whoever already knows the new one can still buy at the old one. That's called **latency arbitrage**. **Latency** is just another word for delay.\n\n### How fast is fast?\n\n| Way | Speed | Chicago to New York, about 1,180 km |\n|---|---|---|\n| Light in glass fibre | 200 km per ms | about 5.9 ms |\n| Radio waves through air | 300 km per ms | about 3.9 ms |\n\nLight is slower in glass than in air. So firms have put up radio towers across the whole country, only to gain 2 milliseconds.\n\n### Winner takes all\n\nIn this race, there's no second prize. If you're faster by a millionth of a second, you get everything, and if you're slower by that, nothing. So it isn't important how fast you are, but whether you're **faster than the others**.\n\nAnd it isn't only about the cable. The path of an order is: the message arrives, your program thinks, and the order leaves. A tenth of a millisecond in your code counts just as much as 20 km of cable."
+    }
+   ]
+  },
+  {
+   "id": "the-other-side-of-speed",
+   "type": "lesson",
+   "title": "The other side of speed",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "What if it's **your** price that's out of date? You're offering to sell at $20.01, but the news is out, and the share is worth $20.10. You're already on your way to change your price. But somebody faster buys from you first. You've been **picked off**.\n\nThat's why market makers need speed as well: not to attack, but to defend themselves. And if they can't defend themselves, they make their gap wider. In the end, everybody pays for that.\n\n### Slowing down on purpose\n\nSome exchanges have had enough of this race.\n\n- **A speed bump.** Whoever wants to take something has to wait a moment, such as 0.35 milliseconds. Whoever wants to cancel doesn't. So the market maker gets away in time.\n- **Rounds.** Instead of trading all the time, orders are collected and dealt with together, once every tenth of a second. Within a round, it doesn't matter who was first.\n\n### Somebody sees you coming\n\nIf you want to buy 5,000 shares, you often need several exchanges at once. The first order arrives at the nearest one. Fast firms see that, and race ahead to the others to raise the price there before you arrive. The answer is surprisingly simple: send the orders **at different times**, so that they all **arrive** at the same moment."
+    }
+   ]
+  },
+  {
+   "id": "quiz-speed",
+   "type": "quiz",
+   "title": "Quick check: speed",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You're the second-fastest firm in the world. How much do you earn in a race for a single chance?",
+     "code": null,
+     "options": [
+      "Almost as much as the first",
+      "Nothing"
+     ],
+     "answer": 1,
+     "explain": "The first one has already taken it."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why does a market maker need to be fast?",
+     "code": null,
+     "options": [
+      "To change its price before others take advantage of the old one",
+      "To trade more often"
+     ],
+     "answer": 0,
+     "explain": "An old price is an invitation."
+    },
+    {
+     "id": "q3",
+     "prompt": "An exchange delays only those who take something, by 0.35 ms. Whom does that protect?",
+     "code": null,
+     "options": [
+      "Those whose orders are waiting there",
+      "Those with the fastest cable"
+     ],
+     "answer": 0,
+     "explain": "They have time to cancel before the fast ones get through."
+    },
+    {
+     "id": "q4",
+     "prompt": "Two exchanges are 1 ms and 4 ms away. How do you get to both at the same time?",
+     "code": null,
+     "options": [
+      "Send both orders at once",
+      "Send the one to the near exchange 3 ms later"
+     ],
+     "answer": 1,
+     "explain": "Then both arrive after 4 ms."
+    }
+   ]
+  },
+  {
+   "id": "who-gets-there-first",
+   "type": "code",
+   "title": "Who gets there first?",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A price has changed, and several firms race to the exchange. For each firm, you have `[distance, speed, thinking]`: how many kilometres its messages have to travel, how many kilometres they cover per millisecond, and how many milliseconds its program needs.\n\nReturn the name of the firm whose order arrives first. If several arrive at the same time, take the first name in the alphabet.",
+   "examples": [
+    {
+     "input": "firms = {'glass': [1200, 200, 0.5], 'radio': [1200, 300, 2]}",
+     "output": "'radio'",
+     "note": "6.5 against 6 ms."
+    },
+    {
+     "input": "firms = {'a': [1, 1, 1]}",
+     "output": "'a'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one firm"
+   ],
+   "starter": "def first(firms: dict[str, list[float]]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "glass against radio",
+     "args": [
+      {
+       "glass": [
+        1200,
+        200,
+        0.5
+       ],
+       "radio": [
+        1200,
+        300,
+        2
+       ]
+      }
+     ],
+     "expected": "radio",
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "a": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "expected": "a",
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      {
+       "z": [
+        100,
+        100,
+        1
+       ],
+       "a": [
+        200,
+        100,
+        0
+       ]
+      }
+     ],
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "close by, but slow",
+     "args": [
+      {
+       "near": [
+        1,
+        200,
+        9
+       ],
+       "far": [
+        1000,
+        200,
+        1
+       ]
+      }
+     ],
+     "expected": "far",
+     "sample": false
+    },
+    {
+     "name": "four firms",
+     "args": [
+      {
+       "a": [
+        1180,
+        200,
+        0.4
+       ],
+       "b": [
+        1250,
+        300,
+        0.9
+       ],
+       "c": [
+        1190,
+        290,
+        1.1
+       ],
+       "d": [
+        900,
+        150,
+        0.1
+       ]
+      }
+     ],
+     "expected": "b",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long is each message on its way in the first example?",
+    "And with the time for thinking?",
+    "How do you find the name that belongs to the smallest number?"
+   ],
+   "followups": [
+    "Where should you put your money: in a better cable, or in better code?"
+   ],
+   "related": []
+  },
+  {
+   "id": "what-is-a-millisecond-worth",
+   "type": "code",
+   "title": "What's a millisecond worth?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A new server costs a lot of money. Is it worth it?\n\nEach chance is a pair `[lasts, profit]`: for how many milliseconds it was there, and what it was worth. You catch it if it lasts **longer** than your delay.\n\nYour delay is `old` milliseconds now, and would be `new` with the new server. Return how much more you would have earned.",
+   "examples": [
+    {
+     "input": "chances = [[3, 10], [8, 50], [5, 7], [1, 99]], old = 5, new = 2",
+     "output": "17",
+     "note": "The ones that last 3 and 5 are new."
+    },
+    {
+     "input": "chances = [], old = 9, new = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`new` is at most `old`"
+   ],
+   "starter": "def gain(chances: list[list[int]], old: int, new: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "gain"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from 5 to 2",
+     "args": [
+      [
+       [
+        3,
+        10
+       ],
+       [
+        8,
+        50
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        1,
+        99
+       ]
+      ],
+      5,
+      2
+     ],
+     "expected": 17,
+     "sample": true
+    },
+    {
+     "name": "no chances",
+     "args": [
+      [],
+      9,
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no difference",
+     "args": [
+      [
+       [
+        100,
+        5
+       ]
+      ],
+      9,
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "too late anyway",
+     "args": [
+      [
+       [
+        1,
+        5
+       ]
+      ],
+      9,
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the border",
+     "args": [
+      [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        8
+       ],
+       [
+        6,
+        16
+       ]
+      ],
+      5,
+      3
+     ],
+     "expected": 12,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which chances do you catch with a delay of 5?",
+    "And with a delay of 2?",
+    "Which chances make the difference?"
+   ],
+   "followups": [
+    "Your rivals buy the same server. What's it worth now?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-long-is-it-wrong",
+   "type": "code",
+   "title": "How long is it wrong?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The value of a share changes at the times in `changes`. You always hear about it `delay` milliseconds later, and then correct your price. In between, your price is wrong.\n\nReturn for how many milliseconds your price was wrong altogether, up to `end`. If a further change comes while it's still wrong, it doesn't count twice.",
+   "examples": [
+    {
+     "input": "changes = [10, 12, 30], delay = 5, end = 100",
+     "output": "12",
+     "note": "From 10 to 17, and from 30 to 35."
+    },
+    {
+     "input": "changes = [], delay = 5, end = 10",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`changes` is sorted without repeats, and lies before `end`"
+   ],
+   "starter": "def wrong_time(changes: list[int], delay: int, end: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "wrong_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two close together",
+     "args": [
+      [
+       10,
+       12,
+       30
+      ],
+      5,
+      100
+     ],
+     "expected": 12,
+     "sample": true
+    },
+    {
+     "name": "never changes",
+     "args": [
+      [],
+      5,
+      10
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no delay",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      0,
+      10
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "until the end",
+     "args": [
+      [
+       8
+      ],
+      5,
+      10
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "hardly ever right",
+     "args": [
+      [
+       0,
+       3,
+       6,
+       9
+      ],
+      4,
+      20
+     ],
+     "expected": 13,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For which time is your price wrong after the first change?",
+    "The second change comes before that's over. Until when is the price wrong now?",
+    "How do you avoid counting a millisecond twice?"
+   ],
+   "followups": [
+    "Your price is wrong for 2% of the time. How much of your loss happens in these 2%?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-chance-to-win-the-race",
+   "type": "code",
+   "title": "The chance to win the race",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Nobody is always equally fast. `mine` holds many measured times of your program, and `theirs` those of a rival, in microseconds.\n\nIn a race, both of you get one of your times by chance, and each one is equally likely. The shorter time wins. If both are equal, a coin decides.\n\nReturn your chance to win a race.",
+   "examples": [
+    {
+     "input": "mine = [5, 7], theirs = [6, 7]",
+     "output": "0.625",
+     "note": "5 beats both. 7 loses to 6, and is equal to 7."
+    },
+    {
+     "input": "mine = [1, 2], theirs = [3, 4]",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists have at least one time"
+   ],
+   "starter": "def win_chance(mine: list[int], theirs: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "win_chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "close",
+     "args": [
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       7
+      ]
+     ],
+     "expected": 0.625,
+     "sample": true
+    },
+    {
+     "name": "always faster",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       9
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "the same",
+     "args": [
+      [
+       4,
+       4
+      ],
+      [
+       4
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    },
+    {
+     "name": "slower on average, but not in the race",
+     "args": [
+      [
+       10,
+       10,
+       10,
+       100
+      ],
+      [
+       11,
+       12,
+       13
+      ]
+     ],
+     "expected": 0.75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many pairs of times are there in the first example, and which ones do you win?",
+    "What does a tie add?",
+    "If their times were sorted, how could you see quickly how many are slower than you?"
+   ],
+   "followups": [
+    "Your average time is worse than theirs. Can you still win most of the races?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Many measurements",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 10_007 for i in range(20_000)], [(i * 104729) % 10_009 for i in range(20_000)]]",
+      "expected": 0.500108115,
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "a-bump-in-the-road",
+   "type": "code",
+   "title": "A bump in the road",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An exchange has built in a speed bump. Whoever wants to **take** something has to wait `bump` microseconds. Everybody else, such as those who cancel, gets through at once.\n\nEach message is `[time, kind, name]`, in the order in which they arrive. The kind is `\"take\"`, `\"cancel\"` or `\"add\"`. Return the names in the order in which the exchange deals with them. If two are due at the same time, the one that arrived first comes first.",
+   "examples": [
+    {
+     "input": "messages = [[0, 'take', 'fast'], [100, 'cancel', 'maker'], [400, 'take', 'slow']], bump = 350",
+     "output": "['maker', 'fast', 'slow']",
+     "note": "The maker can cancel before the fast one gets through."
+    },
+    {
+     "input": "messages = [[1, 'take', 'a'], [2, 'cancel', 'b']], bump = 0",
+     "output": "['a', 'b']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Sorted by time"
+   ],
+   "starter": "def order_of_work(messages: list[list], bump: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "order_of_work"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a narrow escape",
+     "args": [
+      [
+       [
+        0,
+        "take",
+        "fast"
+       ],
+       [
+        100,
+        "cancel",
+        "maker"
+       ],
+       [
+        400,
+        "take",
+        "slow"
+       ]
+      ],
+      350
+     ],
+     "expected": [
+      "maker",
+      "fast",
+      "slow"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no bump",
+     "args": [
+      [
+       [
+        1,
+        "take",
+        "a"
+       ],
+       [
+        2,
+        "cancel",
+        "b"
+       ]
+      ],
+      0
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no messages",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      [
+       [
+        0,
+        "take",
+        "a"
+       ],
+       [
+        5,
+        "cancel",
+        "b"
+       ]
+      ],
+      5
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a queue",
+     "args": [
+      [
+       [
+        0,
+        "add",
+        "a"
+       ],
+       [
+        1,
+        "take",
+        "b"
+       ],
+       [
+        2,
+        "take",
+        "c"
+       ],
+       [
+        3,
+        "cancel",
+        "d"
+       ],
+       [
+        9,
+        "add",
+        "e"
+       ]
+      ],
+      5
+     ],
+     "expected": [
+      "a",
+      "d",
+      "b",
+      "c",
+      "e"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When does the first message in the example get through?",
+    "And when does the maker's message?",
+    "If two are due at the same moment, who was there first?"
+   ],
+   "followups": [
+    "How long would the bump have to be, so that it helps against a rival who's 1 ms faster?"
+   ],
+   "related": []
+  },
+  {
+   "id": "all-at-the-same-moment",
+   "type": "code",
+   "title": "All at the same moment",
+   "minutes": 7,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to buy on several exchanges at once. If your order reaches one of them first, others notice, and raise the price elsewhere. So all your orders have to **arrive** at the same moment.\n\n`ways` says how many microseconds an order needs to each exchange. Return for each exchange how long you have to wait before you send its order, so that all of them arrive together, and as early as possible.",
+   "examples": [
+    {
+     "input": "ways = {'NYX': 120, 'BATZ': 300, 'ARCO': 180}",
+     "output": "{'NYX': 180, 'BATZ': 0, 'ARCO': 120}",
+     "note": "BATZ is the furthest away, so its order leaves at once."
+    },
+    {
+     "input": "ways = {'A': 50}",
+     "output": "{'A': 0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def waits(ways: dict[str, int]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "waits"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three exchanges",
+     "args": [
+      {
+       "NYX": 120,
+       "BATZ": 300,
+       "ARCO": 180
+      }
+     ],
+     "expected": {
+      "NYX": 180,
+      "BATZ": 0,
+      "ARCO": 120
+     },
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      {
+       "A": 50
+      }
+     ],
+     "expected": {
+      "A": 0
+     },
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      {}
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "all equally far",
+     "args": [
+      {
+       "A": 7,
+       "B": 7
+      }
+     ],
+     "expected": {
+      "A": 0,
+      "B": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "next door",
+     "args": [
+      {
+       "A": 0,
+       "B": 900
+      }
+     ],
+     "expected": {
+      "A": 900,
+      "B": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which order takes the longest?",
+    "When should this one leave?",
+    "How long do the others have to wait for it?"
+   ],
+   "followups": [
+    "The times vary a little from day to day. What does that do to your plan?"
+   ],
+   "related": []
+  },
+  {
+   "id": "who-follows-whom",
+   "type": "code",
+   "title": "Who follows whom?",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Two prices often do the same thing, but one of them a little later. If you know by how much, you know what the second one will do.\n\n`leader` and `follower` hold the moves of two prices in each millisecond: 1 for up, -1 for down, and 0 for nothing. Suppose that the second one follows `d` milliseconds later. Then compare the move of the leader in each millisecond `i` with the move of the follower in millisecond `i + d`, as long as there is one:\n\n- both in the same direction: 1 point\n- in opposite directions: minus 1 point\n- if at least one didn't move: 0 points\n\nReturn the delay from 0 to `most` with the most points. If several are equal, take the smallest.",
+   "examples": [
+    {
+     "input": "leader = [1, 0, -1, 1, 0, 0], follower = [0, 0, 1, 0, -1, 1], most = 3",
+     "output": "2",
+     "note": "Two later, all three moves fit."
+    },
+    {
+     "input": "leader = [1, -1, 1], follower = [1, -1, 1], most = 2",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists have the same length"
+   ],
+   "starter": "def best_delay(leader: list[int], follower: list[int], most: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_delay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two later",
+     "args": [
+      [
+       1,
+       0,
+       -1,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1,
+       0,
+       -1,
+       1
+      ],
+      3
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      [
+       1,
+       -1,
+       1
+      ],
+      [
+       1,
+       -1,
+       1
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing moves",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no data",
+     "args": [
+      [],
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "always opposite",
+     "args": [
+      [
+       1,
+       -1,
+       1,
+       -1
+      ],
+      [
+       -1,
+       1,
+       -1,
+       1
+      ],
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "noisy",
+     "args": [
+      [
+       1,
+       -1,
+       0,
+       1,
+       1,
+       -1,
+       0,
+       1,
+       -1,
+       -1,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       -1,
+       0,
+       1,
+       0,
+       -1,
+       0,
+       1,
+       -1,
+       0
+      ],
+      5
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many points does a delay of 0 have in the first example? And a delay of 2?",
+    "Which moves do you compare with each other for a delay of 2?",
+    "If you want to be faster: could you compare many milliseconds with a single step?"
+   ],
+   "followups": [
+    "The best delay is 2 ms, but your order takes 3. What's your discovery worth?"
+   ],
+   "related": [],
+   "stage": "optimise",
+   "speed": {
+    "title": "Fifty thousand milliseconds",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * i * 7 + i // 3) % 3 - 1 for i in range(50_000)], [0] * 137 + [(i * i * 7 + i // 3) % 3 - 1 for i in range(50_000 - 137)], 6_000]",
+      "expected": 2,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-fast-must-you-think",
+   "type": "code",
+   "title": "How fast must you think?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You know your rivals: for each of them, `others` holds `[distance, speed, thinking]`, with the kilometres, the kilometres per millisecond, and the milliseconds that their program needs.\n\nYour own messages travel `distance` kilometres with `speed` kilometres per millisecond. How long may your program take, so that you arrive at the same moment as the fastest of the others?\n\nReturn this time in milliseconds. If it isn't above 0, you can't win even with the best program: return `None`.",
+   "examples": [
+    {
+     "input": "others = [[1200, 200, 0.5], [1200, 300, 2]], distance = 1000, speed = 200",
+     "output": "1.0",
+     "note": "The fastest arrives after 6 ms, and your way takes 5."
+    },
+    {
+     "input": "others = [[100, 300, 0.1]], distance = 1000, speed = 300",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one rival"
+   ],
+   "starter": "def time_to_think(others: list[list[float]], distance: float, speed: float) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "time_to_think"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a shorter way",
+     "args": [
+      [
+       [
+        1200,
+        200,
+        0.5
+       ],
+       [
+        1200,
+        300,
+        2
+       ]
+      ],
+      1000,
+      200
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "no chance",
+     "args": [
+      [
+       [
+        100,
+        300,
+        0.1
+       ]
+      ],
+      1000,
+      300
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "exactly no time",
+     "args": [
+      [
+       [
+        100,
+        100,
+        1
+       ]
+      ],
+      200,
+      100
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "closer than they are",
+     "args": [
+      [
+       [
+        500,
+        250,
+        0.5
+       ]
+      ],
+      10,
+      200
+     ],
+     "expected": 2.45,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When does the fastest of the others arrive?",
+    "How long is your own message on its way?",
+    "What's left between the two?"
+   ],
+   "followups": [
+    "Your program needs exactly this long on average. How often do you win, then?"
+   ],
+   "related": [],
+   "of": "who-gets-there-first",
+   "stage": "interview"
+  },
+  {
+   "id": "the-whole-curve",
+   "type": "code",
+   "title": "The whole curve",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Before you decide on a server, you want to see the whole picture: how much would you earn with each possible delay?\n\nEach chance is a pair `[lasts, profit]`: for how long it was there, and what it was worth. You catch it if it lasts **longer** than your delay. Return the total profit for each delay in `delays`.",
+   "examples": [
+    {
+     "input": "chances = [[3, 10], [8, 50], [5, 7]], delays = [0, 3, 8]",
+     "output": "[67, 57, 0]",
+     "note": "A chance that lasts exactly as long as your delay is already gone."
+    },
+    {
+     "input": "chances = [], delays = [1, 2]",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def curve(chances: list[list[int]], delays: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "curve"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three delays",
+     "args": [
+      [
+       [
+        3,
+        10
+       ],
+       [
+        8,
+        50
+       ],
+       [
+        5,
+        7
+       ]
+      ],
+      [
+       0,
+       3,
+       8
+      ]
+     ],
+     "expected": [
+      67,
+      57,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no chances",
+     "args": [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no delays",
+     "args": [
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "unsorted",
+     "args": [
+      [
+       [
+        5,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       4,
+       0,
+       5,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      7,
+      0,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same time twice",
+     "args": [
+      [
+       [
+        2,
+        5
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        4,
+        1
+       ]
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      12,
+      1,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you earn with a delay of 3 in the example?",
+    "If the chances were sorted by how long they last, which part of the list would you add up?",
+    "Many delays need nearly the same sum. What can you prepare?"
+   ],
+   "followups": [
+    "Where would you look for the best place on this curve, if each millisecond less costs money?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Many of both",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[(i * 7919) % 100_003, 1 + i % 50] for i in range(50_000)], [(i * 104729) % 100_003 for i in range(20_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-lOj+kxFU4n$LN0RE6j@fFMDpU0ri;q`v3AJgvErAQDc6srDv+xpHqfB(Gg{bn2Wn|FNQv+Fm{`P$((y`S^^{c~2|&#YhH-bQ`t9{qXi->%c<+v?ZezENK{S9?$WdA{$O@83UTyx&*9e&>C@`ueZG@7w?W>FZf1zrN4NuWdZ-TlE9?Iiu&9&dK+kXRZ3@XFvImt$l6hH}Cvj9<&~C@i))c=ezQiy?#dh+IoG*deGU{sIS~ldv`tH`r4BRoBLh)p0mB<sRtYN#Hao|o@dSa!L<-GAGkht@AdC`d-}KYpy%Y@zvrx{{{HQ!pO=Nmy1a+4dRzbM>+^uCpVso5w|{w{`oO*QEaj;s&Xe}Gdi~_RY6<J_cRfg+Y>jvBoh8Vds$YBFPd(v!c3#P-@072vb#M9lzR%9j?peC}x;D?8^+@eGBTN3)J81Rm-aBuo7V_kQTP@toE_ipJ`R{Li)yq40X50B}@AK4$tFNhD(R<$hZf`zR{j#!n^{T(8eq^o4URl)IMJ(!m_{^g{E#K&?#oJlbddai?zBbpFMQrQ5v;JN7&dg69o9|O!yt4N7WO<A>`ny=m(`%#TH@)qhPw}i;#QdixyScu_sh|1OKdKKf^CEVCzn1s3-ZvX^<<n&!jO?I##Pd8^#Zjx5Rr_l7@{zyi^!%uLt><J__n!HQt=2DZvEI?>tkM3mB;S4pTea4X4N)I`vL)*0kHH4m?aS)CwIxs9U~Q=R)qgql@a%xv+<6nLc70yNs=b#@KIijhnc0H%vqrB^S>O7r&DZj*wQ=%{eeAV!sA@xGXSH50D$iQq&~v`u$xd3EbzN<213_z(XU*#Ih^IX-=c~VyXI-_AMgqaJv*3F?Ge2vcr{&eIo;{Fft<9ZXTkDs9HxdD|TkFlf*$TCOY=ODI1cqL#lJ%=7un9`Lj_u^(_^fk%@6PdkdC*$9e3uFYwFCJ`kMFk@s5V6&w9ZiuZhe3`2n0{hXIr%eS01?6M>+Y%wFgHc)?wF=+Iv}~uOdla^jEtt8>wgUS|U~jt}N<U^C1wd&PM39rSg5}`SL*P;cr{EEPJ*VZn3s+wjP1t+4+eTU|GV`Yb!np1ho$cS!X<itiw;JXmD13tv$%8s;#$1LRNiLLRN*sJYg+eOF*c|mmuCMDCd<_lz6i;7426dz^=W|e;)j8%fj8=(T9QHS)J20pW)(GBzOn}^_x86Ix8`1*NM!htRMJf(d*@pyr0?k$D-Co%h!)uyu8M*9y|xW-a*SZ?zMRN2=%h-7$p$Q%|@&+!Sz#7Jhw%yxPhQf8;^Qwv$3eXf+72K<;vnw-GJvi27p~b<0NKPbWH%5^)K_twehks>yXyROw6h`m`AQ>d9tdr0?SGu@Wu9T^51K>_ne+OF?_^#Ry^r<v50kxXxirUZLWl;b_6@&t0OfD1P>9p_HJEzS=LdvNUnlY4@=P6Trzb|zn%D6S6EKttdpB%9<_XvK(P1>Up;!h{;O#E5C~=`Xr1|FnOYxSUTf5*<(zYSR$O`?&f2|&>m?uFd>wW!k$ToMiM<ucdtTL<hl5`K|80U+os+C*_Cx|fTPy21>*Qv=>oz^P#>O{y&RhK>F6yt=FI%E+p*PQ7FLEbX)nzz%ggu%IS@-54VCS%m=Owzn^??Wkl|~S6>&f5O)TJId8=!V*UQBJgmJFZ{&3TDf6<o8Zef8WJv#y4g2d>3SDpQv$i(V_hP4d;^<=^*OysTDTk|T>*QN87+cx$H(0>S6Ts-!B5`mOBf3R$&o<}S4XA41lyuOVdBZca?y`%4Hp^_*k`v%XOdY7XwpcRXYSd(OPRnVTg^RxMo)`lzcXpX|%hWl8H09&(r3%sEwcm~zjw=Ubfgul_f<Z`R3*bGB<sR-9pXR4AU4kX1J@hpOHUi9jtXH&(A>ltZ=FXB?O(*;bwInOn9l(ME8slY6*v#?E0HwRVd`GWeObOLyW!uWOc=wCca)*LuW39H`(#u5?)X+V3ABYmbjCtFnN};<mc#h*Z<JTzjhGCvl)Ya~89Xl)1~~=2-Ql*{AgfK2n|LnG0@IY$h?t;$=~5<FUBUH?kl5_jN*5y)(8!#ZS)GOuEAU<0X9+j@-Wc^`=TP%c|D*=M+Axjta}mC6PEVPxg8(|HvIw->~P|>dW3i@=^zz<fV>Cma~?R<h7PBhoiRK<cw7+l-JNl#p@(3^}b%>K%Y5_Z+1R!+J_wG%oVfN9t7Iw-on|%k8xlb#VV~ixwvbGth~Cq#9Gd8ZRL~CU*BQo3v1Osu7X)NLeB5wv(=0HvW~U)S+`0QpB$h1s4PZZh6JU`PaEf^0ypQW5_{rF#pi?xvV%Gv6>rR3>WrAV)P4E*9tMG`@{L@3b<LlL5~j{CCCngj*H!m${%b1_N|=uTpWsNwQXeaSUn@o?RAHlU5`s!bvk^ve!^DA#;dz1_yPSna+^Xm1EVZngabQw`Bpvu(62q^4CUKxvC`((}AlE@9FbVgSO)o<0S4&77sI?&u)Dvb&YwJy7V`uBu4kf4Rcj@X+C#SFOjJgLB2P%st4%F?D%Ajt3v+&XG19O$uZ8i7^^~{E@x@>n|PUZ1~$W;l0`9PH#S=;&?iJ@!MJ0>5fC(Ff^i#{8*7CSMwzWU8Os3Wy`>8BBqdaa#>LE}PdxskF&l|b<GUeb$h*->#|HulDwa*u#e$Bo5J^0$oxgD6)K(AU3fOXow^2J6IukMLjl!#BwXI;Gs$ol355A<C{VQ8#DnX%r(B1W1)ztzABH<ujiDI;x(SgsGgxr*XAb<XgP<Q<txCpdOJURTq-a`g(<&QNbw7T7_4>ch$B}?)kd?$!%8ZpKO3s<5|wyF^7DhwqCYs?LFf_m8)6SDk&*qk2!M7-X&SB{o|E%vN4j=bNpv+YvMrt1iqlEO@V<*{D*O%He=%J{2J?9_ip}i?M-4=V%#Jj=oDBL6u6EnxoRKzKx4DlO-3~Q$o&!rDo@QbKQEVIg$K6Kn>6jlCbrh|J!FiJNXBV~fqJSXl5u~N@;h6nN(geTTK24Ah542^UMca;8dbJO##2#^%eCSQN$05TV>(cG%m&F|?UMHA&pmbB1ClYg)vF+4PgYE2e?4Tz7QjI=#=1xb=~OL!-6LiLp5m%Mh;S$IV}N9w1o<jMJ`jhhH^Bw!$L7OV`nj?|m6VYF*LB6;2hvHI5CF$0@Nj`uV%oTe&f&7DRUsXzc*veOQ+yy-1lzQ3fOC<IMLAiUg40^LB1>`dpbaErzeIsXqFX^>Qxl%#n;;pTD|WpgA)|JFuHY|Am#ejs*nHC7Q`CWE5Wgx0_=D?0r}jJqo7&A^7s)u?DA2w8>)U(zR(N}F0n-3Ua-ayUb^H^M_ASL%>d9ON_0DsGf-_~eC7L8<8d*HxfrreypOlFp87qreM}Ql(zTHRFKk74YQoC&Odb8|}%4G%G-bBvF8~B|j1C1n&xRHyomXwWDpO*iy>kD~LE3h3%#-=Q+Q~MAE9?HGMgnV5kjo?i6_P7W8XGLDS*le&0qVEC8*!)`OjDxuOvI+v-pdS!N_@z$zG8t$ll1~b9>a<GNACL_4vAWwE#nyhQ{!^x8xn`Z(kHqD0sK?!VUo9U&w${Z0<~$e4m|G-+ys?hrO{Rs0cs(K++hR6IiWN@d34&zwTNk_}k+qkoZmV3NEUpLN<n2dDvZ4!jTHVsz%9X*+1fubY_*Ke9G4>^H43LbK&(u?!f@Eyg<V~GP0#M%>z`-3h_>c8&o5yRuclXwJT^Gq<kEV|0*V_L=nsrQ)9oEhya}7j0K{8fus(d5hosk^_k}>mAzSIK^B%_JFZUDukE0icz5K%+-x){keMcZm2%wOJLSx|TOE0WO($xpDz+yOy(MKWds(yWxGgJggPuT)5Yuk}GlTx#o4z*OeMy<?qGM~9rR%HK7CGy}eXWQ<J#vn=+$_2iS(9$Mrz=F@egZ`N8LP!zVk!ZCG37T56eJR%F9QE;agCuUU<K6pLsn^as4^wmYI0LB3y$(2Mh0IIWrmq-S8c%6_pKRO60P(^*l+(VVov$1FQVjZch2?VtjmPp2?j;KQ?Fhd+CW*tzEow8tnWN;Iu=x4*$#uI(5Gr*x(9Q?WsM6_nz4`eRuW-hf6UyzKMa9WuuI8-I3pIP1nj;vVMtqPudB|O1GL^3|XmYpnHB*Q)dB}szTX)J5s?A^6Cm}8Y84RoMRZk}P(-UBht-Xn7f=n0Z>5|k<wt;FG0XOKNxMF@L#S)8Z-2VEG`YHQ^hB@jGK{Ovo3YvQTf<uzy>vZcD{dIx^pJo`@m5B$1a-#WNLnrj^(&B|q7kc_i|d}~<=1e469(j8Fm9wexPWL!vd04O8{OlDMB+qsFQNX9V{sQo9>QV-09`&7KKf;m>f^_{r9#ugVyHNHSHh+OrY-vZK1(!rt-fxfE72dPUX0tAA=iLT3gEt)X(ZOI7gn#(g)hLqQv+WvU$z9JcuY^&alp&@JP+J2i0;iSqYcQMpd^nNI4>)_@!<*ejeR;EYjnZYQ5G$&|!B?2U(ss0<e%K)payq2UenB_$>?5@;plGj}oe7;S3QFdVtyX+0@Xem<_!ZCNLElC$<lR8#q%y-(s#Iv>)<%|Q<^M58VLY-Su?vYX)M01!H*4lv%o!ZA#Fja+-5Y#>Tf@Dk*zN&jkKPw9bMY!#PS~!F2-XNesGQLS3FvU)TWbEv(DjzxLwZ=U^dZ*L#fn?CSs+E7qw5t-&N2<*>xom6k4v1!@1`{NMDx;D(URFzFqk{Pi>y`Wn|5hBPcjwa89_j)Z7b35iRS|xQWE|UZl`WD81d#&KteC$+GR6_fApEY{?Y3dYd_Xj-7^i}%H%J`#I2BbOliZ|i<Z`V$I5DacJdlsNq}C0e9G+3@&km@K=b3w!xP09i)BLKkCNr)iF#{yy&_b+w{16AK1j+WV3l|hNDFuk;AbAO}3qtgzCIrd&605#+DTxCgh(`|+1ise2Uz58Kq-s0oxOTcSwXHspjN$ECOJ}K-M#T}y0GX)El-|=x_k$89QIyPmkY&{peIx_}xG0s>Cz3&8kOW3Vvs-nqPIlGPqNIfB?ESZnuL(hYo|gr%Up(w=)w=zVjN9XUCb><J463rqJgCr9mu3m-4xPpU%gFV4I%chPryKjRrE9|y{zsN>fn<Dy*4^zFQ~;)5P~VNNQLP}zRn{Jm|Jm&1TNc*N9X4U+dM=XDc?VDJy9S~;fX;&==cQE11SVU#7qN2<Uv9-K(4I<>Pu6a%&cCZj2^#cOIr-A!Y(nr=PHy5rBl&8<uP6*^M`mRLuFzGQrY`gI?bphYW9Ql(rY=L&^Ql~Gkq^`l&6%pqHMK^?DHGQ!DS70on>kzAcjN<g%~8X2&UNitGR}Ha<d^mGY5G^p2C7KeL2I*inWy_@-=|MRvYn+P4LI}Jzr$zhTA8H1&HyzOF_qdA2R;(`oobwR>_@n)C;?)T@DG%o)CNSd32CoJ;ZXI2S65of<O471T3XhieJgENUN9NtNIO6z<0b~Rn76ZGKOsm4z(tS@uF(pnod4ve2Sl@j3|Gwo;t)V@QpD6IBn~ulms&rNf!rt`NCu7k5EDM~f!Fo@Qnr9(9O0|<n8_<hc??{&L2irYyEtZL1Gj*w7f%86^^0U|I$M?N4hopwE+>O{7JQbq&DJ9ws6?K0;1wmVwPVY!Kmgf`FP$*DYzrjg15~S$45Z}gH!q!+lyR%=x^RpK`8r7%A1hILE16K0V00|2z<jr)jI~KHnmwXjUm%o0qhq9;6v_ao<l9NgAb|DY(+^O_1vIUQDlY|-NsEWVhWjf}#^AE3_t9S)8=qUe9?$mnNoJlfP-{qIql50(70ljWxt=;u2JQX&Adn_%QxA&6`tY>mN8L9YC<7F+E>@8Gbl5ms&#_tb9Z|>%D?k~y5myWN5U{o@7%0O=cNNgRn+|k=tlTzKFpZ9S`sj&Nm7p9+8Fg#{G+(m1Ah+BGxe`t9Cq3D^<PzS)_<1E|aLc5{#)(NvKP~b|be`8_wtJ1fNue&3VW+#2z4r%Y2xTQ}gOt(WgH-Id7oSobJTteRJw5>KD#i07D_?;pl7fXBwk{7c>{>ng8ubnNwVh_fI<KH#B~!-?T~bDO>sDYB_<X-k><pA4au`^05(OGnReela(e)y{T<b=7C1sG&RL(yKr#FBNP{y$bbG8-CA^P@lxh`i@skFePR4|*p`({IlH&aQq+Ia%Twf9Y8D}kFA$`A#qgV@LjD?#{ZZHN@4`EHBzIj^LQA*T6!KpOR;?ZF%XxhmDDr@ugH^kNU$S4z=C=Cb+sb!d6_^+Z4>Q$EQ8&<&I^WV(b@Wgxh}dD3BgfHDAgE9aw4S09W5e?N~6?$4l7-<Tg%TNof=)ZzhQ)Z&4;bX%vLE)!5j2LTvKhJiA+;Oim+EHmaxt)!3Cx|zXd;VzV6N9@T(?k)%ZsvB}AVNE?l52l_A8cA)vY~8xt$E1QeptR}SaTz?DWAUZGm91JqoPf}_t+=^>n-jt4r&R$%(i#2&al)=~WgFWL=etC_+S`5708-`y4?8qG7Gl<Z_>pxfP)bxjNhL8;U<ze$D$@IhKT<)4bg&kWd+MZ{3zR{$ZuLj|Ld)jLkVkSRytS$oY{8AUi@hIDNNvIQHDg(ifjImn>cdgbOdz;Cl3KfLlu$2#VFOt|KpEeGNG4n`YW0Rt#$n@D4)qCTaP_8(^a^E=mA%yLCQqahv&(O&wKF0-LG^?(mi^-V1OvfCL#PtN_0WVl!fvU?v+HX|!zipj0czFq(I~1XOT4W6fUNt=7R;};d{7_9qTx|hG>pYcPEA=V1AHzLNEfdPo-LGdyD{NPiV!@nz`*e~36uf07|gyCv<?Aaf1Z=IH+gh2fdqt^vWO<kq6t#>_RC!WVh5B#6RSe|+B9LZzY_>-^5$B0A;TfdXJ@mIPo7@0<pC%ofsis=C<D;C{@!C&+q(n4Zo5PkA!r<?H%>ElQC`pNJ)w+44SVW^5(p-=uUhM77iQAk55!^#Q}2utW{{rO#|7G|Pc8atXCY9=xNVq2TR%|7A^rz$gHXD;i*}L}Le`>vyTb2C0N9nHQo_vR>zi9Bqy7dcV?G9gv2DZDSCG4;mzqFOkCr8><c{XaHxF$u>)O`OFc2iYvxGVHcLHTh+AqgoSji+&w~ABif=YJ?u0trYo{uM}M2Ak*STevW38cFi>IFTG+Do!DD;1@L8G!g{vXPwBt}*U(BHPzJQt7W6vVOm5TMk@!ZsxL~tbx8RN|YVa6?NMp>s{eky+9d#(T15Xoub^8k}?QU-xM~e$Oplx-{x+x6NnC}Y#LC8?U>3VNYOu0!@4h~0P*?V!c}5kC}W%7297^M8NeQOebdvf4ZA_dQjG&?PWD#4PnfkM_dW^1XeI<hIQ9KV*L!-albo+5u2k@l4VFu=T~vh<XqvrdKk=IoNME6h%YNOLuTdGp5M^F62@*QoOb{nm!oaYSe<WoPyhB-or&p^qg)(?AX_*qUYW*l>0!6++863;HcE9cR{FYTQVdJsZ%B4SrGH!?aED(mYbOE(a=#oMi;6eM=l(m8zOsnz|n<nGCqzsx?Bb{+-m{00!`e~4}KDx|3oe80gae3MF^XiJ?;#kcmYcjA}sFLi1S~!VB+*v{yliH;gCR^&X$xqyKY)Kj8GY$;m^{g8Ul2*ERBm`ku0c8MHe3z(R`^;`kZFpY)?C_IPdrwIjFq$jcSd7cRsWL!1+?$pAgfgZ$Q6&;!Zk01hmby>4Wa8}9;*v6^?bwP*S=*pKIaKv-=ybo~;sIqqfT`z(65Ufzk`FW>k@VOgz9l>i`cv>?-eYGgfTwXFz@$({|J}yoF_j7}Ng0EF=+0aLt&J*rX>H^`Bo0UpnqMd6<hB6j%b{7^>p)Ry<}}#ajrK#!l?*wniL!^IX`g~MtABjszyz`jlp#FxhOs80bgbLj7*w?Z*_xybNm{{AH#sKx&q_HiDTAwNgm)^GVa@_Y8Yn~Na~c3b8JxW^hB+*i?^y%BZlE9RQj0h3#|o+?>6Zod>@+8d1B33<35Y~Lwst3^j4GWTpbWSK70Do;rUAsJeHsj-`lO>12O6Kb4%y2Vm<{q(uf?F?u0+o`@X~5bR?ijla+5e%P&EKAvBJQ3Z)anW{sqdQ2s+{W5e6iK)iwaGsk@FVYNb1#G$7?T-(N2M7%~jL^U{N@vK~@*SVk}jl7mtgyuj@NWC#cSAv^>s7q7IesS|jcv7hnn4du!(@R2$urT&C6AY14Dcu5DkhpX0$)@H6U(t&0(Zi@GXx9WV!OGZ_D<;_p(RW;Ds3}L<lWzd8Lpn&y3+0mX`fc5X#gIPZ!Nw|K7f%G7NGT<DfxdrrA;e^EHHNdPKp1h<g#<ue%oVmIY-~q5?;88CXOBMVRHffzuLhG^(-Eu=RwDE981NDQ@%YqA`ONMT(oajqJnH7u_p+FfB%qo+3CKXI0huXoGC<_|(d>vLgZQ;v-?$trFh4upCh89QUs&5E~sBY31uJ-d7vCg)FISfeD63I8Y7i+EDd*@5e1vKlr6wovl)@Su{tN6uq&dz-RD<g;<P=*ZHoLaJh(EETgVBw_oVpSkp<4a8ht^BZ`TEfZ%%J>MbX^@eR9Kgo!JZ^x>-flL~F9-JPT{`LRub@_4Yc@C=JV6*qUA`|7t1=u|`>DohY}7MC)qY6i>(qimeN~Oqlug428kwULNuHsT1p=pn*?0XmuW4+Oh(H-IuT#3dx3|%(&!5xisRqh$3#^0-pbQS)P9UQ&cq!Q{0PKfIP$zg3X#|YF3%8^>4)`jf*2CHde658AeBILT_O<~~xfzAVhH&zm-U*WHd`WZpGm&Fn_%#xP6Lv=f%7Cg^8_$8W%0Jk%-@^mUw8jrm2DfKjnIMK$*S^`KUm95O$Tq`Pbqc5RC7bDu`gHGwG6-=$uJBs6jeEO^YZlIY;61Vk$9wC7mjbkQIZL%e6gWT`A2{&{YzmYiqE$zi3n#q}p$syO<c1`J=}>~c+B$9NkP@<%MPAARAQM2=#6h8q2BaD&<NTnEX=5uSJ4u=^we_i#3M_Lwg%^q&?SlHOhnRKPp|d;F77_;cLE0ul84yqE7z3i!F@|edx7(5}xPZ`;m`+H6k7=$Hfi|RA1<IIS2*Fwn1n*@Jybq}U3EP&i_t4F&(6zfz#*p_X-G8Pv{sCps-%C+IKA3uvm{kb`smmhfrDh`4Zi{*_nW<|u$qOqjou&hCGlxyAGZ45F17%pHKVkgSg*nIhlEVyOWdQ`K74oC33@gK0zN7^s)T0fQLF4fYeS;Ea!LI045<SkBkWPm&JY{9b(R^+HjoH_oFFBW<<rWN-@%>mCH_laVv7nNjm3@<uwiM($Mdt#_I0miFI;G5}LP+nKF3hq^Rojo&Vauo~FxAt+G^eOmZ4eGpFi01Yw5+l#I*`<Kfii~RYyPW&AVW|>8N9F)!X#~&18%eL!CjewO3l^xYs6ZRa4Y*C4&5x~HY?n3>Oy!UKp8~#bQa{5&v(kokRp(Z#*QR&MWf5g2wW`sde$vr&b+zHY0$H_At$}H3uSx~$vh>sS!h&ObwHPP*1`4l2}+JyI<D7mQh?SS`x*!ajjm*-O(^4&m0^pmUKE_2??}(;A*2aq411gzn;k+K`;(O+TPmG5Ldhn7-xc<#U$gOO!z^2HsgZ>;2)=cG8+cZ|JP!7;>(}e9G<O-7ra8zf-&C0-Ak16U!%TVQcbxalHE%ce{JOE5#$%uiqG8=G?2BE`Itf{e)ViL?#GuY?62+N)m&M$|eHk7)<Sv5|m~_gr$Taz6We}7?geRez-?H5Ms2jhpoeO0g&s-R5mN0wW`I6n8iAbJK3A3m{bMpvkE;e_r76ASH5FkyP<Ml}|r0LeHqJk})mPq13t*RTK?phcmKhAJv!{=P0*e{_F%CHgFLL+y+L^@qMHcrQ6H_Izu^u#i?*JWi;P1Y(8*0lm4P-d+k<fq4BiBanZ>n%ie5`xQisTaVIY{i@Ad<n-g9R%m}It}}JOAvg!U9RBocVcdtvmVJ-fih@n9lBUR8Jm{g$mn_Ez@#IvDq2oi8PNAa)20bCoa*?J@WIOXq-QSK8o7B)2>R`2cH#BzV9e^?oz1xyaz5k0a;${p^+Fkh>5yrOShc5F(u&qJ<tzE=^fp3bNE{f=fzyw~pbmvq_v574mo^OStj<VZ&wL>@Ot&(qSk73%Cre{DQnS`bZ~|q>lus^m+p)_5<+Q78$2uBw`h0E2j+?p+E~so@p0rLM*>?Xvqqjt`@Yj;<)dw23V>_vSCCX4IT2d5Q8O~yia3HDfIz`!Q1sk5}g)(d<XGBWo<Mi#O;FX+Lv4h3jV~F1j655qg9G2$CaL)X!F-B(ohyxuwI4uh1M{DsKHB93th1e`zyV=W{?Gvc3i-GonNmXWsthNJ@o4d@5x-O$(G8odUN+=oH-p9gxSMrgoqcRcL(<`Y2)bdUXqBi{Jd`Sla{Zdl$v#aQ($Jt;n)a!n!R=X^XcU>k)vQ)^kQwGt@Fb#2F%5keJ<2-l11X5a{jL&@FgUS&y0_AM&K6=NQA9KEB(}=6h$Glnn#O8bn<?fgExKIZ3ei1u(gfd9=Grre^GMse|Qbgy0A9K26W<zWykj7_cW7tWqG7Pd+c)(fh^L`i6?9Rglmgl&7d>JdAKpAozYVBaUoyMAc!O@bsCQATTdm(2A+2IB{ul=E_Z1&AF#n>-7Ygm83nG3j3#<6i&_cz_*{kgIkfuI@Nkv6D;h0C$x4>wxKqwIp#$c09JBP(N*Y}Yl=Ne5mMo(?d`Xdb(&WdsvM^BE$heUT;Hsyn;pLK)j3qxYMN4h+%V%J!ikpA_McG&?=|D*v6?8Zy&zdqF3wM}YCT9F0jw#dIJOLJ0$A$W{3f%#)WgcKXV2scTJ@lS64%k+oe`#ujwh-*_&R(T`N=E`9HLI<;@cKqv<@u0cA`AQx9=1;u4$ke;$YlrKZiTPOoIQmw#qgfd9tq9?+zORXLh*K{YLIy|)M&!IhCiO!vn|89>U06D+upL~M44csD6=zdI@HS)8axnr_{Moyln4Cm!_AR#SOIhrrwx?bja$p&O=gsH-0Y}JzoUb$TG@Pz@>rc(g4*rq$(DA46cw-DAYE8{-m?w6z$f*099TKqs6yn)KSU>>hKJ;oygXuf1L^YIN=NW9ag4~?J?4m(f=8Ba@dmuBptimTMrsnaU*ALT*16-;+3y=6VEVEV-}Pp!^{GN?q(60<*`qCgpN*s4|~yQ;ef?pr8{ub?UDZRMhm5$l}G$^b|W{g%j;F%Sn#<Pe2y&H6bUGdH>JmL}Ai8!%9Y5-AC(S2L#>+qTn{0Rlk?=SwSdX9!9tgS2?k>qsDYII&}>IP*obhYIE(Ll7!;cfiE7FnS~pPzJ4%0OSx8q(r2nd083f)&)(OkIZ1TJ7BUe_sG*#yMcbedI4j0igAW&9tTS@n!}LrS(lZ;h{MRzIbcG=tcOEQ6J`^vlb8x+Y)(}+({uBVE}7eWpp6>{+I#0sYafbfRw`><@JcYx6-quJ-D<bXq8kd$%!)Cv3Hy=yn$Eba3^+Ys8eya^o6bbNRoR)fdgKMc@_=8Ll=}t6sY0wB?qPZmC_^%D5OHT=)@$H>UNMc6UNxBJ<GgWTeu(9V%r!|+bHL;{V6qv`7-@~euGn<<(uxCDtwe>e8Zs?Cth)T@#@@{IaXuk^P^B{7q140k+Di_R#EwC>$|IDqWjZ`GtuoBfgfi%tXGDWi=5<!0ssiI`wrZX=%^8B$MkXRqC^%tNqOjcpZOY1UntMrHPnT`j)?Z?pNe1kA*eFab<o$XcQIHB5q-s%$V(9QWq(A$UD-^ht${<=y;IA7faaKTKw|)!G&sX*MhFD(FM<|0kqUuLEL{&RFX*TV~v<d$rT^+JEfuc-JN!PyZj_gtQYMQ1UC}Y`%IgF6*;n-qG{gg6w$#Ja0t^$0m;JSe_NVmV+8n5t8g`Y`&C_>5i4p4^NrRb5sC>^}aWyky-Hep-nCiXa=%P@Y9H2;c_Lz%Aw>EL9t-2oFid7-sP&su;Dh`f-yh^mb#8kq@aMq$3`B>BEGJ5BOUWu_#gEs`1=D1#GU6%jm`p@K`DA36GO&>q!&j5Oiu04-E;|41y~>p~fygJv6CFC426nXd&H6R7MCm@wfmA}m82W^!8ll_Tll5fPJ|ClC5d{Xe7|WLiu(Q9ZTqNFzvC5hrTrvUIc4?Z&EY6)_H?>K3`GKfy2!(SdD{(KLwV({c0k!htj=E$lDjok(R2s;MeycqtVoU_jKhZ|a)V^cJQH7>(DVxFbs^on#rsm1VWd%1})!xu+$}63aR={etSt&RU$IwDXyg&g=%s%Y>6!xA=BMK5-K$gWfcJ10c<hDn6WH)@^-U-n3bOGTMz<x93p@;wn*n``!R)W0|~cOM|(neCtwVEE$Rq-Pp?@X_A^|HXq5$fF3<Qi8%FbFHLhm<f*^hva`OSWX>lPoUvQQr$}q38h+hdKbO4i_&R(N2-6LdS-#+Fg#bu!txI$ZWhiBFreb$}Qm1DelZnH0c8LSyvA1D&^6MYjT3-rQbd)B5G8}`i=s=OzyBTLBI8@HChRGoj%J`{#Et_3Yuwkwsi_UE9bT+bLo{;8zl*}1`D!JFWZJVQQ(e{~WXVsx24t!LL9hxst21s|H3fe}I)F2_~G`Q2CgkQ83^$7LZ8pcyhrE4}ge6rm3WQF0<<U3R`u4K*tJXu*nSelN;%zJXvp#X$^)qwbhb!4ha*;yStvF-*qHtn@Vo)+7ZuR;iJ%A>Uixj1OH9<jM5_!lTcwTDVSJIu!`<+8)}BXt=J0#rTy*pB_~fXU}f+)hFXlmV*_guMY}pez<(%N}P#Iwr{-$@I*|zufD?;Dq(oxDqaJPL4&)oIfbz3RJ!hSw@Hi^gXF)uCCfjsJjHzCJx8|%g`lCWEGDgy;U5wi0Mo$Rl-5Lrl-FPq<NVny%D<tU^r;@a;*+);6NF7Dk@q7VxFSpfikWXQ5(dR6TTgg=0FK<ry!>v8`a6gfsbz2%#0FopwkN;K~rUAphXw~2!`TnS0kbIIE4>sm;sY3Mbc~pMrP3VwsGL9siDPmX&K{67m1-}C>LlmOfx1-KA3=!%%cYrITvXej9&!-V^OkrXy`Qn{^-yErbf<%9_PheMqOI4vt9=Y!`GnVY_};S$uule*;&Ibd<udeEray7vODs!dRqgrgrw8N0hNxz&EZrfiI$eJX&BTy;tG45EBcZTO3UDSNLRm$Wpu?fop29bcn+nxZpTAf#u(mQ;o;fZ__o}~ai?~U(}AG4Vi^pI?ew{+3mPwNX8xQBllIBZYSN2er4Q@7-4^HDmCSj;iPA27#WEx`*DDk^<8JPzqHl<OKU&7RgJ$2f36n_?XXN|21W)9q_LXu;!}67u0qC$o_m!665cYoMI<!|rJGm4Crw@8!8G5A~yB}U!YA3>b#cXLA;1LmMG#&Vyn~eU2V|@L)LOFHWi@$`gMHuL)yzJvq*}Z{XtiXfNG8*as%+5oABHikQftRE6-S%#ZHUQ)CAkWgGXh9d|C_I_U#VyK!LV7e3%fENu36o>KRaLRNE<5c~v5dj9&Sp4>lok^vwXUQC4XxZ2#ahaO7fN!DE3>h+_aJBPhp?GZN#^(J3%HbyWqFILn)UU#b9&6JjbmJDN#`$?aogRYtof-bU`x=dg`ui!Q}L|U)&CW4j&LjacDfYsG+(|x@C#SLcrMmsxkdy7eO36QKZixh4B1xy_YrB`TZt>u_<gxVk)L(ctUtdA6QPACeO`oCWc;1Xeo`2`L%Q~>gxV+bKWYpU2@0hx!y_hC9Y<s8t<hnqi=AT`;tF|TX8DgZW$ezbW?x`vx=7A#)q}bZ>b{u%=E}Le561#5gOWB{w%|4E?eeo;poEpa6@`HcwaH)Y!W?u;GG|WTIOBKFGLBhclYNu>3wp+LyMLd<J9~j;XR5=(pl#Q5H?RMIE?!*o-S5RR5Qsgu9A^v&u7fJhQOYFSdY(twPdQ*I>&Oc;NlfmtO<2=`nqV2tcI@WmWW#r98OOP%*{;%>{H#W2EF1YTF{nJnlx4j`$T;f^)#2fw)}m1Ngx=%8=>u13Jt|8_6OOtdX*_KhJJ7)-_%#J3E#ZaOLy{^Uxh*xbr&As%5YHPx#4@%!AsNcWGHyG5zhrWmjzaS3Oo8$9i1F@>;?a&hO2s7bQNyUmIKpB>EMtET$L`LR@T#(qDO|eS$H|k%WG9><ul`IsC?LzVnv2GWfa(B&;C+4*CeBgRdtsN>6ETW;qD}#$^uWMhiMSH0U$KWR4>BEIv5X_Ld_g@)R|e!Qa(lF47AGfrkQkqu$O6mZr8yP3`m79|i)zhhs-N;aw;}UMoUF4&_adhZP%HH~?bv;cSeZ=+%iteouPgVr*t=iUaA1}%sjtynA`nbkkZnlQNWBkM)hDAfYdWww_PVr;tMc|6n+@2ed{%^c$XyQl3;~6Jvg#AjISQGP8fMeANHR>-m2#Xwpv=d3EH%Cmu93^0Z22CcI%=2+6Q*5d+RO;v2DRK+BUiv`$F?$jXSeP*wUY@lFJ^=Rq94HcRw`F=mrWM6h72(9LPC~ek(mmgVj0H?lldw4H@&&~IJRTu;IybX5(frqIcIc-zTv3_%Q)xKGS+jkjA_k1&*eTohMKwpQ6j8A$wg_K0&eBplDjP1eBazonoY2{5s4A846wRd9PW*Nxz<tlHg~CKqa8b%4In$x-?wff=Gabr&*>Ik-O;CD89${jX9dsL>Ny0oriNK02CI&<n&pecY^FQTMLvn_A&gus1Lp6CbOcyNHx8IBw^WG8etsV6S_v@G?~_m-DzNR?eSWlzeTU@txS~0t8$pvu44%a?$iN6~?yV?Ju01K>6FN(s)5k{4aOivwkoGUMPm-6RF~IW?XP^y>WqeAJDpH$qFNM_X$JP<KSjJ@#MP1bilMV0dEWy)*5<k1%smL@_Ae2tkwbw+$B(g4$orW(q^+lJK0m9eU<&o6lIcfF@qE<}=n$o*3&FP)6wQR$vH&aJ{n>j`-#U@t@eX$JME+@1rv5euA{AA=~MMsF7XfUfjo8p^eI@b{u2%xNV#-U|g0!bRnh-LKSgo)k!AX!dfQ?OQ~vMx+_<`v6W5(?kn)XtEDb8^~f!%RuK%Qf8ZM5$`!-4X`|7xoOUBQ1lGsgV$rO^{SpEJJ<D)ED$)m0E29hM;A1xI9671!>){!N;X#tbQ@gb@SE?eu`;M?zUuc&@)5Z63YN{M%r|PWxx*(IKv$qegTta^8JJU9VSe=IZ32fp_X?ct!QV6Wn3_|F|QZLggYqNOasylu!x!GPMFMLxeKQQEQ8^v=*sbHcRHrl8ve#gO-USZ>t(W>VkW&IX&Df8BQb<B-DoIBWWwDhXLC$swM%YntW8zUvN7hpgCm`9K9E5>`!Mr0;i?43B4)UGBUbi-Wk?|l0hfmC=VaLYNEv77QcRe1rAf1X6b6zFYIQBZ)8K`c(Ox1@xW*2Zf%oRRwz^d<W2(Vj7srK^Gk#z<R@!9LzE#Wkyj?R;CYAxm0Q`pvrUOdNs9(v;kV15PurGs~A6N!lm&}zRrx|@vc^L%XFoxA^A9sr97zf5x(aY$aC5%GTZ-k|fBPKvpL7pH#Pnl}z_o1+Ul~tp5XFIl2JB4osTQ5Xpu#846+ryp~%fPZBZ8k^GU*bbZK4>&aC~40f=TA$_I54_pcN7pDG5N^*Pb6r_2b?6^F;$?1slY%xw!?jlnssM9uu-{2$cDD;>sZz|Z0lAyLhm;0ESO?--|?jJd7-!QScN{^!95BXVi}j|77a%?v>MLAGCrlXpO5q|Rh@C5)3Z#uxS(k^&UXlC+*c8E0n@a?7*X^D(|nn*{vK&KnLCu8^`LQDZ_4Ih)S>*rFh?uEi4>3D;LiEx70*&WDlP1HS;O>g4b!b%Q;h>=bhQVr7*1d^>jDLOlHoEW-GzoK1+gDP%b)y7Lx?IA!CwLx>Q&M1G={MKv1AS5Y>8=pS6}(_u%x=*&hRt`Eh`n_;cJJI|I{4|hd9Jt?EtQDO8RT4X}(=bsH0-heV3;BOlg{rmsom~^kI&>F{&iifaWfacR)as#+|mi{n*Qw4Bh00f{NPIFzpx$jM4iltj3!H`de3JdgiucbmJxHMO}-SmHs#>foy{w-y4Y;D0S54Hla$Bl4r7w710>Bo)4M>W@ov}=(1rfwf8Y2Xu~dNvu8L}o!RNj>xRO{n5oA>HC@C=2RL*3(CqrMcudD0hGsfm1(+FK*P`S3%F-d%Dq%-bM8J%0bghLumzZIK9yMGDnn%%@NDpxhEV(XmCQ&!%k)Rnx7YN%@3`Q*-ksw<Sxr_r0AGt`B{zE-`0W%o3OqY$<|7}LMq6<Oca9rs6rnk#!q{-FxeOJu#icvi8(hwjm8o&&|>0B@jLDW0GW=0?h>7FfumUv_c6&L~x<urPxW=LL4k*hkBN$^^6yqQw7xz2pYa^$e3TPhmgdb?o8O<vYN!L1j-Go-HLj0sGkouZPtjmNo-=qpgfT)btUtMnzPk=h2rZX~odGon!wkd1v1X<EUIJC?QN%Q@bW^?5H(^A$3vJ3~3WP`{LT32}|W;Gty5NEn6Jr-4?cALtnb^>WSvl0t28SWcrmA5+=&(8ENnfI1`sFK3Yyg|ftHjw;Dz3!#0!WbCx)ar{P6t#XFCWsK0>>GPKZ8}%SX*dEyD8Qs3b3=*SAF{7xP+K`~NmyH<pX`{>qz#SPY8ZnD4)gLqZs9LdGLrzeRkP1EZ`BAoAGovf^G%v{ojTwtcwLdb(MAa3sZipG`B(D_YG)`sY%%x)%GRzY&<0dcZ=mKW2p?al6P1(6uQt5PNAZ&XYvJ*t9@_J{FEOCNQiwvwsTbRVGE<;OAk{kwA%g<8z^E4YV>gdK?fmERWC^2L61Y=%Hn=BoQe~Qyaq3|*1x6?AE{in^QT!!L|87L5y8JC!`+#Si996rCDj}-Ekm?49pwo?<#5Nm$bE?rSq)q-y8zZPLVzzn){1DYCO#=67|Ip(zE05cFd3))Mz9b}2aOdmK6MiYXkUH`Qos?oeg0%m*~#AN5fC6iDWXyX&ipnH+27nRu-#ZIO-U=qeYNMeQ~Mls=lpk=+5_B@yCmiQmiu*#o`A11uRnf^|{#Ek7l5N6^hnBk~Qh21Msnf#n0MxbCH&Bk(?Kfw%ql`^5Nm(fJxwE_-?Y@s>`YECZn@4dPy5vPTiF}TgsL{SQSTm|Kip5k!4BNx==aX;tXR{{7{Fl8%3956%9T;?GpW@u{m#kc}5BNKzBFUy=dV$7@`pyoJt#)K{PrJfSZAf@k-)sUFs=vEa)PHldUFMi(*b$7<(BJtxAIx8GpGpmePaEB~dJyDH(?2Dj%zk;_D2OPi)(S*f)l`u_n+|14*=<ABj^vr%TYxdExYf-1Ai1}o<)>nh-eDFH1&|tufJ9PRJbjka-G>9e%eHh)9s%qjw-_yy7P)?@qNI;311Y+bc^RC2!YiaY?pZq?TEJkAF(IL4Ym+`U1(>i=5W(Y<0=_I1h)%uoli1*zcLAc!Fkk<4vdI5^#Nl8Q2jhNwRDuXd_ker#8V8&#0$>rmbprss6<)OTzp2UJU&>eeAn+>977yloMq#SJ>x}Gdall;vaEgU(e>+&(?HEs(RoU@f-F^Cz?K1Cdh!k|7Gox_a&cJ>#=^4M1ZwyC0<Kap%d)@wbZWK#)RK#isrN!n~z8dKc%&KjqyzXUaxfPDHwkGaddE&{KD$x(cVka1_o(glV07L&SLAJZrpS0@E)2E2?OWplbS{jX$_eg#&eT?*MDv*mO-+p;CtR5fb-=VkO>FC#Ur0%qJ1uC4V`zzq6Rv0Ji;Q8g+;{t#fd$XYBxu(O&U*kCOtHfhn-ML}&V`4P~E`Pk`DRz@=wb7~xha0_k?@ZKgQPqxQpYuLAq`<<GPl~kF*)X#YYGk6o3?CydY7t|EBimwx3X1oEmLo6gNX^+#6?N(jg;gcS?7ErSd6@Z&4>bYVrF{kJv(ETcq>1E{b(>v#L$K>w?{Cw(RGXzUMFjN4Kq6?trCx-wjKfnw?i7;2m188>wX26a6E|Au1>FCS0Mro5i8xvgVeJ{WaCO^0Oug#Wuz>IVKSjQEkc`tBZY3l9AegHV9>yB2B)gZl8)PqqRc~uD8T~*~&<A9p&)&*|75Ky>Wk17k1E}6(@y|m%mD=|F2vuZRQNWIUvWAfw9PDjsG7n3`|^F)<If|jp0Z<~3TRO4y|QQsx{ABh<>AtNwHKXx}5iK%x5HI<tAB1!^5>y`YtU(XhfD}Wi-T~z?#dn{C1q-4zpzUvp*6}MtIeqPbw$L2-{SC7;rS68ASgza``PTMpeXs`Kz`U>%U9fBFClzp$*Pz1uM2hJstWY!RZ)^i6lEZ>sSE1&gknJ<^}hpf&J%(&RW6Ostza%HVj6+?W>2nKPW;pr4Aj@qBElN+^uG-N&{5I^P-AhOZQ&z;0PVNy`NjO=8sBR4yf5zN_6H7S+~#F<ty@`v2(T~OClyUxthu~TJTVoRhUYr~-?11vPSx~Oi1t-8+4Y`=j*C18e<3ElQzU)S(BgN0~+UJ>1WE`L;akyv`sUcDl~-LN0Mgv-q6-5ViDIk0A<^PBm$M`vclKw@c$gKS(oU}h+2Fmq6FW`1<uxZUyOObkSXmCl16HdftD$`nV#S1<#yfoP;%?NV!){u9zucq<X&+%{+1PMykxs2iI0Lzo_12k#x+$vhd6K#^Z=Ndz^YZkzK#fG;m`$;=>+??FK!lO6tjCcrpWpN-yR^~_DRpPx}v?{W7VU0a(%#Su!EnQ>*rL%kBrxKpQZciilex?O8V67%U>RCVD|`}15w)<aR#uPRAhUnVU{fdw-te%_3$HjydyS7i`HnDa6-<{dX{-|ceh6;0P$<(${9#!)M3_gAWJWHCty9+28fAINDV<VZ)Rig7$6)8Zw0k%^PO9NmowAfx@c<pyS4$&}<6KrYE4<(X3^R}3u9!S-%1>n{(a*74LB?Zg$Fgy6AjT$}bN0?aKHJu|3Tka`dS262reFKF>Avp%GAJF@$+BfDh2R#DV0Z_q}WB-4Oc>oPNbgQvQJ2h8Z_Ix`ErgvP5gvl;iT$XCYjppzXN8}mT&n9pUC#6**zbp=V9bc0AL9K`$<LzggzU%-r}6x|}Q*Y{(1<<9WrS~ewk_2^0UIxm=^*54LJJ$V5#Gq|NzsFC^^$<<sc8qC*4tPrb<c-rGKGZ>tY#;+8u1q-v`kd6qjowh_Ivtz1hSrGv<+RvHU>W1t^RP(u9&F8&-Mw*F-H$x}pJhDnXB{LHIjGOJxPK;6?nFylX`hq0kXG9&}BLj~0@<ijHJy%0FlKh0mi^`mJnHk3}cdgvH&dlvx5#WcOaUEwU+x^UI%&babG`+xIH>qx1xn*eS(mP_rfndhcN<8AUOq)$60pfLe!3-F>$yd8z1|maepwroH<|kA6F2(q{X42OW96qHiWAJzeRLCMWiWz_zv~@$j(SmJp<}x?0aL!_1#>*DU<<#{lwt0$nOpEP6K~9+<+aKTZ{j+*_%+JK)o~xI0j$V<71)Li(96o;qP!C>8fEh&cRO1#g2Ed?bc4A~&MWvL<xHLyJX0~JS%7zFjU<+ob@){XF1*)5c^#G6<pA(TGh>8_P4d)s&%Y_S7L#!}{Zgga~o}7;{W`8<V<w;4nq9*_dDGMyu>$Nj#v<-6}m&G25)|9c)<7?P7*KzFhbJ-FYuCPhB4A#!*x&@A(Ol?pt$KtlA>+%vgnIfYNvpzL|6~A8nMwaDx8=WKA<%2BkOP`$XhGPk7_mFMX;whZ-DdKa5HNv9BHB%$VSN?UtjBTDhRXdL{bGx$T`@PHzEu?b{=*TW3S8Y95#osjtN<B{MG8ybkE%a&348;E>BLLJ?!zH4XLu2O8k@!y*OW3D?8B24EdHXPXc&OI(=F8mKoibVaZXG>=$P($uDrvPdYXw6~wWE6V%W1R0++3y~5u1H4+hr*A0SgwvjE@RAXwK4@naO~#<DF{3H6=_E;n)3MFZr~b1T!>^t8jI(#Yd;!b5%(K8`_7N?S|{EaE=7E3fr&7%$gjJaE1Xjzwa6|1JXr@n3hph`%ay9!HW6Q$Ln{>WZN^!{G1)xrDJOZ)?L+giIY*KmtH<$Gt|wg@mwF*)@)F{rA7hO9_mMqxXm(cCN}gf?Hpo33hQxnm>5Y639nrh$u!!0!A(uZHm+{@a<(iooY%l$p35qo%Z78C!wFek!B13O05yl6ynEcKQw25V{Fqs&q+H$c*l03s)-S!hgS__$)B<Yu$2ib*RoFV)&}l;nA7I<$K48YW?gjG>MxNOI31)z<Mo7mw`JrcA3UavR-*U?2yN;|M3Es@&(T<g&Q7h<$5ZVCwKs$<mHfqs`dQw)MrmaynDRjE)TC|^Q%&bW9d-;+tdh3=jV`<DhxaaHQ^88PUbQyOR)cl&7e>%p@rl7&Nz7v5!E;D25V`6i%HwihwDa3(S4WE=mK#`Q2IdpPLr@Aztzz!pgahn?k=}JGyX>!%_q}NbA)Gm_k0Mr^Y_n&aH2JMYz#Yj#`9BAEXvnGY0>on1F<6&#|>IoPs$EO1YEWV!;qyB9HGp6&gQRwJbk^c(kC`Zh22l;^3Xq71+!gT~)$Ok&)@cCV9pxhozn>9!HroxP01iNW&yduT>ZGsshL*b~szj0TYoerIkp_WI6pYPP^c<!9~XL<85|A(Cs7CUv}N~KLvsWCILCF0f$L|wy^?4zy*FdzE6%NO5n>jEpvc66Kg#~NPNzBuxLhP`V2W$`YUp&Vp9UVdQ4?RLgz2+52NUHGI^$JA+usk*kBM=Jug<O7aC&6Hm>H(r_@+<`E(-aCCRB|HcsVn3f#JMXrMnkF&0__Y;|Xo3s;D#{cv!<JViGvXliXzIQ#^@tAwy?_~j8kNn`DOow`GBeHvGv>84l0|m(aQ!f01<X)vJ2;G%MiL$NQQtSx8e;oqvvPKmaLbeL3POfOCLg{o=xfdl>+6Iiq&c&0(osxB2Ke1_wBFBovzLl)L{*x~Ku4B(Dw_uTd5r|l$t3l6GERq<w>#$^ISMVAyk{ebBfGpijuLqX3H#9{VeYhPnH~-iux8^YL<z3zh#*1lyw8;Z<`YDI>6$ZlS*7O~v#uIR#5y!*MgTc(IhUDnv?FqGc02SGyyDKC-fKAK3t|`<&KK6avpd;pv^ihOtJI^)0KZcBpNDbaD#gi6N3FWE8xNOaT%JT=5B%uRT!&*OYAdJJDo3A`^=LAZr4-d{PA9)%<R8Hdfw`DKKUXq?(b(`UV7{dqXZ&1koOO%w6^&Kc4iAqovhhG*uUu_bPjlwxi0sDWu|k}q8*wtA6SME7xmAZ+`-*|Ld9`zdBm-vjdB5@|FVV=>ocUWi8sYD?ucLZ&_M~V%#J#k!yXMTe1x3J$+AuTDf*ITaVIhtyk3^$8h#Z}mwY`;eB^YZePqQu+r@bo0r^?w^JLi=yAHWsW&sc*CX6SW0jM8}o)xM6NX;UxKneRX+W?usXpDn{p<gruWCF;TCvEOa7?aL+!<(OJS{|UX<(w@2EANpBmcBA#{XoNKC*+!f?p6HA0RF%N55iA4DkgOSU86&crq1ITyZXJzC87e;nw1`lxqw;I3owK?|CQDSSJ_&@XYix6WY3bk!AiY1b=Cglb22Go2DRjXM13=Pm!3?<`pXN_h(dg;YuH$jG9v#_rl+0LAyP_`1eb5~8Xj3!h7MEbG&F0VS4X8^+&hYr(pA7J$e0}YPVM_4yTN*qNoulyq@o{Og6yad?zBV1aRK?f?b&;WHGcvr9Nhi?^=SwoRM0qkvr{hMZIrCh~0PA#Idub??a19O}und|puPeaQ+cjsls~Gwk1y|_fv|^4`cM^9PG<yiZ?wh?Vs?Bk$@ial1*{IcH!#=*zx@Nv>&P-!9moy<L{;8M7qFbPI87-7QQO)N%##Q+9&cakjG=uW8f|~9?nPJqNS%Vl<v_LaBz%w->H@SdX<&0d{U#5GgVkUT5A5t|EEt%m;!9^7_Zb4<`k#5m-G<q(t^xO%9C`Mc~!yMts92wf>0$A~ZhpkuX2y^{AGew{o<C-&51k6W@RpcI+$E)?z!QdJMO_7&4qOldetDl<)Bgci5I&#exL0TA`eno!H&y;oVebEfi%Zlr4_mk{NGy?<;zN+TTOs-Tpv^8hG;wfWtV|<zZp(QI#s7DY2-M_(<MjMKLyhm1eroPdW{Im)Fe%?#R;q5n!NmIu?`ZZ^Ua(}{jME-N#+-0#;0T&^YM3S0Dj7k-m@&<UD0&C-u@}GR2A~u9Q&6%$$>vsoFuOH;6YQR?XBlnacYu~y%JqB}^{a$LuCI^W$R@a=F?NR>#$TrSAaEa0&hgdrx&dunL(%l$L&cxIPE$HBAQZuIWW*_k+Rt<JHzHS`2{l9(<(7t)inY~gYk1eRx*12;g3X6w-O9+aBFg%p3s^-kL<EGHiO5O)mQ?K5U@PLzvmKa|a4^;E(YUg}dA7p$8AU2vVP_(*ol}|@wD$W-}G~@iJ89y1|d;dnB>Y6ia7=4C@(L4Q4s+g(X*HX`UVOEW!5ukAzY{~#Dll-kKK^!**g#Y?dJ4a28h^Ue+r3blwd6X`0-;WLHu>86tz4(GVEblS~&9L;2{1&v*f$wgm_flZ@_^vs#Ly{48(VW@j<&#d5gDizbInF+{oJc@N=jT%dF~s2u3+nIJI6O_wq?Us0&YA2hQ8CB9=FFE|?s-11K`?V}IvRaPs^+J@L&mu}jz&#ifbR6x(LM9)4klF1M#QPA`MJ~#{Wj0#lJp<JUaD!kNo>~b{B+CI(3;J<xAJ3BmVM<&BCw#Nkv)Sd$N`8_NP=qW(K{pSqMG|u4qPAW5VEu~k#n5~f{O|KfuqrDLU5flUvAapR#G$O_g-^meaGKBf)_M{8YB9Gb~gqoN=ggJWC2Q<Gx3njXySls>N7j8@kCXJ$9c16t02iXg+YVjm4UnNoQZRfQHNk=(An=-k-xB~zH8Nau4abjZOKymWk?9w<E@0Fk@JhO?4n~ZyOyU<=Jb&Pex+zNj_Zh~i{{K76g~oD<O45&Or)fU2QlP9L+e$rGD*D@@2j0N*j_<1t}AC4r`MeMJr~U&tBu{mbu^Mo+dIA?Ystk~(Zs==xse%$xlQLVg3rvIHahb0HC6!hMQf)5BJm`&VV)&2tM^LU4lGJ5ow`0H5!CiF|6T@s)Jcp3awQ`Ojo?d!UFgV4xr$vN@c?cjXvWY~xjj0YNhhiF0l+$kjyb-J&JqWnD+ByY5rV5pl4tV!G}tHt8P`R8INTN>!z?2Hw8#;qiHUMf?-I1S9m7+nSJ7@>W3rYzVnWWDY!3Q!sOlOTy-u6ScIoePea#*esv}S8`?jB-jCkr&B#?3Y1oOKhppTN>0W#o0C4;8b8BG`X+A_jYQV*?}U-{avfMM)e8rIBBKci<0X+FgAOuaJC+a4Q+X;7kCe#KwAdGb0g*!kMEW`3N8O1WbY=(h(ql<vv=w2rKeR`|~JB0)eMjaWNEem?JoG+#;3k*#Ft^zqG)N8#t~KtgYF>f3a_BhmtF%P2!|f_b2}9g%1V0tjT-mWgnw?Sgb~*PZ#|(h7F2HS^_ZzUyiPfFm>fLNf5^6`4vLbl~Z>HXbECj-rCWXpiGAav%c}qgO2Ek_qA?SJoKdY--k_UE!Q|J;aw9wW((XvNHUMUdB7GHS;H3`+XJ8arCZALLV{n9duz1SshY#S~Kf+8z_!$>{TOa0vqqtq|%ekc@z_v_sQaacW2L=5iE9x*OAp&c&26fNduRfKwI#2B~}xThJHp+n4+{wTfQIZYn(zQ)3s*aG$1p<i=<+@yIM0}oWdG?tUDIFgzp1nT#myKxQ}YabG1KTF2mYW0C-XQG#z-@rRz4xR~OQahoANZhf%Kx+dCh-p_~Tv2Fc85uGY*tn|(6E!y1;>u)u+Dqi9{OL#>>NYnTNFf_Gex_Lqw$-FX!CA~&uzvuuo`3h}}g7$5_rA=EdhF4=oPuba1&MweX}XJh&+(;#g&BGp+Yg<Ua{2(kbgy;lwVy>e8`LCg3Vz26-%;Ziu!93UHbm>}4h*(7f{)G?_Q*sA-E-PO{e^%sf?^~**|;EN;)$7S(~qQ_3IHy3(K>9LXQeag^nE6NO?8wjoub0(3ORY85{%gPwn=k#gUnpuYhOkn^r5Di&ThLe_|OksEAZln^2p0(hJe(@lLma%k=i@_a<%VgI?Zl7HcWeEH~q004nXQs1qSIznY+WmS7SJZY!@wpPKu^(eK)7#LR8QGu}l~7{VCa0=AoAyE&(?cKwL7XoG)C7V>-#<0fwPq$Tv=l^IGhY>)2~prv3N}E7qa`@tiD*9Uy173lVow@)^RiE%lIfwfGeZU~V>{dZs&E<pkD`C8OUqa=1p)%n;z*N{#HBtJ?b!J`C_kSIWZY9Tq;)7J86ZOraZAX*v<&Btvf%Hf&Lb>(GW|)=+CwVY20mMfi_$XGPMHo)%ttHcm~}!Xto1txW=v4rcyu}-JIIB@8>Ze%&qN?Y*{Hz?_E6)o;=sH^ahiKE^LwtJ5yH|Z4og}yU#TxgJ93QmGx7k>t0pwTrU5c8qB$Qc(g{=>J$zt-%;sy&tf<3nQHC<ioW-4o{`6;y0iHNkEWP*58n4949$K>QPwaI+`WY=}k0Xdf6J{9zwk({;Oj^K9xHBWH2@05T5zT={Y>%c31<Zi<l_ndj_kH@MsKl9)@wqCi_O;eNR);YNkWso3#;OG4Xw9soM$QaV=&w_5acG4=azv@Z5~9Rf!vT))i#a6HG?E7}CL8i2ao~eNnid=NNcxlfJiX<9b3315CRh6PJ&r@Fr_f*+AVcE*x0<@;>JjgRMRFHI%(~6-um{*+TT7+U6x8^VDG&!_-}H=kJop*OAc;yPap0GcUa?SROf#B&rPYs$-2pOGTYb`CFnJO53yTWoz)>ZtGPADgpA?AP!L&AG8%!Mdn0pEP0y;(rJX$kf2Ll^`99?EiI$qyzs0h|lpT21Cb7>jp3g@h=vJ5sNknz3On)y-ub1oeWCN#|bDJ&HDP;R+wra3R5k@mPEJ>mlU<1@wILC?Bt!V@5fS+j0~JrcF&$8+QsWaRhf$-4TTl3&-*>gfHH_h8YzM0YDkI*I@fqz<Dd$S_O>@XR#e07h5&S~E9i&AO8tSv-LZh(A3j5OJW97=$tmQV|<5doQ<9;N8{k?CcxgC*!~rR({g**UyL~GHRorK!#ZSqhwDYQW(Wsr}F5sYGl%d3!iJb^Yx~1&K=u{a|JhkBezYDjVDd<2p=3ho+fw@AVWkW6J}l)=^F`X4qnoU4;iy&qbr;<<Uqb^KxFI?0@+b{Gei_NY`Rm|12~%^N+HD7Fj0sDO_|c@uj^+d={oYXT`=m%j1$nDznRl{74_nT{#^T*?~Z!h)J0*O#9FNwRTo-Um1I3y^v+LuK|H7RH*801X7l+d#%c=Cpg2X_*~Z58B?$H?=MpUT*CqmC`L5uD-IzYE)?fI(Qp;6yu3}1|(iq8V&CIJ=nIWUG(G@Bk(hEkm9y6y69oh<cT_B^OZySCQ;NX#Y)1v93HM44!h_}!h6DW=tj&VQ}w=mq_E0{5^ePfIV$p`dEJ6B{iVoj=lb^=D;q{2Dv=x5ZRXOCNuf0<K;uKg~>z}3R(adRLJD7Kmu=spvdT_(x2ywT6-9<GedUL<3Vi!1kQ%}i%HvVL%#Dl3<X(DXHmrVDsx15=Nc=a!NI6!Bec-}-Lkg&~uXYo#E9>F}@~foIr?{UI)<Hop2PD*k<QUQ5X<U!Ls$LKzHtob<8iYxGb3tjdiD1MSuY4e9pqi!Uc*+t+we*srA^jmYRL@-k_NfM-4oETqMzBkO?}A5xaXw<h~%^=r+nRcPP{$vbb~m!;WB@6VBKRlmq94_Ol^qbZ^`-lH|MP-*%vU2A6Nw}PiZWqzgx#<B}CaU=42xKq+!qZ<7V-Se$KOWfGRGi4zL%DB^UQNxjw(O--2jDEt>Y*Tx~W^9cC5$voN%ZLinO-{zkwO>mj1G1UUXYh2$$#8Mwo+*@}7R~E)M_o2Z0>z+I#=JutL*7lG46OrWe<u|qe(G{EWJyLv@mqe{#{m<d!bLv=D1(8JxDRj*oQH|B(KU@pbAw5<VEbA#qcIbHHLDvBNP6#EGq}(w$k3%`r(M>spOF(N?{{ZZt9Dur@I?DuPR7yQ@HKPE_@dU#=nb!Q)5!)DgN;|DnMYI!fHLgGg^r>%^Ls6;82H2#O(^5i0%DhjMDrzQH4Dd<;AM$(2WOw4ym!FlsHFEUhtIW(-WgyN%9uuihmBv!cDtO6C6UbWr-&Dj#70b6P6i~o@RVMynYsMlC@~0S961?F)%iPMqM3E>R`t{Hf^ha+KkK;GI%)Q5$r<rMJ=F25&QPp`(gUq~zLM(4kW>F%9IehAqnMR<f_L{<nSi=0o!iRkLi*E^Eh5wBW{LV4i3LSu<8m_Ii)3BCU&N%LO?KU^<7Pld{<)#$(=0kw{;M@JA!^J`Lo=#6m;`+a>DF-p#STQuDA`oAB12-_rs=OOBt~f_%yR`brTWo;y_}3!d$FwC#RneUr0Ys0mTbq1b~Hn@W`^OGO#GFTG38`zDbUzHTj!Gw9(_-eHC$`vck5^5=<(3prry-Lww;cizptpkxxU93;9V%=+Q|nX5Xz7~vPE`x*tc*pu4>A&hq~okqn!FoYW`ij<Mbz)G+Q@y(NiRYD)wS0|2-`>bNne&a$ft5`O6DZRQ-HV*R^K;r7p*o^Elw@0j2dZ*#xNy7uz1p2Jlaft>&NhqoYfwud3O}?rWjhhmN=zT!jUTupWL!dar~ysobpuqNVClj&?UC_|EzH89mlrQCStr=t{~vaT1}A>7-?sJ+--bQ|SQ2B}8k@Y)QC%wz^U@G)s#Ta+W%#txBRJlyS}0tj{yQW&2nqy=%lAZ$DGk^a<_7Uc=*cni{}cHL57n(|lM*?ayU1KIJ%~f=jWta6_0hn_bzQ*&LIfj-I}XRYWd@Jo?ClNQ><efgE-a6rsqv8M2N{bf)+2gvnAaV;fu3=ZBoNVPnR@+cwOC_lM09*31+6>Va1benw=AUld*BWSH?cX$EPr4WSI-;!l~?Yh>7dQ#<|iE2?xP^Cr=Cyl8B0!NVLcP{t9`yaqfGU_iEfLeHL84kyjxrZqEA$VhXSI54Pd`xU3{eO&*7PmWfaZ1`L2DV*8B&pxPpQZJ7{8BQL?{!T<IYA&L$$}*iy*=WtI-!%jzZWM@7AqnfnsDAFa-lJ8ULBjmve@bul+iL!O0ML=|-&!-v9FHc6lMP4Nwe_=R{%jcqBexHuCRj9pg}<Ly|FILDP*SxC_cS+;kfu7O>-B8J9~ap5sJofhi(GB?9@fmCEu%_#0IPzgLDKBT{OtXoJ1iy8cPC8tYm@UaP6x_x&f~e1t3Vl`&>;dVmvQAtKIazKR<42u9o#Hi&@=8`#DQ<wixsVk!s=&?x7qnPagqsQ9^q<)hVHDN5s0*cje#=e6)j)p53yM@Aqb?Tj{LTUnT)XP2&@WasF%_O{N_@`Ip{B0QcPZ%H2cWYBba*y>DRSpmZh5(CEd)X#d%i*HhR7`;>>5_e<!3VUiGq9FO)%SI~lXqn%UYV!;7RYL;6q}<4oK7gb|Ddb&Dd2PzHZrfBRi)W+zYMpGiAbiNQ>Bz<Wi1S&H?#=EC|J-Iu@SC276turozT<2b!Ed`yPp{CF_~Wl*oyADK9t>1Uz%_far}&q_Du6%LBmv|8Y8T}}pUuqgR56ZdK^5?5aE2sz>X-6mNnSFbhmm33(Iz4is;PDG^y(VCgAO0=xWvYNGSawIKuJDl4PdGs~wDt%oG%{oya<dMHX&LM^!S~HW_Mn!TsVY0<i-=Uev_wzG)4F4f5d-#TqvXvjqpEWaO%?X5s<ljg69%UKA>k>ANG^LQHQ&~w}hZ80$y{&7(!>&Va%)9j{1CftJKX$#}#j1=Wm#Wdy?7IAit5bVj$mA1VPR8kSGLXtYF%;!exg3|>NiM>sCN+#Gl~9JcOA2!0fV(f!-ej@!zT-#l<>*(dk7L0R-l%eXOX{3?%TR8yE{vn{Kw4R*10O7%N@tW!dF6t|PL0W;w8tf7K#ZEVD4J+tBLVzeQU+rHU!5fm*U~(uBOw8laqMh7UZ?#*fiNvLTS1qVF&;-D=Jh!aCCd)irxkOIQje?*s<J(uD~b%@6w0_NdQGA2m^+dVyywmdb%oo^mTO;wwT6dxWMz=awTxV7XY^XiDfoYGFFtU$_J-fp`O5s*9WSv7dpdot!?{HQm=X8=`h;<yprdi_#7>HFI-KtvFL|Aa97>ngoB6ag6Kr8pUOOYZMd>p?oC}N??>KZu52cOl@A?{L96?sOr#O}+>Z=E1B@DD>XTxKhW&tSSqvum-Y0NKdA2D;|%xcuWBh7zATY5w@fYg*cOplGaukL29$D`KTabh!lxeI9a?V~35k(qS~8&8s%4V3X+Yv!&3@OxAOe<}ahtA*>V)sva^Ks>4IjI2K*ip%j5pz0nm7b4bSVx~0{<@DHW#%>xJ-&Q@n5w(Rf`W4Z0tSC^1lf5Ad4egB7QF^Xg$|sd+1>F9CGNdR?r5R_vP*|lQoyp43O*n5sYi7wVG2|g)ZQ#AgY%ANbIXyQo%>>6Cih6%zJL6t*PgF^+HFMWkrd@LoZJ@Xiw&PW7f&M6#Q&kb7;Eya9c*M-aoo)ql5WwnFcc4y=1eD>)-oI>0bCIb9&)T|&HsR-3GuwsBV!8pM?0$eUJZ4QL?8>ZE`FS1?YlQi<W`1Rp9__@F$!cfB2mQiQN8Lvq7p_l4bGCh;b1|207kXKo2ip_VZ2fA1H}lo^nt}()V2eb*m!h!V0(n46DcGJ5?9Y{AoF_ee=rkT^7eyT02KBm7hW+jEU4Sywjf|hfgJ_P%G3l@!#d%)igmr9$X~i_(btg_=yY)}l5O=)fs6g=yMRT4{`-0;%H%T?t%uPG_y&aC-w*OxVRvB(Rj+ao<^bDSVS}Re?RFZ88ql{!^CK;qweKImM`&u)rl@tHFeaB1owKIBPOVrzZuQfAV+#Eho_{@(nB)?@9M_!c@=0X~`HJ%=#maK~+smJdSJNd~e4hvB`qv`C{qowONf0*Wbd4}PM7zmy#uU)z6RnvSp3?~gu@Yh3ax<iE|XlYaxiub2AGr8$FcWS5W8WTUdsWr2D4ny}CY|trTrn0DOcIR|wv#tMLkM`$!-sV#n2%hUBejW*PPZLL_%AyM+G#>pHx?5X^sufnQc19HJGe8cs@<ppKx`1d=H0@*JPf6MJ$YoBaP4%g92ToN%%xDcn5@mi8UbSL87t1<FmGCEW^{PjEyx!aeKp7<dfiTH2`r4YwFM9o%78>F^&ybaY!cZ(hD7!D&y1#-|EvmE-N(ar7h^)~%8;Vg4+W~QDP`*ARv%1MwT79jV87mB)rD*wHqOaQER%(st#fn^r*32~9(jT-9BXE#@(5E%C1hPGxH*Pk_lbOQKc$E7{i_Hca1#R<}Kp84lVJ|O{?7X)Pv!@Eco6d8T%mB1AdPm4wFiRtH36vSwixOs<x32r^JD<zSAU<@)!htfbSjIpdE#s?PQRB8LmDSH^hl+pNfJXuNs+WiCXE%0#cQjT}tMe&Vkr_Q9&D9)@RV!shUR7&ma+7p*Des#koXo#S(;QrQ{nKkAW2W>Cz}^%|^2YqQ)H8*0SsB;0;M^N7UIj*sjHF&xh9i;L<HUjG-PQFQi>wdJ`)bKDnS}((7}7KcoyXYXJeE(YYlj#ilyT=xKd0gAZ)IWjZ3!f0ypH6Z?aZBd$4iuacw)G2A4VAU%<CsyE3PH${1nTWAC38x@Q7Uvo;}t1Co4nU`n&rgEd!S@|6EoEm45pafeokXS~Cx?mJgEL`?E88?!ep?E31_0bMp8Kte)^CsbOSW?J;R)E{6JmGC05WHi0J66^2im*7&1Q<)bw-8Gp!J+wl^v-+Ck3)t&B;KoW5<U0a3i&hm$OXzX3>y9&Usy^Scx(1n@vS~GW<<(`tAP8JElz-BC__f&<=siHAI#<2&k^gtQQc5ENAGCH|eecP@zbJK!1D(qX`2>C^~3$ywikzd#Ewx0Qp$ZJ0q5k}crgQ5NKL76pt9ayY)p&!IiyR=>!#YO~#^#JbH+yT*mG&|sJkHW7|1~_<o^~8t{D6NgAUP*hd0`T140uf7gykvfwSw&y9UjfcnYi4J5qNXk@Lo4wp+L8}^4)cDU7T1U`y4K9_lA_gQ9B7C=^jlCywgPOeHS4L_{vB%7xb>_GB7eoR=DoVE30a^FwW=bD*%Uk{_eja6C#$Y8F`(2Tr|&C=uX<X_aUe}4U~wU!$Jrd&7!7sZ5XQA;eifpMr1+g50u%qiF7viL>c$Y4&)mzn*39EV8ABTURKGM<nu_Lp*p}4g%{98By~22jn{VENd_?-2IM6<oKedbQRTODwWDh#d&P{9PcD+~0JE9k*p@&e$xY}9cGGAjtrclO5t$EPT#?7dyo#hr>N0!Fw+Ec|?-gH3An7k3TYJ`2aV}m-hzq*^f>KLTWM&%!)KiJxt7~p;p;lACtcE_F~S?q}9BW@Ka1LcD>GMi9_fOc+oTAWUgt=k*V%;{7<s4M#^&n2FJBrxAgLepc{(Qz{ZOv8r?w)V9zjG~5yub)ynx3lpb16H_x?vn4`t>c4%i&_L>pp)b6;6bu7fc=vS;lG&L8E57f_V8HO?l|BGh~^8sD1(~x<hz~I@Sq^R!2v=5n0vqONA!U!TfW-x*F!q9P1nun^-0M<gfd92&nLMrbE(EYg?`uFcA?JEiTkX<L#3Le0~%nEVu5Hr3^JwKm+J5+0Q_FN<K(5+yxIWwV`W@*uX9z{V_|y%&8`k)=v*YOmFjj`8Pj3Y#)X!tfLAEPQhRt5My2HJ*tEvsXgc}yrQI(pLm%7Nhv>}AwNi=copP0Lo#aZ{Prc;=Welm0VXO&gb_Wz6wBUd;5M4OY6(P0MZEWq!BuO<+Ht-y|+7DG#=xAMMX6m>wH5uYfMFfxRbivny{$uzQW-gnlz4Y!RK4{z)Gb3mA-r-nQpp1Q;nH$^WWF(rx;Kgxt=Qh%r8PGK)sFFF)^)=H<WYl>8AWo-=3dXsPUWq+OL24!P>8(q2beVK!MpR|$NU(3KJN9?h1uBRmzw8Ex>K=jMB><ejM2u4?Hk}68b!LWHluFf*D9vghrU;bLBnY494wxMFY%FPXW>zcdTo2}G>R>#h4CK;+q4jnhW3zAuf_8;sQ%F!3yfR-aZ@B{|BzgN)VmhV?Fke&X2xY)Ys-od@ChnkhUf~6~PJk;0Ow<)jVv3bT`jbn_JDBET5+{P^*O|Gwru#j1xZ2McXbK0#jzwspvN&uwGw?t^=h4;fnw`v}a_NjJx%$6E-+`JdP=-X(BVN#h13@fb#ITl<2%Rr~J!*Z#>e9}}yRQE4D^2H(Ac^UKthzuMz#rLOw6rpAz=ZsPguSM#n8oHI_%?Ad4EUilGuc|y3AU^ZOYPg;t#Y$nXXaPk&!z9jqZ8>j?OwJiiS9)$=sGh$^A4C?jnXu795B%=FhfvE7<^L6PS?yxqtr+hKAIT`MfA1R`_t5c;ayl63tnib*>}LiG`fn1?+$8`Sx$N8^--Q5D`R_ojpwdwOx&(BGviP7Ep?3xxTP~Q^?1fPfHZQ8!OGaWnmvp3DODBDmRsq_FY8C@qIpq|)enKdQYf&i`*SjJ92-?<7cC6*=6kVik*@vd)t*wQ$;uc?haYY2hW59ajk?av?9CZTOIaB(j0Q^kKpC{1GQmoXwI)DAJPJ5oL#9Cp!<rclriH@s7|uqBX+C#;Yo03r`rH}S=ToRVBt+&5(rWIPHic5g*5~w-AT;9{g5IAZ5F=7JFHi=j@k_dWU2E@v$+^zV&h$U(3esYuKTSoDoc=-?$K-0Asru_>tOd$AN|tY;-03P2@3pUafin|T(ePn2<9b;cTN9IsWoZ0Dm@Y_*l8Mu?t~2vBH5-EQp$F29b*w0!2{5CkZ$F)K+c2le(rv%aLKW6`z{InX>xTKF?LH*`BMvOA8-gFh&Wl?Km*bRR9^qaGOtx`geCmGsNG)<C44QqWB3Gm_8ELz%ap$A<)z~~g-<^s}lHk|AnAV;A%wS>HnVBuRQ<BQcIF>NZO631dUbN~R-Aw+ALN(=+hCn@y1O`k#CA6w4BWz}BM5N-q8hm;fWrWERW(yf6y1v($`MrZ?Lin-pa=^s##UMMcrhZiRt6A;N=_bs)9rWj{AH5%$>R)6}i1F(C;@J0LW^~<3y5(xqXE8EQ?3l|Z-OZ`3aiz*~xZDYS$<w`j$xIxh50lvlX5{Mu9WYUbC^#I<@?obSW+%`zKU#=iTpe|0{<_Z0_?|`pfDI5u4QiOKQbrd8?$6Je`MHWYs>}q+==(w$GGDjoZpMbGwx<+>Am5M9%>0824_w_dCzl%LQ@Q-Ppv!l~N4AzCRilA2CpUG_tgA^JMU8RMJ-~TKq5|5Qx~T4(Cd?zBct{h9>KM(qu4nXS!W1Y27&(eemz4pGT)Ubk-B{`erI|B<H2YLBN3f+=k-v3jZtDMDo8zc)WAo(TR0BwjB=ma|+j*pEwd=l<8t5wKOjs3xk6F|V7(F;M139nAu`+NfTsrT*%Lpb0LD8kvnfaQUbsDT8N^GHwrBX(7T%;E0yO;Z=Oxun}*GMR1+~L^yeb>zBYHLR-kT@{9MT`;}``VpU{w7Q7bvP^jUwFbq7g=X!O2!Y}2cQh8&zY8cW#l)VnSmM7W^+vQ#W*PGmBX>~=7uRL?|{kqK^Zz@KFxdXz;6f2*w>l)bHL<-hmgYugppfQGb3k?za~3#x2^7{XjP9jj{_zQtb{a7g1=v<onlsUE_up)Pb_2K5&5A)UC8(AIy2KW%^<)hmNC@-?eI1#$I^8vP>W_pI<>#;O6WBc7qlxdGkUHwGZI)Gk7ck7=EMX41Fv^!8tXaxiaOea87hBd=E9=u(X%Kw2OJpad&k|*l1|67DhMcQ5nCuHOpeM~ZQA2(cH^G+Tr6Yg2k?T{^#FmiHeR>E<9tUQ#v%JlJ(Z`=A9ifNFgiGrcP>#Q#FNKDoqIgT*MZXx(6uu_#^8A~V@V1&ab~7y3h)U7_O%pZd`V|!E`<>AP|jO+d0YCEIx{Pbt2avoG|dOTE#oN{syg7Grm~s(X&1}5eyp8#D4k0uOmt+PO@)_7FO2zV2$cCya_%f1tqn&ef*NaX_`q3-GYK$Zldkbzg~s^45#h!a%W&nAS~-{=gW@ap*VhF>`*)3*A3Gb@bEj)5vT!*D%OLBTA-REQzM4tb&clasJ=E%7b{JHL$0l~nGYMIDiu{+EMihb@&zr06i*sk>`|?@8z8r#yW1zGQH9vBhz8W)wp4RE7X%&Tmi)E0~%y~_1QjXK%e9(?amIn7RNSd?^>~3>IIU9SdQX{JIU9m*Ey06(mDjvf_SC-@*{UXH~d$5G5PcAKk^6Eszidi!WSL-O&1Gk9E;9-7u(#pfj=v9N_A@%!WbwU^BK((o5SLf|JWCm|UNyIWp>*m!#{EV#`w7ay7btg<b$H6lA453L~T876f<Jw>uFSO}2z6=D<e6PV9^1nl>P=IjmuCN~I!W@96{^}*%(!U3Ob;A9{!=0C=<oa#KUkkEe8JGN+abHz)F4}Tl68!MG1vRhh4ob3M8QmVIs-SVK+tM<oGxA3Ye3EFoFq^DAdi742>}w{k&1YI{*#0V5(bgS^%=nmv!KIkKn2U*J3?&tx7ko8}xEeF7V7i&6#LEc5(0LTmK%AM}#YY^k0tR)9+>>pKJXVmvEwy@&v<zKLV}9a<<9i|SEB|}3%=2!6*v!ItQwRt}{`b+C`GMIVrIDdAvv+HBm>6O_sQ=AR6O0&Fz<_QW((IQiOx3RUVi~IC)bhPz8Pap+8dr&2Q^a{}!`0dez(hX!8Z*n-N{KoyEyI@4)M)lRLgKr7NY*-<iAN5fcI;-NFJ7;5$sEM5N{;{$lX}psst_><3j+D+QlXo?*aodZ&2XIHTtD3972yq*aak@^tJvqbE_f&7gh&-1FW67ubVZ&>S_T*2ylO(}!>jhUmR?57+4FYaZE^>^jHYJN-<%pV&#ON*3I21M!aQmcUAAPfjL*b76J*!R2yp3yF{v@LmBDcODN4vqEQ6u=%={B&Bj`dOW-%322~4|U8KBwy%Hf1?tYEpSf?*8HEFb1X!;3%jA7UBvs^&bGSsaS2YJX>3V`j+q0a59~RnP-|t8fp|<J(pSapNI(S<rgMUAhrjU-(%Q_m)`2<8|BQ)VHY@X}dMi8&-t#!c!9lckFkai{gD}2Qlg7RkT&}Id~vUvaMK7CdgoxZ*SKW;|P7NPsQ@}Ivp!%J(tF-F*Ee59!qkjV^ykXOI)bEHzQ3C(8J7^ee3EEoTV7uKG$}oovWENRlp9GVXynsW|rV+;iiJ-T%W1t0tLwso9e%l#BXHZ>1FgjdJ%v?)J@4<)Y9H%(oA*Gq^9q$G95~=+K$!kDPBg88DT$~U_Hx6q-{b&F7eW~(^52N(Y0Pz&t>6*1D0V}4Y896kwMt3VvMntSjakZIxam+F^!Oh70vmUWQO|ooXvjQvHM&z`R&B?dr4~uyl8Hi@(4_GaWltm>(!W<S6o|^(tZU&BMw|Q;Y<LEWppvk!Ou=cx1BH{G4GMM)R?(lW9B<nq+rVYq#jLC*!MTK6SlsFtV>tPhuKiD4E9pcbv8h(e>7%x17x_LS=Jcsfn^}rGOo00^pEv4`{+#f<+yu)6`85*)WQ%cT(AsV5#5nTRR)7)$drErp6b4~=Cxs5?HV()g$}~~U>V%H`%aKWF$|b^J2{qq4z@dyAEF=Y>!rP`*qr^il#@=F0Jm4hqq**<I^Mp6C+%Dt#&yocGR9T^UG0ZuKtHb>iMhT^HZN0(R}T~YV#07C4@h&Ieyo5WHd6Fs6=lp`P&B8jl+e3MRO`yrrdQ#F$x%i`zDc`1?(f<#r@wY}zJ9hq^9p@D&qT~APE*GTlO=#N#x-W<{H}<^BlxHILj@wBu8@gT{S-v|LbukK`EkOeqr4rIKo664FU+PV=1=u?%*%d_f13?iUDC1-l(2r{=8F37py8Z3Q>_a^m;lST6Q`fT9yv<VGPe0Z$4Vv)(re5NMXXnB)R?&q`Pxm8YPGBH+7S0lnkJ^{=wh&pALyz2QLv12J<SG_bg`PypnWJt6h#-}!1p;O|4Dbq=7W~;KTmI#STT+SNnVM>j{9FsbhCK+ndz>s%9JP)i14+W^z=PH3E5aNz%od3ik}mk<kR?EqZ;OCIo5ViTZ9p8c^91OGJ1YkhBBCMyqk3nOitpPZcyY|7BZipDRi0*u!m%UTL;jq)2!?}$${q_Xv`7mXkm8Ut(pE?pi9nLEG7}+(`Cfo9%HiCex+s1Q@V^<b&QYJHmoL?c8+Sgbe+ByGc$RdD9tQp?yfMMNoO@%F^J0N9B3?~IR@l5RII0+o7W)0#+(CA^Y3usIQq$BjrYJ68Gm8ON|#}nQWWksn3&T2jSJ0U=B~c@?bd?K#(A*fAY&eA3dri&r5ol^moe34yu{t6YfFyv<?wH>b*^vf+Q2e;CBt4VCR1=TX#-+!QLO1S8>(cVXx2Cf46`~_sD7HcJ-fc!)Dc{ZnL(K1OQxVX@7)E<=oYlgk;lQpdwSI0v;^+LaX!5Uk;fpAUFX24KG8%k>|bJ)J50Z7$^vs*%#3yLq!>bBhUUdoyW3?{9uxPpZ?WgGXN!L=W;X9FkB>Hhr&lpEvhP$*E7N?QpFPujD63T3sy@E<jPe$wb51_i3b!0{m223TtFq{k^cKSz!i+{3VQTr91D25A%08|zgFRx@^NW|5=M`BUKkEeyiR=S1W#8#MZDYc;ku+e20@7ek#;nhZ1PjD)tC*R;HIqFffq(0`laUc+MnIVHQuCf+^(f4M9GLNNVmf`$egu{R*Nz=w17-ltx8R-@Gne(@DD?Q=TObLY8_mluz)5XgKfUC48gI>JZP;$8uIXeUx0o5<S~}~d!VJFPgl;L=mf;;C$FVzK6Nr*Yf-UaK6~vW9V)-#^AYD(`gvBh5!36OFj`EmjElDbs({7dri<yPAqr74>c=_ehX$t-}AJutTAjkn%EA-upMgS+#g}^_vOM4PY;A8EGZXt33S`DZDem(G(WL;2#>YYkfyqiJw^5roLzpeLFMY}%Bq~Y2NqFgOjQL-o2V?pyHV!E=8b7)<>l;Ib)aT(X#oI{pG?;1N=Ws)Srh?^@Zjratx<8`_GfEiuMBMu@XfPbjwyMA3pAb8(j&kpHpVNBX0OwUs861<!wxfHir%nTwp6O9ZgaooGoy=9ltV*%T@a4`DG<0ov>&)eddp~^mBMxn-eb{+&Tchn0!;z95V3@o!g(nwTYMj&C|Ux;_-dkBy{X%1y4y#8fpca#rpjSe=CPcVZPkL1Kt%-U<#+q-#wZoaDTO%l(F4_{RC?W&6BTSH;IBx*JNpzjv9|Nir<wp<5P!U>ElS7i|YgT}an{UF;Z$m`ixd#ul|r&$72Q(b*@!^|hgWI<xcKy-!pwZ(>+bK8muS?5MYemqfLaS%L@@asJ${u!U~P3n(X#RnSX`_~v=UY~9<MDWF4QLE8+Q=#QX*+cN+F<H=^Z}K`UW@h=>%O^MaNCRf5*m}1v##lsuQD4^){dk82%4ildqeTf~xGZKiT|as#JtpY=XC9r!%ve4%M&{M*M{!VCx@JnEBJ!Mc5VDiGJ%1QZwBKs*l$5aScL6ibEii)=@pSMEi<vP;oz(D}9jJkCYJN(R0?#xue5;I966M-NpyeMmu9hK~L3?MbNRlKH@`%2T5|nRpiDXNx1mLHB(rUg7uTwVpx<|gt*BrI~I{G6alV!YFIi)aTs{kAp2*(maJa#jEGuRqh=p_3JW-JR?r;Gs(Sip>`FrJSa<(AZ#Rw@O|D4r`wugRYkwfemJv!Wz2@o%#+#Br|2M8F_laf6Uu7AW2llZ2FDcv*nG6m43}T*Hh0j#dGyZ=?a;9mSH=Dviw0S#cS+%H+>+jXkHDL4x84W?YMzH+$_#D>zwS8wK-s(%5$%j0jM38QuFmzhN=61=bNZFuY9t$Im!|n$@>+OkT)6h0o3vq}SI~?mJ30ZWS}X`Xam69l#J#3w!8}^?*r+Ev0tdhxnc2&@`DBy2Z>KbR(^J3<M^FrcGxk%wXdS503=rmRCE*NzWG^SXbqc?z;k#PgPo_ie7Q~R{xx4c&m(1R-XKToCDP%OcfwthO0rVLguBPZ3Z1>ATYZ$Xf05|_vnnxv7j<MTY(w+vHP&->Mdc$vG@2b_uc!J;4j6@&GxkgI(B1%Vsx?fB%Onv1GC~X3|EM#;Z>M{!tmS8DP#^Xh_@s;T$}?P0cXV3Fb1y%kC1HJkaT~c5)cgaoB=bGIAx|Suh}|g*vI<`A-lRwj_c85q7iRbme5X?kirb}6RUYN@{RJCu(OV*ltJGb$K87D>ut>x&i5PY+pp`#ik?aU-c7va8hVrjU{SE|3tHZ>-~X8O`sl16V&<%3X8W%9)E<@363=P==_CM?GB#stSD1moY7|MCav&Akjb*fv2@RMboB5VYp_S)!t@{&ZtY0znyj9HXev@(D9>zJVm|2b9DDTd3oy^{~B_jZh((wzPmB(r)Sru6KLMa{SqXX?0GixV1)w@F=0oOH0m26x7JGNW~iIk3=#WsgzV1rRA83i99G1DJxUqQ)T1o_&Pn-ZlZN#NZ>HFP!PM&p+5TeV9sk}}ghhw6Pz_U*4|&O3kQ*XCvXT8`JOF6l`As+gG(GS+hXxiQ`YW?;`v8Hw>(y+BQ~Afm_M`(F*1G#)vVz?<@C#&p1p3;q_VQqxVs96Db7kTuljzpN6jLhRp6XwT1zWO>2B(3@S@b6}_>jCoNo0~P!J{)A;R5sChOP=MlXed~;X9iir{g6O`~5%fGe1X?di5iQ#jdx1=J<|D+sX1F9)VpWxqFAFwQ%L|5yI^SZ_oCgM5R~+W(b+dD8GEw~a*sAnBbHIps%DEF;Gv~ky_nV9nkfQNuhdbu1hGyfO|0Vy|Og}7v4483uxlDG=17nrAd|(C&m{Fcn`{+-$af_L)jE!^{fmR!KoW6FGUaLgD(-ILm34fJ7Y!dimiF}Ypgqn{khwqo(6`zlL;=0nL_ocjM!(OIDidU6Ug{(fYBytW|#2m8#3Cn3k<{W6<_^ieVxRS8XIq>qbr|gP-;5_7ye(x+ZPa>ib!dA>>xC~3A@2MIXXO~+k&<Vs<qt%a`-0YULe2YslUC~~V{V6zfUwQnv1>`qgR^c7(7$d<e-<ih;uK75-M1_Xm%yi#0Ng^^2O{p>i(R$iZ^=n;3{LATC);wFbsK)!tB}rIem73ZAbdQ%vB5v7XC|m{1Q2m;6af_KD%2qQBHX&C0z>nFHiN@sxNPi=#<@UI?sWcp-jWg?@^b5;ojpX(u=&H=$+^#D5Y*Y`J!NrhpiN|7Qvie~caGk#3ao^1aRg%@l<Qyw-XG%EvNp+tjpL^S9#I=wpGBB-ZRy~}KXV&5Di=BsQ{Hf%e{>sCq*TZACEIiNBq7^VhYr!zHJ1i%8irIdlIUnG%1m}VkkB5miU4+({T)kV<-lCp`lHuiWp(JmUWL<bT`iwL?A8b;|g>WGF<)y?-SYSpCFZ;beFhg(cd@Y5!1!{CV$99%+0D{EN0A^Sfm%0-Ut=o((KUiBvzA?cJP3MtY!^CXdM<LqkD1yZfE25yFjI-Y_aw|tq%jJtw<`K+LtoLpFR)ah|hVSn*U^%xAs7UsgU<N<K%=#;s0VXu|u}u7Xe2DkITL=MkLL-PR-=su+)2Vep?>0ty>(Ka)#v<ijbym5xM%A3Y@2wDE{?vC@3@kEQzzjC>XwP4L;wDpluPu}JW1Dc|%#@QInDB^9Wn?!YZM|wIq8v81d_TLS@7(~7s&y09e2ednolS|>Q=eCSL5u{2x&-`ZbvG$_Un7rpNI~FNb7xl4M(r~~Wt2MyiaqLfvOg7tr`JhAgVj4QZ5A_&<}8Icm9U@pbCoh<_X0C4K#IC_>oS3~3&uPwW+wk2VHB)gvDRWYJI1JGs-l8z^T8%J6LnyacqCd&k~_5&Dl<SuqmBi(4EJr85TmV$1_3j6X*G*nKvkreOdVo?-s)xMgh+~lOU&6WF@}*uHUA1`>{4bBh%*z7tTKb!qUS<lcu}c=1B7#+bl1~)>Q+?fRDIR*;9LxzM~7Uy73`4iY4O(!CHmd0e5XkX#VOmW8t8jAy3Ks=zFWRoW3u^`zVAS(?s6F#xyJ-E#In8<YpKkjE#sRq>d<r|9qvXsghT_skAM1jzu(&b=Dw}+iWLpzh8bl3`4|Jg@L0F4BKX_M0Je~7UR`5>EX@2{n!8^o`fmp^>+f5NP?Kb*w9crkSuP%P>{Vcfz{__hwpwED>+W)Fe+rmE(8age8K(9qrpw7ABdY}}tDEZb#jUnNU<sUD3)&|;LwxfF=S&x`Tym((hmq-Ln4R04O0#TYPLVTstA+WEXsvpg3)QGxlABgICYOzdGZ!@R6Hy(h%wRiB0~D0p_vMoIHYbx`0D@~TGt*K8w;ZxmJppFu!wb^}BRklZldHl1)ke|QP8lQD8LElW2yQQP;X<cCjkNh-kQFxlK62Kkcns`gon(rv%n`5~bEwdoNHDX7TW~nIXTEJwox^fi4$mgL(Ln%@JYeh9Af2QVgL8^nAnMC=U|SX$7a2>;w(B|$JX|J=l=;*zL&smO2&=me<$sR+DR(rC?BGO74a;jU^P_51#YRhaG01RdF1Wp0)K;$3u`7$}yJIRiXIIztGDbIGhOX10NifF%?`yR7FtTP#C+Mw|8JY`@@x!xHNn(CPNf6~9j<@KZ05gW?K-a9lN=)(yybPNl17=LyBCn`luG3a-vsFs?cVWg!*?o8FJu0-OImO>E$JK=i6fgs6c1o{dk3;pL)a>AKDX23z$Kb<nBLZ*B2Dt<?3azSeh=#c(bw*9e_9Iw@y+Eqqlt<=ic19=V*&35s^77f8hX=}y-9}y9gS|B!8dEjcDlh|YLv}~qW=fi~Cji8TS;uA4%C^_IB33hy=z1eW7+1Z_<5y?&R6qMNmMYFYt8kjNX5$!~GfG=NP-L!Xw?Rw#5!CFQ(xb%c-><=>8I{Bo%<y)NI>27$$MDa0n|4;Ws?A$15ipejTw$<*2t5ZhpxjveaGlOaqkQ>dQg{NW+4*{6sG{mRumkfzf1L*uxs0Lkrk~P~q&fj|;{~dYAEMjKjL0~VogxRfTqe$|X}>d$CV`ILaT7)$8EU%C2Ia8d6o9qo0N4X&I1JuiuG4PuQrbr$H}oc;tWcT33;F%mwDfPETFCul3fW^@#x-qmRdCL%oVRq4smz%56;>U1z>Hxf>*y-9x)gFV7$>2EhJQ9xPOCoL@C#sCA<`i^wM_&UX4p!tv%SnDw1j43S&8Pf4j>iYy#lmmD`m!fDnLtUGGK-iLXt}!l$sqfDa-<>RxOn~jVCC!?d-_)aI{=pv%Fu-y`vc3@xE1SX4*%)mWpKm+$u9{CCIuDey?C7y<Bf8GiH$+qhRe^Vk$L5YyoDVBEN}sv6s0zSu2qw$zm!qm^oG~b@npj>ZMK6I-}Pt@CUnaf6QD!AcuA1c?!%h9;8INZJR-i3#~%`e)gT)t9>O+WY|nPg08r7xC@ew2G7}e^>^2Pvc7NEevlVe^UU|iNbs0n-XF2IZJ9%l`s&fQjamOxF+sb-&%jr({gfG|M8|qvn(bcS*Dz1~9xKukII}EgZe=q;!MxMz49)o>3W!kms>}fG3MhIlXU47^&1ESwu7SnZn6Yb$Btc9>wyNMi*LSw}Rq3DI2!IUSYI$Zkcd}Gj&OA&5e;vDXW?0T_vig1aXJ+09ciSrKXJz693I`X8T3s-MOr7v-jWerKbccrM2rb#lyMO%e4iR-b{e4TB;b`!EmD3^STf4QHSn_qCU;s0O-Ii$X&YOq-{NW#--V(T@)XuQPs1@qhA1#Va6N`_ffq~lvGiaB)#|!`yAp&OjRz@XLVc_i-16&@NsFxs*W6!so8E4YzO0M?zKb(RYt&|y>cT!o+q2)FdyNJq+icT4alcpU5OrzvuI9)$4`O#uuGfO1?U8!bK3aP-8yG^T$i-D=h$^2wT%xb1G!(^(stZg(hHX`nG%b9t65$R5CCX5;*#S>WNO$p7+N9<chLX{a}!0(2UNv?b~8YzKpM8FDW=s<a*%5*mnzaquNa%S$0<Svvl0|7*`6`8a%h%>yLYh;E!nu*2%fQderCFTHH^a^%~bQm=F>?VS>QOqnm7uOHftRE}yVI2gocf)t%%WE9lx1-14Cdfk0@N%tr?&cAvaD`-=@83uOMdom{cJ&91TwO4O7plKH$`iFe>@f3`?Ka$O<@HgKuBwu(hQs%%T7bHP1CL{sPiB&hM%;rZzog~NZ`n+^FV^uDTt$v&!$(V!lu(wK-K(6L7p+H>jo)mk)cda0Z8>wVqtSEXse|CDJfifFc@RAI2t3QOv>W&o{MB}rsFW0w9b`H?Rssu+kevtKF*;{6ucfv`i|j^O#Xp8-vsKnN;g*)hItz`S%9No@Y8DUoJ-G6nKKc*e{#0uuT}px($Wd-2_&DQiw2sKd<Z{1}gaN#Q8766_SdQfK4RSPAbqRkz2(Q6dO`FMjw8~FK3`@EkDgI?Xo7K%+w*G5t(Mt!OXVxtj-)r3Yo%XVvfLcW79KNA!YJ}~lB@;&0M3SUDaUOKjLC3b`GcI$ZbEYb?YdGUKo{DDeU)5rzL;Om2)~$Y!=Z;D&_76<Rx%X_7SjfK`)%K%9Fs8gMm|<gFQwXuD@Fe)zw3}J?R-iNsjZjL4CqtnT){i*wsfPG_6xJ{glP#(TWmSpvHCzAv2_~P|sFjy%R87z{*X(Q0S7Z$~7?{<Q>TN677E-bAw?gVX^YGN%GS#xYav4pS*sx!42D8$0uZ6e~6TFJSxvLal2h6x-l|Q>eekx)$N;1R)$0P7Y1j`arb;2>K31$?ix%kiX|HU>OcNy%)B*rZ5H8vQGl9!KT9JpeaEL+!ZW-xDFGj53zm7a=H+^1X|@2}{1+L4x)E0>tf{eQNd%qN*Hb~C?aGubXN)5x6f*|Bz|u|qIJd&xKD4ZE3*Big3-WiaJaiAct@QPfdgo-k=O^6}?96<of{y0PpA3dW5y@%!uO-8q(@oTgPPxx}V4P7tIVK<ry*TqCq>#7MZU^T6QW`TeBi&$T2&q0p+Vy!>N}2JANX{lE;n72f+pHDXxOZnj(H{w=KO-@kZjH(RgLnRz8*CdcFs<p3i)w3l2xZOKxFfJxyAHj|-}Wx8mjY3H?@S?OIE$`ZC6%bQ$d^J7&1DL+6`fS>ASUM1CPq8iD_1~h&wKRMaRNdupFopugu6k3B@Z#@=1%_`E&R}G6CK@jIaN1@rDj%}qSTT97vEh`qutO_)3CD$lMA@0tKGBo-qU<SH{Joc$F1BLXNRXmnFCQ^V07sL8KT#L=dqus2Nv66cP9eiR!QD$`JgYSMvrH}{~qjMUlct~+5|M%JlQj0-bW^N|*&HsmIUh4v*m{gfD;kLei&emoEUzA7-Z6*V7B3aGWRQIhiqXSArdBUhQ8be&<I*;AVeArQz;66-|9uZnEoj$1{>PBx1YOYq%Ija_f=w7Ou8M{chjZ$WC_<tuGfBf&CWNF;@xpPtl?Lb`KvG#pq%wzm#GnQzo_s?Fu{lFi)nO~zbvPLlv7$TYAMiOGxl(#gv6_`=2k>9EORwn;jU5w@3NmMA5?r3jCA5X!IX&QKEsEWz?sLarQn#vB88O=_{$5A=>;kBFDqwAXv_|8*TB$#n4J=`>^sm(HAMi(IH^Z6+=ydom{K$t#9DK$GP@^3I*k{gzK?SwIK4m7^kP{lT#wq^>j9P}V!l5S?)z^SKYFr<3}FheFj$L2C~rMj7`@-%q6^T6=G8NGV1f*vD@@;0->bnK&vumvkjK`G}zBbQ<&;6-HyKil_rlIK3A=qCBnj`oK+qk~2RW_VkEpNMLQ$3)qu(*CwBUjZ{l4L5ZIrvb_0$P~HZK<`D!>hCzIN3@^WsKRc^QUGz|c_RFxpP7qi<oV$|eZcI3MQ~<?m$0ANQU6pHNpwluem~+x)b7VZQpya=k#knL#KN4o|CY_fl<kNynFy?7-lU}hW*A5kSqfUsm*FZ3X7k&gAw=*reVPxK+;<-As%O^Q-?g9Y%K?!z2MO6ynbLsgNzhwWo0$W96YD}RfO*|9P@^u->|j0fG!Og*Y6|Yk2~e-z#9BkA5u%xX>^knPI**gSMgHft1oZoB6Z2ySWcyinGC#P(bT<g<7fPA2fA!4v#bqA{)_j=&BK@;8_a(3(77hfkkv$I68V%2R40p(-ESO=2S{J2?ZeAwlVnhqiW~#FmpVQ1Np1OPEmwGBZr)^bayH!0%wDGVTFI!FABY?%<rNiGTVHq3*4;0@w{<G30Nza-u+gwLIz3~`06Zq6N#$%RVbmlCr=hs(8r{&m?DFHJy#J5L@P{0f+xui&xM9WBVW)|z2YcY7Pap2Fi;O}W7u*&|^p#fIZ?VK1}gHf!~u$=Rl>+yXIGP38<8@KOMy_;BSw({0i9z0^gYbJQFOiTs41kAAAZd)CF-zwhuW)+-9R~A2-4{q9Zx!2aCyW^Xts>0w9rjvFo3V7oDw9|+L<s2sl0ZZlsxpJ`ZChb;<;L;ueGs@WcyhcGj!DChRAZ@(O^rOS^37D~A4Z0;ut3q+oX-0$S_v4v@ba-Kiw%2CDiI*sIM4I25U-iry8xm=Z<%$6_JBtqVSFKhm@C>gFRIEhnL6A!Glp<>7q~A8&t!M5w%ByGko;R;%w8+{_4ib+9O2BUnofBy@CuKJbul3Bhj4~)Zf*DH%2+`?b<*J_ft&!lZ5jOT&4+0V17(kIs+?0{A#b|X4JjX<sbsWs;pq%^u(eN3W<UuvwlDpKyi%FD3qFx0-p?K*sS&9WBEfDTIzStF>Bl4UHaof(D@P28|r#>#mS<sAWX0a!95=(heLvUNqT+_?GhUe_*^s?tK(3b<@`$3gvEIZ*MxQ2>Z1OkU?tIj&mzA-&kBP%xF;jzj(F#l7O?7gkf3_3*8u0g;@c^JPnlb_{#^^l^Zj|~|~jNxc3H}cy!T|frXc>=1rkP+f~COl_~#K(ZfK~VKOuMGuc+}UYV<!0ZvvrC#WMTrtdSoO>Vex|L4tNA&kh$lh{>0^F$rWb=aqs%z^O!&{E2u2HkRyXl$RW0kh1_95iWu2M}6BK%?$V&8i=vyt(dD;HwZDp1}S8YzxFM(gx<m3&NlHK@3BDv%T4aW+qxj^J1!p0LZUDMLC%-WS>RcVH?df!Jf>@-qFbnV@VY}lPck-(^OvsM$ryNvk_nz5>e&3d$?`Mml}WaO5TtM3IhV|*z8U*Eq+i>zS_aUJm!Ka~SpdiA9AYCKi4k)DrZJ@axR7-ErwU!aZW=QF9K;=n&zWDT575ZYtj*Cz7p=3$6t@W(u_I*6Sd4?B$@m$ND0=H7D|2tI9;PiY4dt--+16HEfCIkdjS3In^*uUYBJ`0Qv2nxRnsJ;uf3F_ke~R?G#>5X`Dt^}H1LqMCUhcsx**&Mgt6e=Jeu!%ibW>yiF;&Vkfj+N-ohGu#ZCMKURz6i?}dX(eN!d?tkzN48czlO<8Gx1|hEf|Zb!E;}P{rKY6dV}WMyZU<sG)-zLuJn5bW%^<XJR7P!TKmgvRokia!IIEtS;pQ!h@})``kL@gJ#;z?!pJ338Rso>q{RYi2@@<LUCkEW%W%8W%sREv6O;s|gm1c}l^~}gjzo$w-=7`u<X$Fu=&+>vqs~O=E;c%tT?1J)MSy1blJtZ>L8|rbFVaDI_%c^(dBw&S^3;^H!=IU}M5{dML$!-kSuGa+9Y@b}OrB)C5XSZ1gYxqViqR9h2Ff%3V!g^+*=mv0?nZ?|{Ro2J=_*KuWiZh=j)a@y?OPf^8<a39HOz9EQj6s;qijEnTO26(fy_V4qIrY5+xIX$Z&m~bQYPQ=j0JMIlgw%pTFh3-@&R*6vs+ZMC;RQ4H9GKf6;0bh>M*}XJyfN#U$F$Q3o;{89K-<w^G7t1_0BF~|5p>Ra=C1Fwp}|W2!Yi7gIU|{=pcxwIY!gnW(W_tT7%Uz%V^x`n$za%!X_k)xlzCuG&w&A(y({f<2ZglLNN>Su&IK6DK{E!@%SYcy54efn%#gf{rW~5<RjQSt{*=U9G^3hfu7=B?8NwQ=I&_A84c55R;F*)+1<rxa2fAZv$7fQ#JF^w4**I2b_;Hxk_Ub?PXZ%hiX5kjSHE72BnyUGf_vJZ1!(!DlSK?DzZw%2Ix7M9e)q&r?(hx1r!<%Fm&VdfHn$pTbGmd_<MpRTX=`A~bMT<{`k|fKQ@SK-3DZwbHc8BC-bi=!3V?g^wrrKXHDyTGhG-8@Im#5N5KK{G(kL}FLk)}$z@a0r5RpCk6#W)S#vhYlQtkjNAD~(u6Lxr$)zgnMKay5tnespAXfsJLwjR7D5GD`gzkGjJ^JXQi3XidID(R20tBZ0mrl!QaTlHMH5Hl(~FTJ2rE`YCCNiP4&^;2}jQJ0ObE3MI*3;Zc>rT>HkuhH||yS@W_I?4js!kLqL$YA3Z}f6NWxr7D9Opi}O}0|*9?0ZzTH#=F&Do459B#5Toa02xpnk%t^~nh$YG;n-*k3%q4HbNj_%asewKYs29nK*q0=wQHMx)=x<C2#tS-6jIS|;DTBU!0=ekJT;rWj~(p~R9eQKWjV7l-T1lLU+$`MX00XL_L#^Ppya2ROaAN+1KC@RMy)E^yGD)_;MM-(8J&HWL;ps#hD`IVo#36$0xyh4IC6VVpHYoQ`r`8R2>ZG!9jZYy)m}W+qXHr<8}Gq4RVu?j&MoJMX#VJ!=a*AE+LE_T(TqSwlQH@RXM4?*GNmOO)b(gR+0Cl*tV*W$-tGQ!*+WJ$RxhFHdd{byK`<E`jSlss(F}VW9d6E9xJC;+P(Vhn@XwNxpfxXx36lD6bpjbqE2j2y9UVIaIpl`G-&*F*tUN!<nST}&MB$lY^u-+$D-&IfKlaG~<WKK%RSIw;`-bp9GbTPj#wo$J$yNa}_!r)kACW@wpjk+!D;Y1}E{;yGn*tj;hm+<lsmu59kdj8}2^*_ay(iw+MkAErq1ixxuW&&W!-g9uE#Gf>&0c#B-ZU^)IdjtvF`r5SeoClmdrT4sJhChl$#7slwW-Z3g@vjz_=*DRS2?o;cjA3jWq>t(@4GUsNS9z^*DXIjVvS`^R(i~4H5yrim)rzB5Z{qnTfyVm6`eH(S$n=t1oqG{S8?9=<s#V5CXSNqv}!c6>G*qi-Ew9;C-KQUxGVsV?@)Hd|8}%;V_Mv4ZADn7sy2I{Y6U1n<N3vsJdZEnO^PdL)`bMkT%wZ9n9yYQ@>IupEtKC!^SC9NBgGR8E~;<hZk@_9s4@%9#-Ws-w3@8D*+AkKt71rEb?OCVxITO@O6fFX{<NIA8Vqa)`nEIFYI{qRCj|LbmVwzn`3WML+X{>C<!j0^1dOK?blU5-<;<^TjAbUz<!sPpt8!)=19NuHl4TT@9p8%~KL$I0(?>Jy%XR!4Y=+u$Wg7W|7LY-M!+I<MpE2(dnBj99OiRRhHq$@nRZ}`m%{{Z^gHvX25+*p`pDd$X$KNuys+_sG$@D0Z0WvV;-B<HTye&;x2Cq!Icg!u{&D6hT<87igbq~|-Ju+GeWB^!%jwm3*B{~6H$}%no!KhRU!~Rl%SAFvLJ>@acq?Qf{&i@ije!l?Ye?D(?nvdN|J03DTCJTl?8@P=|t80&)$8u)Nn6tfV$(Z(Cr*s0ZnQT7%6&MtwPik-_VXk8NH-RpCOwRlP8H{(|=zvHrz=DcWSMj9&Tgtk&DZtA*s}yrGyG-LM^XxbWM5_{i0`it?mf)PRiXom=&aCEklr{BMIkSmE0Wzxbw%KP*ub7<NV=&XD-UA*-4fMArzm_v&#QB~Wf41oP(Gwrp`<aJ_w%p8*5dy?=W|)k`J4_pmlr|<<!}kxYeRMq;QCgQj_7?-2Y6VmO_HiJH>BDknkf~Fp>X?A=oVtteG`(>SxQj<`V3WzX2ImaefH+Q+vyDmt?xcsd-m8>VU?Vbj%bAUd&sJ%N<YS}t%Z4DJxo5SoZAho@M?^~>RTPG(v`rz;n#?`l!pk|imKuXx!!SqL(U4^fPQ&;iNWxh<@xKjMQ-7i^(L492%0geg;m2faQ{OUYSEJG6fpxbz{7*OP{06cjK+9gQGexcvh&N5^#ZH&=9(~Shwaxd83()MgNO%ALJr9q8K>j&2o6Tl+X@<DeY^Q$T(K+L(jceb9ampRL{3|>`Kmjt;L)`R&3uH{0jUfp)hO=w>$01`4X`IVG>lqA<bD+ay=a0@Doqz<+0rO15u`!#BABB4D=!5bNkWrgKo?MkP8%hww6v^8yKqDS9=7GsYbY3H{!wK*#zYo_MD)j{^JfrzIOeAEi5wQI>Yot@c2E*BGU8GzQAVWjLyF7wdl`*b9s?kVVG1gAmq9k)wIkTRq*s?eW1~#^nMO<qzNO&yhEZS+VVjk$GR2IFPzY&(BbU0ehj0QG+JOyO9k$(5cTfHQJi*LmdO`FjIWLOSF1zwdiYo|(?hvm%X3MF@e$C^TNmYA-8>s12r-Jp-&^QQW>8w4@7zK)Tte*<J7YtIOT7vkGMfl&6_eu`manr2CoRac>ZbEqvHv#fh(zCR#C^>ecDEoWv1IcWeyo>gJktw5L6tOv<L&OFepf{m>fuUW+702xz{iQe|Ss(d9;aeFo$l20Ez3^s0l%Zgf<ch>Fu6vi7Q!_jpQNcS60xaG_`3&JC!)^2cZkwlX95?&O7(?aX)fm+QB`Hjm`b=G6Vc3LM;X+G|#-$8~7{1G#H<dkC~c&eOv7@+eFuB$W|tmc?yEoXM?M#=z`vFv1R&|ix+94LdSE`^HQa%MXr#-pe?jGa&h{74I?%rWq&%Z^#XSakl@#zO?k7-oR)Vc~VU_#9wUp~pDT;Vo_|PdEmeJtGvl5(2E9KfR`?G+!Gz^8#Zvdyf3(15%p?UPFK%O>x_Cv?b&c9ob!#iYsB?tG-~!5N6V=aiA`^q;#}`GQh=e9=7GoQ?+(81Uw}W@SEk@$u4e#rajW_;pqf(c7wTGxxE+KvUPPt@nQ7m_g*2exhm$h6}6b}bV~JAnhX^<2`zf+6lg+O(+aI<^RG|_P+@$(&2r|)p3?_4Z@^|Ym^?iTjo54kS0Ye`y=Lb=YBI{UlgxxwWCdU3lq_79L`S6mv!=IN3{yj9d{+B0&XDl;F}f$MJ;urUmF!R>mNOIgoC;Tk<rmXb>K%;uxrE2|B!}5qWioZI!i0U45#*JxjONm0+$uCm`HfIUH|i?{gUm+3F5A`o;z%R|_;DZzngo=AARyl4ttJCBer6v>li{+Pye+<~b$|}Pvsm?WdMDIm80y>(nGQ+lBzFE(IkUxKSldgJQFGxpwIS0!@6>bp@@8b=T9z}D<+dZfMOc1GGs&#IEoU~9EP8J&ac9}Zco_E*kXPl*dd_dTcT#0YKAVva+t7@}WIv_J_z|41&faIf8cX7V63VboJYE{14E`(`tqxS|9aU%q&NNq5@T7j!a^~t}-H^*UlOZ;j1Zv(QPSfv(Tc&b&qRC-rlyqP@cDbdT`K@y1=M=H=AO}fQAC)V|rrr!e%mX2l)MVgi{f2%3;n;1tYsnX8&wo^u?q#9T_Eg>CLE$x+O{UPsHSZ%X1jm8583BDw77CPsA|_DAFGufTGrhwDI#xDDm{cNI&dhQ7{XPs5p<K7+%oKoU@aCgRoD12XyGEC7D@-&+j4mY~Sr(vBX>WPkDTm3?gPxjLV{?9~VCVUbF8Wh5+=w>cUWG;|z!NA##77!RCxu4(qQA$-`TDKbtXYwslKHotU4wR6&OAVf!ia&ht+)EX9y6`%=E{@}gVB&SS!m<{@gx^Thl&2w^gY{;cPi`aV8Ggu?s8}y#-|mm&~j$D@$V~tEMr`SX)X@t=<~}0P3c{$OqXwqu2O}`bo`C|Q0CPd*`AW=&1)2MB8hvIGlR?A@9$`x`~kW<(F{XAY?>{Sz2Af~uowkb=JKj!<ZOpkXvCM@6Yk6GG9j?O+0-nF1k`d6Od4>~L&o%N(qkI%T9q@KXNllVWx0C4dyf8%cEA#oLd((hY_)kq(-W!GD9aapmZ?lymNVnW2<go>m?|kSP4z(mjZ|q)fvPc_IL0(>wftLMhiagVrUv@`Wu<%zKB9r^i+EvrfHJT$rRLh$oaH*0MVGjY1qYR$BY~(1{~h7dYdJHA>UZ>;^tCOD4#~!N7x#w)2)z9;EvF50y7TkhUQmYam?)?u;~p=PjI<UQr1+UaqengIf=SA`0c{+<h1tbbe75OYP;oBb;eloPyCfKS6X{CRWi$CBEL&9ovR96N^gv8qV}UY61yX_My0v|ZWI`MDwVSay`5=KZaINj^l$J9;1!XK_b0%YRQcSny%zS$z5vxF&V``Hh3`0r!Gz+|+`Ri1H8=1<VmX@ci3st_A8aK}@1CRn`umU6p4O>L6S5}y%KKE1%Y<L^XnHgSI60eEN7*GL0)lis+Q{x;M%~Am4BU_3m;5K?IsesPa4#!eKtJ#0#Hoh%c?&Vf)*;9JI8?_{C>;mmdb~6nN;l?3hCgIR4?HkqlDjPe%BI5Ee1K2-o0_mGj27Q}tR$j_&8b-QP)ov96z3Lp;LNgK8`|zK2<>T^>LB}pG^az$Q8pc7!=rYL!-b3@#_xnh8eh*xy*)WkP9Zt}(hE?=q4{6jv7Mb+N#*${rM6eqBNpYl`;+H}r&;A!Trcg#@rA+_0w~ELT=ddkjo~k>BL7E9iLRzo3D()-nn<047Xm&#?!~GMZ*G_3N6pnvagHE%iDrB0Ka$oLC$|Z#|y!2mCAM;-fd`a?eX*8#X!<e!3*<+ghra6xPWGOW@8N^#9v6?9>t2mmB&bprnVau5t*Tr`hkr2{SplLZX-&lYQInI~Ed%UFU<QjXWVehJ((#-2-fzKj4;~>LvIsm&9UVzgifx|dVMl<`f(+7-ng4mo+&s+jtN|Qmg<;WOHd{*OvXjk1xLTio9d8-fZ<?5R6TX7jvzCIOrdW;fq<T>!`JWfw1=fFU;kUgq28Nw~6o9xhxI!fO&sZ@{5{j7z2M5%6}5%_t)Z)AGmcP(eOeCfPTee#bnTx_@g+2h!EnVqvZ?(c?cCCZS4&7{dIWPEs-5=|A|q^CSep$tE=diBEgY(*K{UbB~DqbJ*!W8f7oPKu?X3<b^oncgp>A`(}1GuOvOgPu^v5-rY)2(vNZP;T;C&}#RhI2&m>Ns4{!W(Lh!NorA*aqTmDS;e9uv>W8buH6Fy=`4o^`bH?LK1Nl2UcGSlDkADbfnE}91moi$vl75Wp>JF@lDGF>-OLcVr?ORd>{&1y4Y(+Slv3??nWkx9QB1`+p%R=RlmR~#if!4=EL-%O>F+cJs(N?61F!lG$Gb|EVc}^Cxm>;z2-BS;G@O=@ByS&xX2Y?RNKykRUecdt6edVCA9^a|aIS7<Yyv$6KOHCom<Nu{3W!w>97ve!;*!FE@|*TwC2KE%!|p%7X=A5JS0kBZw?WdMgq@(&HZXa=Hd^P>V6DIYU1!&aAGs?HA&;Fgq1t$w=|{58$cEiS(-v*X8-8kW`JUabZst*;Io;=*Qg3C&%_}736<7eX(okpgBArarDkoOHT26sSP%F?9r@(_SawPwO6YDOsGA>9{%aRTmdz4@N(rMqr$zO9R(eH+l<hzsOY`?{zEdjW$swot=+=hYEC;PZ{Mu;qTa=R+qV%W{h+dE@92I?`Y;(L>tMEm7>CYP1TrTDc|qiB=NS_gI5c63cekrIc{1ls&se<~}Zx<TG;(djE&v>qmxlafB>0i&2!{9_zh7a(Eg;o*(7espvl6PXSS&9R0wqbYA?HX@EJjYV5T<E_5M);*~cw)#|^(R-@S=mk8v$vC#o$b9w8*mg5FHy9xeWa$XWbQQ5`F}c{qoB%?w%pi@BvF9}m<6y?hQOqGbHd?8KMl7Skjn9hkOemx7tyH6$1zuIX&m%N`hkxb#&5lrpi9z3o3qTmLhV~LDN>l`#S;w7w+Pm{j)Et{3x;Ez6?cwwq`;ozvsHSCg<1#2dif_U9`<C;#n_5OQvg|w_Wa^AKgCe40<^DdMZ8!6<zTjBJnP34dac5X#awwY_OK2l1y)Bf12rgntkm9!d`zQL}hlQ~+EUqm)@6WRFK2>L=3MWv8-l!+v6mn9ll@h;%CF(o**tTO{L{@$%BFuP(gz)Z40Nz{tbuUfw+m-LTD^R^%(-vAcOe1>X>Idaw&E?mHGPIv0hpp1Hp8Blr@Ba{T3jFo1>SpGjkxUDdz7BJAWOChZW^+>>GiK)4C{M<*Xgg`=T_~e4&84%TVlLm<(M(EWZvAFATq>ITqRvvZKTQxPiM@K4?yPQRF_#3o*v&k2#-6G#aMulFg%9R6;Wt~hF<*;dri`}C&)YDKP=YK|Q&D*2!u);v<bc>E&7IBluvc<fx+Fzko}YE+8;{5zqH+r;!$i(x9y7b_V<+pLHn3F=N%ZXe`Fw<gtOI2jRgusOJ6WfFX0atPyG+ZfGSv?SHKNGg0*SDxZsswon^_^rH_>hz*p3lu{XnUIe{##jD_u383aIP#<5<bMz$9;%YgFP81+zRw-;=PuV0IJ#W~**y6Ocf{*+ck+s?9K61s<*utW{UUIn~WP1mnL^w^SLtpWpv8=xStQcCwoDu~~Y6GWb_Vuhdj!$QMLJWH)m&`Ewvy{dO;)%x}lySI=lFZ#j4bV-#PIs&3)ev#Oi99I8*b#{y-*?A>pu0d>nbq`kyIkN8nY0$<QkX%NvQKbPl#l|W+~1sfkf2+<TaKu~3!kuT*QCCfKqF#l`e*J?U$kN9qa7oVRh<5r*iF6Z~Q*^10%pbQ4D?;sgM8HVDle7LMIvsq&@IJ=VLvQ%Y=YJUp{=j>yEE?OZV&0dhEy|bCGh_3SFidM2z8D-VEyV|6?$o;KAmoWOxZe~c!{asl|i@ROSE9<!3%tVmRP~&zpcd@BK0ccWlp}N28le=qHE5R-8a8L1@I#mWiL}~=liDbrir@dsGtMrT#xE#ee-#JFm>scoJp13-!GkUAeh<1u#aNTZZF!EToOaS&LBXS9DqYw4koxFyWj+QE;99O79vvxc}8S3HQE$WwL&BWM<t=(Z3_k2QZzy<cKPSy#LwUhVG4&%p>uvqOSqn9e<*wNm(#}mfMU$sk-hh#%XmK-P4S#E6sr-w_K<prx8TW4uE&lWzao7vK+SUN>RC)FJ1%ptWgQTu!!ryAJDYM?a?e+bIYT=>0r*dYVPqRwi_vcI=ss>*0&jD%%Vo%QP^cxjLrTFLRfyj8<d7K3c<79kq+3;MyjJ*^S`J^(~3Nqw@;Xn=L6e|oCQnAVu|ZdisvGXX#v_L4S*G)*u4{_H5wA{iFae2+WeTdk8rUCvsso7ZDVe4q>^M^8je^05;Y<jnvjlwn#zN_4C<dhBNIb}4_)&qjb|ZCw1NK$@m+jzZFUg_86~4!Tu?=9`d9p$x*JV=Q`kBtjYTih&m@GiMeZmko|_z)Y(&C%^hjbVT01O#SSw{OqsCfX=5GS&nT+kC{1%nFY#Vt?sX#K#eq8pbRya-9Fs(7`UI@s%Gvw`%<W0P{vWWF)VIN(8jRM2(b7pgCI^B@Afd_BjPSr+2s0K&HO6PdY73ww&2DmU)9Wf5}8clVxGtJjyNYdX5jeRQx{j7e9g`pyMn-f=AG}Lw8KPeR(kp*W4nXPw_{`7jD6V}mu?s3%UF=iH}2Ti4&201*=F=m#EQs+W8h&PZbUXp4-qtcIa8Y+k3bnq&?WtCRn2TcM0URRD-~KGn$<^NV!wmB8YrX0Sz7LrI>+aqBh98SkjPLgy3QZK+r+(N)<32gv>-v8SgJM>D+EYmOxZVg6^<QtK|r(D<Pr#8474*A#OOm2>upO_M$>G*+hbBjEUlCop%R!8)k1JS$_VrH&}Kc{)Zahe$ogXeX$vyO<Z`RV{-TBXjx%x0C8-c7W68z^m@X*eRRkN+vCYiL^Y5d#GD>YO!B`h<X6|aWzoiJ1neX1LZJe%HNSMos-m~J^%&a^wQft81TNI`di1SqNK#BmX%*d3#{Mp11GgixOnCB8}i|JYKRiE{`5oQ_}%FqzIZH->}UqZrMJ0Xrg8#TZWPzK-U_dk1VW;PDuJ=JjBEX0kNl4vTeysiHXCT(ipNqn#dlg1I69te)uILK^f##r!;WEu<7KT4S9gBv+$9528$Nn_;U0cG6RpyJAZB`_Z-W1CrSnZq0X7G?lXrd__?%r(^;Q{m+~a5b2`B&7wY=t3DD0P!vIyFLupdp;GS_h4=L{tloeVX2$V%p6VQyML%VJ|?WDrcLx!k~dBpUe)h46f$8L{INt4Nb4&(tzMJF@ZR!F2yP~iM1#qZ;(S>1zW;@d%<~=%CfBd4-=@LjRwJv~s@X{3ivu{R$~eL*?i(%Hs_cQA6z%|MY?02ZE#;kxwO{o{Z{+^f%v^<>A-!#8Mr0lSmII+(H15eoP*{GgyA24bDr1}XcVKB!p}~ImEgX<>$p>Y0+1>Jjt^6wD0&RKbgsv@7u>3FrWwf`-j1+7<=h2z|e7_x2cD`)$f9;0p76Rp+vUo}JQ*tmE0}_QJl!0X^N%F5y2D+Z_>O;TZt}UsVCd~a@y0>0U<cS#+)2zas_8MpvD5E-I?lYy3V`0bhb1mgd@(_pCwa@B%N{j^U5IC`tPKVP>t<VgRMpDKesxmfrN;=_TH<Dd$GqX7QS<S$_^%%j!ZKoYSP)6Yb%L_PSJ45PV#c{}A8U0tO-^n@-8+&l|1evmt^*p7@;Ku$&H4ek{yg+Uw0YOy;R`>o|dh*St`kO0`Bzj>2P^SaJ9KUAfvTdzfjd9N{bzTTxXqfBPogo?Y)oQPF$3MF3FiR%I_Z7<UY+aU7g^G83{@!d>nALR1Th!Zvg`+5)OpT$~T<Wx=&r<LY!Ky$RyUekrmW=sFVY%_<w_CRzQ`XR6a;upcJ8m>pOj+5*g)%_#lH4Jbv0lrJCTL2mx6UpuZDH9S%Z&JB5=MeMeU(H0dP(HIELFxWr9+a6s+pNEkC^njL1EWs=B?6UnJ=B_Hc(h1F@Q3L>a6u>G_xf&k}3@*Q;Iv1IJk{r;P7%q&qRvz+g98t-k+br<eEFsi}pwj&{NIKymH^i%!5CnPi$spb=zeiOU)M>;#@VnOaw-8N|^sUnaf6uqBJw>d1~1xt*fb0vteUkk{`|B(*%)+r;^NED>@{eYG#&8j&Iid-_2YbRVJ@Ogdp%R3+N%IBKvl7zF1)<k?~0&HZjNYnA95cS$*HL!gAv`qZ;OK99&m}$+j0qO~k0Z=2Yg#&ovwGzk=P=4@1Hfq>)x|&H;PMzvF?2{_X7uKT~PcZD#Hc1OtouC~ACk&G(t_$R&H7O0%1&ELU|M#qf~kwW#?y)y!=9VKQFj<DNY%iu#65A{3*SWOOl!_$&jDl2Sv-Z55E_TVgIu_C4o->5Tb~ht157=Rhw=vv13cI_!UPNm){os9_{F|Icj~q*)r+C|+c^UgNq0WpMA`IGk-}Zn7h@Mi;Y^zt0#DB(ZZgvJPWtg2vd)%ttw<;ji%)X)x)n%8byVwZwgr|J$}8&qNv3T6uS>bSF@MDa#AoNLu%-E)m6f!?yB_nV7g@Ti0NM+A0(#Nh~3=$^9Iq((D}j2{u)(-CrBpzd-@#c`N6+r5%|}P0VRLvn=+HP(~@A?@vnd{WYr8Y`rSUB8$Z(KSx0stk*eYuTaL4+A!HN)khjkRB3!Kt}U=z?^D=)WI2(Tk^9-08=}&I+uZFHU44%=4N9ESoZ;gA7<L}DMkNt_S5xKx&hh|Hh_f4D9%^F@mlzFXyOM-baL+mW7&P-;LC4(B#wwSX?4g-hDbXX7AJH(o$$6JuTdyC%YiX<_YfI^k=fM2!Wpj8Sbjyp9BZ-nIMiDlcVcW{>;>Ep_3AmExLJqhpt2wnIj6e%OnpM1$vzf)<1q%t!raJ3=tC{&xLZh|h*_E6%i!fNToQKc!h{(;c#WM77q-T_KAf<L-87>9^W1u#gCDlz)eJZestbLTMk0i6Q7`*nvv=_fph;*>a$3l@bC;&)4Q{zef@d;WI%P=${o78X~7z~){Kq)MP;ravwwVAm|aW*sxnF6FZmEfe{y(!C3qBq~}UhuLa2Mrd|)JWbkf!NGEjAvrl&!SthjJjG=-&W1c>WxB>NyR-X5u+2ER=P5DrRa%V!tcA~j(r;RVnTx0w!&;eZM>tJnZd}$qZ_M#ZxOgk6qYtKLy5deF$48I)pSr{8Kc(<;~zIB&sHA!zQwfSRYsQK-Ep$1Aku7%+&jCt4ih!--<#JEY0BPDN_D_8ScS&>)LQVova$EN!dzLF^<x1wC?x6H$$Ka;4sTf9hLsVYScp-@%&@CBsZXph9)n3&)^GY=9VRb0LWTp5gGXOhK2rR+=iz(Kvv4hV9!*4d>5;#7neD`Iy8;4=-&dv}1XW=f(;a8__EwjX!0gjSQSTPCzl3o!2eY$%^9wk5fZ%2^Gxz9%rl!m2)oW%N&PZ7-rh)1^{{Br6^0`rzWgM}fgD*14>4>4Ll+C-2Y+-5H5Zl6@t>S+LC)2T1#mr_aKQ9+}%(bsrhHLlthoYP^IGVBy7lS-J_UPMnnCKwS>%^y?lvs<IO<}2kyz|T|W`0Yq-IN%<@Evv;ak|}WeO7cnAcV2sVKsXgX(Cm}6Ps94u?(iVxG%_hORTTO%(!)vH*8SxSsqzOndWnV+d{GN&)=p4@1+;!7v>TgK}0J>(aJPUWXhgMl-nJ~MxA3A_P1*-o#&5f4)>y?$W{0n%fh)hlWu{c)D(!!SR4d7q;bU^{%Enr8kVt-4O$?TfmZDUXeE5kf?BeS3QbD5subtTRdXv_6=#^m%-s$XrC{+pR57zDRMBrJ%UC7LVA4n=BI>swK`2VM0j1wKRmIFj1Z_C>r0qBlysJ__U;m5gW$>&z?`x!P6QulJyl$!4!?Bhbv{}q-B2!RoWf`2GL5?^GdKq_eVxVT-!rFm?u$pZsh)5Mp{oLNG@3Jg;Z55^ahr5(qGFXOf(rF?q)2Xtin?`lJ@th5ZzJ#54B50U%|BIBdnjKEYndb)pyEPpr7y%ka5-`4Q&9QQm5e>VpEPjV1)-noJeAaVjd1Xo@8{?SlhGFMP>1HBGx|mqTwTST?yNnJbe_|qupm;X|zR*rcgCmBrnE8>8-3Zg7&fOL>PxV>L5S;JV;Pjr%#;=t&!7_GvPK)mVcF|#Smle_%h5v13Fj`f+^O$}egP1(bhK&z~(ky0%W{p`AbKJ0}H{LjTn8k1Qjix#eD~}|pLLd-R9p}_BowWE-#mr9y72j>^PAur;`v~yfoHgt)W?`S#%IL7O%Cj~}_p95g#DB~Vv$i~pVH&yNu@|I$i!*6jXqAza9cC&Eo-*O%=;2QHjwbnAy&#bVS26SB4fc3*+@vztWrUO?To$R6!5o=gED~Aqr!%`O14^4c+ut(<FiK;rT}E?=Y0hElXO$eUS#3&#sKuf18uxw`G2WlD{8tN<q+EBHGu4zHPV%I@fWO2+W-+rG;NW2tw6Ebs?kbsB88OXCC`MH6&|FiCd%L<jQoYL@y@vsh75hJjnFHTA@(93H8-1{h>W~lqA{~3srG6uZ1<l{mDiO1x>UNO0*PL#hW()mh3bQ6e%+$D%U}GF6leM-lOQIt#Mq3)$@Jp9bGk$6ybHK$6yj{i2vvwH&yumVV<^6p}5-g0}MVIClunex-c*7ryncs@#!jTfQzM(mj$uDj!27~Y6p&!fdi?n=@wiKp~C-Z$2{J_1W>*a<vWiVJqbBN6+Ao{w6=91>cK=4ff3<Rb4OCpT&to2&;T&A7WuvpA&Sk4+kS^-6H$qy6jk2w%gh%&<_=NodPi%$>D69Li?7*!o-Kb5VYv{@Y{yYeaLR-1<?2Q0(bog7HWvnDyD38&^K%oxBtFphciW6Ny}KFaiAY_W`^(@d{Zi(Lq5dAG%Mb_l2M8br<6bey;0_mN`es$FT@?fgj=jysHn>NnbOXqd^h5VJgk>zc^s<Ep_~5IH^4a_RfoEZ9y|4kJviYGfH@*ZID<sVu|r=co!5U!!dst-7od(Nb8(QK#2`VwV#95&YJaW!Q85jo#g2X6TR%ZtyX2klAJQm;&AbyS~@KoTu;cJr*;oZ=cpUv@{vuG&5xNn@vZtR}UA-d!4=4+5#}&!z)?F>LxmTKeC@!dXFq-Mig+PHfD(#jF<b2A-6G%(X5wm6~~(f-PbN77Pjv>5%~~wEU!Qu|0T;{j!$Fntb829ER;J`Tl4#?+nJ){!7?lpP0ZW1m>Fs?<&4*2W(E)9F2OW?2UiXRoM!59BJ_C0GT4@q3hO!0AiH`dJkEhvN&79^PJi)f?&`LwzTQAyCO=jbPOuD}9^X>Tc$>~exs5^1OO9Z|Umsz$os$tPqq`Rt!<)GB2a>aSbq#B)dxmQuz?Z;>mK)7t=4Ks$nHArZA(pXb=`xHh`!>Dy(`BeRNbeWi=G7i}%lmn@&k!L9=YX-BiNJfsGNuLXm6$^HH&_PR-CoU^S)R~3CEXrw<ME-TYXSh>euL*NlYA8iBAs_05EcrS(OVTW<7MC{7R%uM{FWYJmxSTKZTL;BVeoM76+`siZ7s+Pq@AKGF-=2U0###<4P(SP@bpUSA*nJ)@Tu%K-_&oHSN8H<zA6gCv+Fpm0^zCHAmJePv1*UmDG0O6h-`tCS8u!6Pr(fKg%J~qV8*cx-~o?m;dhw_9_<+Wd0Qn-;ZVI2#A$Kzpv}XRj~&lXnBkaC7%iA)!+?1o&zdm8Rm@Cz%}(br!VJ5gR_)_+_|}a?!-@TJcJ;*iidQKn>6QH&YP8};OgrT(OiRd9BSHV===E9khTZulk$_k>wnoMq6wEH8M~{_F<=L9_n7n1(cscZvRnI$6&u>(;Z%;y~-CFkArNrGXqt|uifJLvXakw^vc(^<XB9su!_<2svfW60uc%%7Km?6vY?O;6AVL|UYD*jh{^qhYWuOfh9E7C=-JN82GMbv7U{58?x9wODF815Y24hZSY5zJ_}gc+v<+rPG*I561^ERLap9gyMW6-~<H(sysTe&l-yw&kERP`rW}+rYnzxV0a9Tzfsb*l{doK89e8!<LtbMgas<-ts3YVTLl@JmzXSeXkR2WNQ$lFLCavI6$yj+xX6xYnKtn@rsEALiX~H%q@vLCkzvZRvCD@Z7lpOfEh<o`!p%^8|q22+-lxqACu&+I`CxhzY+$!u95^skv%XqKSjT9m(jC~0Dh3OCaTcHzbg;-Ju{Y>W?<x43N<i>*kuGB6Ty;2jGLs893$rD?4h#j-9MLfk({rD7iD!-%&bA;X<`R4=oka8SSUR(9$FV$QcOW=N-wusCPoH=?h-V%n?~vw)s$}C16S`!>(%_YccqMM28d~SM<zg*oJK66T}HMG2Gj5rNH7Wf##6S_$Hgm4|6?(EvzXZ+&D01BX21%}Y~&nT##)X<q(H>%S;fpn$S#MLtn?~ej4b~JFt~WPw<LP8%_?`0RtT73-+9C;RG4T3O`ZZEMiO^fHqN%fM95&h_N2~wcrh2E*zTMEUD7p}3=_*Em>~lkYKpOHy>7{fi89tZ5<ItZbDo;KU(?q^$UNLxN6g@s4eBfvR}qXf2-$;0c?Cn{$lCZRzaK!MUc#)g$$$Stg&8(}v;|4kvJ_d&ERQ*yrz#ktS+baIvA+LfbymQP>(`aFnbxIi&{H?h`6TbvVrDZ_@=pZR+}mt}4PG+0&v53&Q<$;5;q3(qpLhgVUpvjF%KWfwAd}#M5u^(cJVNcU&6iF77OAny0~*rF*ql=dz$Ni(N9%b&EC|`nf1bi$1zHQ?(QK;{fY;C_zp9W`we|P=kiQi^5iTg+bq777#D^;TfEl_qL!$U1q`0MunH>?H6n7!a&_nk9R=N)R=GWWXl<6JfR4`*n$gWYv%$4=Eyt~o`Czw&g%Vc?J30Os-C2&APi2#GSWbrJiD!os|WoV(zG*qZYesRvM1NfNZm6vr0O72)C@tQ4J!*rM+&{|Y_%wcHcKp+8_F{;X_xx`drN`%9L8Pf+j5ICkV^D;}CS$?)ZXdGl!WyFvfW1mrf+xo27-AkAOXc4s{Y<DCf7Bjz=7pSYB$;&{gDS<k=h|u>+A3Y{x=`|a^ao_pJYLIwUBgT=mbQ@K&s}-1W-r8<<<)}rHV$T7=JGstZ!HjKejtReelx-(L!9;<ZBs7zX%s^mU#~8AbSuB7Ek`PMr=Xfk=ue6lZKjOnC5G=b{6*F5~^Cp?Lgc-JqKJk7k%;0j1KA(?kFE;#>um}L%IbC9A7tEMkbaUHs9G9)ajKLPttE(gHqXI1pAj7h~7Be?BtVB{IHnhNuQ^JgG^FjzZSBUh1YmZ$lwRdRkIGBzBGhlUhqDn3az>FMgjBRYr0P9Mg4^G}S0Q$yb4o+M%AVUcdXNl395dP7%zp3<YW!swmaRU(R{m;fy>hfhX+mkj5gc-hqi3PY8Gt0;amQ$DkV3!aR8QD?w1!hL(;p%VcWYHza3Ek`UXA4XKY`vRdkCpr%$fOd0YcY7@02R!rVxWlrs+bvZ*sVhK%;_2zCnC>WqJSFlkO68AF~fY91)u_Ep6WYpstr=3jECb<5gxZdx60_PVrJ%!Rgo!`qxWjdN|jOj<z*ZLlv0RbF*B(TVRBDF`2}X+XHFLV5zH`JG}(oiOhm0xpuvUEn=zHUlq3n3z-w0ZkICoa9FWA?#`k4Zttum9Rj8XYHfL&>e)2hx_-C>DZQ4*y;&7}of=}I}FI!BEF-S+Xifz^OGvp`pKznV_Xs;}%c^cneZd=g)5?T|*unsYbCz=xbfEmYZ!dP5A2gD`=W?WksEn*Ju`>Of2NjwAYtKZfZ6HBaD+D_OD8u$N%N(Ic&a~>lgg6-ED*6&S+jmsO#IbiH-?oIuOh9!(S%WF0(=&Su;mo-+!<_M}KhaI8z@f%4TH|p2#2eQ(vu@8Rt%rN@XAc*ft!A_6LSIvly41Or5Z^u@G&}=-^^;CS@Gb&%B$c<T+{yU11>A$k$UD&~s5rG)JE)SO#g@d}Ich59Mw_PS7=7CqUadu~uyg{MU-e!E(tJ>k46p`xR2ecv}m<hm75iYK8qXZjm`RC35x+0c`2!6nftC}b}K9m_9(lVZOL}jD#pYJqZ18O!o!_ZfP8N+kn)pi_yoV~!9!Jd3A&H;(uoKU=tyULDVn;qsg<F%z6Q$n_*Vh@;cm1^H!*H>cMz%~10DS*`{yfv%_uaOC%$cfI;bhk2JlFjoty9Bw#elGnN=xJNb{FtS0*vEH7RnyviO^<4&zZcf*TOM|myNJSAX-*54Qm0zQ%t(0C6aZB4Jz|*S@$zs}ASkT)J}U0rHPUj-M36*WT_!yI9;2hh%pRL*CPh?w*xQpx4;WJw(%oM5kQ(pLWn!Qb&SAj}W|U}plx)9fd;=7qf1V|BxzDng`9YpKQ$1>*5k-ng1hdA(O(WT3IC%pEAu2uEBjb<9GK&5=F;P{_{Oe;?llX!jSD%p%87f5uGgvaR!aVjF8Jn{F5u@XUI|@oh_UA46;x#cRg8Y{dU=v`ocL`=7lSv?R6*G6egBs~7ckbJ-%NLnC@G55Rvs@<XOrO`xtsBD6V&+G7<GHe&56s{u9S|^s^Ygp$j4$WLM`6K2k!GeVn4yH|SnnCtum!yPs%P8Am+aw~y@ad+W?V<Y(d1^nea-}v?^f=m%wRvhRSJFx8l=z2W~(UFL13>cqH85p^v%c#w{KnkI#}ZpzN|6>$5mqh2h7m6nI40qad8_0Y-2Cripq?)khlBdF3Wc&@Ujg}zBDt^XJiO)VksWL3=Y!dh)@?4P8TM|zM>I^9HYE=Rc3uKf{b)1Gqy=YF<q&3J3nv)->pXZX6{j3v+qxtanzE8Nwb(4nduF2!V+UrGG(|HGn4hX!jD7s945ROH8NT<WiF%J$MU^|T%A2%G^)~NZ$%nvISAHJrDXlK*#^0U-}eU~>5zNXBL>VMuP}dH_>HEn>6?XmF(t;RrTRrMqgOFA=XTN(FdNjP%NTxCX50cZq*?+5H7OTZtFQ}?vB>)7jIAEeskW=fsK0b^{ahx{6F2E3bje>3s7OVC;S=T0k#*3ou1a)Cdg@V`0n#+9bt20%NY?f5iQyKv*)o<YWdJZSX&2IdaqSl^Fr&BXWqyBPhRJKs68B4;5%bT@%>yHQm;jUcwd`f)Lfhd*8D6$AL|Mk|Wrpq=ONBwQ2n^0yj}F;stx^2m^s!DauuA?PQ(1PKm8JGw7{4CIYxLr?E#3~8!9aAUh{3s*vYa?77+$^u&|YRK`Mi37n#;wjugU;kr7mCPGMQV2*5uFDlDKFua~=6pN^kgwCk|R?oc(g4;wpuoUTeV&2Bzdv18!!nL|v{0D)~~l_>$kKG6N~*3dsu-Q-I46uNp~p5zJ7j^(Z$8XM%v?3^TG43akr2-@2S!v^iDGWWw_Eop?fp{h(_A5J#b<YUoU>vv$5)G^Oj9TE18%7Cr&M3{cwd#2kkH%_h4sff^IZ54xSdH+4osrB-yuTh;{Q{2k>oDTP)^{<1mPCHurK%x$+J&QlR-)|WoFlS~)>i3`762z^wr%_`iv+=i0uYjBRjn@G=iq{)u6mzm4*8%-Gy-gM6Mnn5|YUQv3zVpHCn%$``P=>lfx+>7ZLFr&JGwviv_^^ctDYAi-q%Uw3jV=ptS=ETJam|>UI9mc5j3aQ<80<~Xp!qkOwU4VO69YFV;_UT=WQQNa(%eQ3G_k_4O?l3&+I|i`mg}H$|UK2%DVz9tp$D{{o7Ck<Lm<VRD#gFLRahr8VmScBJqrsAMzru$FUP4(5YHq)J3b?A5+0eJZf#o(^sAUtu#5eU_rJM)dZzZSbbU&6e`u?ww5_eRsnJu3qU46JtJ7`pjUj;L|UDDrV(gib28OthgRH0Nav-n)AG@O7LQeUAaN>#cv8YKE0P;+W9h}woFM!C?Ai|hr=02E%2l~gnLs>%!`^&?0t<VNSZ?qMmJ2bvrAvDpTvIZ61h0hWsQ-z9GwS(W41U1d8CP%fCkgnnP`Mc)f^En*zAdYReqQvSzzkarJ-R__Mqbi>QTQWE|tmEXx3Lg468c`ed>yZy$=F7vxDf9&c$^Q?8{GT92DzaIc6e|S-QnVnpgea!L2d$J6nfp6=3I0yPNIHz;}e+#ZzPYENkm$?>$M#f3r{N=OL?l?^DJ1^ZrDYdLRqo;y%rggG!)u{)5>7D}~(s2NEdznH0vL5I@w?KGh$FY|gz<1`w!*yyvWAJMC0wJoNX9wZ>>Wj-}3c2wDdWP(|I+GQbR}6a;j<#Ag<E;W_T<Q5>3W6E_vZvxmg59Ff>R9)7-aEoS+p?d%K?uxdRdi4r?ytxET>5_PWqxr<N6>-m^tokkK?NNU)N^3|I$5U~5b=~4>Jd6rrRI1Ydr}(-m;slRw883Seog;u+Ky8iZDfYVsBR$1$m8Q2c<tm(J}p6d&sOd5s9p-sb}NUL<fWnt)~J36D#Hace*FcbSG{33)geVvf*GwcfKi!!-v}?~PI@y6>-I=;zQ}`TwP=o`2Y)o>Lf^}`tv7sh$PKy4_xw`-FTYDAYrF`(#Wkx}?oBe1<{3p{0W%2UxiONd%y4#@qJLx}SZP$a=8LIjy*k@wo}bDLezuVp&~j!_#hz7DWrksY*@*yyF4xz(jF7kFE{W89JQ)mCqH{??RuJ%>PH^0f0~BS3a<!zhY-bDx!;}TM8I;^5-hTY&&!|QtV}SR)_JCdH^Du3|fk7qNVT{yB1Ek6l6}w%f5PM@4n^{I5FvH#DiWz(#I=tJdRF^|L17HTCnD3hshyTtGwVDrkRFfD3zzo7Mla@xfN93Z9wRP8W=IWAHYmn<)O5s<|T;&xh{V8R}sYavb?-~-`iJ$>O#6NumGr0aT;^^IY*c8^#+BU<E+i1l0J(3a%Bdc$scPoopI4WX*j|r&(t-JM9uYZFAGft&{wk__GghQ1X?Z49<P~lFkma*PkwX|<3Gq&o#N9)EgrY8*x1QfO^JYEHAM4Rv`amUS@gbl25$A95E<;gj)#baYr447dTZ}PcInUR6VMxz>D+Doce?%h{q#<iT;7Oj2Eo!Jota%f$xvG;;<272r&Gmialn(^bT+?F#7yrfu|Lu(fnxJ|a&Lq>L2a#?#7BnHgbRds3#68TGjh1;y!_ze_1JTOk178bw^ZCpz+PR{h{!nABOI=pTXQdK!Kz)QliJP5Ym%h8Gt(qa~m6=$=+3=h?B>mBO{Dl6Vk+L6kP?LqK(0DMoa^15d+r`5@7P{m4G4@=C!uN*6b1qRy-mO2T*450Zev9FCrp0a(dYRKR~vNttgMrEw;veE`b)yx~wB>aXxvd|X=X0X2nt9}GCNM4Nl<f&Rp?yO~!Q0lQ|WH)OU{Z(`^?$`8BJBuRew9#md>aCxZ1}3WcR=7hXA&RztMaN73(|3I^Ro|2<+s(`bA2J-d!?%r-t)Aj~^9|5PCL55SIFUGj8QUn$0)oD`kJB>Ak}@%CR-qA-L8{nZyM~RSc&7c9SJW?OYm?nrw?NJKKka4~)I2tiomSxU_cnTDZSI96HeiD|7GY%Mz-<(`h2h0Wm!6FhS?R(#6Q+$Fc2(c;Gr32GJ9!dcTFD~s{n<=xXH1w(rT*Qfn(S~EMQ<V#bHL-iX{hqPOm)fr<r1^5seemgU@!i6BgrHd8p#w~OFqLtG`pEc=^6OvCxTTGl=)T}C)8?$0<Og3TX||tV&SG%hcoM#$Tki->V3ricG>WvSYM=n8uu}y*Cz#d5fhX$jVi0!cCyZ?-E5K)jB<Ead(9Dax~8<-&8*+}Ezw%Q3<D#dxUKAF7Sv3v3pC6&V?Et$b~C?5=Pan6^;)_;>*0lE*@79EfxjJ$7o=yt)@H)$kV3S_Zsu+`v#i%>)xlPT%$w!f$??e5r;?qY@Ov|5WOt1&n}>gB=K;(xNU<VuR($9P>?Sa2bQ#>TDFy)4bkzu*cU5LgPz!PfDKx6GKX9N-^#x`WU%w5wN}_^nV&3gMyCmFM#%OOF)=N6t?Z1st53P2BnBie2_xsE?ZlMu*HCVP_WQV?}v{2GuFgPF5zj3vhC|&Byq649}q?T4EtGPJY%Kc+JsTp&0*{?+=3x9bep+;sb2GH-gW?tMZXn+~Lx|wOh_*P@~vSftX(e6h1{gv^Vx8qWtT}P{YpJmYQULTLIZv=lwFvAJ=&HvDIU|Ylx)jVU*Togf^Tkf6itGFv<btl#3wcN`JgJEA>_HhXnCXFQFkO!Z7Y32cC>yZsxWYQ~{zGKpu_El!XoaQ?`Ta(P2C_#ysbuD2FfsI0IL5$pVp0LDB_^EyDsEQ&UMb)yCc}09`p^@&bV;M%WSMxjNC*5{4V_RvFaIzS*RfMJ;ISrwW-2?$M3{d@UjEZ|qS!{JPJ6y$9tug}y=+suZukT>`nNVa@#A*P4Q0+j)C^I@A^eD}BpeX(4&3K1IU82-%U;=OU_SfOfyUJy@iA)B}7}dpCG2%~(#W)A1NovhZ?DQK|H#4(NVyU#?ce~>9<-*5y0;!VRK2>Hw>tIG^9#D|e$O|O}*eJSmKw=gZmV3*@70;5O=4z!WovV}?9@5FSL_yuvlAN-UrCWZg%s@AvEA+LS85QWPh}D_d9Fo%j;`Du3zTV(z6HCV#%W?vk!OL-9)H;C+1vRxW2F$2zhn&hzF205VGvHh97(Cq2fY)y3$LO5Se7fts%iCi&b2CY;+0{Fiz(MdN?Pjk?@iDieHM<?cvh`wB1V2_48qJDUzq9tP$kqfkr)R|z0R(n45rc1XvDheGUUoBgJK7sFcknwE+l^y$_Qo$gDrGfU->0i=MF<}nj}zZ0)AS$yQk(!q9>d^TS@1Fk>Y+<t`6@7@6ff0DpG;#FT7tVL-wA2pjdL>SH$UrY6bI!*liYX<)O-~}=FGR7na?#&4qn=1)Y{El#bysF`|By=d2(G01Rr)+ywet~B!Sce?#6G$KyI2|C)VW5R$@&<rgvAVv9=XKNgCFHuB&ZCt`4sGK0nVZsnl_d8A2zF@=Yw}WvQ@VHk016$hKeC@zO0AFvG&;U?anNW|qv%UK&)?LBx&hX3*3-d`E97GlsnYFLv-;T~{!J9FaIBhxN?VOMFKuWMPOlBa4j}{BC*9sN3o!=(l#5Z#Hm;`8juHht9}CZ?#!<9w+q~t>$~QnY`1?jQ6$b^u>J@w(YT=S&}NEYi5^gP+<spW)~A0Tas4nG<s^RM`BVrrm4R(e<Ie*5*^mf6%N=Bve~|plqTz$;YQL(W=s1k9T$2Wt>$AZYnT(Xnh!K-`X9Ln(i23^&n3S)J+f8Ltgn2!aa?OgzSDT?JMF*B3}L^38K>%*bu^~a$S}1sfS!c9;6FEIH3@r2wO)f~R&Z>Vn0w7Ez8oBJJ9uc7-laCmmZD0Qn4^p=@&Bt_WU!;<E?E|q2h5nW>Y0_3B*VlXx>-&ic&s{&pv+FH!C4F*kdfV#fvxm1H^2<7hrI%Oc7YmiWz~K=CGYAz-SC{FCoY0(aVsQsi89b;(yH9(6|_Q6=*t?>qzA!k`x-gwfEnBHoCnl6-88B-AFzbTe3=QpjT|+}uuC{iq|5~Ept8vovg|an-K?@nq8t_;))&31_tRG9)`YAAX8a05-rlR8xmghM@-S{7LUjl~n+aHM$UpRM+fakF!O6s&tw;7?njT$#vZq)ES?RWaYnEX<S(kWZH}0>!kodnf^rZpMfjfo6@*B_fRh<u!i8rc0!3<sf5jY_xtJa;NmSnMz17`5(6C@@RW2Q#p!{9f+AAm6{kIs5#PR;h1ToK2$4!q%PBOKg{V+b0k#|UOlRP!0i4j$c=w<{*eXNvRmy$E=cd0`OnfzMdUAVgQHj%ik^%LqqnJu}h@pkH*QYg^B}@ULW0K-a#S+xaz_YHCmongMT`lhMTc?{{>2eCX!{&7k%y-n(u+GZ#QY4w($T7Z22J7;Ks95vP|8pfaknV-&@k5Yj?3V5dU0P3xJ93Y?5sq1g<g&^wlT=2i&7^Ge#B$GVG$O_)xjrdj@|fa@vX0nH#xH!L4Z;w<DP3pv4mTdihnWfwGqu{EYqYgsD^HYWqR(z!h9&Ad#+LDe%G{L!9UtJk=8_QqDd3(a7Xj6IY<wJ3kBXRcb-jg)vtX39Ze(DX_)D+fVU1mzsCp4sfTJXWO{NIw!eFsx^O3&MJ<gwCcRMd$A=u~|faZZWq;!fx^V{eB{d&i5FnIrpi0W_j+utz+G$B@=c;+}G+lWTzux-aaH+?ixK6kf55=43uk1<J;AeZ1oUtMbfoqQhWxZr<XLtNW<^dWyy?tki7k7Vt4AKvGOGphd#zooS+$~fRdOZnz3x_4wYa%GwPInq;^x%@QP;G)}34u>zR>;ok4s-4gim=b5z1_Q@Da=^uk{c$Y-*&(dBd-WTMu&N;8hx<;yU|?`pG;aq+Uu(Blv>b{It;UeXLysnN6QfgOgFzg13<utv~~Bbs4vTuT&(Tg(xc5C7veu*xHoVfeMv2<q<~BSKG7E|=gluS4ED(F~+o5ng!?Nb-(2;?Ro^1g?FQc_*Y01HpLooAo^_coIE&@6}~;Ow*$T&miEvYm3>{ck#VQS7`=f+7K)kN_Jt#*?SeLIqmhCh6N-x^i`TcCRtEzG&-r-&}YIh)Pe?C&uk&d)}WBtl=PKWm)6<_t$$ZWDWJzs=@ODbiPkzww3eXZBPtm^luV3Gy}MTOl}U>&Mm0`MT-$nP?&-9&mNa7-0NT0Gqa1c1Xr^IAu72z$M^{+Ath)rz5&e}k!+y-CbZd7T-2DxNM`^~KRnJU$RY2^fG-De8IzU0vaO6OcEHeI}Xis~JT+wWIHt=Lm6`Emcc5hs)-x?>Z{VSAT$8IYec%m8I{Kd+3$=Hj9r)e)b$t7WjF}5eU!Fc-5FsQH%Qf_ASjS#Z-xF+qHTQ=TGngJTt_^joGD<<obf#AJjk=qph^OI&6M3thlU6nVtdRZr0o(!V08xwf!#L5S|;U77IOb-8R+{X$f&JNRA>1S9xc9>@SQqD*^jT$scWKH_b8Uf@X+0+FOvsb%{;;}@&Gpwq62-j5g%%egxCMMnQLtwMaiGfrrP8U0k?A{3qiDbL$EjW!WeJ1q?-)Wncow`u=B$F@?IEj9v={5*hA4TX@!nvPY@^a;pK{K|d`94)drSP@Fa|V++PnY1o!EpTTwvhQd2t4ONRUJ>|Boi?YXa-B|_gAB6B~gbcVdM6*(?}jGvLY6P_wf(x5BZ(VdLvhb=(YqsRy}iNlBF`PS2hq3Tx!(`&*@u<mMs2GoSJCH)o<1qD#K6dKbP7ase~Y8=w&wP>n&9CDc`AblJ`_fUVG3ht+L4ULNZj4y@8Chn~m}7G<vJk2*Xc=<HJrPcAlg)Ld^FnJ>E*ea;lL(Fs%}%>BV|x5w&Ri0X5xuV+i3YifY(;X6C{WMMUN*g3TYu_`*@9&hK_`>mJp0eDt~9_&*Ow23uhO2|CzDYewhz1I9xRQWyeIea+Qvrtv9JSh~&B-{jX6vbYAAM=`8ajYoKA#Q={ooqrE*xxjS!T12!=107-2?Rq=DD?%Z`Ys_ziz<}@HXUpr_-)c4sItG$qUP>HTzyr@Crui7{u<j9ky|S4hC>fKLmS4f(wBPxY7CjRrLmSN#6PdLDjk3-=8j6rK=c0aXVv~ERpi54onC5ex1|AzZzlS%iG-`Gf88Z{O$J9S7JK{~_2Ax$?sXw7x;1MK4`9Ruqem8Kjal46tWz$lh)!?jCA5iVg7#EXs&%qTPg@ZA-!ptTPq^YwlDV}&Co-1RN^e2%F{E)3l^TG$*%J^<3bGyKFwHGa_?DCk19VG(U)V~PQSPI@<NXC%j)I_$=i^eQ^9VXXAXVGMGNko`k{{9<Z*!M>0T^Bz7-HBc@<>z=4C1lkDAK!Bb<nowQgn2y3N;RAE;<(r>ko~@Q7DFNksWf^#2rPQ1E$Oj~P^snvVw4iAE|Nh~(Kx1qrdbT@#*#hlS%|C%C5bE|Dj64%jb*vRHkPL4$(6^XT%C^zNI^27Rc~}x$}*0<06OpzZONpS2wE1H%htEv(z;B$mA(;@4LF(I({^Ts`|mOKZEiyyilU5Uxch>=>US$c>piz*8O!A`<e|L)4>NE&w7H(4q(L$`s-lfQwlnLCOqdWy*15K@9c9puMHsoFP5atQI(Ca_r*r~Hv+5wfKa_26tdt?)N|sR>(23;zg~F|pWvm~Pftc%#syxmvt}cUV@%t2-0JQzGiF^YePUVS}MlaVu{sT4`158uc=j5_0x_n)ebC%kg1y9kJ`pgVse*gD<s}|s?#EiuFxfMJr_s7MclF;UAXC^jeFDpj&V`$F`IZoWyzJ+9Lbr~BvJ}F;9n(HcSTbxR*_{o=iyNVftaxQ`1(m3`~f@dv&pK*|kUxDL=n~0{IW&4_abW(bvE`wV%eZ~xgiB%TKAUAO4-9xOf0ky~LmXU@N3>!IStu&J6261x#r&(ey2bLu8R;5uv#R2q$U+>Rka!u3xw|^c)`l<LeG2@u`)b_Q~Xs@a?f~%OrrrB|-#hP&mB!la%Kel4DXb3Qy&GA%jn(fRkn2O<&@m-kAomFLWi;YPxzLiF0k3F1Fhg%6GgOmH43e6*nlaUQ(iD@TY7n8|))n%v=`ks(#hqoL&-)nHZ`rm42W@X(&D0>)-5oX0`pJmP03p!M~j3o<mv~aZ3s?z9DQo12XX-6dNYaNrz7rI*VOf{LfY>!FyU9SRCGWYn>O{i^Yogn_x&eRN@fXG%cv|h%d_m}9xhT!a?z3m1kW_H==Ez<JFPyCv`nU3`(5yc-bx_a~&dsPhZgzSuB`Pj~kY(BItQ`R<aq2Y%E$>493dk$}E;aK0Nu5T}u;7UqQg;6Em{g%cXy>437ZD($p%@z|wWR%xRBaX6YR|xqzbLy0zn);Xim^g^I2f~q0+L_T#wC3U)Zbwn86aDCwvL4@TwKI1W-ANTtQ@Sm~dXhdzK#+B~CmFl8Gh4HeWt`-kdDLl6!l7m@<7v2ID@a=y@t@`4NiYdBpH0UxH-ow)EoK!p>;^Q;*Xd98T^XezN-?-+)~;6}`gV~Fp4Uxjgq226>feiDMNFG$=vJ-cEBrVE!5}_=guvw-7{F~k<?JAu0tb-|Pb-Zc)#M$$^s;m@c(X{xe5%suZPm_PqhYGZ;9%CW%EVNrG+n9F^efqY@}1{8#M1eS7bJD)RhJ=5O#dE8hKNS;eyudJ>N=WX%w~-ajPC&`cXFdj1)dJhM1Xk?m<bjn!#tXR<RF@p5rs5wc9`irm@NpO{NT^OT6G=gV?(Fer--KHX#_8@vgy4=u-zmxLr^jhGytv0g?W>!H!`!Ch~}!$r?f7JXijtMuP04>_gu0O{K3YK?K$9gyVBW)w7gp<zB_3V!7+)Usb?3dllrU%|I@aK8VwTLs(YiHxl@wFE~5EMsXc2{=%2WFkc?G3j1JYPh0AJhp>za*FdKfqJ31cQnQ4s8iD$)O=ja;Cb!{YLm6moj5RDm#r$=bm_m(Nsd(>;hxg?@Fbsc6^tmK@z%y>$XfV0cw8%R(X8j@>0+BZb8{U@t$*v@RC!}s{ux4^*pj+Z*kCL2R0CP>CLG2>-iYZdD9Zc_#`n{rG)MolDf%?SQXrY<qF)j2S&yU07VZD*ztK2z1h64Q}6euLgpuU)9iQty&<PrFW)t!MngC>t`Bd7#2m9&-#@f=)y-D$e792L3J-?l^U1-|wYwBLRJ-$vAdfRgGH;O9jKad|uXZsMyZpmli14qPS!sHYzbC&yI$}*IJ10*^#ZiUq0IYx~zp|o3=CSdq~avs90I&QpbT&t(@O;t0I%pd$luLBcH((QAX$Am{2+y&bDnfYhY#Z$d<$80%5GmO@Y-1%3#myi7dpoQJu$2GCy5gZZOyEZZk|XSy>@BDq(#OdjiOOlZ)->fo{aRctF)Oo$c~_Kto9Z#*(t`Yt&a*Al8DHxqfn517&C|icsBl=4Not^V(l<Z7|N1z?{r$8;DG=nfAb>09Pta+3x_0-MODGCo<Z$;jr<VomMHe%T}-a8<&knW__J9#bk@3(dgle$e#$DsGHrF4{!)&SR0vWZrYjISbABtlV5I3>HUS(_THu9cCT^}7zLn=F0Y}BG4`3OD8uf|w=!U7=|@Q72Ff7AZ`7-oXdmF>@96;#gr{PIxo@>IKc=7@uvl#1LK%MZRN%cr8TTj3IQ}168>%!LG~In(CzmvX+s<rn;P=&%t-T(8hV?uZm*HP_L@li-!;tl9o@u+XYe5&eoFa1F75KbW&uKN&0U9X7W8#f2Pl~h6ItdDP*+yI4*TUX2-|99~VXzb4hx^>EDBh!-RCCzIJSt=Ldl-*pjOXewDcB`?ZQGe2eZ~iQ<=O>DSEErIzec0y7Xtj0`CMz!H*DJ)m*6NC_Xoc3WE*E5c%Eu!<^snCX`>NG(73LVBcduc7}I7tGZiTl01My6MUvLrtL<}(18$u!AgWs^<7Ya3XNfXi>*4~Dn`~#2W;FRIO7FFV&2FU?_nM7HRvjlJ6bStwS{?DMBFZ>qil+UppbVD6_EhK2kcB>ap}%vY!WG}+G<e>sHfnDP9KPwa%;$bB_t!~(9zOUqVFPHz-z@^|UoCcbMH!5dvjSGrkVq^c^CeKmsCH)CAzpn&*%nQhvtDlfs?FY}7URCv8yTyj#Ku!|K?H@6F!#E`h=-pvqT6U>Y)Ytc+nKqF=dlWRR^v&m%51XF?)v06^6i%2h|y&ot!9;z_gG61^5$16tn?{yq<T&tIpv7!DmUk`^mb}<J26AqXap{{BYA>^IpFCl?;ch&zlYhCglDKwQo3I;&1L;sz-$hJ>Lb`yzVjMHH>+3pdli<^)e-zvJF`)BNwC!q(Jt6x+$}a3T%`CB2r<2$10SD!vSH2*f{;bD8I4B3G$T$Bq~*&t)@7h+(DP=akqt44H>oNJm1*$Fvsa|%^NzBZZ1=)6kty-NT|wuCnT~35*=U6JX{QZ`*=3tXmb}_g6$z-bmZU~-G~1am0z`)Z{1)^Cb=Fisbgj1eemmarZN}j1<QypDrz5+nO(-mrhEZ*m<Jv}}V@zrI7BJ0CwB8<`Eiw1(E-!6{^8$67$*1KYn5dfjnLLV~@tN6WqT*^fdC-eY=Kb%bGMT{m?AUl!4P?U>eLdB6`dx0rc4kCZw;Q_kootsx&5S!XQ(MKGG-II*4$oPg9g{y7PzFI9{Z8Dp31_pxU^3T+WP@#+cC>uwnY=;;DGqaH0%cskt@M!j6{@KtMv2zY_^)hdMrIV{I2=@homgR3Sxy&L#Z>hwD4o35BgiG^!1Q$ej@!SU&g@8%Bsroi`F#*m{IgN6`ZQATu@LNFIy*AM-AqrTEeeRBof#xp&Xt)EYHz+b?abK51ZB+R<|HUyNn6}qigYogxjPmU>@m_UE{n4k?^vbARqsNlop}%jj`~IgFFp^1KsYpcP<kzLmqsI~)!k7rB>Z3VRiKPE($1V<9TmSLB-=<2iqrPoXk_R@1R0R#YH4Q<89Rxi(ON`1bAgOS@~`{eg55?_bYJ<7RRjT)VaBdXZJp6Nr5GtXNWICSNL-;9nB+OHE!!SI85gVB8i6vbpOuQ1CX?w4Kn+(GY3aA;#6L!PHMS)L*p}3;z%8?}-QKx2sryt3ygz7%h2AYG(1{{y@%6qr6w*ev$k4INblW|sAw-@L20nd6s<_f9yiDa5mQx7+*3FqlBhx{$dtf!|lXHL$YjrVOPnzb0RuVs_GuY^!eP1#{!@}_E6O=)DV@;lmT0Sc-`Q`mmdX<SN!@r=DU3{x6&G}iQL&ws_ENK?GIej6@=t!S0@ug~<ply+bqZzd{l+hs4oI%w=531YmBFYF|&_IO*WyH^^W>VUj{YSlPszsDxjr-P0X=<ZWXeG^%hve=rWj4yT^=n;-GQ3Xd(KgzdjkbtoTeLGH!Yb9SyOAV1^&^9}NNI|{Yn2)(BX?Me!LO!fw=)kWLpku6g1uC3NA4KPApcJNqn-zvdk8h?`9BlxtGF!Rt+&Q<TFF7sfr9GBOX2)r7d^a)G7?n#PV9t#PT1t)-Q7@zug|MZ+?Ptfv@`dMIE$>0wb+N2R9%QNMhD7Z@oKH0)<&$+ON>v-H}+ysOIjEGpNew!co8ULM3ga;=O7v|q73Jny$i$N^Ob|F8p`mwv@dx_l3Ljdp>^EH0QByh34guy&|*@pVd$bLfijp2XFi_}L>~ji1Ivz<q#%QH0UqN3(73Zo;y4}D$RE;(uM+|cWe~5Nc-1X65#`MOg)K|fodH~^F@ciwg6{~5YCO@_H}3_-?6ii@NjY;vt$HamDiM>RViJ@wIb&lWt40TbG90<5#uzpjzT=Z+TncOpXl}FkN9T{1ZB1HcHV_Hv28}9%;uS%!Ml{PHHm6Yap(rN57d~wi2Zt(Spnq2T9Xq#zXVGYW#?L~ahB(8Ezr^j1dV2{7Xb4~xhcgXj7>s>0o>hrc?rSGdND6N#!={`*P|`O&y<#YXXx~Zgta^_xSZ(|zk>;fnTu??Ny1S>oKp}vrGG@w|Cx+AJU+#W~g-HX;x(sDpx_yd$cJn>Gg&Uhbd6B!`V6Ojri7^i4%vR3JM}VL;Nuei;%c8E_!nky@cFIH)u$ZKCbQ<!+T6<LZrr%F^lcp(F+I>d&xmTgu>OD2n@ft`>Y!oD#B6ppTNPA2Zk!tXj2uV33@>M6*2sYqd7c7qL-Aia-XZt*-EiEmQtkGvwP-#|62F|SUoRWpD8O(~}9oVH(IU&3mRmL@wAgiJQxJ8n#&JRD=0m-Xx2~*thZ{Yo56)H8V46^8|ymu*Q{zRJfvKN5vUPS@fO;J3#oI-TzR=b`Lg3<}gxR&W?z@blGwX=pYyk~T6wBBH_kZUx>UvkKp5LaU-V|p)1acZ)vr_ZS1-O=EU<+M($=hg0wn~>16c}tG*BSRU!3<UaE`KB}+TjFjyS&w<KcSQRqD=Hr-<KQ=zSHooNrl{-<^&J_QL0N(;lqg=4{Fx6Z4{}ML5hT58is&;c{#%|yXN>q9i}X~~M>(^NK&#*A%BiDzmy(yNH(7h=Qr(f6ZiV|Aex;e^O{Sv*W%%xvm(NhfN%UupjsMoUQ_jr%Rix04Dr1oao`_mCD0yBZg?Otl(roOpjak}zJaK1mW--pc3%U~BwJrCPr<xuUD002SeyzXk|3dJGf~Zo?Tsgf8;HjXD+v6`Gg<pa&NB>H`I}K$xT;xpwgg`5k$}G$Q)m9n~<;;%Jnn_rd!N`|aC0$Sochhi}bj#*^P5(Fpv@eej@AA8}w5RI0Dam6b8#Jjog>uoN8y;1LStms~`6n<aD_7&F$E-JuQl@;oUahd>BAVP7cs5w^`$G#bmBU-R!rEA@yFa6nVW72rh^=Xr6D2Z&GMqH!$l}m2_kOAj2gB(nwkc;WwD+8eBaZA+eH^db+R;3_Y<nA~I0O4jmhD_}sFMZ0@J8wE@d~qQpbX~e_iwF?@gA>|^wxUxrtiie&O;LTmU3qM3Z(<|wDnFtYn>G6VoZ~s+3nI@Lm4S$-4#r8Q75f*TGKG8I#z+EUGkHyP|XRRT_!Kf;IrwgTO7TCGUy7fvLmLP86ip0dhf`;V>Vo15kX(ze@9yn<;)FHElt}(&@9s3%R;fKXNM}os@r~%7id;vc1ixLiVLoxjLW&>^yYVS;4_m{5*p^#8-L0DR2hh1ib}!VXS5ytE&Ybo11<I<ZInP6R!=FqztCsoOHmGv#`}zSqfAmt2fZiSxjehP(;})2I`_)JRX-A>IDy6mWo#VBovdj=89iH1GGLV|Vn}m4@xc*~s4_eNZH2{6Lm4D}>Hon#GZI!Mq3HA(8D`Y~nR5WRz?xyNFoVu5X^XuA#lNRs<&-mznm!{m5u!rDU!wVwjl+XMO4TLX$6vyGyoKc+Lm5V;#AXe;ll<9a5t^tnHs`=VUtWf1k+<kL5uggssR?oLI6M<;3zR`Dlc0?B*<DJv1!dR(_<q!h07izW9x5QscQhH&oc`@D<<@#2m?S+3e6=crjG2*q)xJ}GTxkUo(Pn7kc3c9Ty>fTLwAw}JqRvWS<V~KEB*i4YsqNV;%-RS_aez8))jJH<C;e~>eMbHy>%E+wT^AarDUU6x3_6TYM@STUx2+zTW@DThgwP#EWrtY<WsI-Ss3P8}pLs`rls)o^O6gSfzEi<3!*N!x&p`k1ma=LnX9jFh6^mPdkqM323HnpRCgse9N&sC4hBAEaC}hXDWb^M=|1jqO?}rB4AX@Hjqt7U|Pf1IC4ot_G332zZtx|A%<YNnTA*P`WlBjeEJMgdDU^x~^6{8>v>XH?@-w@x4Shhkr^C-WPGAG%sKpEtC)Vl^537x=hK^bv%zwri>ytp4n0Q;wOWL-41Asp3xMg?hk#}lh^T+6k)<#*C__(G_3v%Ih0kVaDqo2d<AOl8jM!K$1bnJ7B_f6*maR`MJa=n^PnB{c_DK|Hy+&cf?*-oeK_FpSf_3&G3D(r*A?NMgsS1sbBqeGW7)SbEEyO7#AQ%mbCn=+yB^$YCBFzH<-~)#R|hzd!<r?k6MZbgN(8?hafTX2I1$>IfQnB|Q#wl898<0hD3i;rnvEu*ihwWWtV0L)sG`2bz^^c&p(5x7_$kVEGv8D{+#7G9t!U;F8sG5!g+~q!D1GyI}b2RXawdo4GR%kVCR$1hCDlSr;p;%oD82Rp@5MwxM-^IwMcCnoO~66n2%N1IVfmH+UEB2z6`lO!vsct+CFkInr?U#T#>bx`8&>=~0NCS)DdX0LF5+Bn;V9Pf%~jCM3+*@L+W6It8$u7X#_dQd`qQ%<_bhXrd?gbL<o`jx>WbB5?#|z~*~(-XTSN40JSlf|%)MZgew~qPrBM?_&UFT=mq}>Mn%gZ^oO{8y0Kr)f#VPQ$U>YfdZ2PQQnCR5ORZ)yWa1Ak*)(kvroX+_kXekb~Zy6N0IQ}3W$i3`M3dP7>Qn!2J3gc1<*|0vDyu&X6_K2KpGPF6I!19R}~NP&RFE9sgw<-6G8MwyySe1o|*$O(`+!^#EpXh90cCr3r0;;M)mIbKC%}(DcKuYHvu$DPn(fp6)o|Auh;P`?Ir;>`Ji>9DADAX7FzJl4PYuLgHD)tYNQn6wrGiZGbwtL5h}x&-zx>uQ_bw5XD18CT#XYbivLcYMNP)y>(Du8gg~vZ){$L@^R#S4RfVopGrNpvQG9$_3?@CDoC_(Ppp4lvL0SZ<=t(L8szpnZNMkUm1*chA$g|3z->_tIxz>jYKQIcfhi4LohuHPWjJ_U1RNqGA`R|Pl9Nnx`n}i$@A)z)JtWveF7bwGgfB>gdGuz;(K*c~AUdF{x`p~{0S4#tkb3ZAKo_TcdhVVk$l}2KN33F)6RNoZM;3Erb%t?~Q9;}L^QE;a6I~353xEVniT+ixCx71}&)O$o2doSRZD8kcjf;Zz(pnFNt6Eki$_Si=)lF$dhMM~d0ITi2L01*~FX-so3#?Y4PE9`sk-?L&ciLhK4IpaW04sWF`TD}91*z$0CEhwIjw$?1FnT?Zcz`$UlWM4xW{$Xo)h$_QSSXc5D)y#txW)q^fc9#Bi5u~RZ#zJMFjLvU%d=4X7m7>b<tf@o`<XOePUFD2Kl`%N9E(X5$@G8~JCJ?7UaZAbYPK-*F#v8u8+v*47tKiL#7gfed2qlcuniL%i;6<-poba#fc`;_)f^|{?y^1R1MwLP3xh5H^nH}`IB|S46dkp;u#rAU@M3E?k+Cts;{Eh{sJC&^K5Ztin0aVx(siYN`ofBT?Nu@zqC;E~Ib(H23Rfhi#DhEfEK~0s|cF%)4B&lY$<KPWc9@r(%43uGq+K5tJ!}mp%L1s$DK;D#`vGA5+Ih~sXe;BVBefc}<KZD8rR2c`DSdnG6$ODV3>B|SeqUiX@lIZY_Z8Af~GN(E;QXrId=>JsOCDqIWV<u%7GXEZ`nJXRblSTzaY8=k+9X^RRBNUFBA(^u3my_~2KlPfMjRpTZ8d#}jE~vA%IgX{c8rqC}^oU)Cja`!f;6;~R`ZLu$*nK7;h0xUKuXj#bQ^th?*->TOgeabyBwJ-$2FghBN}=J)LSx#D3_YKB)?hF}0U<S)HE)t%fb%;fSId(}>@}U%KNJ&ifm1fs%v@Y8bqPvoL?=9{W*%Rg5&i=;k|nhK;G0%%Gv-L`>z&dj)8tYT*kH07l2WSFchX!$-ZQ)`OMj+bc%K9D@8}+Pb{1_#5~MY%nc>%zsf6glc*{(wu+%<e=cs`d`1N#N|8u?oU_?#IF2-Q8JJrlF?nvxrNOPg0Sgew(5FV*M7O!|`5?`O^r)bwkH8X7YKnx*b0y}&^2>uMa^qKm#H<BKpjGK9EZ%R2Omoy!V3-78<%sY$<kql*cqLE*O;7^*$-wBI?Xc7uA1co^(gRWjJ`le+ip|wXo5|_)yA;mBd33q3wm+O6D@$N}Vm1^dJend;4Sr}T#t^{i~njvsGYDOo7hZxO+am>jVhBSw{4mr*X)yzbv9ilYe2<*RsDjR&nDpuZl?T)spSvT6gkT(J3j4r!_ZA$Hzeau6ZIuSb6%tRC`T-A^!=DR&7Rgv!&HXGB&qKI+WJv22m8q$<3(@+MGhR`6|jQkylWT_ZTtWUma!~J4k-_B0_#Jh81l3zE1($!C@nHzC`GewMZ@t2-Rpx;V~NglXVsjPGt49mJ_BlB=5*~yS5ZAAhPDo_U91xj{xhF**IvQ?^?3-hdEq^W3Msbmx#3k|bk+EAmasSTh>H9A<O)rZw6+xk318Gh_KOwANsN<LLu<l}YYFj5ARuPnta`y6N{!CKln>L$$8nDr*nEKtTsi^*zVn^ArN3h|<vdGb?GNT|<&aj9lz-`&#hd5IZ;G&?HT_cmL(uZ7%83^_dt+%W#W5MK8}DNs{DsMT4Ox=`H>h8hUi=WuQHi-4U;11q9V(UlX}eNzj5Qwy$_$a3mSbCw!Tj1cIz=XszbBhyVlH8X^P9-fENW=OQxU@q@RjVz;bQYzokY0bzmN`h#b7I|i{mO|FaQlo@Zqb^doS(Y(C1{Q5BmO@j_+^A^p)<8+lx?!fw-cCI_qv?cbbTJJV1keHC`m2FufM_WT!)z}q&4NC@_4%=}<MK((hJt1IPm+q*ab)kTqmUI>k#egjWaX1-G^UW1gbL;V+r_1&!|JSR^;XxSYPEK1cXqXctqGF=%kbqOsW6Lf3R!XB3CkdS%9+4S<?)<Ily4WWvQ<3~bO!^x&C-z6RuqoUfo32<j<xH(pn?~_pBU6er82G%V4zbTtpi=NO{c4E8->w@om`SH5Y0jQpr+E3GNZ55tSA3dY73f~eM+87`PfM*_<mDRqnX(w&6;E@ycfdjf?Ruc7)kzzEW_G`cV~K?QfMGTvJ9f@rpEp{UQ~%Bh_ePiOzF(xk?%2<sKYH~MuR?pwiyRFYGl7{$TH{*Q%g8lhJ|Gkq~S9w=5<t4O{rO-GjQR^5*|T^2@RhL4NQ?`r30ZREQ1_&VHq<gLI1=ioqP=?Nlj!K{-G;Iy5KM|-1yGtMQTo^Fip9tU>O9xiG(5l*PeOR+nL>3q;Sd!3paQjq9x5RacRfLwlXjM$CY3iWNp6h7>e8GT^573aF{gjnAa6q#xe%^ztz5NrT<)H8N?8&LfeZ$F~mPE<fK?3&sa$$QNoQMu1f0-zh>N1v6mJ03{{7s*mvK3GR>A!t4iN?b(9ja4Bv*T%OeTAT81P+n6<i-;7G*<R+^cO#z@6&_)W4bnwbmD%oHhgsjZ#%cMJ@ux7(j!VA_dRxa}m@4^TfHE1gSLlC{V(B7IaLy?2W01@y=T<AI<onn8-4BkLjoTb+8|soFc^uQy2&#~K(p%$({VAF>@Lhu$UiZkdMJc6Ezl+vLV0%V-tp`)%Q4RG5wNypEn`=1Mbju@*@gL2ftGE^azDr8|YwMXUm{jLX&4NWmG4=*^LZva2x&S%!f|O#zkxtR403wz={hASp2cOEdNd4L9oCU+oe9i^D05Weli|(lE)BQ1QN~Mcm)@bu8hhBgt-zJN+1sQDm-x_=>kkc5{M}wke1=ogxSm&o<Kzx@p7VAoy?>1*ODcazBU3Nor2<2=F%i1^`P!sMys?nO94hQSyHe%^T$e)Z7m8Fz{w`EYGj6ZG(o8c+Z9d24A9KE`Ns7wKBrsn0-HLvS<{Dh}fZEofL-32gO<>Rr03H$o{-76@=q`j(3uGJ(yx#^(6n7_R%3tszJ?dM4)S-G^mMOqbc9jJIn%2c{|bOUGVQ=l2EHGZB&o)E~c3|t|;ZXcy_rn&CHg-sY2LCS2_L@_M4HAly0wm@7&qJG6q&NAgiIW6VEOv4Z4;WOG;ORj)lz^yW*eOgpQp!rX3d#<c$%ux_Bea%pO3m(p;SHbFgo14#9UG`RGvD2C<(2S4;JkcA9N3a*9y1Tvyy4H@wR-B$Qq_OmOc=eq~IPD#%M<#d`@b8cI8dk}TDCl7aRhipi`f6nkA+8Av@Rp-_$V$TDbX)-LXIfau(L$Vzz=tQlw}rLx0JlO)|iAI35UvrF2J*VhF}Nu_|L8C6kBGjrsx9o4C@3<~^8rKRdlL=Z=zSXP$rg)C#+ld|<2qM6x4slHB=6Jp1`!%ULC^!SWvPAdrBo$2(GCT-a@mVrA?uRT$mCC$vWeTMY>1Mj6}5<eq5%t<5b_TTfWf`MjcV?SH*s#caSQZ$u~Lo;*1X-1*aIHK;|%xu?NSA3Zp+Q+8EWb`yMcPx9D@x_<%Hl~?*a(Sr-BxObg&#`L=jb*Hq88N&{&4f36CQ;m;6`kXrIHdTanVHP`JUlfcY_JUf#=FyVU1nseL7HK|_?<RV4OgaT@s+9kF3rsQ!!$Q~t`f!Hn~ZEixEkTXGA8L+Z-#N~=k&0<4hjQxk@=_k{xK_F-oMD+bD=>#2Zm>|H(T4Usgv}AWlSHQO1Lz1-VpDVugs{HU>S>tt42n!j9rNRT$`rkWlhrA0MCkW_lc#9g=H+G5d%J8(Kh+CZ}|4!r;J8}lu2_@U5qVJ`ckg342$2@8^uuPK!c9-T3AMmB?`|;nNhuwWkmWY%^J$C$~iC%J-wgHN;7kVJ|Et7)br-JPeJkCVTRM4)xl-`b?FnmcDKu3$*PfMT=>{V*i)g2R1_PtOFHlBU7xmm-8jwGNF(dQTk!562YcL^_+OHuwhB9Z4h)BzDr31J%kVhn4q=*^eYV-0;dy|nUiFX~GVY<Tq~2uW^WRaOlMu3t0-;tYmlKwek0^vVWkzs@??VilnURtV&cA&qRuUVvahN!QRKb515sYpCM|LhRP!hZ&%Rr`8kh!Swqtnb>vaB3*--PPn?riD-2$peobQx4)mt>Mi@xQQ`I7C~XNe?cv-=WL6c-p(QF{-rin5_m)%QUIM6|e7Gb|*E(RIsrOHj!I-yRs2&#1WEZ2g^vNw#0QzE)yYYk?aaA;|z2e7C|1{9gJm=P&&GmZ%fIlPSGPzXo}#anVIz0QBgH3&&3v#>XS<nCqvwYy;6E%!nrQd6g%MYTtFCla?xdEDxArub<Z)4=_U+!zc|hMB1A7}%OzYvImeA=<~UAUr5B`n8R<%M@j0Lu*;s}}`r_C;6sl|jJCnhg(uk{8>2k`9_yy}|h%RHqa9D<6FF^>_^PKL`CK;S?p0`7(8SlgzttO7a5rgX8w$oJYnbu__{#CkdW158|qDD|?RqQ{45Zi(~A)Ibm$~iC=k-D8~aBa-dK&t1=9+N&24&sgdsFL2nj19a{AHhzuisM}5wv#`r2S0h3EZ5XNk1%7Tnc4DANrt_o?viaE7x}o0n?P;q>@cII4uCvoBXc`o#v(+IgjIRs{d`B8l>9bBdq)1uNmfF%lnH_`!{mfQZY+OoC1Qs{7>(9)pIO&5R~1Fc4wxCJf6dIE>zoe+XQURgG&2*WWL=XL+kD0w1LK*z!YcTn=d==}si~C+;7Yh4oj_vNzzC>I5M$@Hwh#uZR<l7fGwPr>0g)l+vois2t;PK$O<ZF1-XF(iz+rf!n3Ou-@0YBnG&B2yi_@gmtPowUGzoi7@gz)X)}8!$Qz3l~pTDhn5cqd#s}h~++2uI+c|)dVsu!5i)6Cq6+jA-v6G3w()V)CW>QW&BSSPW|jQl6;B)YgX!kYoH%~JuM#$Pewzu!AE%OS}{+{X6oat>uihdPCEeD(=X@Ii5FB7mU|)O`nCmqvA!8I=#rpr2cO3jYdE?xz8-X`g2zC`ReEsvJBf_N1s9#{;3#X-eK~Cx0FWLS>Q=qu$8PIW9N4RL*v!*8(%ra;^5eL77p8mtA+#G%NO$Sv`^|iC_R`xT8k>JtQ*SOXA-hQ7c(wHXFT4;u)>f5*0x+v(vX)2wrK1{aNHuh*GqWAKuB$X+#hz*a{u|s3+})iC8Tv4>Gwy@{s^jbBBr-vrV28@C|5=d{No2BjBa6Ga*Z%(hv(`dn^VmsbX!}(I5|)frenCIS|oiB!8z)Ub&6T1a*+8nhr9R88JgBtdxp&DzvUCFM}EO2WtJYKtnNu9$wx9H3EC=O4k`~L!6>kd}wX*s00ld)!h6Pq#O2&v~DV{7hs0DXVlk%+mH~yJL4obrzDzi#AI}Wy2yLx4wKu{%<RQ_cUH-FG}3BT@jofaf!v%;czGw5@g3g&fyioX_*IC24}#^0SV@Md`gFg<`(S+i8Z?kQl*w;a0Bp*PEI2Y_@8RWcz>G_Jbvgb!YxVTs{k?XEUE1+VArV8Gnf<dFD&R7zxelo2LI%Co;2>CZM(Q;jNL3sF1jeS72bxayJB}=Zdjw|K1AK4ttU3-s9m^9iW2MUodER?*17=JbSqc1bTe|(Ri+Hyzl)a;ZXwDKhm~jzk%|*F~y$?>Xqsu5&k*Nb0m_g=Gk#{l8%%Je&_@f+kzthYNZ?5m%qSEaPUhZWYSy!~>%bCJskv=RvUw3}iwDPJQZ1_zQbHI$A*2;><1iQX^L~%pioA`Q#gh0qfv!Rkl;xedyl3ymm49AYWu>pIOJY*(h*QUb+Lz{|M?b{H9gfQdsyk>@%>BX$67n20w!eUKIt-=ieU~gWpax0pB0p$>~2R>0%Q7kd1(#%Y3)H}e@JDknt9S@$WP7G>j47Jy6a;_@V#pl2zrSv^Nvqy4DdmxC5{AASAQnW~BG`7SD<IXd{4E9>hW2{|TJ`rXRMpI+pd4H}2(3X}M%phNV2h>oO5MYK)ha-_LiphnLWf{^A=IjBbZMef^&<xW1L6~8_H$j5}GiE#{C!Jx1gGOM6#~a0Fqbc2<g(Pu7Q%c>_mcSXYs^{u=&{#zLKE6MpMlH`+gJe);mm4a0j}EWda9*}~HWRX)fulQlTtpGcpNUgb_g#-LBc{{$RT#k%q-~E0nOiDX8#FV!U1d+afJ<#07G}(rE+ZpNViF6@%#Qf$m#titI-CQY&7eki?MzEFtVmB2TE5{4YYND!XWBF~lLjUsy)mu9A?Pkbp95rs>XQR%&VXfOv&0NrZf4?ehT>HbW|(bz>l^ad(?N_yIh)+*G_}76Wc_@D!IX}H&#Dl8W|vS4MZhXc%<>g<-!N*lSs=G(mq`}<rq63Dm>V#|XU<!SeK5Wk>C$D?y~;^B<j1RRnPz4yc3O{>e1{3tI%qLkOaIy~X+K>#yao`jz>GvJH@@mCYZ=YV=pPlR>UntJv1pX2uXLRVc14)MD6d>3M<xhi@jTEN4GWF9&HshLj0Q{GjPxnH%A#{*PkM5k17BXsouRopk*gwjD_usFPBSuv#Q!Y1jQkd<0*Pkk&fqeGwuo!+JkU09YRh8KET2%mp#3=S=p_lf`tIAbV^kVO6la>CFHduT8IxN!IPX1Ji|$*BC@)~AJSBBI?<92i>FE=JRu3QB2!>aFrn`)&9_@1bdNF9uHWtt35(9-$cpj+!Do;gfSjkjU^Ibfrb4I8+(+8nc62J^9ZY8|3K#Q{3Q|XG9WpvSH<g;^$i}pM~!mr}HDE_OS(Yovn&dVTLP%PV_nVFL4i5lV^=+s7xG_+@gsmj730r-PmL`h(iACAkB?7m_$@tu3(U6lVmNv#xgOEGAnCSgK?JZ(KzvM<fdP7r&iKuMQT!Fx`Qi{`(TydK|k1r$KlcO%M-lLX-5V_aZHk5F?I&VdfiebK2&OG0c;^MJSAjN~pO#Lu@L;;*W;UvgF1b5<epyI^_ej1&|9twW+J+9Hggy*`7eOMw|_hmcy5d0?dHKn;e>1MjP*nb~4-74=!=BLk!Nf;MoOv~-%K*hYVpl^Jx8%FKE!&?0J8?RR{~#h9V0&N|8rELjS9_{6Dz8DV5(CP*`LsR1*h-tSx|@8odBimct0W@am--@`#m)p4J!jp=T=G}mAT*{HWzQ9Bfn<^7bv8JklqCId65Qr6)!wIqMhi+j^0Ed?ZmEQ#IfGioh;Mu9cCMC7f+b;=k0ez}|EoJxCv3XlzER5HLNg9XfJe9-G^<##QZ;qU4#asS%o*u1w9^>xe^Y`TQKg8^osGJo?YH-t>xNzQ4WqVzBD4%3@c(~jCIJQ386`@Gsiux_zoO{cU!p#};1jNB<OR2}KSjO(9dm!HmO7FDw%u{*^Ilh>Hlh9+DMi3GaTL*-rdfs16jLE5S)$q#psx^>*VW-y~+H%l5x0#<di;EcQ8XlF%C^0p|)oAfZen)?U=KGwtih&Gw5jZA@R1}{+e9VoXt>jGwkkKZjK?@F=P`<xz9&Lwq5$*sP#G`0ASDPFE+?{;{Emhqi(Lc2_^$soP6gJxzcIAvn<CEK9OMYQpHZ=-#K#Zq7fE%L3jyj*%uVK-{hXc|%H@26iF2xtYDIvB+^o!jq#_m;XQ%f?LI$<$YlGQ&!ZQAvY+uPnV47xBM5t5IgmuVf3NjH6#hGLkd2a$`KLD-x|rXjSO}UN%+qSN|91P?Ul)=^D^io-lRtl*}4zFe3{?J`NPBCWnqP0|ROyinDzckXeefVL40~K5Oy*zni6_B3Ly#SW)rGUOf0ti;=IZgUPG=_4X;jh8OR5b6T3EI3Z6*XOaDReD#kTP@@BCbmgs@iP?r0nxG&LFHq4{rI+54`2nmRFr&s9xxWn9`ZexIf^8vULAWn_ppUHUOow+^dzg8D?j||s48p#SNo(tt&BSbzj6+@mGqStjD^K%|%5iNsTa5ezkH;J9X_P$SIm?*=Ggb(@h)Gm7yisNtvX(H{^rlRPfEkC(ztdr2j#cMNaYH_`_9R?R;U5MwTs<kY-HV~)5)5Ya6f?uQs9fr@<(pZ69&AcEgxx3&q^L(sQk>NRm|=t4mGa7BvSZZzT@Q=QKgyr<b7qMl(^9?MgF2&%Lw2!r7b-=%_!I|bOp??b25m3{lR=@ccg#riRw<}S@BNAx?<O`}q#(l!k;(GTq?p;sSVu-E4=;PCn0cno2rB;4V=WroRV#aSEV9cglrDzX3N1BVxR{yB6*-v^U|DVW-c1MuDQZw=T*89Yq(|<+xnPX%?(ugal)6*Q?BE+EWD{JzAw1jm1}%mhSt&UIb1=*gJwG$DbauRX!@Xx+=0F#+4w5m2l7O`>3Nt5;Dh`KwONlb$g1Wp_fTycoVv3n7>hf(_iZp>leJ!ibl`&+lKxsl0Gkd{S3(KJbI{gLHYn;@qc1Tsgji$d5#mrPbbPA3)gl|n>uS!u_4OU{}bq|~rGZUkzf5O?Hd-8s6SPo^n_#9XrMs^v>(U*+CZkmXnqDgR>&}MbUCOBu93|9p^3avrh$RNV+kO1r2ZorI$5$%&)nhNk-U0&?b1#6Mq4OW$Js##P{YU=R4x73(S+A}-rko(weXCOFoOb~;9hgCDm5cF)au@<#Tqi|KaEww2a>T9yT(tW2uDT<d`EIbNeMBHCEp0A{q1~pT=BQ>-cSpb8rZU%~(J&?*w;k#C;Bwk{MMax41PrFRIq2DH5pFz!zgUjqQ7v?zJbBVCts7O=@-V?k_xPwaEI0x3E&WK}B8He6tJJ{}45Q*JpvjS=k&kGt0aG4Bic!wUJ&jA7k<+Grmong84h;USsmB&VP6B&Q1TV#k)8V<9|qO7~<M~UzRUg4${{3;Q`H72M@<Y;!NqG?Kl8NNPO>P}R21E|@p;22?eRr=}IOucEYHEU*St9su<Xc~NmI48zWV8-I5nk&w|cSCWwc0?OWSMU$PjIDKvg~-c+sk;+9v-WTf^~%Fj1P8TdonU2Y)jbbTb1V^o=~$)MP|WPXrix7`?TnDO{S`A4sG=&K1m{f3r8EstXEgnFsed8LjLix&QfoFGN4mm}FS&>*X7+V0q}uKR0maS$Zk_PYn2Z*?nwUz|E!CK}y&;i9kx*1QTlWkfqb%;+asErZdBsEZ`-Tt2%p_JQ{+(jxZhe%tIL}%NB{3h{XkMwL5Gx3)qs(CG(zC;5V)0sYU7d@WJ+fSOHW6SOFk|!jD`y*p*5rtLw|0V_%82W9_zaQskPKjQkG7U^p9A#Yu0b}V6o1yktF>qv%y6QHzzKtH?<Moys=!m~jBGv<B;F$tMbQ<WK-fL=zy#i?5}cyc96MRy!@H%5w!E<kG<GLz_Z=yrCY`L!V!<W-o52ifW8MaBV8vodhxXK&VrD0Es(-`MoQ{1$@C@@5yV0c5RYrjlr~Jt4rBF8Jff2Eu1idC?2~AOLi`8TUZ^yesFkcHOb^0gyjPGRgy{-fiY$ny`=4d40^hG0v!U5d1@E$mOL8)ME1&8fTX3pj%5tu<NoZO<&o0kkEff<`xfNr&vSWTa^3Xt<ifWv4@s%Tu3Zkv@*oH>ak8A@5TXuDXX{k|Pz`MpN*@?Iy>KQr>RJLxB9B8l8ZDMp+GC?*AFaEGYbDCNvvQpMdb%9-67{+_`_t62}4?dtdOJzL~1i&1_GN%Kh%?@l6C1=dhxa;-uW(dLyzr4v@IqK3Pr1kA|Zy)z@o5|LJbZn3a3Zlla_I*3H3bpw#5oS9A-k>G$CH(<tu<}9>>C`Jfn#v=WbfM2aLq<>zI#8Rf{bv?&Zq2ucSGX{bT#mhvQancIVRy5lUiJp=|Bku4qt6z>!0%&^$I{N04SJwyu(T9@HO_Ui61omR;?+|}&L*vUx=jkNr{})PH>N@P_?XnMCj%$G#;fzuWE--_xz=_rEsD#UlK{egIwY?Z1D5k%bzHpQoP8^zzZO9d@lrtNVRSO!{xMQ^QJtG%%h-l+$Jw9N@-k&l9J&Z!4Y8s8mhf=7_*q^J`2La#o`|a3YCe+i1)=BwJOL)o*@S=VECbiGQ%kfa6Nf2cQ&rRJUb{_X|fLe;Uo(!kG*|Mk6sP8B<*dP=l&Ps4=EU3Mj^SY{nGSOMgCn(uwQ_h?s>FYS(wTO^ZpUXv=fqhF@nh&kxbcMbEUf#Lj1~E&A?Kj&T`i=UX1)r6S{q_aaR)_TgD%Uif)&kE73@uD0<;--Zs!*^S%rI3iM1V%4W2F3z-7MU193Oxgm&lCmnZFwnGMItDLQlj80d)C>39OMhtN*S<4bu{}R?xwz+JWZzf~mJ-);jC5cB%1%7+`v?_2$}ULYA)RI%nvVbnc8ecT_)0IkPjGM6}_B%|tqu`4E@AnWzbvQA_-0<&J<EBXKaLBP)${NAbOO#$A7jr{Z+m(lvOAIcBLP&Bh|TjWADTy3ozsNdH`3LB-$1`ermv?}dK^UvUE4Tc3b{O}r2TL4o&F+}KPva{(w+2pee|q(C2<$E00ii8&_J-f@uOWg9V?hbST4Zx@@1b<38m*k(enO_LJ9pyoovpifRT8gkS*at<WZr6mtXU`7&i_J?Yy1j9Cy>&Z(V9*Rtk(VM+l+ICW1-n`z4F6WC?{-poR_uDI!CqT)+OARJw9tw@7)xSEtckX)=<`avj0(ntwznf-8nE|0FKpa$~(OrIJdV(agpy8+)+*bKbW1P&3bTe0?b5;~uSY(EtpM9sa@Vo`X@_cOybh0MC?>$ZQxg)V`aQgcM%s@^cEeaW5f&{S2A5S-TbKu;H?c^xG#WW01?p7s%&jB(Gl+XhWv#etn@3=4}*C!^fO=&`xC)WzCr1$AnnD|N-D+fVUq$j_F8i`x=YYdn{BwSGfq8+lwz=sN$7+t`Hq*8PW$pE`jqRyt9ncC1rTeK!mfS$=Cl?BjNc^u_3P9ZNJgY?hAveYk-H<Y3-(nRMR6gxT*5}mUxH<6FoO05n8sFHXZ3}}nqiW9OzYdY&@WgCANj=AKi;TkaG5S=s9U@(Y)-ot2{6Wl!yARWGa@sFj>N*;xDGsl1WCW)Oa?$2gIu8=rnc$l?F`&!PG(<_5Q3x0eJf`}FJ?i`XvH_OPwQ!A?F&ttF=3URc&yq|y>Gbz**b@Z&;6M>L!*qz+JO;JEmD|ot3Y@QSZ<m{wNN$=^4ST^nBR%lK7Vcyd;n*H{1s~tM4hKyRSGN{9-&s%}05!XOyma{u@qi$wpCyzP#oZUtav4N^|_mV;*`T>e!T}T93E8Wc00~9Q77POd=op%0gZRDN@hOc8~t6(!3_|A368Px39_!hn_WrP|l6vK-$W5EuP8<1p;Ml9sJFfJKtLeH?7tQl=Nw1S<FUWBKU<=%wp%1epg%x=j>=0Rf&Qh-Oa<v<3)WK7AcM3X`z|NDAn`;~0iXXb6B`zl()lynI|Opma-K(U+Qe^R^wF`H!&2&VPSfpMz6pqrVx+d|d0$P{Pjy*bhFOCwT4)=WbMQqg)bXqdMS4tz<68ej&d?!xZ-{-RcTNcS08Bs9z-oLc>N?7DSELNqBZ7suvRMyfThFvAFd@<#o4pGXWOb~F+ligzkv6=jCKM>^{ZeIEuh6@M9J29bI;kQmGubTfOB?lsPWw^w{%#=(Oiy=1_Q_9-*``?}JvLg{v*k4J%zr5tFhdVv(+3c1lXrL1kC%xG3QYqzFct@_AQ<$~|p_xQZ!uUavWkR_=?M3kB{Ba2jPJH_Z<H*?vkb4L9<2cxUzEo>$`V1|iRxgaje3~c9b9XJ#kd1ihutvRDniJN(Ukl#H=vl-OP#HXA~7(xH%WHl0)(PEV!H-$#DeCh6r;-!)JaTobaqGf!|s&d`=pUqu!O6M`py^;i5s`2hQ_-YkoP19+`LL_eoV8)@)sNmK=so#<H1yE$fW|I7rN{qOMn*lbY2@rg_-zYOS>T-kzO7HSacuB|E9iNsW>3k$qf*>TSF#vn3M>(~56Gc%7t+aH}{md;k6U18TV`;dr=_P=W9fU5v#fH#2Sz}pZN4z_y2iEKs6Ufv(3F`Ix;S_i0e^xIYOQATXISG(_yX_{4qS(j$7U@n9aPe~0v`HF(y<GVUCh;<d03!`IibdfXkenUE89BcKGg?QPK_F3YUX#`FKoD@XkWm$T2d9l?pQ?C(PcJr@&&njPY<LSF4=Dyh#!SF0kOS#<P?ukG3UBba1X<qLOct=qiIvuDa+DcBM)I{du~w}|-V8v*mEyUmXHJ`T@ho9UrVZ$Y))o1sEHA&2lU<v>)U90TG;&CiW>ZrI%Ks-3O;cQo6Qq@*BJ@3FYMLbf8Bt~sO;8NY*=BDlQO(XQ2DK9hPDhn&$wuF1=^%V`VkiL@M)vv!Q2&VaE`tKdrco3ygU!kvdA#1#4=3+SD<=m*5FvM3foe7^ex(7hNt9&kVL@h~6mY_GXcU&}1c0Cr_@-7o%Sx~3ZnZTWf`E%PI`2rgpZ}7<DJ2*-lT*@ZM9&brk??|;kagEG6EuFlMUfK_ofUbx1QUQ62kU7eW?g1E6C4Faq1bsJHrHWoQzrm6la2hAvedp%yeRn_1a`A=D<{;OYvLES&#pZZo>ODqit5h_IdsKx3Zv?&m^X@jn(FtkG)H|LfEkuFYK^|sGgsOeQ5n3mv12nyLy&YbC^KA6&{QKqJ#&YV-3CSW!V<qf2YUUSr#v|M?@E#=isRd^irfqlaEWM_xYRRG+LtaQw~#&`S?7@ZcWly_3Sse)^^QWzO4%cOBWm?ce?B$EvmL+;8gt%n-{%Cb2ld~5^~^m%z-6bW9hHmfnHwouye+DE!e?@=(cM~Jyv3jbTavmv0QA7eDYw^wUucCSQfPD<k(jcHad|)2)UvJt?(gyyr9yEKloPFHIUHWS<mK8W{UCDTxl$gfkWM{vet?}-zS5~@rXXURLZ$pBsIn2NA-98V24zK}wfx_!1_DZUA;Da$@}?|9Pa5ixJCqU4cItstL;&ET%xDIl>qM9<Kfi<j@Gu_5pMYk-c-Po?<lFJ|veCdQSl@|X%Us*2$Vo(c`p`;HXmi_{(TrpePU`U}Bo&(R)v`v^`7Vu>^zys7zNBR)2-x(PzJWuh5v|99%&jkHX_G(9IZ6`EfM(d2HdN?BJ@deCwhHyk(^R;$!~O^<?hur1aW#x@BI%Ug&q45}>x5>&E(pyqQg%~Db}KrUBNHC=XvT6S)F1#9qtTLo+dK>!tM>$alV}NxG=qmL4J!4_Tw0edP05Bm#tn=wgS_z8`28sexF9c;jf}i60CE+=69CFlqwFhNBg(FkW_V>=3dONmo`rlWNYZ|@NoIl`o#_q6<lX>=)F<jkE27O4!JuS)cxHPC0Nx!{;L*o;E-^2XFQ=Z_Nf8Q+!z@oa)7gB<8mcO2#v(jtHP^Lwj1xLDFZIkbokobsZqi@hHCvEo_`iR5xg+f)8FspRw|`RA2@o+SzSDDN{AQ=(E?9iaLNkV~YWg0KX3)zhD#<>R#myoVav=S=pc&3KmqDf@&9LuLL?qIT5ma-O1OeChOkfNOxgP_@SA1hF=`<=MXh#0Y4SJ<|W-Hy)j^#T`7Dh`mFi*Jg&BIHoj`fN-`EQs6QjyF+9y(Lc?3+VPQKad0S`369+h@`N11kSH6Spe7fPjjUTUeo)<f|*5B+?A?_3xp$f%^(zMw&sO>N|;$Xn_tbt>j2E7IHAPJ-O2ey0c-T=<+7oEZ_aTNIC57@3i|RYU2<0Ki1|~&rB~+orLHL&EN_t#z~E43^b)6YYL?D@Onu*dRJY6-4MWHG=qm5eq1@R(|l}SNHd^MyPzPS0}bDR&Tt2SHq3$0y{<V0&A15wU6H|-6~tKD5Ub0VLo0717W*v1aZVw&XOCgWx<;o;J+o(8p)?+03TWRLq~XYLN2gJ{-1yD6?;A~xDM}wq<V`N$+at|LB+Z8XP;x+tLv|XvQ&Y!4GS&S|B`3GKd`x_&qcIP3JiVRXCuOWV-Jy2N*oJ~hKr?`{lp;XiVuR&OjILC1e210XqQW__pzTFuA|h!sQKhP+=Ny=o@Ei=F64aYHXjt90On9IfmUK&rl};n`(^JpNl5IIh-D%`y<Q)PYl@+;R*^~B6`_JoO$|uuwU_-GpWCzXIk(bXgf@XARu2>j_chJW;%+;v+%sz;n{vGW<1OfZP(D;Dgj3Uh;J%mxs>X+g@bnhbVqP}VR?b2yf^HcoF@n{H<_KVqN_L7vX&v!b}L>56wo(G0uBjs^ePdLawQeT^qf-L09&@x(7nstQJDH%pHHa-)|QoF(~9i~?u6e8iURW}EzhR!Ajh*5LnP&Ms-7yNxDk)*i83UIlRrAOhH#O;+%qlWz)=x@uN?Qx*-J5W%7_kx;&5OQ1uc6lGr)L@dc_-bpDnop^Q8=Xej&moGgzd#`wD9EH`3>*9I5vGA2X*sD|l8YFAUqDw!X-u95$XZa=n;|Wk$-EX2a5+C1?L9a%2Fl*@G*C=+iDu)2Ui5iy7`H_2rmK}~5_#ByWDIb58zd2G0z3;5F`(7KCXdcy+L_HoZufr}$(RT=(*mvpTVt9j-O;17`@ERE)4#RhF#)nD`AjKJI2aTf;DL~gn`X2AVVb#o6(5`hhTeC*P#q+L+DI*wJ_S-IT&j()nhnfp9MVDGxWb#IR1#~+t}lzOO~zWXJ7{0J7&8?A?~Vub#|NxMIfbD%$Uo8zT%*@+X<zZNW+Vd_;N>G8DFi(XR8l~7CtIH-&e=$Y<K1;8V35U&|GqtZ8-tC!9h#1HDHM<l%tZ?SztKz*TFIgB3Op8=1~OaDSADF79FNHX(xi>~NXAMGu#XL`DV=s^!-Z4v$o{PS_Qt;G-$YW<&W!w7DWM=4(~yM(U-JX4_<Evz0G5@$3qho`!05ADq6*(}<X@{?`@T!6S<9ntU>^j<bky!3f06=l(A-5^0*IfAW6+i#(jBx=(#~v(Sd!k0EW_G75p52^X20C&UQtf+0?D8jLQ~)llHp5Kdo1nD<&p>fKA^=8#ahuVbFn`t<hcGt7Vax-z$X?V5IR??Wf>=d87FC98!$yqT+1@{Ams!<^llJFO4`9=f?iTc1_FLrw2@`h*w68H92W!{$*^5{YeO>lN`9oObRAT=j@y!?bvFw)=)rxju?OSc=<IFko1~qY+!VQ7vnY`gjHO#VS=yOLNX{CK!@}lPEiItZ$h_%MTCXRUJJDra|8BH#HKVVGPP3g1SUo(}d;`_}(u6C%fypJ^J9WF&N$<nLmR+pjA<9b?4#@+rl^LrS{ub}0OB{v%2a}0WkCRng12H_z^+#8~1?cOs^h_xt6C?wVfszzFx$I0Xn|cs|4CpdIDrE@=_GxLNhlg1h$Er*4f@JiYcIKYgzk8y~7*xt%i^1h3@-(32TpwD;|87ed90R-&!1hh2*?W8wU4{=YDG3Y@szlQcSyC&c8U_iTm-e1@qRXHZTR}(!z$#(`W8A$fx(o|aRhaE4E%mj6WK7`KgP7<Y>P8+GjnVoE(Z&d|`z{35ZiU=im%&EaQv@m66-aYNKR9Es@h@ez5?w~Z^wdxbAA1S0)r8~GO7E$;JWA3OfMi@i+xRA?^U%)h(ev$J7qi(y9V|bUM;BH#l}uufoet{|(YC2HqT^mex=khrHDnrZ_1pkoZ$^W1%Sd3XLDj1*n~+P#?a4Xlg;v4KPR`j@P_4tFyBc4wV1tV;!}yL$bnJ&Z=>5C$^Cy_4jnXBbX$%b6G$zQ_lXhm*^1^IUnSa(<N%4+Z7-G9`1b>ReKD0BNZ{3rg*`>}-p92fXZ9_q;L&?hG_w0-g-C2nLoVX(Qut-N78)ma%?dTg1s1XTWAom?rCg(7UtHupU>HC(Ely1^!wBFOs>^Rxe@D>S*L6@-rvebcKKK32Dv@;uwRl}Cwt-_Yk2W`TVXBH0x!#YkyH=IuwWF#Z5<20&ksUXi*C3utAzkSokxLp8zCt4<j#(9&`?(Dl|`A&OpIcaZGq4jQOMxfVej*-z7K6Xqhjfl{df7TR7@5o<wU-W<xg*baC&-cUoOeVR#Wa{S}*r{-Aw5zL_#nfTJV=03Y$vM*(ypjq%5F{p4z^-2}sh3P`4BBoRfiqplfCqxU($38NdU{RGIcFftTM7f4j<mEhqtH={14=!UB}Ovn<rMqj6$T;LzG#K?vq+^;B?fpb3Jk>c8OgXHn*ETN0UXo?1KDJP)<B>>0|9RLA5AoqoU=iTMFMihme04NAG;CFWsUJoQs_~2mCu3cR+t@fe5vw;c4pdPgsFQG?F6YQT*&V8PI|V|yG(7g!~i#1*7WQtCbSr$C6`L>JCbwO=EM?A*Z=+jVmt-M')))"
+     }
+    ]
+   },
+   "of": "what-is-a-millisecond-worth",
+   "stage": "interview"
+  },
+  {
+   "id": "picked-off",
+   "type": "code",
+   "title": "Picked off",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You offer to buy at `half` cents below the value of a share, and to sell at `half` cents above it. But you only learn about each new value `delay` milliseconds after it has changed. Faster traders know it at once.\n\nEach item of `values` is a pair `[time, value]`, sorted by time. You know the first value from the beginning. At each later change, right at this moment:\n\n- Your prices are still based on the newest value that you know. You know a value if its time plus `delay` isn't later than now\n- If the new value is **more than** `half` away from that one, in either direction, a faster trader takes one share from you. You lose the distance minus `half`\n\nReturn your total loss in cents.",
+   "examples": [
+    {
+     "input": "values = [[0, 100], [10, 103], [12, 106], [30, 106]], half = 2, delay = 5",
+     "output": "5",
+     "note": "First 1, and then 4, because you still believe in 100."
+    },
+    {
+     "input": "values = [[0, 100]], half = 1, delay = 5",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one value, and all the times are different"
+   ],
+   "starter": "def picked_off(values: list[list[int]], half: int, delay: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "picked_off"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "twice too slow",
+     "args": [
+      [
+       [
+        0,
+        100
+       ],
+       [
+        10,
+        103
+       ],
+       [
+        12,
+        106
+       ],
+       [
+        30,
+        106
+       ]
+      ],
+      2,
+      5
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      [
+       [
+        0,
+        100
+       ]
+      ],
+      1,
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "small moves",
+     "args": [
+      [
+       [
+        0,
+        100
+       ],
+       [
+        1,
+        101
+       ],
+       [
+        2,
+        102
+       ]
+      ],
+      2,
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "always just in time",
+     "args": [
+      [
+       [
+        0,
+        10
+       ],
+       [
+        5,
+        13
+       ],
+       [
+        10,
+        16
+       ]
+      ],
+      3,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "up and down",
+     "args": [
+      [
+       [
+        0,
+        50
+       ],
+       [
+        2,
+        60
+       ],
+       [
+        4,
+        50
+       ],
+       [
+        6,
+        40
+       ],
+       [
+        8,
+        60
+       ]
+      ],
+      3,
+      3
+     ],
+     "expected": 31,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At time 10, which value do you know in the first example? What do you lose?",
+    "At time 12, do you already know about the value from time 10?",
+    "From one change to the next, can you ever forget a value that you knew before?"
+   ],
+   "followups": [
+    "Which would help you more here: halving the delay, or a wider gap?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A wild day",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i, (i * 7919) % 1009] for i in range(100_000)], 5, 5_000]",
+      "expected": 29874241,
+      "sample": false
+     }
+    ]
+   },
+   "of": "how-long-is-it-wrong",
+   "stage": "interview"
+  },
+  {
+   "id": "against-everybody",
+   "type": "code",
+   "title": "Against everybody",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "There's more than one rival, and only the very fastest wins.\n\n`mine` holds your measured times. Each list in `others` holds the times of one rival. In a race, everybody gets one of their own times by chance, independently of the others. You only win if you're **strictly** faster than **all** of them.\n\nReturn the chance of that.",
+   "examples": [
+    {
+     "input": "mine = [1, 10], others = [[5, 5], [2, 20]]",
+     "output": "0.5",
+     "note": "With 1, you always win. With 10, you never beat the first rival."
+    },
+    {
+     "input": "mine = [5], others = []",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each list has at least one time"
+   ],
+   "starter": "def beat_all(mine: list[int], others: list[list[int]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "beat_all"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rivals",
+     "args": [
+      [
+       1,
+       10
+      ],
+      [
+       [
+        5,
+        5
+       ],
+       [
+        2,
+        20
+       ]
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "nobody else",
+     "args": [
+      [
+       5
+      ],
+      []
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "a tie isn't enough",
+     "args": [
+      [
+       3
+      ],
+      [
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "always the last",
+     "args": [
+      [
+       9,
+       9
+      ],
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "three rivals",
+     "args": [
+      [
+       4,
+       6,
+       8
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       [
+        3,
+        9,
+        9
+       ],
+       [
+        6,
+        8
+       ]
+      ]
+     ],
+     "expected": 0.27777777777777773,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With a time of 1, how likely is it that you win in the first example? And with 10?",
+    "If your own time is fixed, how do you combine the chances against each of the rivals?",
+    "Is it right to multiply your average chances against each one? Try it with the first example."
+   ],
+   "followups": [
+    "Would you rather be very fast half of the time, or quite fast all of the time?"
+   ],
+   "related": [],
+   "of": "the-chance-to-win-the-race",
+   "stage": "interview"
+  },
+  {
+   "id": "one-round-after-the-other",
+   "type": "code",
+   "title": "One round after the other",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Another exchange doesn't trade all the time, but in rounds. All the messages of a round are dealt with together, and nobody was first.\n\nThe first round goes from time 0 up to, but not including, `length`. The next one begins at `length`, and so on. Each message is a pair `[time, name]`.\n\nReturn the names in each round, sorted in alphabetical order. Leave out rounds without messages. The rounds come in the order of time.",
+   "examples": [
+    {
+     "input": "messages = [[3, 'z'], [99, 'a'], [100, 'm'], [350, 'b']], length = 100",
+     "output": "[['a', 'z'], ['m'], ['b']]",
+     "note": "a and z are in the same round, although z came much earlier."
+    },
+    {
+     "input": "messages = [], length = 10",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`length` is at least 1"
+   ],
+   "starter": "def rounds(messages: list[list], length: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rounds"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three rounds",
+     "args": [
+      [
+       [
+        3,
+        "z"
+       ],
+       [
+        99,
+        "a"
+       ],
+       [
+        100,
+        "m"
+       ],
+       [
+        350,
+        "b"
+       ]
+      ],
+      100
+     ],
+     "expected": [
+      [
+       "a",
+       "z"
+      ],
+      [
+       "m"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no messages",
+     "args": [
+      [],
+      10
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all in one",
+     "args": [
+      [
+       [
+        5,
+        "b"
+       ],
+       [
+        6,
+        "a"
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "unsorted",
+     "args": [
+      [
+       [
+        25,
+        "x"
+       ],
+       [
+        5,
+        "y"
+       ],
+       [
+        21,
+        "a"
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      [
+       "y"
+      ],
+      [
+       "a",
+       "x"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same name twice",
+     "args": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "a"
+       ]
+      ],
+      5
+     ],
+     "expected": [
+      [
+       "a",
+       "a"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which rounds do the times 99 and 100 belong?",
+    "How do you get the number of the round from the time?",
+    "How do you collect the names without knowing how many rounds there are?"
+   ],
+   "followups": [
+    "Everybody now sends their message at the very last moment of a round. Is the race really over?"
+   ],
+   "related": [],
+   "of": "a-bump-in-the-road",
+   "stage": "interview"
+  },
+  {
+   "id": "somebody-has-noticed",
+   "type": "code",
+   "title": "Somebody has noticed",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Somebody sends orders to several exchanges **at the same moment**. `ways` says how many microseconds an order needs to each of them.\n\nAs soon as the first order has arrived, fast rivals notice. `reaction` microseconds later, they've raised the price on all the other exchanges. An order that arrives **after** that is too late. If it arrives at exactly that moment, it's still in time.\n\nReturn the exchanges on which the order comes too late, in alphabetical order.",
+   "examples": [
+    {
+     "input": "ways = {'NYX': 120, 'BATZ': 300, 'ARCO': 180}, reaction = 100",
+     "output": "['BATZ']",
+     "note": "The first one arrives after 120, so it's over at 220."
+    },
+    {
+     "input": "ways = {'A': 1, 'B': 50}, reaction = 100",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def too_late(ways: dict[str, int], reaction: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "too_late"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is too far",
+     "args": [
+      {
+       "NYX": 120,
+       "BATZ": 300,
+       "ARCO": 180
+      },
+      100
+     ],
+     "expected": [
+      "BATZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody is that fast",
+     "args": [
+      {
+       "A": 1,
+       "B": 50
+      },
+      100
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      {},
+      5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "at the last moment",
+     "args": [
+      {
+       "A": 10,
+       "B": 20,
+       "C": 21
+      },
+      10
+     ],
+     "expected": [
+      "C"
+     ],
+     "sample": false
+    },
+    {
+     "name": "rivals without any delay",
+     "args": [
+      {
+       "A": 5,
+       "B": 5,
+       "C": 6
+      },
+      0
+     ],
+     "expected": [
+      "C"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When does the first order arrive in the example?",
+    "From when on is the price higher elsewhere?",
+    "Which orders arrive after that?"
+   ],
+   "followups": [
+    "Which size would you send to which exchange, if you couldn't wait?"
+   ],
+   "related": [],
+   "of": "all-at-the-same-moment",
+   "stage": "interview"
+  },
+  {
+   "id": "spend-it-on-speed",
+   "type": "code",
+   "title": "Spend it on speed",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You can make your system faster in many places: a better cable, another network card, a rewritten program. Each upgrade is a pair `[price, saved]`: what it costs, and how many microseconds it saves. You can buy each of them only once.\n\nReturn the most microseconds that you can save altogether, without spending more than `budget`.",
+   "examples": [
+    {
+     "input": "upgrades = [[6, 60], [5, 45], [5, 40]], budget = 10",
+     "output": "85",
+     "note": "5 + 5 saves 85. With the first one, nothing else fits."
+    },
+    {
+     "input": "upgrades = [[5, 9]], budget = 4",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All prices are at least 1"
+   ],
+   "starter": "def most_saved(upgrades: list[list[int]], budget: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_saved"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "not the most expensive one",
+     "args": [
+      [
+       [
+        6,
+        60
+       ],
+       [
+        5,
+        45
+       ],
+       [
+        5,
+        40
+       ]
+      ],
+      10
+     ],
+     "expected": 85,
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      [
+       [
+        5,
+        9
+       ]
+      ],
+      4
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no upgrades",
+     "args": [
+      [],
+      10
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "everything fits",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      5
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        3,
+        20
+       ],
+       [
+        4,
+        30
+       ],
+       [
+        2,
+        14
+       ],
+       [
+        5,
+        33
+       ],
+       [
+        1,
+        6
+       ]
+      ],
+      9
+     ],
+     "expected": 64,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you save with the first upgrade in the first example? And with the other two?",
+    "Is it always right to take the one that saves the most for each dollar first?",
+    "For each upgrade, there are two possibilities. What remains of the question after each of them?"
+   ],
+   "followups": [
+    "Two of the upgrades only help together. How would you include that?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 416: Partition Equal Subset Sum",
+     "url": "https://leetcode.com/problems/partition-equal-subset-sum/"
+    }
+   ],
+   "stage": "interview",
+   "speed": {
+    "title": "Two hundred upgrades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[1 + i * 37 % 97, 1 + i * 61 % 89] for i in range(200)], 3_000]",
+      "expected": 5754,
+      "sample": false
+     }
+    ]
+   },
+   "of": "who-follows-whom"
+  },
+  {
+   "id": "whose-clock-is-wrong",
+   "type": "code",
+   "title": "Whose clock is wrong?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "If you want to know which computer was faster, their clocks have to agree. But every clock runs a little differently. So one computer asks the other one for the time, and notes four moments:\n\n```\nsent       on your clock\narrived    on the other clock\nanswered   on the other clock\nback       on your clock\n```\n\nThe message travels for a while in each direction. Assume that both ways take equally long. Then you can work out how far the other clock is **ahead** of yours.\n\nYou have several such measurements, each as `[sent, arrived, answered, back]`. Take the one with the **shortest trip**, not counting the time that the other computer needed for its answer. If two are equally short, take the earlier one. Return how far the other clock is ahead. If it's behind, that's negative.",
+   "examples": [
+    {
+     "input": "messages = [[0, 8, 9, 7]]",
+     "output": "5.0",
+     "note": "It was on its way for 6, so 3 in each direction. It arrived at 3 on your clock, and the other one showed 8."
+    },
+    {
+     "input": "messages = [[0, 20, 21, 31], [100, 108, 108, 106]]",
+     "output": "5.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one measurement"
+   ],
+   "starter": "def clock_error(messages: list[list[float]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "clock_error"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ahead by 5",
+     "args": [
+      [
+       [
+        0,
+        8,
+        9,
+        7
+       ]
+      ]
+     ],
+     "expected": 5.0,
+     "sample": true
+    },
+    {
+     "name": "two measurements",
+     "args": [
+      [
+       [
+        0,
+        20,
+        21,
+        31
+       ],
+       [
+        100,
+        108,
+        108,
+        106
+       ]
+      ]
+     ],
+     "expected": 5.0,
+     "sample": true
+    },
+    {
+     "name": "behind",
+     "args": [
+      [
+       [
+        50,
+        41,
+        42,
+        53
+       ]
+      ]
+     ],
+     "expected": -10.0,
+     "sample": false
+    },
+    {
+     "name": "the clocks agree",
+     "args": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how long was the message on its way altogether?",
+    "If the trip there took 3, what did the other clock show when it arrived, and what did yours?",
+    "What does `arrived - sent` consist of? And `back - answered`?"
+   ],
+   "followups": [
+    "The way there takes longer than the way back. How wrong does the answer get? Can you even notice it?"
+   ],
+   "related": [],
+   "of": "who-gets-there-first",
+   "stage": "interview"
+  }
+ ]
+}

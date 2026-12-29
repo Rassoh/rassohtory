@@ -1,0 +1,2486 @@
+{
+ "id": "design-a-structure",
+ "title": "Design a data structure",
+ "goal": "Combine what you know, so that every operation is fast.",
+ "proof": [
+  "photos-of-a-list",
+  "most-and-least",
+  "who-is-leading"
+ ],
+ "steps": [
+  {
+   "id": "read-design",
+   "type": "resources",
+   "title": "Read: what does it cost in Python?",
+   "minutes": 8,
+   "items": [
+    {
+     "kind": "article",
+     "title": "TimeComplexity",
+     "by": "Python Wiki",
+     "url": "https://wiki.python.org/moin/TimeComplexity",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "A table with the cost of each operation on lists, dictionaries, sets and deques. Keep it open next to you."
+    },
+    {
+     "kind": "article",
+     "title": "Cache replacement policies",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "Only the introduction, LRU and LFU."
+    }
+   ]
+  },
+  {
+   "id": "two-tools-together",
+   "type": "lesson",
+   "title": "Two tools are better than one",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A librarian has to do two things quickly: find a book by its title, and know which book has been returned last. A shelf that's sorted by title helps with the first, and a pile helps with the second. No single shelf does both. So the librarian keeps **two** lists, and updates both each time.\n\nQuestions of this kind are very popular in interviews: \"Build something that can do A, B and C, and each of them has to be fast.\" There's hardly ever a ready-made tool for it. You **combine** two or three that you know.\n\n### What is each one good at?\n\n| Tool | Fast at |\n|---|---|\n| Dictionary | finding something by its name |\n| List | the end, and any place by its number |\n| `deque` | both ends |\n| Heap | the smallest one |\n| Sorted list with `bisect` | finding a place between others |\n\n### How do you go about it?\n\n1. Write down every operation, and how fast it has to be.\n2. Choose a tool for the hardest one.\n3. See which operation is still slow, and add a second tool for it.\n4. For each operation, ask: does it keep **both** tools up to date?\n\nThe fourth point is where most mistakes happen. The two tools must never tell different stories."
+    }
+   ]
+  },
+  {
+   "id": "dictionary-with-order",
+   "type": "lesson",
+   "title": "Two small tricks",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "### A dictionary remembers the order\n\nSince Python 3.7, a dictionary keeps its keys in the order in which they were put in. So the first key is the oldest one. And you can take a key out of the middle at once, which a list or a `deque` can't do.\n\n```python\nd = {\"a\": 1, \"b\": 2, \"c\": 3}\nd[\"d\"] = d.pop(\"a\")      # goes to the end\nprint(next(iter(d)))     # b\n```\n\nIf you give an existing key a new value, it **keeps** its place. To move it to the end, take it out first.\n\n### Leave rubbish lying around\n\nA heap can only give you its smallest item. If an entry in the middle is out of date, you can't get at it. So leave it there. When it comes to the top one day, check in a dictionary whether it's still valid, and throw it away if it isn't.\n\nThat's called **lazy deletion**. Each entry is thrown away at most once, so it doesn't cost you much in the end.\n\n### Fast on average\n\nSome operations are usually quick, and only now and then take long, such as cleaning up. If the long ones are rare enough, the **average** is still small. People then say \"O(1) amortised\". In an interview, it's worth saying this out loud."
+    }
+   ]
+  },
+  {
+   "id": "quiz-design",
+   "type": "quiz",
+   "title": "Quick check: combining tools",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "d = {\"a\": 1, \"b\": 2, \"c\": 3}\nx = d.pop(\"a\")\nd[\"a\"] = x\nprint(next(iter(d)))",
+     "options": [
+      "a",
+      "b",
+      "c"
+     ],
+     "answer": 1,
+     "explain": "The a was taken out and put back in, so it's at the end."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "d = {\"a\": 1, \"b\": 2}\nd[\"a\"] = 5\nprint(next(iter(d)))",
+     "options": [
+      "a",
+      "b"
+     ],
+     "answer": 0,
+     "explain": "A new value for an existing key doesn't change its place."
+    },
+    {
+     "id": "q3",
+     "prompt": "You need the smallest value at any time, and values are added all the time. Which tool?",
+     "code": null,
+     "options": [
+      "A list that you sort each time",
+      "A heap",
+      "A dictionary"
+     ],
+     "answer": 1,
+     "explain": "It always knows the smallest one, and adding is cheap."
+    },
+    {
+     "id": "q4",
+     "prompt": "An entry in the middle of a heap is out of date. What do you do?",
+     "code": null,
+     "options": [
+      "Build the heap again",
+      "Leave it, and check when it comes to the top"
+     ],
+     "answer": 1,
+     "explain": "That's lazy deletion."
+    }
+   ]
+  },
+  {
+   "id": "prices-through-time",
+   "type": "code",
+   "title": "Prices through time",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `PriceHistory` that remembers what each stock cost, and since when.\n\n- `put(stock, time, price)`: from this time on, the stock has this price. For each stock, the times keep growing. It returns nothing\n- `get(stock, time)`: returns the price that was valid at this time, so the newest one that isn't later. If there wasn't any yet, it returns `None`",
+   "examples": [
+    {
+     "input": "put('AXQ', 10, 500)\nput('AXQ', 20, 510)\nget('AXQ', 15)\nget('AXQ', 20)\nget('AXQ', 9)\nget('BRZ', 50)",
+     "output": "None, None, 500, 510, None, None",
+     "note": "At time 15, the price from time 10 is still valid."
+    }
+   ],
+   "constraints": [],
+   "starter": "class PriceHistory:\n    def __init__(self):\n        raise NotImplementedError\n\n    def put(self, stock: str, time: int, price: int) -> None:\n        raise NotImplementedError\n\n    def get(self, stock: str, time: int) -> int | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "PriceHistory"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two prices",
+     "init": [],
+     "calls": [
+      [
+       "put",
+       [
+        "AXQ",
+        10,
+        500
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "AXQ",
+        20,
+        510
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "AXQ",
+        15
+       ],
+       500
+      ],
+      [
+       "get",
+       [
+        "AXQ",
+        20
+       ],
+       510
+      ],
+      [
+       "get",
+       [
+        "AXQ",
+        9
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "BRZ",
+        50
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two stocks",
+     "init": [],
+     "calls": [
+      [
+       "put",
+       [
+        "A",
+        1,
+        5
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "B",
+        2,
+        7
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "A",
+        99
+       ],
+       5
+      ],
+      [
+       "get",
+       [
+        "B",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "B",
+        3
+       ],
+       7
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "many",
+     "init": [],
+     "calls": [
+      [
+       "put",
+       [
+        "A",
+        0,
+        0
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        5,
+        50
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        10,
+        100
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        15,
+        150
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        20,
+        200
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        25,
+        250
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        30,
+        300
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        35,
+        350
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        40,
+        400
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "A",
+        45,
+        450
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "A",
+        0
+       ],
+       0
+      ],
+      [
+       "get",
+       [
+        "A",
+        4
+       ],
+       0
+      ],
+      [
+       "get",
+       [
+        "A",
+        5
+       ],
+       50
+      ],
+      [
+       "get",
+       [
+        "A",
+        33
+       ],
+       300
+      ],
+      [
+       "get",
+       [
+        "A",
+        45
+       ],
+       450
+      ],
+      [
+       "get",
+       [
+        "A",
+        1000
+       ],
+       450
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which price was valid at time 15 in the example?",
+    "In which order do the times arrive for each stock?",
+    "How do you find the right entry without going through all of them?"
+   ],
+   "followups": [
+    "And if old prices may also arrive late, and in any order?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 981: Time Based Key-Value Store",
+     "url": "https://leetcode.com/problems/time-based-key-value-store/"
+    }
+   ]
+  },
+  {
+   "id": "seats-at-the-table",
+   "type": "code",
+   "title": "Seats at the table",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A trading room has an endless row of seats, numbered from 1. Whoever comes in takes the **free seat with the lowest number**.\n\nWrite a class `Seats`. At first, all of them are free.\n\n- `take()`: somebody comes in. It returns the number of their seat\n- `leave(seat)`: this seat gets free again. It returns nothing. Only seats that are taken are ever given back",
+   "examples": [
+    {
+     "input": "take()\ntake()\ntake()\nleave(2)\ntake()\ntake()",
+     "output": "1, 2, 3, None, 2, 4",
+     "note": "Seat 2 gets free, so the next person takes that one. After that, it's number 4."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Seats:\n    def __init__(self):\n        raise NotImplementedError\n\n    def take(self) -> int:\n        raise NotImplementedError\n\n    def leave(self, seat: int) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Seats"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one gets free",
+     "init": [],
+     "calls": [
+      [
+       "take",
+       [],
+       1
+      ],
+      [
+       "take",
+       [],
+       2
+      ],
+      [
+       "take",
+       [],
+       3
+      ],
+      [
+       "leave",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       2
+      ],
+      [
+       "take",
+       [],
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two get free",
+     "init": [],
+     "calls": [
+      [
+       "take",
+       [],
+       1
+      ],
+      [
+       "take",
+       [],
+       2
+      ],
+      [
+       "take",
+       [],
+       3
+      ],
+      [
+       "leave",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       1
+      ],
+      [
+       "take",
+       [],
+       3
+      ],
+      [
+       "take",
+       [],
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one after the other",
+     "init": [],
+     "calls": [
+      [
+       "take",
+       [],
+       1
+      ],
+      [
+       "leave",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       1
+      ],
+      [
+       "leave",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "take",
+       [],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which seat does the fourth person get in the example, and which one the fifth?",
+    "If several seats have become free, which one is next?",
+    "How do you deal with an endless number of free seats?"
+   ],
+   "followups": [
+    "And if somebody may choose a certain seat, if it's free?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 2336: Smallest Number in Infinite Set",
+     "url": "https://leetcode.com/problems/smallest-number-in-infinite-set/"
+    }
+   ]
+  },
+  {
+   "id": "the-most-frequent-one-goes-first",
+   "type": "code",
+   "title": "The most frequent one goes first",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Write a class `Popular`. It's a pile with a special rule.\n\n- `push(name)`: puts a name on it. The same name can be on it several times. It returns nothing\n- `pop()`: takes away the name that's on it **most often** at the moment, and returns it. If several are equally frequent, it takes the one that was put on it most recently. Only one entry of this name is taken away. If the pile is empty, it returns `None`",
+   "examples": [
+    {
+     "input": "push('a')\npush('b')\npush('a')\npush('b')\npush('c')\npop()\npop()\npop()\npop()",
+     "output": "None, None, None, None, None, 'b', 'a', 'c', 'b'",
+     "note": "b came last, so it goes before a. Then all three are there once, and c is the newest."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Popular:\n    def __init__(self):\n        raise NotImplementedError\n\n    def push(self, name: str) -> None:\n        raise NotImplementedError\n\n    def pop(self) -> str | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Popular"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a comes most often",
+     "init": [],
+     "calls": [
+      [
+       "push",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "c"
+       ],
+       null
+      ],
+      [
+       "pop",
+       [],
+       "b"
+      ],
+      [
+       "pop",
+       [],
+       "a"
+      ],
+      [
+       "pop",
+       [],
+       "c"
+      ],
+      [
+       "pop",
+       [],
+       "b"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "init": [],
+     "calls": [
+      [
+       "pop",
+       [],
+       null
+      ],
+      [
+       "push",
+       [
+        "x"
+       ],
+       null
+      ],
+      [
+       "pop",
+       [],
+       "x"
+      ],
+      [
+       "pop",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an ordinary pile",
+     "init": [],
+     "calls": [
+      [
+       "push",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "c"
+       ],
+       null
+      ],
+      [
+       "pop",
+       [],
+       "c"
+      ],
+      [
+       "pop",
+       [],
+       "b"
+      ],
+      [
+       "pop",
+       [],
+       "a"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three times",
+     "init": [],
+     "calls": [
+      [
+       "push",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "push",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "pop",
+       [],
+       "a"
+      ],
+      [
+       "pop",
+       [],
+       "a"
+      ],
+      [
+       "push",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "pop",
+       [],
+       "b"
+      ],
+      [
+       "pop",
+       [],
+       "b"
+      ],
+      [
+       "pop",
+       [],
+       "a"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "a and b are both on it twice in the example. Which one goes first?",
+    "After the first two are gone, which three are left, and in which order do they go?",
+    "If a name comes for the second time, how is this entry different from the first one?"
+   ],
+   "followups": [
+    "What changes if the **least** frequent one should go first?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 895: Maximum Frequency Stack",
+     "url": "https://leetcode.com/problems/maximum-frequency-stack/"
+    }
+   ]
+  },
+  {
+   "id": "throw-out-the-least-used",
+   "type": "code",
+   "title": "Throw out the least used",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A small, fast memory has room for only a few entries. If it's full, the entry that has been used **least often** has to go.\n\nWrite a class `LeastUsed`, made with the number of `places`.\n\n- `get(key)`: returns the value, or `None` if it isn't there. If it's there, that counts as a use\n- `put(key, value)`: stores the value, and counts as a use as well. If the key is new and there's no room, first throw out the key that has been used least often. If several are equal, throw out the one whose last use was the longest ago. It returns nothing\n\nIf a key has been thrown out and comes back, its count begins again at 1.",
+   "examples": [
+    {
+     "input": "places = 2\nput('a', 1)\nput('b', 2)\nget('a')\nput('c', 3)\nget('b')\nget('c')\nget('a')",
+     "output": "None, None, 1, None, None, 3, 1",
+     "note": "a has been used twice, and b only once."
+    }
+   ],
+   "constraints": [
+    "`places` is at least 0"
+   ],
+   "starter": "class LeastUsed:\n    def __init__(self, places: int):\n        raise NotImplementedError\n\n    def get(self, key: str) -> int | None:\n        raise NotImplementedError\n\n    def put(self, key: str, value: int) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "LeastUsed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "b has to go",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       3
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no room at all",
+     "init": [
+      0
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "equally often",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       2
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       3
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a new value counts",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "a",
+        5
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       5
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the count begins again",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       3
+      ],
+      [
+       "put",
+       [
+        "b",
+        4
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "d",
+        5
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "d"
+       ],
+       5
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often have a and b been used in the example when c arrives?",
+    "If several are used equally often, what else do you have to know?",
+    "When a key is used, which group does it leave, and which one does it join?"
+   ],
+   "followups": [
+    "An entry was used a thousand times last week, and never since. What's the problem with this rule?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 460: LFU Cache",
+     "url": "https://leetcode.com/problems/lfu-cache/"
+    }
+   ],
+   "stage": "production"
+  },
+  {
+   "id": "the-newswire",
+   "type": "code",
+   "title": "The newswire",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build a newswire on which traders can post short messages, and follow one another.\n\nWrite a class `Newswire`.\n\n- `post(writer, text)`: publishes a message\n- `follow(reader, writer)`: from now on, the reader sees what this writer has posted, old messages included\n- `unfollow(reader, writer)`: not any more. If they didn't follow them, nothing happens\n- `feed(reader, count)`: returns the newest `count` messages from everybody that the reader follows, and from the reader themselves. The newest one comes first\n\nThe first three return nothing.",
+   "examples": [
+    {
+     "input": "post('ada', 'up')\npost('bob', 'down')\nfollow('cy', 'ada')\nfollow('cy', 'bob')\npost('cy', 'hm')\nfeed('cy', 2)\nunfollow('cy', 'bob')\nfeed('cy', 5)",
+     "output": "None, None, None, None, None, ['hm', 'down'], None, ['hm', 'up']",
+     "note": "The newest two are from cy and from bob. Without bob, there are cy and ada."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Newswire:\n    def __init__(self):\n        raise NotImplementedError\n\n    def post(self, writer: str, text: str) -> None:\n        raise NotImplementedError\n\n    def follow(self, reader: str, writer: str) -> None:\n        raise NotImplementedError\n\n    def unfollow(self, reader: str, writer: str) -> None:\n        raise NotImplementedError\n\n    def feed(self, reader: str, count: int) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Newswire"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two writers",
+     "init": [],
+     "calls": [
+      [
+       "post",
+       [
+        "ada",
+        "up"
+       ],
+       null
+      ],
+      [
+       "post",
+       [
+        "bob",
+        "down"
+       ],
+       null
+      ],
+      [
+       "follow",
+       [
+        "cy",
+        "ada"
+       ],
+       null
+      ],
+      [
+       "follow",
+       [
+        "cy",
+        "bob"
+       ],
+       null
+      ],
+      [
+       "post",
+       [
+        "cy",
+        "hm"
+       ],
+       null
+      ],
+      [
+       "feed",
+       [
+        "cy",
+        2
+       ],
+       [
+        "hm",
+        "down"
+       ]
+      ],
+      [
+       "unfollow",
+       [
+        "cy",
+        "bob"
+       ],
+       null
+      ],
+      [
+       "feed",
+       [
+        "cy",
+        5
+       ],
+       [
+        "hm",
+        "up"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "init": [],
+     "calls": [
+      [
+       "feed",
+       [
+        "x",
+        3
+       ],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "themselves",
+     "init": [],
+     "calls": [
+      [
+       "post",
+       [
+        "a",
+        "1"
+       ],
+       null
+      ],
+      [
+       "post",
+       [
+        "a",
+        "2"
+       ],
+       null
+      ],
+      [
+       "post",
+       [
+        "a",
+        "3"
+       ],
+       null
+      ],
+      [
+       "feed",
+       [
+        "a",
+        2
+       ],
+       [
+        "3",
+        "2"
+       ]
+      ],
+      [
+       "feed",
+       [
+        "b",
+        2
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "follow twice, leave once",
+     "init": [],
+     "calls": [
+      [
+       "post",
+       [
+        "a",
+        "1"
+       ],
+       null
+      ],
+      [
+       "follow",
+       [
+        "b",
+        "a"
+       ],
+       null
+      ],
+      [
+       "follow",
+       [
+        "b",
+        "a"
+       ],
+       null
+      ],
+      [
+       "feed",
+       [
+        "b",
+        9
+       ],
+       [
+        "1"
+       ]
+      ],
+      [
+       "unfollow",
+       [
+        "b",
+        "a"
+       ],
+       null
+      ],
+      [
+       "feed",
+       [
+        "b",
+        9
+       ],
+       []
+      ],
+      [
+       "unfollow",
+       [
+        "b",
+        "z"
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages does cy see at first, and which ones after leaving bob?",
+    "If you have to put several writers together, whose message comes first?",
+    "Do you have to look at **all** the messages of a writer?"
+   ],
+   "followups": [
+    "Somebody has a million followers. Would you rather do the work when they post, or when somebody reads?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 355: Design Twitter",
+     "url": "https://leetcode.com/problems/design-twitter/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "photos-of-a-list",
+   "type": "code",
+   "title": "Photos of a list",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `Photos`, made with `size`. It holds a list with so many places, with a 0 in each of them at first.\n\n- `put(place, value)`: writes a value into this place. It returns nothing\n- `photo()`: remembers what the whole list looks like now. It returns the number of the photo: 0 for the first one, then 1, and so on\n- `get(place, photo)`: returns what was in this place when that photo was taken\n\nThe list can be very long, and there can be many photos. But usually, only little changes in between.",
+   "examples": [
+    {
+     "input": "size = 3\nput(0, 5)\nphoto()\nput(0, 6)\nphoto()\nget(0, 0)\nget(0, 1)\nget(1, 1)",
+     "output": "None, 0, None, 1, 5, 6, 0",
+     "note": "At photo 0, there's a 5, and at photo 1, a 6. Place 1 has never been touched."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Photos:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def put(self, place: int, value: int) -> None:\n        raise NotImplementedError\n\n    def photo(self) -> int:\n        raise NotImplementedError\n\n    def get(self, place: int, photo: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Photos"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two photos",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        0,
+        5
+       ],
+       null
+      ],
+      [
+       "photo",
+       [],
+       0
+      ],
+      [
+       "put",
+       [
+        0,
+        6
+       ],
+       null
+      ],
+      [
+       "photo",
+       [],
+       1
+      ],
+      [
+       "get",
+       [
+        0,
+        0
+       ],
+       5
+      ],
+      [
+       "get",
+       [
+        0,
+        1
+       ],
+       6
+      ],
+      [
+       "get",
+       [
+        1,
+        1
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing written",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "photo",
+       [],
+       0
+      ],
+      [
+       "get",
+       [
+        0,
+        0
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "changed twice in between",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        1,
+        3
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        1,
+        4
+       ],
+       null
+      ],
+      [
+       "photo",
+       [],
+       0
+      ],
+      [
+       "photo",
+       [],
+       1
+      ],
+      [
+       "put",
+       [
+        1,
+        9
+       ],
+       null
+      ],
+      [
+       "photo",
+       [],
+       2
+      ],
+      [
+       "get",
+       [
+        1,
+        0
+       ],
+       4
+      ],
+      [
+       "get",
+       [
+        1,
+        1
+       ],
+       4
+      ],
+      [
+       "get",
+       [
+        1,
+        2
+       ],
+       9
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What was in place 0 at the first photo in the example?",
+    "If a place hasn't changed since the last photo, what do you have to write down?",
+    "For a certain place and photo, which of your notes counts?"
+   ],
+   "followups": [
+    "How would you go back to an old photo, and continue from there?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1146: Snapshot Array",
+     "url": "https://leetcode.com/problems/snapshot-array/"
+    }
+   ],
+   "of": "prices-through-time",
+   "stage": "interview"
+  },
+  {
+   "id": "the-gate-with-a-clock",
+   "type": "code",
+   "title": "The gate with a clock",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Orders travel through your system, and at each station, there's a gate with a clock. You want to know how long they take on average from one station to another.\n\nWrite a class `Gates`.\n\n- `enter(order, place, time)`: this order starts here at this time. It returns nothing\n- `leave(order, place, time)`: the same order has arrived here. It returns nothing. Later, it may start again somewhere\n- `average(start, end)`: returns how long all the orders that started at `start` and arrived at `end` have taken on average, or `None` if there weren't any",
+   "examples": [
+    {
+     "input": "enter('o1', 'desk', 10)\nenter('o2', 'desk', 12)\nleave('o1', 'exchange', 16)\nleave('o2', 'exchange', 28)\naverage('desk', 'exchange')\naverage('exchange', 'desk')",
+     "output": "None, None, None, None, 11.0, None",
+     "note": "6 and 16, so 11 on average. Nobody has gone the other way."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Gates:\n    def __init__(self):\n        raise NotImplementedError\n\n    def enter(self, order: str, place: str, time: int) -> None:\n        raise NotImplementedError\n\n    def leave(self, order: str, place: str, time: int) -> None:\n        raise NotImplementedError\n\n    def average(self, start: str, end: str) -> float | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Gates"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two orders",
+     "init": [],
+     "calls": [
+      [
+       "enter",
+       [
+        "o1",
+        "desk",
+        10
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "o2",
+        "desk",
+        12
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "o1",
+        "exchange",
+        16
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "o2",
+        "exchange",
+        28
+       ],
+       null
+      ],
+      [
+       "average",
+       [
+        "desk",
+        "exchange"
+       ],
+       11.0
+      ],
+      [
+       "average",
+       [
+        "exchange",
+        "desk"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init": [],
+     "calls": [
+      [
+       "enter",
+       [
+        "a",
+        "x",
+        1
+       ],
+       null
+      ],
+      [
+       "average",
+       [
+        "x",
+        "y"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same order again",
+     "init": [],
+     "calls": [
+      [
+       "enter",
+       [
+        "a",
+        "x",
+        0
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "a",
+        "y",
+        4
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "a",
+        "x",
+        10
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "a",
+        "y",
+        20
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "a",
+        "y",
+        21
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "a",
+        "x",
+        22
+       ],
+       null
+      ],
+      [
+       "average",
+       [
+        "x",
+        "y"
+       ],
+       7.0
+      ],
+      [
+       "average",
+       [
+        "y",
+        "x"
+       ],
+       1.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long did each of the two orders take in the example?",
+    "When an order arrives, what do you need to know about it?",
+    "Do you have to keep all the times, in order to know the average?"
+   ],
+   "followups": [
+    "How would you find the slowest 1% instead of the average?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1396: Design Underground System",
+     "url": "https://leetcode.com/problems/design-underground-system/"
+    }
+   ],
+   "of": "seats-at-the-table",
+   "stage": "interview"
+  },
+  {
+   "id": "most-and-least",
+   "type": "code",
+   "title": "Most and least",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `Counter` that counts names.\n\n- `up(name)`: this name has been seen once more. It returns nothing\n- `down(name)`: once less. If it falls to 0, the name disappears. If the name isn't there, nothing happens. It returns nothing\n- `most()`: returns all the names with the highest count, in alphabetical order\n- `least()`: returns all the names with the lowest count, in alphabetical order. Names that aren't there don't count\n\nIf there are no names, both return an empty list.",
+   "examples": [
+    {
+     "input": "up('b')\nup('a')\nup('b')\nmost()\nleast()\ndown('b')\nmost()\ndown('a')\nleast()",
+     "output": "None, None, None, ['b'], ['a'], None, ['a', 'b'], None, ['b']",
+     "note": "b was seen twice. After `down`, both are there once."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Counter:\n    def __init__(self):\n        raise NotImplementedError\n\n    def up(self, name: str) -> None:\n        raise NotImplementedError\n\n    def down(self, name: str) -> None:\n        raise NotImplementedError\n\n    def most(self) -> list[str]:\n        raise NotImplementedError\n\n    def least(self) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Counter"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up and down",
+     "init": [],
+     "calls": [
+      [
+       "up",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "most",
+       [],
+       [
+        "b"
+       ]
+      ],
+      [
+       "least",
+       [],
+       [
+        "a"
+       ]
+      ],
+      [
+       "down",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "most",
+       [],
+       [
+        "a",
+        "b"
+       ]
+      ],
+      [
+       "down",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "least",
+       [],
+       [
+        "b"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [],
+     "calls": [
+      [
+       "most",
+       [],
+       []
+      ],
+      [
+       "down",
+       [
+        "x"
+       ],
+       null
+      ],
+      [
+       "least",
+       [],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "three levels",
+     "init": [],
+     "calls": [
+      [
+       "up",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "up",
+       [
+        "c"
+       ],
+       null
+      ],
+      [
+       "most",
+       [],
+       [
+        "a"
+       ]
+      ],
+      [
+       "least",
+       [],
+       [
+        "c"
+       ]
+      ],
+      [
+       "down",
+       [
+        "c"
+       ],
+       null
+      ],
+      [
+       "least",
+       [],
+       [
+        "b"
+       ]
+      ],
+      [
+       "down",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "most",
+       [],
+       [
+        "a",
+        "b"
+       ]
+      ],
+      [
+       "down",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "down",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "most",
+       [],
+       [
+        "b"
+       ]
+      ],
+      [
+       "least",
+       [],
+       [
+        "b"
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which names have the highest count after each step of the example?",
+    "If a count goes up, by how much can the highest one change?",
+    "What would you have to remember to answer `most()` without going through all the names?"
+   ],
+   "followups": [
+    "Can you make all four operations constant? That's a famous hard question."
+   ],
+   "related": [
+    {
+     "title": "LeetCode 432: All O`one Data Structure",
+     "url": "https://leetcode.com/problems/all-oone-data-structure/"
+    }
+   ],
+   "of": "the-most-frequent-one-goes-first",
+   "stage": "interview"
+  },
+  {
+   "id": "only-fresh-answers",
+   "type": "code",
+   "title": "Only fresh answers",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You remember the answers of a slow service, so that you don't have to ask it again. But an answer goes bad after a while, and there's only room for a few.\n\nWrite a class `Fresh`, made with the number of `places` and with `lasts`, the time for which an answer stays fresh.\n\n- `put(key, value, now)`: remembers this answer. It's fresh from `now` up to, but not including, `now + lasts`. If the key is already there, the new answer replaces the old one. If there's no room, first throw out everything that isn't fresh any more, and if that isn't enough, the answer that would go bad next. It returns nothing\n- `get(key, now)`: returns the answer if it's there and still fresh, and `None` otherwise\n\nThe time never goes backwards. If several would go bad at the same time, the one that was stored first goes first.",
+   "examples": [
+    {
+     "input": "places = 2\nlasts = 10\nput('a', 1, 0)\nget('a', 9)\nget('a', 10)\nput('b', 2, 11)\nput('c', 3, 12)\nget('b', 12)\nput('d', 4, 13)\nget('b', 13)\nget('c', 13)",
+     "output": "None, 1, None, None, None, 2, None, None, 3",
+     "note": "At time 10, a isn't fresh any more. Later, b has to make room for d."
+    }
+   ],
+   "constraints": [
+    "`places` and `lasts` are at least 1"
+   ],
+   "starter": "class Fresh:\n    def __init__(self, places: int, lasts: int):\n        raise NotImplementedError\n\n    def get(self, key: str, now: int) -> int | None:\n        raise NotImplementedError\n\n    def put(self, key: str, value: int, now: int) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Fresh"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "gone bad",
+     "init": [
+      2,
+      10
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1,
+        0
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a",
+        9
+       ],
+       1
+      ],
+      [
+       "get",
+       [
+        "a",
+        10
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2,
+        11
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3,
+        12
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b",
+        12
+       ],
+       2
+      ],
+      [
+       "put",
+       [
+        "d",
+        4,
+        13
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b",
+        13
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "c",
+        13
+       ],
+       3
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "renewed",
+     "init": [
+      2,
+      5
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1,
+        0
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2,
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "a",
+        9,
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3,
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a",
+        3
+       ],
+       9
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one place",
+     "init": [
+      1,
+      100
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1,
+        0
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2,
+        0
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b",
+        1
+       ],
+       2
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Until when is the answer for a fresh in the example?",
+    "When d arrives, there's no room. Who goes first?",
+    "In which order do the answers go bad? How does that compare with the order in which they came?"
+   ],
+   "followups": [
+    "What changes if each answer has its own shelf life?"
+   ],
+   "related": [],
+   "of": "throw-out-the-least-used",
+   "stage": "interview"
+  },
+  {
+   "id": "who-is-leading",
+   "type": "code",
+   "title": "Who's leading?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A trading contest shows who's leading all day long.\n\nWrite a class `Ranking`.\n\n- `add(name, points)`: this player gets so many more points. New players begin at 0. It returns nothing\n- `leave(name)`: this player gives up, and disappears together with their points. If they aren't there, nothing happens. It returns nothing\n- `best(count)`: returns the names of the best `count` players, the best one first. If two have the same number of points, the name decides",
+   "examples": [
+    {
+     "input": "add('ada', 50)\nadd('bob', 70)\nbest(1)\nadd('ada', 30)\nbest(2)\nleave('ada')\nbest(2)",
+     "output": "None, None, ['bob'], None, ['ada', 'bob'], None, ['bob']",
+     "note": "First bob leads with 70, and then ada with 80."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Ranking:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, name: str, points: int) -> None:\n        raise NotImplementedError\n\n    def leave(self, name: str) -> None:\n        raise NotImplementedError\n\n    def best(self, count: int) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Ranking"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a new leader",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "ada",
+        50
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "bob",
+        70
+       ],
+       null
+      ],
+      [
+       "best",
+       [
+        1
+       ],
+       [
+        "bob"
+       ]
+      ],
+      [
+       "add",
+       [
+        "ada",
+        30
+       ],
+       null
+      ],
+      [
+       "best",
+       [
+        2
+       ],
+       [
+        "ada",
+        "bob"
+       ]
+      ],
+      [
+       "leave",
+       [
+        "ada"
+       ],
+       null
+      ],
+      [
+       "best",
+       [
+        2
+       ],
+       [
+        "bob"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "init": [],
+     "calls": [
+      [
+       "best",
+       [
+        3
+       ],
+       []
+      ],
+      [
+       "leave",
+       [
+        "x"
+       ],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "b",
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "a",
+        5
+       ],
+       null
+      ],
+      [
+       "best",
+       [
+        2
+       ],
+       [
+        "a",
+        "b"
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "comes back",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        "a",
+        5
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "best",
+       [
+        9
+       ],
+       [
+        "b",
+        "a"
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many points does ada have after the second `add`?",
+    "What's more frequent here: new points, or the question who's leading?",
+    "If you keep the players sorted, what has to happen when somebody gets points?"
+   ],
+   "followups": [
+    "How would you tell a player quickly that they're in place 4,711?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1244: Design A Leaderboard",
+     "url": "https://leetcode.com/problems/design-a-leaderboard/"
+    }
+   ],
+   "of": "the-newswire",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,1105 @@
+{
+ "id": "the-research-desk",
+ "title": "The research desk",
+ "goal": "Build the parts of a project you can show in applications.",
+ "proof": [
+  "read-the-questions",
+  "never-the-same-twice",
+  "what-got-worse"
+ ],
+ "steps": [
+  {
+   "id": "read-project",
+   "type": "resources",
+   "title": "Read: what makes a project convincing",
+   "minutes": 14,
+   "items": [
+    {
+     "kind": "article",
+     "title": "The AI Portfolio: What \"Built With AI\" Means in 2026 Interviews",
+     "by": "techinterview.org",
+     "url": "https://www.techinterview.org/post/3233475399/ai-portfolio-built-with-ai-2026-interviews/",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "Pay attention to what belongs in the README."
+    },
+    {
+     "kind": "article",
+     "title": "AI Engineering Portfolios",
+     "by": "DataTalks.Club",
+     "url": "https://datatalks.club/wiki/ai-engineering-portfolio-projects",
+     "section": null,
+     "minutes": 8,
+     "optional": true,
+     "why": "What people who hire want to be able to check."
+    },
+    {
+     "kind": "docs",
+     "title": "Tool calling",
+     "by": "Ollama",
+     "url": "https://docs.ollama.com/capabilities/tool-calling",
+     "section": null,
+     "minutes": 8,
+     "optional": true,
+     "why": "For later: how to give tools to a free model that runs on your own computer."
+    }
+   ]
+  },
+  {
+   "id": "one-good-project",
+   "type": "lesson",
+   "title": "One good project",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Many job ads for AI engineers ask to see something you've built. One project that really works is worth more than ten half finished ones.\n\nIn this topic, you write the parts of a **research desk**: an agent that answers questions about companies from a folder of reports, says where it got each answer, and knows when it doesn't know. A task like this is also a common homework in interviews: \"Here are 50 documents. Build something that answers questions about them, and show us how good it is.\"\n\n### What people look at\n\n| What | Why |\n|---|---|\n| Who is it for? | shows that you think about users, and not just technology |\n| Test questions with results | shows that you know how good it is, instead of hoping |\n| Cost and time per answer | shows that you could run it in a company |\n| What it can't do | shows that you've really tested it |\n\nMost people leave out the tests. That's your chance.\n\n### Be able to explain everything\n\nExpect the question \"Why did you do it this way?\" about every part. Here's a good exercise: for each decision, write one sentence about what else you tried, and why you dropped it."
+    }
+   ]
+  },
+  {
+   "id": "from-game-to-real",
+   "type": "lesson",
+   "title": "From the game to the real thing",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "In this tree, a stand-in has always played the model. The good thing is that your code doesn't notice the difference. It only needs a function that takes messages, and returns a text and calls."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What sits between your code and a real model",
+      "values": [
+       "your loop",
+       "adapter",
+       "model"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Your loop sends messages in the form you know.",
+        "vars": {
+         "form": "yours"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A small function, the adapter, puts them into the form of the provider.",
+        "vars": {
+         "form": "theirs"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The real model answers.",
+        "vars": {
+         "form": "theirs"
+        }
+       },
+       {
+        "active": [
+         1,
+         0
+        ],
+        "caption": "The adapter translates the answer back. Your loop doesn't change at all.",
+        "vars": {
+         "form": "yours"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Two ways to a real model\n\n- **On your own computer**, for example with Ollama. It's free, and nothing leaves your computer. But the models that fit are smaller, and make more mistakes\n- **From a provider**, with a key. The models are better, but every call costs money. If you choose that, set a spending limit in your account first, and never put the key into your code or onto GitHub\n\nYou don't need either of them for the problems here.\n\n### A plan for your project\n\n1. Choose ten public reports that interest you\n2. Write 20 questions with their answers **before** you write any code. Three of them should have no answer in the reports\n3. Build the simplest version, and measure it\n4. Change one thing at a time, and measure again. Write down each result, also the bad ones\n5. Write the README: what it does, a table with the results, what it can't do\n\nUse only reports that anybody may read, and nothing from an employer."
+    }
+   ]
+  },
+  {
+   "id": "quiz-project",
+   "type": "quiz",
+   "title": "Quick check: your project",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What do you write first?",
+     "code": null,
+     "options": [
+      "The test questions",
+      "The website"
+     ],
+     "answer": 0,
+     "explain": "Without them, you can't tell whether a change helps."
+    },
+    {
+     "id": "q2",
+     "prompt": "Your agent gets 14 of 20 questions right. What belongs in the README?",
+     "code": null,
+     "options": [
+      "Nothing about it, it's not good enough",
+      "The number, and what goes wrong with the other six"
+     ],
+     "answer": 1,
+     "explain": "Honest numbers are more convincing than big words."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why should some of the questions have no answer in the reports?",
+     "code": null,
+     "options": [
+      "To see whether it admits that",
+      "To confuse it"
+     ],
+     "answer": 0,
+     "explain": "Made-up answers are the worst mistake such an agent can make."
+    },
+    {
+     "id": "q4",
+     "prompt": "Where does the key for a provider belong?",
+     "code": null,
+     "options": [
+      "In the code",
+      "In a setting outside the code, which never goes to GitHub"
+     ],
+     "answer": 1,
+     "explain": "Keys on GitHub are found by strangers within minutes."
+    }
+   ]
+  },
+  {
+   "id": "read-the-reports",
+   "type": "code",
+   "title": "Read the reports",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Cut a report into pieces, so that your agent can say exactly where something was. `name` is the name of the file. A line that begins with `# ` is a heading, and starts a new piece.\n\nReturn for each piece:\n\n- `source`: the name of the file, a `#`, and the heading, for example `axq.md#Debt`. Text in front of the first heading only has the name of the file.\n- `text`: the lines of the piece, without the heading, and without spaces and empty lines around it\n\nLeave out pieces without any text.",
+   "examples": [
+    {
+     "input": "name = 'axq.md', text = 'AXQ makes chips.\\n# Debt\\nIt has $4m of debt.\\n\\n# Plans\\nA new factory.\\nIn Sydney.'",
+     "output": "[{'source': 'axq.md', 'text': 'AXQ makes chips.'}, {'source': 'axq.md#Debt', 'text': 'It has $4m of debt.'}, {'source': 'axq.md#Plans', 'text': 'A new factory.\\nIn Sydney.'}]",
+     "note": null
+    },
+    {
+     "input": "name = 'a.txt', text = 'Just text.'",
+     "output": "[{'source': 'a.txt', 'text': 'Just text.'}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def pieces(name: str, text: str) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pieces"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two headings",
+     "args": [
+      "axq.md",
+      "AXQ makes chips.\n# Debt\nIt has $4m of debt.\n\n# Plans\nA new factory.\nIn Sydney."
+     ],
+     "expected": [
+      {
+       "source": "axq.md",
+       "text": "AXQ makes chips."
+      },
+      {
+       "source": "axq.md#Debt",
+       "text": "It has $4m of debt."
+      },
+      {
+       "source": "axq.md#Plans",
+       "text": "A new factory.\nIn Sydney."
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "no heading",
+     "args": [
+      "a.txt",
+      "Just text."
+     ],
+     "expected": [
+      {
+       "source": "a.txt",
+       "text": "Just text."
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "an empty piece",
+     "args": [
+      "a.md",
+      "# One\n\n# Two\nText"
+     ],
+     "expected": [
+      {
+       "source": "a.md#Two",
+       "text": "Text"
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "not a heading",
+     "args": [
+      "a.md",
+      "#one\n## Two\nx # y"
+     ],
+     "expected": [
+      {
+       "source": "a.md",
+       "text": "#one\n## Two\nx # y"
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "a.md",
+      ""
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "spaces",
+     "args": [
+      "a.md",
+      "#   Debt  \n\n  $4m  \n"
+     ],
+     "expected": [
+      {
+       "source": "a.md#Debt",
+       "text": "$4m"
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three pieces are there in the example?",
+    "What do you have to remember while you go through the lines?",
+    "When is a piece finished?"
+   ],
+   "followups": [
+    "A report is a PDF with tables. What gets difficult?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-what-was-read",
+   "type": "code",
+   "title": "Only what was read",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "An answer of your agent names its sources in square brackets: `AXQ has $4m of debt [axq.md#Debt].` But models sometimes invent a source. So check it, before a person sees the answer.\n\n`read` lists the sources that the agent has really read. If the text names at least one source, and all of those it names were really read, return `{\"text\": text, \"sources\": [...]}`. List each source once, in the order in which they first come up.\n\nOtherwise, return `{\"text\": \"I could not find that.\", \"sources\": []}`.",
+   "examples": [
+    {
+     "input": "text = 'AXQ has $4m of debt [axq.md#Debt].', read = ['axq.md#Debt', 'brz.md']",
+     "output": "{'text': 'AXQ has $4m of debt [axq.md#Debt].', 'sources': ['axq.md#Debt']}",
+     "note": null
+    },
+    {
+     "input": "text = 'BRZ is richer [brz.md] [x.md].', read = ['brz.md']",
+     "output": "{'text': 'I could not find that.', 'sources': []}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Square brackets are only used for sources"
+   ],
+   "starter": "def proven(text: str, read: list[str]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "proven"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "proven",
+     "args": [
+      "AXQ has $4m of debt [axq.md#Debt].",
+      [
+       "axq.md#Debt",
+       "brz.md"
+      ]
+     ],
+     "expected": {
+      "text": "AXQ has $4m of debt [axq.md#Debt].",
+      "sources": [
+       "axq.md#Debt"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "invented",
+     "args": [
+      "BRZ is richer [brz.md] [x.md].",
+      [
+       "brz.md"
+      ]
+     ],
+     "expected": {
+      "text": "I could not find that.",
+      "sources": []
+     },
+     "sample": true
+    },
+    {
+     "name": "no source",
+     "args": [
+      "Trust me.",
+      [
+       "brz.md"
+      ]
+     ],
+     "expected": {
+      "text": "I could not find that.",
+      "sources": []
+     },
+     "sample": false
+    },
+    {
+     "name": "twice",
+     "args": [
+      "A [b] and [a] and [b].",
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": {
+      "text": "A [b] and [a] and [b].",
+      "sources": [
+       "b",
+       "a"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing read",
+     "args": [
+      "See [a].",
+      []
+     ],
+     "expected": {
+      "text": "I could not find that.",
+      "sources": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which sources does the text in the example name?",
+    "What does it mean if a text names no source at all?",
+    "How do you get out everything that's between two brackets?"
+   ],
+   "followups": [
+    "The source was read, but it says something else. How could you notice that?"
+   ],
+   "related": []
+  },
+  {
+   "id": "run-the-evals",
+   "type": "code",
+   "title": "Run the evals",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now find out how good your agent is. Each question has a `question` and the right `answer`. `agent(question)` returns `{\"text\": ..., \"cost\": ...}`.\n\nIt's right if the answer comes up somewhere in the text. Capital and small letters don't matter. If the agent raises an error, that's wrong, and costs 0.\n\nReturn:\n\n- `right`: how many were right\n- `of`: how many questions there were\n- `cost`: the cost of all of them together\n- `wrong`: the questions that weren't right, in their order",
+   "examples": [
+    {
+     "input": "'Debt of AXQ?': 'It is $4M [axq].', cost 3\n'Plans?': 'No idea.', cost 2\nright answers: '$4m', 'a factory'",
+     "output": "{'right': 1, 'of': 2, 'cost': 5, 'wrong': ['Plans?']}",
+     "note": null
+    },
+    {
+     "input": "no questions",
+     "output": "{'right': 0, 'of': 0, 'cost': 0, 'wrong': []}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def evaluate(agent, questions: list[dict]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "evaluate"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args_py": "[lambda question: {'Debt of AXQ?': {'text': 'It is $4M [axq].', 'cost': 3}, 'Plans?': {'text': 'No idea.', 'cost': 2}}[question], [{'question': 'Debt of AXQ?', 'answer': '$4m'}, {'question': 'Plans?', 'answer': 'a factory'}]]",
+     "expected": {
+      "right": 1,
+      "of": 2,
+      "cost": 5,
+      "wrong": [
+       "Plans?"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "no questions",
+     "args_py": "[scripted(), []]",
+     "expected": {
+      "right": 0,
+      "of": 0,
+      "cost": 0,
+      "wrong": []
+     },
+     "sample": true
+    },
+    {
+     "name": "a crash",
+     "args_py": "[lambda question: {'Debt of AXQ?': {'text': 'It is $4M [axq].', 'cost': 3}, 'Plans?': {'text': 'No idea.', 'cost': 2}}[question], [{'question': 'What?', 'answer': 'x'}, {'question': 'Debt of AXQ?', 'answer': '$4m'}]]",
+     "expected": {
+      "right": 1,
+      "of": 2,
+      "cost": 3,
+      "wrong": [
+       "What?"
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which question of the example is right, and why, although the letters differ?",
+    "What does a crash count as?",
+    "What would you want to look at first after a run?"
+   ],
+   "followups": [
+    "The answer is \"4\", and the text says \"in 2024\". What goes wrong, and what would you do about it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-research-desk",
+   "type": "code",
+   "title": "The research desk",
+   "minutes": 38,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Put everything together. `model(messages)` returns `{\"text\", \"calls\", \"tokens\"}`. Begin with one message with the role `user` and the question. Then, in every round:\n\n1. Ask the model, and add its `tokens` to the total\n2. If there are no `calls`, the text is the answer. It names its sources in square brackets, such as `[axq.md]`. If there's at least one, and the agent has read all of them, the state is `done`. Otherwise it's `not proven`.\n3. If the total is at least `budget`, stop. The state is `too expensive`.\n4. Add the reply as `{\"role\": \"assistant\", \"text\", \"calls\"}`, and then for each call its result, as `{\"role\": \"tool\", \"id\", \"text\"}`\n\nA call has an `id`, a `name` and an `input`. A tool gets the inputs by name, and returns `{\"source\", \"text\"}`. The text for the model is then `[axq.md] Debt: $4m`, and the source counts as read. In other cases, it's one of these:\n\n- `There is no tool x`\n- `You have already read that.` if a call with the same name and input has worked before\n- `Error: ` and the text of the error, if the tool fails\n\nReturn `{\"state\", \"text\", \"sources\", \"tokens\"}`. `sources` lists each source of the answer once, in order. If the state isn't `done`, `text` is `None` and `sources` is empty.",
+   "examples": [
+    {
+     "input": "model: 1. open(name='axq'), 10 tokens\n       2. 'It has $4m [axq.md].',\n          12 tokens\nopen returns 'Debt: $4m'\n  from axq.md\nbudget = 100",
+     "output": "{'state': 'done', 'text': 'It has $4m [axq.md].', 'sources': ['axq.md'], 'tokens': 22}",
+     "note": null
+    },
+    {
+     "input": "model: 'It has $4m [axq.md].',\n       10 tokens\nbudget = 100",
+     "output": "{'state': 'not proven', 'text': None, 'sources': [], 'tokens': 10}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The model always finishes, or runs over the budget"
+   ],
+   "starter": "def research(model, tools: dict, question: str, budget: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "research"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one report",
+     "args_py": "[scripted({'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}}], 'tokens': 10}, {'text': 'It has $4m [axq.md].', 'calls': [], 'tokens': 12}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Debt of AXQ?', 100]",
+     "expected": {
+      "state": "done",
+      "text": "It has $4m [axq.md].",
+      "sources": [
+       "axq.md"
+      ],
+      "tokens": 22
+     },
+     "sample": true
+    },
+    {
+     "name": "a source it never read",
+     "args_py": "[scripted({'text': 'It has $4m [axq.md].', 'calls': [], 'tokens': 10}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Debt of AXQ?', 100]",
+     "expected": {
+      "state": "not proven",
+      "text": null,
+      "sources": [],
+      "tokens": 10
+     },
+     "sample": true
+    },
+    {
+     "name": "too expensive",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}}], 'tokens': 60}, {'text': '', 'calls': [{'id': 'c2', 'name': 'open', 'input': {'name': 'brz'}}], 'tokens': 40}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Who?', 100]",
+     "expected": {
+      "state": "too expensive",
+      "text": null,
+      "sources": [],
+      "tokens": 100
+     },
+     "sample": false
+    },
+    {
+     "name": "finished just in time",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}}], 'tokens': 60}, {'text': 'Yes [axq.md]', 'calls': [], 'tokens': 40}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Who?', 100]",
+     "expected": {
+      "state": "done",
+      "text": "Yes [axq.md]",
+      "sources": [
+       "axq.md"
+      ],
+      "tokens": 100
+     },
+     "sample": false
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}}, {'id': 'c2', 'name': 'open', 'input': {'name': 'axq'}}, {'id': 'c3', 'name': 'close', 'input': {}}, {'id': 'c4', 'name': 'open', 'input': {'name': 'zzz'}}, {'id': 'c5', 'name': 'open', 'input': {'name': 'zzz'}}], 'tokens': 1}, lambda messages: {'text': str([m['text'] for m in messages if m['role'] == 'tool']).replace('[', '(').replace(']', ')') + ' [axq.md]', 'calls': [], 'tokens': 1}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Q', 100]",
+     "expected": {
+      "state": "done",
+      "text": "('(axq.md) Debt: $4m', 'You have already read that.', 'There is no tool close', \"Error: 'zzz'\", \"Error: 'zzz'\") [axq.md]",
+      "sources": [
+       "axq.md"
+      ],
+      "tokens": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "all the messages",
+     "args_py": "[scripted({'text': 'Hm', 'calls': [{'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}}], 'tokens': 1}, lambda messages: {'text': str(messages).replace('[', '(').replace(']', ')') + '[axq.md]', 'calls': [], 'tokens': 1}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Q', 100]",
+     "expected": {
+      "state": "done",
+      "text": "({'role': 'user', 'text': 'Q'}, {'role': 'assistant', 'text': 'Hm', 'calls': ({'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}})}, {'role': 'tool', 'id': 'c1', 'text': '(axq.md) Debt: $4m'})[axq.md]",
+      "sources": [
+       "axq.md"
+      ],
+      "tokens": 2
+     },
+     "sample": false
+    },
+    {
+     "name": "two sources",
+     "args_py": "[scripted({'text': '', 'calls': [{'id': 'c1', 'name': 'open', 'input': {'name': 'axq'}}, {'id': 'c2', 'name': 'open', 'input': {'name': 'brz'}}], 'tokens': 1}, {'text': '[brz.md] less than [axq.md], see [brz.md]', 'calls': [], 'tokens': 2}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Who?', 9]",
+     "expected": {
+      "state": "done",
+      "text": "[brz.md] less than [axq.md], see [brz.md]",
+      "sources": [
+       "brz.md",
+       "axq.md"
+      ],
+      "tokens": 3
+     },
+     "sample": false
+    },
+    {
+     "name": "no source",
+     "args_py": "[scripted({'text': 'Hello!', 'calls': [], 'tokens': 3}, name='model'), {'open': lambda name: {'axq': {'source': 'axq.md', 'text': 'Debt: $4m'}, 'brz': {'source': 'brz.md', 'text': 'Debt: $1m'}}[name]}, 'Hi', 9]",
+     "expected": {
+      "state": "not proven",
+      "text": null,
+      "sources": [],
+      "tokens": 3
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Follow the example round by round. What's in the list of messages at the end?",
+    "Which things do you have to remember across all rounds?",
+    "Which four things can happen with a single call?"
+   ],
+   "followups": [
+    "Which part of your agent would you test first with real questions?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "read-the-questions",
+   "type": "code",
+   "title": "Read the questions",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your test questions are in a file, with one JSON object on each line:\n\n```\n{\"question\": \"Debt of AXQ?\",\n \"answer\": \"$4m\"}\n```\n\n(In the file, that's a single line.) You write such files by hand, so mistakes happen. A line is good if it's a JSON object, and has a `question` and an `answer` that are texts and not empty. Other entries are allowed.\n\nReturn `[good objects, numbers of the bad lines]`. The first line has the number 1. Skip empty lines, but count them.",
+   "examples": [
+    {
+     "input": "text = '{\"question\": \"Debt?\", \"answer\": \"$4m\"}\\nDebt of BRZ?\\n{\"question\": \"Plans?\", \"answer\": \"A factory\", \"kind\": \"text\"}'",
+     "output": "[[{'question': 'Debt?', 'answer': '$4m'}, {'question': 'Plans?', 'answer': 'A factory', 'kind': 'text'}], [2]]",
+     "note": null
+    },
+    {
+     "input": "text = '{\"question\": \"Debt?\"}\\n\\n{\"question\": \"\", \"answer\": \"x\"}\\n{\"question\": \"a\", \"answer\": 4}'",
+     "output": "[[], [1, 3, 4]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def load(text: str) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "load"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one mistake",
+     "args": [
+      "{\"question\": \"Debt?\", \"answer\": \"$4m\"}\nDebt of BRZ?\n{\"question\": \"Plans?\", \"answer\": \"A factory\", \"kind\": \"text\"}"
+     ],
+     "expected": [
+      [
+       {
+        "question": "Debt?",
+        "answer": "$4m"
+       },
+       {
+        "question": "Plans?",
+        "answer": "A factory",
+        "kind": "text"
+       }
+      ],
+      [
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "something is missing",
+     "args": [
+      "{\"question\": \"Debt?\"}\n\n{\"question\": \"\", \"answer\": \"x\"}\n{\"question\": \"a\", \"answer\": 4}"
+     ],
+     "expected": [
+      [],
+      [
+       1,
+       3,
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "not an object",
+     "args": [
+      "[1]\n5\n\"question answer\"\nnull"
+     ],
+     "expected": [
+      [],
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      ""
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "all good",
+     "args": [
+      "{\"question\": \"a\", \"answer\": \"b\"}"
+     ],
+     "expected": [
+      [
+       {
+        "question": "a",
+        "answer": "b"
+       }
+      ],
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which lines of the example can be read, and which one can't?",
+    "What can `json.loads` return, apart from a dictionary?",
+    "How do you count the lines so that empty ones count too?"
+   ],
+   "followups": [
+    "Two questions are the same, but with different answers. Should your function notice?"
+   ],
+   "related": [],
+   "of": "read-the-reports",
+   "stage": "interview"
+  },
+  {
+   "id": "never-the-same-twice",
+   "type": "code",
+   "title": "Never the same twice",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Agents like to look up the same thing several times. Every time costs time, and often money.\n\n`tool` is a function that gets named inputs. `ask(inputs)` gets these as a dictionary, such as `{\"stock\": \"AXQ\"}`, and calls the tool with them. But if there was already a call with the same inputs, it returns the old result, without asking the tool.\n\n- The order of the inputs doesn't matter\n- If the tool raises an error, pass it on, and don't remember anything\n- `None` is a result like any other",
+   "examples": [
+    {
+     "input": "tool: '$52', then '$9'\nask({'stock': 'AXQ'})\nask({'stock': 'AXQ'})\nask({'stock': 'BRZ'})",
+     "output": "'$52', '$52', '$9'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Memory:\n    def __init__(self, tool):\n        raise NotImplementedError\n\n    def ask(self, inputs: dict[str, str]) -> str:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Memory"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "asked again",
+     "init_py": "[(lambda t: lambda **inputs: t(inputs))(scripted('$52', '$9', name='tool'))]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [{'stock': 'AXQ'}]), ('ask', [{'stock': 'AXQ'}]), ('ask', [{'stock': 'BRZ'}])], [('$52',), ('$52',), ('$9',)])]",
+     "sample": true
+    },
+    {
+     "name": "another order",
+     "init_py": "[(lambda t: lambda **inputs: t(inputs))(scripted('a', name='tool'))]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [{'x': '1', 'y': '2'}]), ('ask', [{'y': '2', 'x': '1'}])], [('a',), ('a',)])]",
+     "sample": true
+    },
+    {
+     "name": "an error first",
+     "init_py": "[(lambda t: lambda **inputs: t(inputs))(scripted(ConnectionError('lost'), 'ok', name='tool'))]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [{'x': '1'}]), ('ask', [{'x': '1'}]), ('ask', [{'x': '1'}])], [(None, 'ConnectionError'), ('ok',), ('ok',)])]",
+     "sample": false
+    },
+    {
+     "name": "nothing is a result",
+     "init_py": "[(lambda t: lambda **inputs: t(inputs))(scripted(None, name='tool'))]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [{}]), ('ask', [{}])], [(None,), (None,)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the three calls in the example reach the tool?",
+    "A dictionary can't be the key of another one. What could you turn it into?",
+    "When do you store something, and when not?"
+   ],
+   "followups": [
+    "Prices change. For how long would you keep a result?"
+   ],
+   "related": [],
+   "of": "only-what-was-read",
+   "stage": "interview"
+  },
+  {
+   "id": "what-got-worse",
+   "type": "code",
+   "title": "What got worse?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've changed your instructions. The old version got 14 of 20, and so does the new one. So nothing has changed? Look closer!\n\n`old` and `new` say for each question whether it was right. Only look at questions that are in both. Return:\n\n- `fixed`: the questions that are right only now\n- `broken`: those that aren't right any more\n- `points`: `[how many were right before, how many are now]`\n\nKeep the order of `old` in both lists.",
+   "examples": [
+    {
+     "input": "old = {'a': True, 'b': False, 'c': True}, new = {'a': False, 'b': True, 'c': True}",
+     "output": "{'fixed': ['b'], 'broken': ['a'], 'points': [2, 2]}",
+     "note": null
+    },
+    {
+     "input": "old = {'a': True}, new = {'a': True, 'z': False}",
+     "output": "{'fixed': [], 'broken': [], 'points': [1, 1]}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def compare(old: dict[str, bool], new: dict[str, bool]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the same points",
+     "args": [
+      {
+       "a": true,
+       "b": false,
+       "c": true
+      },
+      {
+       "a": false,
+       "b": true,
+       "c": true
+      }
+     ],
+     "expected": {
+      "fixed": [
+       "b"
+      ],
+      "broken": [
+       "a"
+      ],
+      "points": [
+       2,
+       2
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "a new question",
+     "args": [
+      {
+       "a": true
+      },
+      {
+       "a": true,
+       "z": false
+      }
+     ],
+     "expected": {
+      "fixed": [],
+      "broken": [],
+      "points": [
+       1,
+       1
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "one was dropped",
+     "args": [
+      {
+       "a": false,
+       "b": true
+      },
+      {
+       "a": true
+      }
+     ],
+     "expected": {
+      "fixed": [
+       "a"
+      ],
+      "broken": [],
+      "points": [
+       0,
+       1
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      {},
+      {}
+     ],
+     "expected": {
+      "fixed": [],
+      "broken": [],
+      "points": [
+       0,
+       0
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What has changed in the example, although the points are the same?",
+    "Which of the four possible cases for a question matter?",
+    "What do you do with a question that only one version was asked?"
+   ],
+   "followups": [
+    "One question is fixed, and one is broken. When would you still take the new version?"
+   ],
+   "related": [],
+   "of": "run-the-evals",
+   "stage": "interview"
+  },
+  {
+   "id": "a-table-for-the-readme",
+   "type": "code",
+   "title": "A table for the README",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The most convincing part of your README is a small table. Each run has a `version`, the `kind` of the question, whether it was `right`, and its `cost` in dollars.\n\nReturn the lines of the table. The first two are always these:\n\n```\n| Version | Right | Cost per right answer | Weakest |\n|---|---|---|---|\n```\n\nThen one line follows for each version, in the order in which they first come up:\n\n- **Right**: for example `1 of 2`\n- **Cost per right answer**: the cost of **all** its runs, divided by the number of right ones, with two decimals, for example `$0.30`. If none was right, `-`.\n- **Weakest**: the kind with the smallest share of right answers. If several are equal, the first one in the alphabet.",
+   "examples": [
+    {
+     "input": "runs = [{'version': 'v1', 'kind': 'numbers', 'right': True, 'cost': 0.1}, {'version': 'v1', 'kind': 'plans', 'right': False, 'cost': 0.2}, {'version': 'v2', 'kind': 'numbers', 'right': True, 'cost': 0.25}, {'version': 'v2', 'kind': 'plans', 'right': True, 'cost': 0.25}]",
+     "output": "['| Version | Right | Cost per right answer | Weakest |', '|---|---|---|---|', '| v1 | 1 of 2 | $0.30 | plans |', '| v2 | 2 of 2 | $0.25 | numbers |']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are no ties because of rounding"
+   ],
+   "starter": "def table(runs: list[dict]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "table"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two versions",
+     "args": [
+      [
+       {
+        "version": "v1",
+        "kind": "numbers",
+        "right": true,
+        "cost": 0.1
+       },
+       {
+        "version": "v1",
+        "kind": "plans",
+        "right": false,
+        "cost": 0.2
+       },
+       {
+        "version": "v2",
+        "kind": "numbers",
+        "right": true,
+        "cost": 0.25
+       },
+       {
+        "version": "v2",
+        "kind": "plans",
+        "right": true,
+        "cost": 0.25
+       }
+      ]
+     ],
+     "expected": [
+      "| Version | Right | Cost per right answer | Weakest |",
+      "|---|---|---|---|",
+      "| v1 | 1 of 2 | $0.30 | plans |",
+      "| v2 | 2 of 2 | $0.25 | numbers |"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing right",
+     "args": [
+      [
+       {
+        "version": "a",
+        "kind": "x",
+        "right": false,
+        "cost": 1
+       }
+      ]
+     ],
+     "expected": [
+      "| Version | Right | Cost per right answer | Weakest |",
+      "|---|---|---|---|",
+      "| a | 0 of 1 | - | x |"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no runs",
+     "args": [
+      []
+     ],
+     "expected": [
+      "| Version | Right | Cost per right answer | Weakest |",
+      "|---|---|---|---|"
+     ],
+     "sample": false
+    },
+    {
+     "name": "the share counts",
+     "args": [
+      [
+       {
+        "version": "a",
+        "kind": "x",
+        "right": true,
+        "cost": 1
+       },
+       {
+        "version": "a",
+        "kind": "x",
+        "right": false,
+        "cost": 1
+       },
+       {
+        "version": "a",
+        "kind": "x",
+        "right": false,
+        "cost": 1
+       },
+       {
+        "version": "a",
+        "kind": "y",
+        "right": false,
+        "cost": 1
+       },
+       {
+        "version": "a",
+        "kind": "z",
+        "right": true,
+        "cost": 1
+       }
+      ]
+     ],
+     "expected": [
+      "| Version | Right | Cost per right answer | Weakest |",
+      "|---|---|---|---|",
+      "| a | 2 of 5 | $2.50 | y |"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first version cost in the example, and how many answers are right?",
+    "Why does the cost of the wrong answers count too?",
+    "How do you find the weakest kind, if some kinds have more questions than others?"
+   ],
+   "followups": [
+    "A reader only looks at your table for five seconds. What should they remember?"
+   ],
+   "related": [],
+   "of": "the-research-desk",
+   "stage": "interview"
+  }
+ ]
+}

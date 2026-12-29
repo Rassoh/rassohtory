@@ -1,0 +1,1931 @@
+{
+ "id": "mean-reversion",
+ "title": "Pairs and mean reversion",
+ "goal": "Find things that belong together, and measure how far they've drifted apart.",
+ "proof": [
+  "how-long-are-the-trips",
+  "days-that-stand-out",
+  "the-basket-and-its-parts"
+ ],
+ "steps": [
+  {
+   "id": "watch-pairs",
+   "type": "resources",
+   "title": "Watch: two that belong together",
+   "minutes": 19,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Statistical Arbitrage with Cointegration for Beginners",
+     "by": "Crypto Wizards",
+     "url": "https://www.youtube.com/watch?v=aaNgZpSIm0U",
+     "section": null,
+     "minutes": 19,
+     "optional": false,
+     "why": "The idea of a gap that comes back, and how to measure how unusual it is."
+    },
+    {
+     "kind": "video",
+     "title": "Introduction to Pairs Trading",
+     "by": "Quantopian",
+     "url": "https://www.youtube.com/watch?v=JTucMRYMOyY",
+     "section": null,
+     "minutes": 48,
+     "optional": true,
+     "why": "A long lecture with code. For later, if you want to go deeper."
+    },
+    {
+     "kind": "article",
+     "title": "Pairs trade",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Pairs_trade",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "A short summary."
+    }
+   ]
+  },
+  {
+   "id": "a-dog-on-a-lead",
+   "type": "lesson",
+   "title": "A dog on a lead",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A drunk man walks home with his dog. Nobody can say where the man will go next. The dog runs left and right, and nobody can say where it'll go either. But they're connected by a **lead**. So the distance between them never gets very large. If the dog is far away, it'll soon come back.\n\nSome pairs of stocks are like that. Two oil companies earn their money in the same way. Their prices wander, but they wander **together**. If one of them suddenly runs away, without any news, then the gap often closes again.\n\nThat's called **mean reversion**: something returns to its average.\n\n### Trading the gap\n\nIf the gap is unusually wide, you buy the cheap one and sell the expensive one. (To sell a share that you don't have, you borrow it. You owe it until you buy it back.)\n\nNow you don't care whether the whole market rises or falls. If both rise by $5, you win $5 on one side and lose $5 on the other. You only win if the gap gets smaller. Such a trade is called a **pair trade**, and its two sides are its **legs**.\n\nIf a computer does this with hundreds of pairs at once, it's called **statistical arbitrage**. The name promises too much: a single trade can go wrong at any time.\n\n### When the lead breaks\n\nOne of the companies is bought up, or loses an important lawsuit. Then the gap gets wider and wider, and never comes back. The worst thing about it: the wider it gets, the better the trade seems to be. So everybody who does this needs a point at which they give up."
+    }
+   ]
+  },
+  {
+   "id": "how-wide-is-wide",
+   "type": "lesson",
+   "title": "How wide is wide?",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A gap of $3 can be nothing special for one pair, and a sensation for another. So you compare it with its own past.\n\nTake the last gaps. Work out their average, and their **standard deviation**: how far they usually lie away from the average. Then ask how many standard deviations today's gap is away. This number is called the **z-score**.\n\nA small example with the temperature: on the last five days, it was 18, 20, 22, 20 and 30 degrees. The average is 22, and the standard deviation is about 4.2. So 30 degrees is 1.9 standard deviations too warm. That's rare, but not impossible.\n\n### How long does it take?\n\nA gap that closes within three days is a good trade. One that takes three years isn't, even if it's sure to close: your money is stuck, and borrowing shares costs something every day.\n\nSo people ask: which part of the gap disappears in a day? If it's a tenth, then after about a week, half of it is gone. That time is called the **half-life**, as with something radioactive.\n\n### Careful with the search\n\nIf you compare 1,000 stocks with one another, you get nearly half a million pairs. Among so many, hundreds look as if they were tied together, by pure chance. So don't only look for pairs that have moved together. Look for a **reason** why they should."
+    }
+   ]
+  },
+  {
+   "id": "quiz-pairs",
+   "type": "quiz",
+   "title": "Quick check: pairs",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You've bought share A and sold share B, for the same amount of money. The whole market falls by 10%. What happens to you?",
+     "code": null,
+     "options": [
+      "You lose about 10%",
+      "Hardly anything",
+      "You win about 10%"
+     ],
+     "answer": 1,
+     "explain": "You lose on A, and win about the same on B. Only the gap counts."
+    },
+    {
+     "id": "q2",
+     "prompt": "The gap is usually around 5, with a standard deviation of 2. Today, it's 11. How unusual is that?",
+     "code": null,
+     "options": [
+      "3 standard deviations",
+      "6 standard deviations",
+      "5.5 standard deviations"
+     ],
+     "answer": 0,
+     "explain": "(11 - 5) / 2 = 3."
+    },
+    {
+     "id": "q3",
+     "prompt": "Your pair gets wider and wider, and there's news that one of the companies is being bought. What does that mean?",
+     "code": null,
+     "options": [
+      "An even better chance",
+      "The reason for the pair is gone"
+     ],
+     "answer": 1,
+     "explain": "From now on, its price follows the offer, and not the other company."
+    },
+    {
+     "id": "q4",
+     "prompt": "You test half a million pairs. The best one has moved together perfectly for a year. How sure can you be?",
+     "code": null,
+     "options": [
+      "Very sure",
+      "Not very, because somebody always comes first"
+     ],
+     "answer": 1,
+     "explain": "Among so many, there are always some that look perfect by chance."
+    }
+   ]
+  },
+  {
+   "id": "the-gap-between-two",
+   "type": "code",
+   "title": "The gap between the two",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Two stocks move together, but one of them costs much more. So you compare one share of the first with `ratio` shares of the second.\n\n`first` and `second` hold their prices for the same days. Return the gap for each day: the price of the first minus `ratio` times the price of the second.",
+   "examples": [
+    {
+     "input": "first = [50, 52, 51], second = [90, 92, 96], ratio = 0.5",
+     "output": "[5.0, 6.0, 3.0]",
+     "note": "50 - 45, 52 - 46 and 51 - 48."
+    },
+    {
+     "input": "first = [], second = [], ratio = 2",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def gaps(first: list[float], second: list[float], ratio: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "gaps"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half a share",
+     "args": [
+      [
+       50,
+       52,
+       51
+      ],
+      [
+       90,
+       92,
+       96
+      ],
+      0.5
+     ],
+     "expected": [
+      5.0,
+      6.0,
+      3.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one to one",
+     "args": [
+      [
+       10,
+       11
+      ],
+      [
+       11,
+       10
+      ],
+      1
+     ],
+     "expected": [
+      -1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "two shares",
+     "args": [
+      [
+       100.5,
+       99
+      ],
+      [
+       50,
+       50.25
+      ],
+      2
+     ],
+     "expected": [
+      0.5,
+      -1.5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's half a share of the second stock worth on the first day?",
+    "And the gap on each of the three days?",
+    "Which numbers belong to the same day?"
+   ],
+   "followups": [
+    "How would you choose the ratio?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-long-until-it-closes",
+   "type": "code",
+   "title": "How long until it closes?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "On day 0, the gap between two stocks is unusually wide. `gaps` holds the gap of this day and of the days after. A gap can also be negative.\n\nReturn the first day on which the gap is at most **half** as large as on day 0, no matter in which direction. If that doesn't happen, return `None`.",
+   "examples": [
+    {
+     "input": "gaps = [8, 9, 5, 3, 1]",
+     "output": "3",
+     "note": "Half of 8 is 4."
+    },
+    {
+     "input": "gaps = [4, 5, 6]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one day"
+   ],
+   "starter": "def days_to_half(gaps: list[float]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "days_to_half"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "on day 3",
+     "args": [
+      [
+       8,
+       9,
+       5,
+       3,
+       1
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "it never closes",
+     "args": [
+      [
+       4,
+       5,
+       6
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "negative",
+     "args": [
+      [
+       -6,
+       -4,
+       -3
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "to the other side",
+     "args": [
+      [
+       10,
+       -6,
+       -5
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "no gap at all",
+     "args": [
+      [
+       0,
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only one day",
+     "args": [
+      [
+       3
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's half of the first gap?",
+    "Go through the days of the first example.",
+    "Is -3 closer to 0 than -6? How do you compare without the sign?"
+   ],
+   "followups": [
+    "How would you find the usual time for many such gaps?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-stretch",
+   "type": "code",
+   "title": "How far is it stretched?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A new gap arrives every moment, and you want to know at once how unusual it is.\n\nWrite a class `Stretch`, made with `size`. `next(gap)` takes the newest gap, and returns how many **standard deviations** it's away from the average of the last `size` gaps. The newest one itself belongs to these. If there aren't as many yet, take all that you have.\n\nFor the standard deviation, divide by the number of gaps. If all of them are equal, return 0.",
+   "examples": [
+    {
+     "input": "size = 3\nnext(2)\nnext(4)\nnext(9)\nnext(4)",
+     "output": "0.0, 1.0, 1.3587, -0.7071",
+     "note": "At the third call: the average of 2, 4 and 9 is 5, and the standard deviation is about 2.94."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "class Stretch:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def next(self, gap: float) -> float:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Stretch"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the last three",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        2
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        4
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        9
+       ],
+       1.3587324409735149
+      ],
+      [
+       "next",
+       [
+        4
+       ],
+       -0.7071067811865478
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        7
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        7
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        7
+       ],
+       0.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only two",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        3
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        -3
+       ],
+       -1.0
+      ],
+      [
+       "next",
+       [
+        -3
+       ],
+       0.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "init": [
+      4
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1.5
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        2.5
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        0.5
+       ],
+       -1.224744871391589
+      ],
+      [
+       "next",
+       [
+        1.5
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        6.5
+       ],
+       1.6464638998453551
+      ],
+      [
+       "next",
+       [
+        1.0
+       ],
+       -0.5710915448162815
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one at a time",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        5
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        9
+       ],
+       0.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which gaps count at the third call in the example? And at the fourth?",
+    "What are the average and the standard deviation of 2, 4 and 9?",
+    "What do you do if the spread is 0?"
+   ],
+   "followups": [
+    "The newest gap is part of its own average. What does that do to a really extreme one?"
+   ],
+   "related": [],
+   "stage": "production",
+   "desk": "stretch"
+  },
+  {
+   "id": "two-legs-one-trade",
+   "type": "code",
+   "title": "Two legs, one trade",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On day `start`, you buy `shares` shares of the first stock, and sell `shares * ratio` shares of the second one, which you've borrowed. On day `end`, you close both sides: you sell the first, and buy back the second.\n\n`first` and `second` hold the prices for each day. Return your profit. There are no fees, and borrowing is free.",
+   "examples": [
+    {
+     "input": "first = [50, 48, 53], second = [90, 92, 94], shares = 10, ratio = 0.5, start = 1, end = 2",
+     "output": "40.0",
+     "note": "10 * 5, minus 5 * 2."
+    },
+    {
+     "input": "first = [5, 6], second = [7, 8], shares = 100, ratio = 1, start = 1, end = 1",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def pair_profit(first: list[float], second: list[float], shares: int, ratio: float, start: int, end: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pair_profit"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the gap closes",
+     "args": [
+      [
+       50,
+       48,
+       53
+      ],
+      [
+       90,
+       92,
+       94
+      ],
+      10,
+      0.5,
+      1,
+      2
+     ],
+     "expected": 40.0,
+     "sample": true
+    },
+    {
+     "name": "the same day",
+     "args": [
+      [
+       5,
+       6
+      ],
+      [
+       7,
+       8
+      ],
+      100,
+      1,
+      1,
+      1
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "everything falls",
+     "args": [
+      [
+       100,
+       80
+      ],
+      [
+       50,
+       40
+      ],
+      10,
+      2,
+      0,
+      1
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "it goes wrong",
+     "args": [
+      [
+       20,
+       18,
+       15
+      ],
+      [
+       20,
+       21,
+       23
+      ],
+      5,
+      1,
+      0,
+      2
+     ],
+     "expected": -40,
+     "sample": false
+    },
+    {
+     "name": "the second leg wins",
+     "args": [
+      [
+       10,
+       10
+      ],
+      [
+       30,
+       20
+      ],
+      3,
+      0.5,
+      0,
+      1
+     ],
+     "expected": 15.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you win or lose with the first stock in the example?",
+    "You've sold the second stock at 92, and buy it back at 94. Is that good for you?",
+    "How many shares of the second stock are there?"
+   ],
+   "followups": [
+    "Write down the gap on both days. How is it connected with your profit?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-strong-is-the-pull",
+   "type": "code",
+   "title": "How strong is the pull?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The dog on the lead: the further away it is, the more strongly it's pulled back. How strong is this pull?\n\nSuppose that from one day to the next, the gap changes by about `-k * gap`. With a `k` of 0.2, a fifth of the gap disappears each day. Find the `k` that fits `gaps` best: for every day except the last, compare the real change with `-k * gap`. Choose `k` so that the sum of the **squares** of all these errors is as small as possible.\n\nThere's a formula for it. Add up `gap * change` over all the days, divide by the sum of `gap * gap`, and turn the sign round.",
+   "examples": [
+    {
+     "input": "gaps = [8, 4, 2, 1]",
+     "output": "0.5",
+     "note": "Every day, half of it disappears."
+    },
+    {
+     "input": "gaps = [1, 2, 4]",
+     "output": "-1.0",
+     "note": "A negative pull pushes the two apart."
+    }
+   ],
+   "constraints": [
+    "At least two days",
+    "At least one gap before the last isn't 0"
+   ],
+   "starter": "def pull(gaps: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pull"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a half each day",
+     "args": [
+      [
+       8,
+       4,
+       2,
+       1
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "it runs away",
+     "args": [
+      [
+       1,
+       2,
+       4
+      ]
+     ],
+     "expected": -1.0,
+     "sample": true
+    },
+    {
+     "name": "it jumps around",
+     "args": [
+      [
+       10,
+       -5,
+       4,
+       -1
+      ]
+     ],
+     "expected": 1.524822695035461,
+     "sample": false
+    },
+    {
+     "name": "it doesn't change",
+     "args": [
+      [
+       3,
+       3,
+       3
+      ]
+     ],
+     "expected": -0.0,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       5,
+       4.2,
+       4.5,
+       3,
+       3.3,
+       2.1,
+       1.0,
+       1.4,
+       0.2
+      ]
+     ],
+     "expected": 0.17903494176372714,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "By how much does the gap change from each day to the next in the first example?",
+    "What are `gap * change` and `gap * gap` for each day?",
+    "Which of the gaps doesn't have a change any more?"
+   ],
+   "followups": [
+    "With this `k`, how many days does it take until half of the gap is gone?"
+   ],
+   "related": []
+  },
+  {
+   "id": "find-the-closest-pair",
+   "type": "code",
+   "title": "Find the closest pair",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Among many stocks, you look for the two that have moved together most closely.\n\n`prices` holds the prices of each stock for the same days. A stock for $10 and one for $500 can't be compared directly. So first divide all the prices of a stock by its price on the **first** day. Then every stock begins at 1.\n\nThe distance between two stocks is the sum of the squares of their differences, day by day. Return the names of the two with the smallest distance, in alphabetical order. If several pairs are equally close, take the one that comes first in the alphabet.",
+   "examples": [
+    {
+     "input": "prices = {'AXQ': [10, 11, 12], 'BRZ': [500, 560, 590], 'CDL': [20, 19, 18]}",
+     "output": "['AXQ', 'BRZ']",
+     "note": "AXQ: 1, 1.1, 1.2. BRZ: 1, 1.12, 1.18."
+    },
+    {
+     "input": "prices = {'Z': [1, 2], 'A': [1, 5]}",
+     "output": "['A', 'Z']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least two stocks and one day"
+   ],
+   "starter": "def closest_pair(prices: dict[str, list[float]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "closest_pair"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three stocks",
+     "args": [
+      {
+       "AXQ": [
+        10,
+        11,
+        12
+       ],
+       "BRZ": [
+        500,
+        560,
+        590
+       ],
+       "CDL": [
+        20,
+        19,
+        18
+       ]
+      }
+     ],
+     "expected": [
+      "AXQ",
+      "BRZ"
+     ],
+     "sample": true
+    },
+    {
+     "name": "only two",
+     "args": [
+      {
+       "Z": [
+        1,
+        2
+       ],
+       "A": [
+        1,
+        5
+       ]
+      }
+     ],
+     "expected": [
+      "A",
+      "Z"
+     ],
+     "sample": true
+    },
+    {
+     "name": "equally close",
+     "args": [
+      {
+       "C": [
+        1,
+        1
+       ],
+       "A": [
+        2,
+        2
+       ],
+       "B": [
+        3,
+        3
+       ]
+      }
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "one day",
+     "args": [
+      {
+       "B": [
+        5
+       ],
+       "A": [
+        7
+       ],
+       "C": [
+        1
+       ]
+      }
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "five stocks",
+     "args": [
+      {
+       "A": [
+        10,
+        12,
+        11,
+        13
+       ],
+       "B": [
+        20,
+        21,
+        25,
+        24
+       ],
+       "C": [
+        5,
+        6,
+        5.4,
+        6.6
+       ],
+       "D": [
+        100,
+        99,
+        98,
+        97
+       ],
+       "E": [
+        8,
+        8.4,
+        10.1,
+        9.5
+       ]
+      }
+     ],
+     "expected": [
+      "B",
+      "E"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do the prices of AXQ and BRZ look like if both begin at 1?",
+    "How many pairs are there with three stocks? And with five?",
+    "While you're adding up the distance of a pair, can you ever stop early?"
+   ],
+   "followups": [
+    "The closest pair hardly ever opens a gap. Is it a good pair to trade?"
+   ],
+   "related": [],
+   "stage": "optimise",
+   "speed": {
+    "title": "Four hundred stocks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[{\"S%03d\" % s: [100 + (s * 37 % 101) * d / 7 + (d * s) % 5 for d in range(120)] for s in range(400)}]",
+      "expected": [
+       "S223",
+       "S324"
+      ],
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-same-money-on-both-sides",
+   "type": "code",
+   "title": "The same money on both sides",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You buy `shares` shares for `price` cents each. On the other side, you want to sell a stock that costs `other_price` cents. Both sides should be worth as close to the same as possible.\n\nReturn how many shares you have to sell: the whole number that's nearest to the exact one. If it's exactly halfway, round up.",
+   "examples": [
+    {
+     "input": "shares = 100, price = 2500, other_price = 3300",
+     "output": "76",
+     "note": "250,000 / 3,300 is about 75.76."
+    },
+    {
+     "input": "shares = 10, price = 50, other_price = 100",
+     "output": "5",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All the numbers are at least 1"
+   ],
+   "starter": "def other_side(shares: int, price: int, other_price: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "other_side"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "not even",
+     "args": [
+      100,
+      2500,
+      3300
+     ],
+     "expected": 76,
+     "sample": true
+    },
+    {
+     "name": "it fits",
+     "args": [
+      10,
+      50,
+      100
+     ],
+     "expected": 5,
+     "sample": true
+    },
+    {
+     "name": "halfway",
+     "args": [
+      1,
+      150,
+      100
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "hardly anything",
+     "args": [
+      1,
+      10,
+      100
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "huge numbers",
+     "args": [
+      1000000000000001,
+      3,
+      2
+     ],
+     "expected": 1500000000000002,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are your 100 shares worth?",
+    "How many shares of the other stock is that exactly?",
+    "How do you round to the nearest whole number without decimals?"
+   ],
+   "followups": [
+    "A day later, both prices have moved. Are the two sides still equal?"
+   ],
+   "related": [],
+   "of": "the-gap-between-two",
+   "stage": "interview"
+  },
+  {
+   "id": "how-long-are-the-trips",
+   "type": "code",
+   "title": "How long are the trips?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A gap between two stocks moves around 0. Sometimes, it goes on a long trip and comes back.\n\n- A trip **begins** on a day when the gap is at least `far` away from 0, in either direction\n- It **ends** on the first later day when the gap has reached 0 or crossed it to the other side\n- While a trip is going on, no other one can begin. But on the day when one ends, the next one can begin at once, if the gap is far enough away on the other side\n\nReturn for each trip that has ended how many days it took.",
+   "examples": [
+    {
+     "input": "gaps = [1, 5, 3, -1, -4, -6, -2, 0, 2], far = 4",
+     "output": "[2, 3]",
+     "note": "From day 1 to day 3, and from day 4 to day 7."
+    },
+    {
+     "input": "gaps = [5, 6, 7], far = 4",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`far` is above 0"
+   ],
+   "starter": "def trips(gaps: list[float], far: float) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trips"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two trips",
+     "args": [
+      [
+       1,
+       5,
+       3,
+       -1,
+       -4,
+       -6,
+       -2,
+       0,
+       2
+      ],
+      4
+     ],
+     "expected": [
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "not over yet",
+     "args": [
+      [
+       5,
+       6,
+       7
+      ],
+      4
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "straight to the other side",
+     "args": [
+      [
+       5,
+       -5,
+       1
+      ],
+      5
+     ],
+     "expected": [
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "never far enough",
+     "args": [
+      [
+       1,
+       -1,
+       2,
+       -2
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       0,
+       3,
+       4,
+       2,
+       0,
+       -3,
+       -1,
+       1,
+       3,
+       2,
+       1,
+       -1
+      ],
+      3
+     ],
+     "expected": [
+      3,
+      2,
+      3
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "On which day does the first trip begin, and on which day has the gap crossed 0?",
+    "On which day does the second one begin in the first example?",
+    "What do you have to remember about a trip while it's going on?"
+   ],
+   "followups": [
+    "One trip takes 200 days, and all the others take 5. What does the average tell you?"
+   ],
+   "related": [],
+   "of": "how-long-until-it-closes",
+   "stage": "interview"
+  },
+  {
+   "id": "days-that-stand-out",
+   "type": "code",
+   "title": "Days that stand out",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You look for days on which a gap was unusual. A day can't be judged by itself, only by what was normal **before** it.\n\nFor each day that has at least `size` days before it, take exactly these last `size` gaps, **without** the day itself. Work out their average and their standard deviation, and divide by `size` for that. The day stands out if its gap is **more than** `limit` standard deviations away from the average.\n\nReturn all the days that stand out, counted from 0.",
+   "examples": [
+    {
+     "input": "gaps = [1, 3, 1, 3, 6, 2], size = 4, limit = 2",
+     "output": "[4]",
+     "note": "The average is 2, and the standard deviation is 1. So 6 is 4 away. Day 5 isn't unusual any more."
+    },
+    {
+     "input": "gaps = [1, 2], size = 3, limit = 1",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "`limit` is at least 0"
+   ],
+   "starter": "def standing_out(gaps: list[float], size: int, limit: float) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "standing_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one day",
+     "args": [
+      [
+       1,
+       3,
+       1,
+       3,
+       6,
+       2
+      ],
+      4,
+      2
+     ],
+     "expected": [
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "not enough days",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3,
+      1
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "after a quiet time",
+     "args": [
+      [
+       5,
+       5,
+       5,
+       5.5
+      ],
+      3,
+      3
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      [
+       1,
+       3,
+       1,
+       3,
+       4
+      ],
+      4,
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       0,
+       2,
+       0,
+       2,
+       9,
+       1,
+       2,
+       -9,
+       0
+      ],
+      3,
+      1.5
+     ],
+     "expected": [
+      4,
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which gaps were normal before day 4 in the first example?",
+    "What are their average and standard deviation, and how far away is a gap of 6?",
+    "If the days before were all equal, their spread is 0. What counts as unusual then?"
+   ],
+   "followups": [
+    "The wild day itself is part of the window on the next days. What does it do to them?"
+   ],
+   "related": [],
+   "of": "the-stretch",
+   "stage": "interview"
+  },
+  {
+   "id": "the-darkest-moment",
+   "type": "code",
+   "title": "The darkest moment",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A trade can end well, and still be terrible on the way. If you can't bear it, you give up too early.\n\nOn day `start`, you buy `shares` shares of the first stock, and sell `shares * ratio` borrowed shares of the second one. You close both sides on day `end`. `first` and `second` hold the prices for each day.\n\nAt which moment does it look worst? Return your profit so far on the worst day from `start` to `end`, both included. If you're never below 0, that's 0, on the first day.",
+   "examples": [
+    {
+     "input": "first = [50, 44, 47, 55], second = [50, 52, 50, 51], shares = 10, ratio = 1, start = 0, end = 3",
+     "output": "-80",
+     "note": "0, then -80, then -30, then 40."
+    },
+    {
+     "input": "first = [1, 2, 3], second = [1, 1, 1], shares = 5, ratio = 1, start = 0, end = 2",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def darkest(first: list[float], second: list[float], shares: int, ratio: float, start: int, end: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "darkest"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "bad in the middle",
+     "args": [
+      [
+       50,
+       44,
+       47,
+       55
+      ],
+      [
+       50,
+       52,
+       50,
+       51
+      ],
+      10,
+      1,
+      0,
+      3
+     ],
+     "expected": -80,
+     "sample": true
+    },
+    {
+     "name": "never below 0",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       1,
+       1
+      ],
+      5,
+      1,
+      0,
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "the same day",
+     "args": [
+      [
+       5
+      ],
+      [
+       5
+      ],
+      1,
+      1,
+      0,
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only part of the days counts",
+     "args": [
+      [
+       10,
+       1,
+       10,
+       8,
+       12
+      ],
+      [
+       10,
+       10,
+       10,
+       10,
+       10
+      ],
+      1,
+      1,
+      2,
+      4
+     ],
+     "expected": -2,
+     "sample": false
+    },
+    {
+     "name": "half a share",
+     "args": [
+      [
+       20,
+       19,
+       22
+      ],
+      [
+       10,
+       16,
+       11
+      ],
+      4,
+      0.5,
+      0,
+      2
+     ],
+     "expected": -16.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would your profit be on each of the four days in the first example?",
+    "Which of them is the worst?",
+    "Do you have to look at the two prices separately, or is there one number per day that says it all?"
+   ],
+   "followups": [
+    "Your boss closes the trade on the darkest day. What was it worth to have been right?"
+   ],
+   "related": [],
+   "of": "two-legs-one-trade",
+   "stage": "interview"
+  },
+  {
+   "id": "does-it-come-back",
+   "type": "code",
+   "title": "Does it come back?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Does a price come back after a move, or does it just wander around? There's a clever test.\n\nIf every day is independent, the average **square** of the moves over 5 days is 5 times as large as over one day. If the price tends to come back, the moves partly cancel out, and it's less.\n\n- A move over `k` days is the price `k` days later minus the price now. Use every day that has a price `k` days later\n- Work out the average square of the moves over `days` days\n- Divide it by `days` times the average square of the moves over **one** day\n\nReturn this number. Below 1 means that the price tends to come back, and above 1 that it tends to go on.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 10, 12, 10], days = 2",
+     "output": "0.0",
+     "note": "After two days, it's always back where it was."
+    },
+    {
+     "input": "prices = [1, 2, 3, 4], days = 2",
+     "output": "2.0",
+     "note": "Over 2 days, the square is 4, and over one day, it's 1."
+    }
+   ],
+   "constraints": [
+    "There are more prices than `days`",
+    "The price changes at least once"
+   ],
+   "starter": "def comes_back(prices: list[float], days: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "comes_back"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back and forth",
+     "args": [
+      [
+       10,
+       12,
+       10,
+       12,
+       10
+      ],
+      2
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "always onwards",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "one day is the measure",
+     "args": [
+      [
+       5,
+       7,
+       4
+      ],
+      1
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "three days",
+     "args": [
+      [
+       10,
+       12,
+       11,
+       14,
+       13,
+       12,
+       15
+      ],
+      3
+     ],
+     "expected": 0.38,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the moves over one day in the first example, and what's the average of their squares?",
+    "And the moves over two days?",
+    "What should the second be if the price only wandered around?"
+   ],
+   "followups": [
+    "With 20 days of data, you get 0.8. Is that a discovery?"
+   ],
+   "related": [],
+   "of": "how-strong-is-the-pull",
+   "stage": "interview"
+  },
+  {
+   "id": "the-basket-and-its-parts",
+   "type": "code",
+   "title": "The basket and its parts",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You can buy some stocks as a ready-made **basket**, with its own price. It contains a fixed number of shares of several stocks. So the basket should cost exactly as much as its parts together. If it doesn't, something is out of line.\n\n`basket` holds the price of the basket for each day. Each item of `parts` is a pair `[shares, prices]`: how many shares of this stock are in the basket, and its price for each day.\n\nTrading everything costs `cost`. So only days on which the difference is **larger** than that are interesting. Return `[day, gap]` for the day with the largest difference in either direction. The gap is positive if the basket is too expensive. If several are equally large, take the first day. If there's no such day, return `None`.",
+   "examples": [
+    {
+     "input": "basket = [100, 103, 98], parts = [[2, [30, 31, 30]], [1, [40, 40, 41]]], cost = 1",
+     "output": "[2, -3]",
+     "note": "The parts are worth 100, 102 and 101. On the last day, the basket is 3 too cheap."
+    },
+    {
+     "input": "basket = [10, 11], parts = [[1, [10, 10.5]]], cost = 1",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def largest_gap(basket: list[float], parts: list[list], cost: float) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "largest_gap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two parts",
+     "args": [
+      [
+       100,
+       103,
+       98
+      ],
+      [
+       [
+        2,
+        [
+         30,
+         31,
+         30
+        ]
+       ],
+       [
+        1,
+        [
+         40,
+         40,
+         41
+        ]
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      2,
+      -3
+     ],
+     "sample": true
+    },
+    {
+     "name": "never enough",
+     "args": [
+      [
+       10,
+       11
+      ],
+      [
+       [
+        1,
+        [
+         10,
+         10.5
+        ]
+       ]
+      ],
+      1
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      [
+       [
+        1,
+        []
+       ]
+      ],
+      0
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "exactly the cost",
+     "args": [
+      [
+       12
+      ],
+      [
+       [
+        1,
+        [
+         10
+        ]
+       ]
+      ],
+      2
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "equally large",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       [
+        1,
+        [
+         13,
+         17,
+         30
+        ]
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      -3
+     ],
+     "sample": false
+    },
+    {
+     "name": "three parts",
+     "args": [
+      [
+       200,
+       210,
+       190
+      ],
+      [
+       [
+        1,
+        [
+         50,
+         51,
+         49
+        ]
+       ],
+       [
+        2,
+        [
+         40,
+         45,
+         38
+        ]
+       ],
+       [
+        0.5,
+        [
+         120,
+         130,
+         140
+        ]
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      0,
+      10.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the parts worth on each day of the first example?",
+    "Is a basket that's too cheap interesting as well?",
+    "What do you compare: the gap itself, or its size without the sign?"
+   ],
+   "followups": [
+    "The prices of the parts come from another exchange, and are half a second older. What could that do to your gaps?"
+   ],
+   "related": [],
+   "of": "find-the-closest-pair",
+   "stage": "interview"
+  },
+  {
+   "id": "half-of-the-way-back",
+   "type": "code",
+   "title": "A part of the way each day",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two prices have moved apart, and the gap closes a little every day. After each day, a share of `keep` is left of it. For example, with 0.8 a gap of $10 becomes $8, and then $6.40.\n\nReturn after how many whole days **at most** `part` of the first gap is left. With `part = 0.5`, that's how long it takes for the gap to become half as large. If it never gets smaller, return `None`.",
+   "examples": [
+    {
+     "input": "keep = 0.8, part = 0.5",
+     "output": "4",
+     "note": "0.8, 0.64, 0.512 and 0.41. After three days, it's still a bit more than half."
+    },
+    {
+     "input": "keep = 1.0, part = 0.5",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`keep` and `part` are above 0"
+   ],
+   "starter": "def days_until(keep: float, part: float) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "days_until"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half of it",
+     "args": [
+      0.8,
+      0.5
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "it never closes",
+     "args": [
+      1.0,
+      0.5
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "exactly half each day",
+     "args": [
+      0.5,
+      0.25
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "already enough",
+     "args": [
+      0.9,
+      1.0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "slowly",
+     "args": [
+      0.99,
+      0.5
+     ],
+     "expected": 69,
+     "sample": false
+    },
+    {
+     "name": "it grows",
+     "args": [
+      1.1,
+      0.5
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much of the gap is left after each day in the example?",
+    "When do you stop counting?",
+    "For which values of `keep` would you count forever?"
+   ],
+   "followups": [
+    "Can you find the answer without counting, with a logarithm? What about rounding then?"
+   ],
+   "related": [],
+   "of": "how-long-until-it-closes",
+   "stage": "interview"
+  }
+ ]
+}

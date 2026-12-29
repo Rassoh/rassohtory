@@ -1,0 +1,2738 @@
+{
+ "id": "sliding-window",
+ "title": "Sliding windows and moving averages",
+ "goal": "Keep a running view of the latest prices, and build the average lines your trading desk will use.",
+ "steps": [
+  {
+   "id": "watch-window",
+   "type": "resources",
+   "title": "Watch: what a window is",
+   "minutes": 8,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Sliding Window Technique",
+     "by": "Profound Academy",
+     "url": "https://www.youtube.com/watch?v=dOonV4byDEg",
+     "section": "0:00 - 2:23",
+     "minutes": 3,
+     "optional": false,
+     "why": "A short animated look at a window moving along a list. Stop before the code if you want to work that part out yourself."
+    }
+   ]
+  },
+  {
+   "id": "window-basics",
+   "type": "lesson",
+   "title": "A window over a list",
+   "minutes": 5,
+   "blocks": [
+    {
+     "md": "A **window** is a run of neighbouring items in a list. \"The last 3 prices\" is a window of size 3. So is \"minutes 10 to 15 of the session\".\n\nA trading desk looks through windows all day, because one price on its own says very little. What matters is where the price has been lately."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A window of size 3 moving along 5 prices",
+      "values": [
+       12,
+       9,
+       15,
+       11,
+       14
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The first window covers positions 0, 1 and 2."
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "Move along by one. It now covers positions 1, 2 and 3."
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "The last window covers positions 2, 3 and 4. Five prices hold three full windows of size 3."
+       }
+      ]
+     }
+    },
+    {
+     "md": "In Python, a slice gives you a window. `items[start:stop]` includes `start` and leaves out `stop`, so the size is `stop - start`.\n\n```python\ntemps = [21, 24, 19, 30, 27, 25]\ntemps[1:4]    # [24, 19, 30]\ntemps[4:9]    # [27, 25]\n```\n\nThe second slice asks for five items and gets two. Python doesn't complain when a slice runs off the end of a list. That is handy, and it is also how a short window can slip past you unnoticed."
+    }
+   ]
+  },
+  {
+   "id": "quiz-basics",
+   "type": "quiz",
+   "title": "Quick check: slices and windows",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "temps = [21, 24, 19, 30]\nprint(temps[1:3])",
+     "options": [
+      "`[24, 19]`",
+      "`[24, 19, 30]`",
+      "`[21, 24, 19]`",
+      "`[19, 30]`"
+     ],
+     "answer": 0,
+     "explain": "A slice starts at index 1 and stops before index 3, so it holds the items at 1 and 2."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "temps = [21, 24, 19, 30]\nprint(temps[3:6])",
+     "options": [
+      "An `IndexError`",
+      "`[]`",
+      "`[30]`",
+      "`[30, None, None]`"
+     ],
+     "answer": 2,
+     "explain": "Slices that run past the end return whatever is there. Only a single index, such as `temps[9]`, raises an `IndexError`."
+    },
+    {
+     "id": "q3",
+     "prompt": "A list has 10 items. How many full windows of size 4 does it have?",
+     "code": null,
+     "options": [
+      "6",
+      "10",
+      "4",
+      "7"
+     ],
+     "answer": 3,
+     "explain": "The first window starts at index 0 and the last starts at index 6. That is 7 starting points."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "temps = [21, 24, 19, 30]\nprint(temps[-9:])",
+     "options": [
+      "`[24, 19, 30]`",
+      "`[21, 24, 19, 30]`",
+      "`[19, 30]`",
+      "An `IndexError`"
+     ],
+     "answer": 1,
+     "explain": "A negative start counts from the end. Asking for more items than there are gives you the whole list, with no error."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "print(5 / 2)",
+     "options": [
+      "`2`",
+      "`2.5`",
+      "`3`",
+      "`5`"
+     ],
+     "answer": 1,
+     "explain": "`/` always gives a float. `//` would round down and give `2`."
+    }
+   ]
+  },
+  {
+   "id": "last-prices",
+   "type": "code",
+   "title": "The latest prices",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The desk wants the most recent AXQ prices on screen.\n\nWrite `last_prices(prices, size)`. Return a list of the latest `size` prices, oldest first. If there are fewer than `size` prices so far, return all of them.\n\nPrices are in cents, so `10001` means $100.01.",
+   "examples": [
+    {
+     "input": "prices = [101, 103, 102, 105], size = 2",
+     "output": "[102, 105]",
+     "note": null
+    },
+    {
+     "input": "prices = [101, 103], size = 5",
+     "output": "[101, 103]",
+     "note": "Only two prices have arrived, so return both."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "`prices` may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def last_prices(prices: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "last_prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "last two of four",
+     "args": [
+      [
+       101,
+       103,
+       102,
+       105
+      ],
+      2
+     ],
+     "expected": [
+      102,
+      105
+     ],
+     "sample": true
+    },
+    {
+     "name": "fewer prices than asked for",
+     "args": [
+      [
+       101,
+       103
+      ],
+      5
+     ],
+     "expected": [
+      101,
+      103
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices yet",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "just the newest",
+     "args": [
+      [
+       101,
+       103,
+       102,
+       105
+      ],
+      1
+     ],
+     "expected": [
+      105
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly the whole list",
+     "args": [
+      [
+       7,
+       8,
+       9
+      ],
+      3
+     ],
+     "expected": [
+      7,
+      8,
+      9
+     ],
+     "sample": false
+    },
+    {
+     "name": "repeated prices",
+     "args": [
+      [
+       5,
+       5,
+       6,
+       6
+      ],
+      3
+     ],
+     "expected": [
+      5,
+      6,
+      6
+     ],
+     "sample": false
+    }
+   ],
+   "followups": [
+    "What would your function do if `size` were 0? Is that what you would want?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "hints": [
+    "Take `prices = [101, 103, 102, 105]` and `size = 2`. Which positions in the list hold the prices you want? What if `size` were 3?",
+    "Now try `prices = [101, 103]` with `size = 5`. Write down exactly what your code asks the list for. What does Python give back?",
+    "The list gets longer all day but `size` stays the same. Where in the list are the newest prices, however long it gets?"
+   ]
+  },
+  {
+   "id": "window-average",
+   "type": "code",
+   "title": "Average of one window",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `window_average(prices, start, size)`. Return the average of the `size` prices that begin at index `start`.\n\nThe answer is a float, and it doesn't need rounding.",
+   "examples": [
+    {
+     "input": "prices = [10, 20, 60, 40], start = 1, size = 2",
+     "output": "40.0",
+     "note": "(20 + 60) / 2"
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "The whole window is always inside the list"
+   ],
+   "starter": "def window_average(prices: list[int], start: int, size: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "window_average"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two in the middle",
+     "args": [
+      [
+       10,
+       20,
+       60,
+       40
+      ],
+      1,
+      2
+     ],
+     "expected": 40.0,
+     "sample": true
+    },
+    {
+     "name": "from the start",
+     "args": [
+      [
+       10,
+       20,
+       60,
+       40
+      ],
+      0,
+      3
+     ],
+     "expected": 30.0,
+     "sample": true
+    },
+    {
+     "name": "up to the end",
+     "args": [
+      [
+       10,
+       20,
+       60,
+       40
+      ],
+      2,
+      2
+     ],
+     "expected": 50.0,
+     "sample": false
+    },
+    {
+     "name": "a window of one",
+     "args": [
+      [
+       10,
+       20,
+       60,
+       40
+      ],
+      3,
+      1
+     ],
+     "expected": 40.0,
+     "sample": false
+    },
+    {
+     "name": "average is not whole",
+     "args": [
+      [
+       1,
+       2
+      ],
+      0,
+      2
+     ],
+     "expected": 1.5,
+     "sample": false
+    },
+    {
+     "name": "the whole list",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       8
+      ],
+      0,
+      4
+     ],
+     "expected": 5.0,
+     "sample": false
+    }
+   ],
+   "followups": [
+    "How many prices does your function read, in terms of `size`?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "hints": [
+    "For `prices = [10, 20, 60, 40]`, `start = 1` and `size = 2`, which prices are in the window? What is the index of the first one you must leave out?",
+    "Work through `start = 2`, `size = 2` on the same list by hand. Write down the prices you use, their total and the number you divide by. Does your code use the same three things?",
+    "Which of `prices`, `start` and `size` decides where the window ends? Which decides what you divide by?"
+   ]
+  },
+  {
+   "id": "window-totals",
+   "type": "code",
+   "title": "Total volume in every window",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "**Volume** is the number of shares traded. You have the volume for each minute, and the desk wants to see how busy each stretch of the session was.\n\nWrite `window_totals(volumes, size)`. Return a list with the total volume of every full window of `size` minutes, in order. If the list is too short for even one full window, return an empty list.",
+   "examples": [
+    {
+     "input": "volumes = [5, 1, 4, 2], size = 2",
+     "output": "[6, 5, 6]",
+     "note": "5 + 1, then 1 + 4, then 4 + 2"
+    },
+    {
+     "input": "volumes = [5, 1], size = 3",
+     "output": "[]",
+     "note": "There is no full window."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Volumes are whole numbers, 0 or more",
+    "Leave `volumes` unchanged"
+   ],
+   "starter": "def window_totals(volumes: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "window_totals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "windows of two",
+     "args": [
+      [
+       5,
+       1,
+       4,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      6,
+      5,
+      6
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       5,
+       1
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "windows of one",
+     "args": [
+      [
+       3,
+       0,
+       7
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      0,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "one full window",
+     "args": [
+      [
+       3,
+       0,
+       7
+      ],
+      3
+     ],
+     "expected": [
+      10
+     ],
+     "sample": false
+    },
+    {
+     "name": "empty list",
+     "args": [
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "quiet minutes",
+     "args": [
+      [
+       0,
+       0,
+       9,
+       0,
+       0
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      9,
+      9,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "windows of four",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      4
+     ],
+     "expected": [
+      10,
+      14,
+      18
+     ],
+     "sample": false
+    }
+   ],
+   "followups": [
+    "If there are `n` minutes and the window is `k`, roughly how many additions does your code do?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 643: Maximum Average Subarray I",
+     "url": "https://leetcode.com/problems/maximum-average-subarray-i/"
+    },
+    {
+     "title": "Video: Sliding Window in 7 minutes, by AlgoMasterIO",
+     "url": "https://www.youtube.com/watch?v=y2d0VHdvfdc"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "hints": [
+    "For `volumes = [5, 1, 4, 2]` and `size = 2`, at which index does the first window start? At which index does the last one start?",
+    "Trace `volumes = [3, 0, 7]` with `size = 3`, then with `size = 4`. How many totals should each give? How many does your code give?",
+    "As you move through the list, what tells you that a window is full and its total belongs in the answer?"
+   ]
+  },
+  {
+   "id": "overlap",
+   "type": "lesson",
+   "title": "The next window is nearly the last one",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Here is a different job. A shop counts customers each minute and wants the total for every 3-minute window. Step through it and watch what changes."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Customers per minute, window of 3",
+      "values": [
+       4,
+       7,
+       2,
+       6,
+       3,
+       8
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "enter": [
+         0,
+         1,
+         2
+        ],
+        "vars": {
+         "total": 13
+        },
+        "caption": "The first window: 4 + 7 + 2 = 13."
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "enter": [
+         3
+        ],
+        "leave": [
+         0
+        ],
+        "vars": {
+         "total": 15
+        },
+        "caption": "6 comes in and 4 drops out. The 7 and 2 were already counted. 13 + 6 - 4 = 15."
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "enter": [
+         4
+        ],
+        "leave": [
+         1
+        ],
+        "vars": {
+         "total": 11
+        },
+        "caption": "3 comes in and 7 drops out. 15 + 3 - 7 = 11."
+       },
+       {
+        "active": [
+         3,
+         4,
+         5
+        ],
+        "enter": [
+         5
+        ],
+        "leave": [
+         2
+        ],
+        "vars": {
+         "total": 17
+        },
+        "caption": "8 comes in and 2 drops out. 11 + 8 - 2 = 17."
+       }
+      ]
+     }
+    },
+    {
+     "md": "With a window of 3 this hardly matters. With a window of 50,000, adding everything up again means 50,000 steps each time the window moves. Most of those steps repeat work you've just done.\n\nSo there are two questions to ask of any window problem:\n\n1. What do I need to remember between one window and the next?\n2. What exactly changes when the window moves?\n\n### Data that arrives one piece at a time\n\nThe shop had all its counts in a list. A live market doesn't work like that. Prices arrive one by one, and you have to answer before the next one lands. In Python, an object is a neat place to keep what you need to remember between calls:\n\n```python\nclass DoorCounter:\n    def __init__(self):\n        self.people = 0\n\n    def enter(self, group_size):\n        self.people += group_size\n        return self.people\n\ndoor = DoorCounter()\ndoor.enter(2)    # 2\ndoor.enter(3)    # 5\n```\n\n`self.people` is still there on the second call. Anything you store on `self` survives between calls.\n\n### A list that is quick at both ends\n\nTaking the first item off a normal list with `pop(0)` makes Python shuffle every other item along by one. A `deque` (say \"deck\") from the `collections` module adds and removes at either end without that cost:\n\n```python\nfrom collections import deque\n\nqueue = deque([\"Ana\", \"Ben\"])\nqueue.append(\"Cy\")      # joins at the right\nqueue.popleft()         # \"Ana\" leaves from the left\n```"
+    }
+   ]
+  },
+  {
+   "id": "watch-averages",
+   "type": "resources",
+   "title": "Watch and read: moving averages and deques",
+   "minutes": 15,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Stock Trading: Moving Averages",
+     "by": "Charles Schwab",
+     "url": "https://www.youtube.com/watch?v=IvvUbh-cnX4",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "What a simple moving average is, how traders read it, and where it falls short."
+    },
+    {
+     "kind": "video",
+     "title": "A Very Fast And Memory Efficient Alternative To Python Lists (Deque)",
+     "by": "Indently",
+     "url": "https://www.youtube.com/watch?v=34SNQHapJYE",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "See a deque in use."
+    },
+    {
+     "kind": "docs",
+     "title": "collections: deque objects",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/collections.html#deque-objects",
+     "section": "deque objects",
+     "minutes": 5,
+     "optional": false,
+     "why": "The full list of what a deque can do."
+    },
+    {
+     "kind": "video",
+     "title": "Python OOP Tutorial 1: Classes and Instances",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=ZDa-Z5JzLYM",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "Watch this if `self` and `__init__` still feel shaky."
+    }
+   ]
+  },
+  {
+   "id": "quiz-averages",
+   "type": "quiz",
+   "title": "Quick check: averages and memory",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A 3-price moving average has seen 10, 20 and 30. The next price is 60. What is the new average?",
+     "code": null,
+     "options": [
+      "30",
+      "40",
+      "36.67",
+      "20"
+     ],
+     "answer": 2,
+     "explain": "The window now holds 20, 30 and 60. They add up to 110, and 110 / 3 is about 36.67."
+    },
+    {
+     "id": "q2",
+     "prompt": "The price jumps suddenly. Which moving average moves further towards the new price straight away?",
+     "code": null,
+     "options": [
+      "A 5-price average",
+      "A 200-price average",
+      "Both move the same amount"
+     ],
+     "answer": 0,
+     "explain": "The new price is one fifth of the short average but only one two-hundredth of the long one. Short windows react faster and jump around more. Long windows are smoother and slower."
+    },
+    {
+     "id": "q3",
+     "prompt": "AXQ has risen steadily for an hour. Where does its moving average sit?",
+     "code": null,
+     "options": [
+      "Above the current price",
+      "Exactly on the current price",
+      "Below the current price"
+     ],
+     "answer": 2,
+     "explain": "The average includes older, lower prices, so it trails behind. Traders call this **lag**. A moving average describes the past. It does not predict the next price."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "class Best:\n    def __init__(self):\n        self.best = 0\n\n    def see(self, value):\n        if value > self.best:\n            self.best = value\n        return self.best\n\nb = Best()\nb.see(6)\nprint(b.see(3))",
+     "options": [
+      "`6`",
+      "`7`",
+      "`3`",
+      "`4`"
+     ],
+     "answer": 0,
+     "explain": "The object remembers `best` between calls. 6 stays the highest, because 3 does not beat it."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "from collections import deque\nline = deque(['a', 'b', 'c'])\nline.popleft()\nline.append('d')\nprint(line)",
+     "options": [
+      "`deque(['b', 'c', 'd'])`",
+      "`deque(['a', 'b', 'c'])`",
+      "`deque(['a', 'b', 'd'])`",
+      "`deque(['d', 'b', 'c'])`"
+     ],
+     "answer": 0,
+     "explain": "`popleft` removes `'a'` from the left, then `append` adds `'d'` on the right."
+    }
+   ]
+  },
+  {
+   "id": "moving-average",
+   "type": "code",
+   "title": "Moving average of a live price",
+   "minutes": 20,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Prices now arrive one at a time. After each one, the desk wants the average of the latest prices.\n\nWrite a class `MovingAverage`:\n\n- `MovingAverage(size)` sets how many prices the window holds.\n- `next(price)` takes the newest price and returns the average of the latest `size` prices, as a float.\n\nUntil `size` prices have arrived, return the average of the prices seen so far.\n\nWhen this passes, the trading desk draws its average line with your code.",
+   "examples": [
+    {
+     "input": "m = MovingAverage(3)\nm.next(10)\nm.next(20)\nm.next(30)\nm.next(40)",
+     "output": "10.0\n15.0\n20.0\n30.0",
+     "note": "The last answer is (20 + 30 + 40) / 3."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Prices are whole numbers of cents",
+    "Two `MovingAverage` objects must not affect each other"
+   ],
+   "starter": "class MovingAverage:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def next(self, price: int) -> float:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "MovingAverage"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        10
+       ],
+       10.0
+      ],
+      [
+       "next",
+       [
+        20
+       ],
+       15.0
+      ],
+      [
+       "next",
+       [
+        30
+       ],
+       20.0
+      ],
+      [
+       "next",
+       [
+        40
+       ],
+       30.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a window of one",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        7
+       ],
+       7.0
+      ],
+      [
+       "next",
+       [
+        9
+       ],
+       9.0
+      ],
+      [
+       "next",
+       [
+        4
+       ],
+       4.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "window never fills",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        4
+       ],
+       4.0
+      ],
+      [
+       "next",
+       [
+        6
+       ],
+       5.0
+      ],
+      [
+       "next",
+       [
+        11
+       ],
+       7.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "price falls back",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        100
+       ],
+       100.0
+      ],
+      [
+       "next",
+       [
+        200
+       ],
+       150.0
+      ],
+      [
+       "next",
+       [
+        100
+       ],
+       150.0
+      ],
+      [
+       "next",
+       [
+        100
+       ],
+       100.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "long run after filling",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        2
+       ],
+       1.5
+      ],
+      [
+       "next",
+       [
+        6
+       ],
+       3.0
+      ],
+      [
+       "next",
+       [
+        4
+       ],
+       4.0
+      ],
+      [
+       "next",
+       [
+        8
+       ],
+       6.0
+      ],
+      [
+       "next",
+       [
+        3
+       ],
+       5.0
+      ],
+      [
+       "next",
+       [
+        1
+       ],
+       4.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "large prices",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1000000000000
+       ],
+       1000000000000.0
+      ],
+      [
+       "next",
+       [
+        1000000000002
+       ],
+       1000000000001.0
+      ],
+      [
+       "next",
+       [
+        1000000000004
+       ],
+       1000000000003.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "followups": [
+    "How much work does one call to `next` do? Does it depend on `size`?",
+    "How much does your object have to store?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 346: Moving Average from Data Stream (needs LeetCode Premium)",
+     "url": "https://leetcode.com/problems/moving-average-from-data-stream/"
+    }
+   ],
+   "desk": "average",
+   "speed": {
+    "title": "100,000 prices with a window of 50,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "steady price",
+      "init_py": "[50000]",
+      "calls_py": "[['next', [100], 100.0]] * 100000",
+      "sample": false
+     }
+    ]
+   },
+   "hints": [
+    "With `MovingAverage(3)`, the prices 10, 20, 30 and 40 arrive one by one. When 40 arrives, which prices should the average include?",
+    "Trace `MovingAverage(2)` with 100, 200, 100. After each call, write down the prices in the window, their total and the number you divide by. Then print the same three things from your code. Where do they first differ?",
+    "Each call to `next` is handed only one price. What must your object already know to give the answer? What is different about that before the window is full?"
+   ]
+  },
+  {
+   "id": "weights",
+   "type": "lesson",
+   "title": "Making recent prices count for more",
+   "minutes": 4,
+   "blocks": [
+    {
+     "md": "A moving average treats every price in the window the same. A price from an hour ago counts as much as the one that just arrived. A **weighted moving average** lets newer prices count for more.\n\nTake three test scores, oldest first: 60, 80, 90. Give the oldest a weight of 1, the next 2 and the newest 3.\n\n| Score | Weight | Score x weight |\n|---|---|---|\n| 60 | 1 | 60 |\n| 80 | 2 | 160 |\n| 90 | 3 | 270 |\n| **Total** | **6** | **490** |\n\nThe weighted average is 490 / 6, which is about 81.67. The plain average is 230 / 3, about 76.67. The weighted one sits closer to the latest score.\n\nYou divide by the total of the **weights**, not by the number of scores.\n\nOn a chart, this line follows a move sooner than a plain average of the same size. It also gets thrown around more by a single odd price. Neither line is the right one. It is a trade-off."
+    }
+   ]
+  },
+  {
+   "id": "watch-weighted",
+   "type": "resources",
+   "title": "Watch: a weighted average worked through",
+   "minutes": 4,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Forecasting: How to Calculate a Weighted Moving Average",
+     "by": "Zach's Math Zone",
+     "url": "https://www.youtube.com/watch?v=EyXk-0Z5PSo",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "One calculation, step by step."
+    }
+   ]
+  },
+  {
+   "id": "quiz-weights",
+   "type": "quiz",
+   "title": "Quick check: weights",
+   "minutes": 2,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Weights are 1 for the oldest up to 3 for the newest. The window holds 10, 10 and 40, oldest first. What is the weighted average?",
+     "code": null,
+     "options": [
+      "20",
+      "25",
+      "30",
+      "50"
+     ],
+     "answer": 1,
+     "explain": "10 x 1 + 10 x 2 + 40 x 3 = 150, and 150 / 6 = 25. The plain average is 20."
+    },
+    {
+     "id": "q2",
+     "prompt": "Every price in the window is 100. What is the weighted average?",
+     "code": null,
+     "options": [
+      "It depends on the size of the window",
+      "100",
+      "Less than 100"
+     ],
+     "answer": 1,
+     "explain": "If every value is the same, any weighted average gives that value back. That makes it a good first check on your own code."
+    }
+   ]
+  },
+  {
+   "id": "weighted-average",
+   "type": "code",
+   "title": "Weighted average of a live price",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `WeightedAverage` that works like `MovingAverage`, except that newer prices count for more.\n\n- `WeightedAverage(size)` sets how many prices the window holds.\n- `next(price)` takes the newest price and returns the weighted average of the latest `size` prices, as a float.\n\nIf the window holds `n` prices, the oldest has weight 1, the next has weight 2, and so on up to `n` for the newest. Divide by the total of the weights.\n\nUntil `size` prices have arrived, `n` is the number of prices seen so far.\n\nWhen this passes, your weighted line joins the plain one on the trading desk, and you can compare them on the same market.",
+   "examples": [
+    {
+     "input": "w = WeightedAverage(2)\nw.next(10)\nw.next(40)\nw.next(10)",
+     "output": "10.0\n30.0\n20.0",
+     "note": "(10 x 1 + 40 x 2) / 3 = 30, then (40 x 1 + 10 x 2) / 3 = 20."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Prices are whole numbers of cents",
+    "Two `WeightedAverage` objects must not affect each other"
+   ],
+   "starter": "class WeightedAverage:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def next(self, price: int) -> float:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "WeightedAverage"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        10
+       ],
+       10.0
+      ],
+      [
+       "next",
+       [
+        40
+       ],
+       30.0
+      ],
+      [
+       "next",
+       [
+        10
+       ],
+       20.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a window of one",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        7
+       ],
+       7.0
+      ],
+      [
+       "next",
+       [
+        9
+       ],
+       9.0
+      ],
+      [
+       "next",
+       [
+        4
+       ],
+       4.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a window of three",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        10
+       ],
+       10.0
+      ],
+      [
+       "next",
+       [
+        20
+       ],
+       16.666666666666668
+      ],
+      [
+       "next",
+       [
+        30
+       ],
+       23.333333333333332
+      ],
+      [
+       "next",
+       [
+        40
+       ],
+       33.333333333333336
+      ],
+      [
+       "next",
+       [
+        10
+       ],
+       23.333333333333332
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "window never fills",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        6
+       ],
+       6.0
+      ],
+      [
+       "next",
+       [
+        6
+       ],
+       6.0
+      ],
+      [
+       "next",
+       [
+        12
+       ],
+       9.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "long run after filling",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        2
+       ],
+       1.6666666666666667
+      ],
+      [
+       "next",
+       [
+        6
+       ],
+       3.8333333333333335
+      ],
+      [
+       "next",
+       [
+        4
+       ],
+       4.333333333333333
+      ],
+      [
+       "next",
+       [
+        8
+       ],
+       6.333333333333333
+      ],
+      [
+       "next",
+       [
+        3
+       ],
+       4.833333333333333
+      ],
+      [
+       "next",
+       [
+        1
+       ],
+       2.8333333333333335
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "large prices",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        3000000000
+       ],
+       3000000000.0
+      ],
+      [
+       "next",
+       [
+        6000000000
+       ],
+       5000000000.0
+      ],
+      [
+       "next",
+       [
+        3000000000
+       ],
+       4000000000.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "followups": [
+    "Each time the window moves, what happens to the weight of every price already in it?",
+    "Which of the two lines would you trust after one freak price, and why?"
+   ],
+   "related": [],
+   "desk": "weighted",
+   "speed": {
+    "title": "100,000 prices with a window of 50,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "steady price",
+      "init_py": "[50000]",
+      "calls_py": "[['next', [100], 100.0]] * 100000",
+      "sample": false
+     }
+    ]
+   },
+   "hints": [
+    "With `WeightedAverage(2)`, the prices 10, 40 and 10 arrive. On the third call, which prices are in the window, and what is each one's weight?",
+    "Trace `WeightedAverage(3)` with 10, 20, 30, 40. For the last two calls, write each price beside its weight. What happened to the weight of 20 and of 30?",
+    "When a price arrives, what changes about the prices that were already in the window? What do you need to have kept to account for that?"
+   ]
+  },
+  {
+   "id": "rolling-high",
+   "type": "code",
+   "title": "Rolling high",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Some traders watch for a **breakout**, when the price climbs above its recent high. To spot one, the desk needs the recent high at every moment.\n\nWrite `rolling_high(prices, size)`. Return a list with the highest price in every full window of `size` prices, in order. If there is no full window, return an empty list.\n\nThe correctness tests are small. The speed trial is the hard part.",
+   "examples": [
+    {
+     "input": "prices = [3, 1, 2, 5, 4], size = 3",
+     "output": "[3, 5, 5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Prices are positive whole numbers",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def rolling_high(prices: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rolling_high"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       3,
+       1,
+       2,
+       5,
+       4
+      ],
+      3
+     ],
+     "expected": [
+      3,
+      5,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       3,
+       1
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "windows of one",
+     "args": [
+      [
+       3,
+       1,
+       2
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "falling prices",
+     "args": [
+      [
+       9,
+       7,
+       5,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      9,
+      7,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "rising prices",
+     "args": [
+      [
+       3,
+       5,
+       7,
+       9
+      ],
+      2
+     ],
+     "expected": [
+      5,
+      7,
+      9
+     ],
+     "sample": false
+    },
+    {
+     "name": "equal highs",
+     "args": [
+      [
+       8,
+       8,
+       1,
+       8,
+       2,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      8,
+      8,
+      8,
+      8,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "high leaves the window",
+     "args": [
+      [
+       9,
+       1,
+       2,
+       3,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      9,
+      3,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "one full window",
+     "args": [
+      [
+       2,
+       6,
+       4
+      ],
+      3
+     ],
+     "expected": [
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "empty list",
+     "args": [
+      [],
+      4
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "followups": [
+    "Why is this harder to keep up to date than an average?",
+    "Which prices in the window can never become the high again?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 239: Sliding Window Maximum",
+     "url": "https://leetcode.com/problems/sliding-window-maximum/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "100,000 prices with a window of 50,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "steady price",
+      "args_py": "[[100] * 100000, 50000]",
+      "expected_py": "[100] * 50001",
+      "sample": false
+     },
+     {
+      "name": "always rising",
+      "args_py": "[list(range(1, 100001)), 50000]",
+      "expected_py": "list(range(50000, 100001))",
+      "sample": false
+     },
+     {
+      "name": "always falling",
+      "args_py": "[list(range(100000, 0, -1)), 50000]",
+      "expected_py": "list(range(100000, 49999, -1))",
+      "sample": false
+     }
+    ]
+   },
+   "hints": [
+    "For `prices = [9, 1, 2, 3, 1]` and `size = 3`, what is the high of the first window? What is the high of the second, and why did it change?",
+    "Trace `prices = [8, 8, 1, 8, 2, 2]` with `size = 2`. Write down each window and its high. Pay attention to the moments when the current high leaves.",
+    "The window holds 2, and then 5 arrives after it. Can that 2 be the high of any later window? What does that tell you about which prices are worth remembering?"
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "all-but-the-latest",
+   "type": "code",
+   "title": "Everything but the latest",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The newest prices are still being checked, so the desk wants to see only the ones before them.\n\nWrite `settled_prices(prices, size)`. Return every price except the latest `size`, oldest first. If there are `size` prices or fewer, return an empty list.",
+   "examples": [
+    {
+     "input": "prices = [101, 103, 102, 105], size = 1",
+     "output": "[101, 103, 102]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` can be 0, and then every price is settled",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def settled_prices(prices: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "settled_prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "leave one out",
+     "args": [
+      [
+       101,
+       103,
+       102,
+       105
+      ],
+      1
+     ],
+     "expected": [
+      101,
+      103,
+      102
+     ],
+     "sample": true
+    },
+    {
+     "name": "too few prices",
+     "args": [
+      [
+       101,
+       103
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "leave none out",
+     "args": [
+      [
+       4,
+       5,
+       6
+      ],
+      0
+     ],
+     "expected": [
+      4,
+      5,
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly all",
+     "args": [
+      [
+       4,
+       5
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "leave three out",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With four prices and a size of 1, at which index do you stop?",
+    "Try a size of 0 and then a size of 5 on [4, 5, 6]. What does your slice give each time?",
+    "A negative position in a slice counts from the end. What does it mean when that number is 0?"
+   ],
+   "followups": [
+    "Which value of `size` would have caught you out without a test?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "last-prices",
+   "stage": "interview"
+  },
+  {
+   "id": "average-outside",
+   "type": "code",
+   "title": "Average of everything else",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "To judge one stretch of prices, compare it with the rest of the day.\n\nWrite `average_outside(prices, start, size)`. Return the average of all the prices that are **not** in the window of `size` prices beginning at `start`. If nothing is left, return `0.0`.",
+   "examples": [
+    {
+     "input": "prices = [10, 20, 60, 40], start = 1, size = 2",
+     "output": "25.0",
+     "note": "(10 + 40) / 2"
+    }
+   ],
+   "constraints": [
+    "The whole window is inside the list, and `size` is at least 1"
+   ],
+   "starter": "def average_outside(prices: list[int], start: int, size: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_outside"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "both sides",
+     "args": [
+      [
+       10,
+       20,
+       60,
+       40
+      ],
+      1,
+      2
+     ],
+     "expected": 25.0,
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       5,
+       6
+      ],
+      0,
+      2
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "window at the start",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       9
+      ],
+      0,
+      2
+     ],
+     "expected": 6.0,
+     "sample": false
+    },
+    {
+     "name": "window at the end",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       9
+      ],
+      2,
+      2
+     ],
+     "expected": 1.5,
+     "sample": false
+    },
+    {
+     "name": "one price left",
+     "args": [
+      [
+       8,
+       7,
+       7
+      ],
+      1,
+      2
+     ],
+     "expected": 8.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which prices count, and how many are there?",
+    "Trace [5, 6] with a window of 2 from the start. What would you be dividing by?",
+    "You can add up two pieces, or take one total away from another. Either way, how many prices are left?"
+   ],
+   "followups": [
+    "What if you were asked about a thousand windows of the same list?"
+   ],
+   "related": [],
+   "of": "window-average",
+   "stage": "interview"
+  },
+  {
+   "id": "busiest-window",
+   "type": "code",
+   "title": "When was it busiest?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `busiest_start(volumes, size)`. Return the index where the busiest window of `size` minutes begins: the one with the largest total volume. If several are equal, return the earliest. If there is no full window, return `-1`.",
+   "examples": [
+    {
+     "input": "volumes = [5, 1, 9, 2, 8], size = 2",
+     "output": "2",
+     "note": "The totals are 6, 10, 11 and 10. The 11 is from the window that begins at index 2."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Volumes are 0 or more"
+   ],
+   "starter": "def busiest_start(volumes: list[int], size: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "busiest_start"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       5,
+       1,
+       9,
+       2,
+       8
+      ],
+      2
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "a tie goes to the earliest",
+     "args": [
+      [
+       4,
+       4,
+       4
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "the last window",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       7
+      ],
+      2
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "one minute",
+     "args": [
+      [
+       3,
+       8,
+       5
+      ],
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all quiet",
+     "args": [
+      [
+       0,
+       0,
+       0
+      ],
+      2
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Work out the total of every window of 2 in the example. Which is the largest?",
+    "Trace [4, 4, 4] with a size of 2. When the second total comes out the same, what should happen?",
+    "When the window moves by one, what leaves and what arrives? And what do you need to keep besides the largest total?"
+   ],
+   "followups": [
+    "What would you change to get the latest one on a tie?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200,000 minutes, windows of 50,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 199999 + [2], 50000]",
+      "expected_py": "150000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "window-totals",
+   "stage": "interview"
+  },
+  {
+   "id": "average-change",
+   "type": "code",
+   "title": "How fast is it moving?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Instead of the average price, the desk now wants the average **change** from one price to the next.\n\nWrite a class `AverageChange`:\n\n- `AverageChange(size)` sets how many of the latest changes to average.\n- `next(price)` takes the newest price and returns the average of the latest `size` changes, as a float.\n\nThe first price has nothing to change from, so return `0.0`. Until there are `size` changes, average the ones you have.",
+   "examples": [
+    {
+     "input": "AverageChange(2), next(10), next(14), next(12), next(12)",
+     "output": "0.0, 4.0, 1.0, -1.0",
+     "note": "The changes are +4, -2 and 0. The last answer is (-2 + 0) / 2."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "class AverageChange:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def next(self, price: int) -> float:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "AverageChange"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        10
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        14
+       ],
+       4.0
+      ],
+      [
+       "next",
+       [
+        12
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        12
+       ],
+       -1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only the latest change",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        5
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        8
+       ],
+       3.0
+      ],
+      [
+       "next",
+       [
+        1
+       ],
+       -7.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "never full",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        0
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        2
+       ],
+       2.0
+      ],
+      [
+       "next",
+       [
+        6
+       ],
+       3.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "steady climb",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        3
+       ],
+       2.0
+      ],
+      [
+       "next",
+       [
+        5
+       ],
+       2.0
+      ],
+      [
+       "next",
+       [
+        7
+       ],
+       2.0
+      ],
+      [
+       "next",
+       [
+        9
+       ],
+       2.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "old changes are forgotten",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        0
+       ],
+       0.0
+      ],
+      [
+       "next",
+       [
+        100
+       ],
+       100.0
+      ],
+      [
+       "next",
+       [
+        100
+       ],
+       50.0
+      ],
+      [
+       "next",
+       [
+        100
+       ],
+       0.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After 10, 14 and 12, how many changes are there?",
+    "Trace a size of 1 with 5, 8 and 1. What do you have to remember between calls?",
+    "If you write out three changes in a row and add them up, what is left of the prices in the middle?"
+   ],
+   "followups": [
+    "Can you get the answer from only two prices and a count? Which two?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "50,000 prices, 20,000 changes",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "steady climb",
+      "init": [
+       20000
+      ],
+      "calls_py": "[['next', [0], 0.0]] + [['next', [i], 1.0] for i in range(1, 50000)]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "moving-average",
+   "stage": "interview"
+  },
+  {
+   "id": "volume-average",
+   "type": "code",
+   "title": "Big trades count for more",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A trade of 1,000 shares says more about the price than a trade of 1 share. So weight each price by the number of shares traded.\n\nWrite a class `VolumeAverage`:\n\n- `VolumeAverage(size)` sets how many of the latest trades to use.\n- `next(price, shares)` takes the newest trade. For the latest `size` trades, it returns the sum of `price * shares`, divided by the total number of shares, as a float.\n\nUntil `size` trades have arrived, use the ones you have.",
+   "examples": [
+    {
+     "input": "VolumeAverage(2), next(10, 1), next(20, 3), next(30, 1)",
+     "output": "10.0, 17.5, 22.5",
+     "note": "(20 * 3 + 30 * 1) / 4"
+    }
+   ],
+   "constraints": [
+    "`size` and `shares` are at least 1"
+   ],
+   "starter": "class VolumeAverage:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def next(self, price: int, shares: int) -> float:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "VolumeAverage"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        10,
+        1
+       ],
+       10.0
+      ],
+      [
+       "next",
+       [
+        20,
+        3
+       ],
+       17.5
+      ],
+      [
+       "next",
+       [
+        30,
+        1
+       ],
+       22.5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "window of one",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        7,
+        5
+       ],
+       7.0
+      ],
+      [
+       "next",
+       [
+        9,
+        100
+       ],
+       9.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "equal sizes give a plain average",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        1,
+        2
+       ],
+       1.0
+      ],
+      [
+       "next",
+       [
+        3,
+        2
+       ],
+       2.0
+      ],
+      [
+       "next",
+       [
+        5,
+        2
+       ],
+       3.0
+      ],
+      [
+       "next",
+       [
+        7,
+        2
+       ],
+       5.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one huge trade, then it leaves",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "next",
+       [
+        100,
+        98
+       ],
+       100.0
+      ],
+      [
+       "next",
+       [
+        50,
+        2
+       ],
+       99.0
+      ],
+      [
+       "next",
+       [
+        50,
+        2
+       ],
+       50.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which trades count for the third answer, and how many shares is that in all?",
+    "Trace a window of 1 with two trades. What has to be taken out when the second one arrives?",
+    "The answer is one total divided by another. How does each of them change when a trade arrives, and when one leaves?"
+   ],
+   "followups": [
+    "This is called a rolling VWAP: volume-weighted average price. Why might a big fund compare its own trades with it?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "50,000 trades, window of 20,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "same price all day",
+      "init": [
+       20000
+      ],
+      "calls_py": "[['next', [7, 3], 7.0] for i in range(50000)]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "weighted-average",
+   "stage": "interview"
+  },
+  {
+   "id": "rolling-gap",
+   "type": "code",
+   "title": "High minus low",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A quick measure of how wild a stock is: the gap between the highest and the lowest price in the window.\n\nWrite `rolling_gap(prices, size)`. Return a list with the highest price minus the lowest for every full window of `size` prices, in order. If there is no full window, return an empty list.",
+   "examples": [
+    {
+     "input": "prices = [4, 9, 7, 7, 1], size = 3",
+     "output": "[5, 2, 6]",
+     "note": "9 - 4, then 9 - 7, then 7 - 1."
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def rolling_gap(prices: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rolling_gap"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       4,
+       9,
+       7,
+       7,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      5,
+      2,
+      6
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "window of one",
+     "args": [
+      [
+       5,
+       1,
+       9
+      ],
+      1
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       3,
+       3,
+       3,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "falling",
+     "args": [
+      [
+       9,
+       7,
+       5,
+       3
+      ],
+      2
+     ],
+     "expected": [
+      2,
+      2,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "the whole list",
+     "args": [
+      [
+       2,
+       8,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "up and down",
+     "args": [
+      [
+       1,
+       5,
+       2,
+       8,
+       3
+      ],
+      3
+     ],
+     "expected": [
+      4,
+      6,
+      6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the second window of the example, which prices matter for the answer, and which one doesn't?",
+    "Trace [1, 5, 2, 8] with a size of 3. When the 8 arrives, which earlier prices can never be the highest again? Which can still be the lowest?",
+    "The highest and the lowest are two separate questions. How much of what you did for the rolling high can you use for both?"
+   ],
+   "followups": [
+    "Could you answer it with one structure in place of two?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "100,000 rising prices, windows of 50,000",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000)), 50000]",
+      "expected_py": "[49999] * 50001",
+      "sample": false
+     }
+    ]
+   },
+   "of": "rolling-high",
+   "stage": "interview"
+  },
+  {
+   "id": "rolling-middle",
+   "type": "code",
+   "title": "The rolling middle",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "One crazy price can spoil an average. The **middle** price doesn't care: sort the prices, and take the one in the middle.\n\nReturn the middle price of every full window of `size` prices, in order. `size` is always odd. If there's no full window, return an empty list.",
+   "examples": [
+    {
+     "input": "prices = [5, 6, 99, 7, 5], size = 3",
+     "output": "[6, 7, 7]",
+     "note": "6, then 7 and 7. The 99 never shows up."
+    },
+    {
+     "input": "prices = [3, 1], size = 1",
+     "output": "[3, 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is odd"
+   ],
+   "starter": "def rolling_middle(prices: list[int], size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rolling_middle"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a crazy price",
+     "args": [
+      [
+       5,
+       6,
+       99,
+       7,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      6,
+      7,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "one at a time",
+     "args": [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       4,
+       4,
+       4,
+       4
+      ],
+      3
+     ],
+     "expected": [
+      4,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "up and down",
+     "args": [
+      [
+       1,
+       9,
+       2,
+       8,
+       3,
+       7
+      ],
+      5
+     ],
+     "expected": [
+      3,
+      7
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three windows of the example, and their middles?",
+    "If a window moves on, how much of it changes?",
+    "In which form would you like to keep a window, so that you can see the middle at once?"
+   ],
+   "followups": [
+    "With windows of a million prices, moving things in a list gets slow. What then?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 480: Sliding Window Median",
+     "url": "https://leetcode.com/problems/sliding-window-median/"
+    }
+   ],
+   "speed": {
+    "title": "Large windows",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 10_007 for i in range(40_000)], 4_001]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rmRO^)lh5`@vMyan_?@}I1=G<yHrcr~#qO-Vo|9lX4Bev=$120Q>+fkgS=`!rqu`QOo;r{C#M?e|a8sON27%#5aZ@YH!OqLdrKGnA)W=dWg-efOkhzMU9M@uc%yMQJZjgAT!y!n1#q_C$Yr5v5U2iw?nq$DJPRMO7&`f@d&Kug+I_?3~Svrg*Y>*qZ2AI-kzRgD2{lMJYFehpowzKFvJ)?n&*mCq`2|**q6f+RM|TL-1tq?BAq4(VxzuH0o*5A$aik(^ZsmBY4L0^y++-$Ii*jXo@GBhpmZ@rSs{0Jb0p>NtALUc-Wde>0;*DcTZ}kJu#Z%$>y0wX)jNU4#AVbvwxHJM1MMo(x|6Jhv32EPoJWc8^JS{r&s5zJlnjj>-w6}6i-4ATN52i=hOLk@Ps_}`zI+kf`_finLf-s`|e5Yv?oSWJlQ;xDDCBG(II#;c#1b!oajss_o9k4>S@s-c<_YMMU-+Qcn0$H>U@=_m`^jKDV|gwwkA53&ZqP7;HmIDMJYFehpowz-e2?VyC*HC)kaf1sXYESseQ33PooaO^Yxy?H@ThYPxpIKT^jW?>JU75{OLoKawB*K^7QI_m8Y1Cnb8zaDi2!|9ZToa`FQYDcotF0jo@Kx@}#%dJp1lRi)ppd6i+IT|4nLNtjg1<L-2gP=kQH#C;HR<UR0MxJ&ig94<3Jd7p2??o`F2QI$z}}=EKZriYJwat%;7M^XYs%cq%*(QOb?rVQccF*VjDz?n#Sjwb2w$Dv$q7YG16%)2Ku6e7)!JO>QUp)BRplmqtB}Is^|Me|i(8+z6h5Jaj%DI{y!MzRDy2e>I*Y9=0Yr77tq!9z4T!{?ELa8BOuvsq<V!X)n(<i<StbcoKR>{|lni@bvYtHQ`}vqVw_4`TV|shu;_2n(*LZYr=zv&c}o2Ykpt&nX{SE6i+q}TN53Nhph<@9y%Wno@Bo-%+v3Trg+kM*qZ2AJcDmdZ!Hl_@!+ZR*zcdD+z6h*Jp8`E|MU5MfvpJ-9=0Ytc<6jQc>cD|U(G!G?n%vjJ29BzN$0tW(q5hx|F6cA!Lxsp_C$Yr5v5U2iw?nq$DJPRMO7&`f@d&Kug+I_TKvBnPX-TL6CF$E)A@MtL_M=8<wo$ZHF?sfnP=ZUsh#%3Xo@GB=ORjbd0KP`o(!J-o3tnT(^-^8JuNx}4<3KIic)R_&sd&bov-rPIhh$v@nrL`HPNwjKAn#TPt-GsQf>qfTazbU%sl(<N$s>JMpHc5JhLe6<!R9&crtkQZ_=LVPbX0t^|a^^Jb3)+Q<QQec*gSd>U@=Fo40jcUo)EGN$6o~qGRcNIv)?7kjH-iB;`i%ur)c;hnZ*JJ*l1c#Au2qn`aWGy*w>C1WyJ}@g|ECo$29TRFOtKEjk1bo>01oQf>s#K%QQmuksZ0X=XIVlgh)^M90$kbUq$D6`rRk<wo$ZHF?teYo2}gq{Xz_Xo@G5$Nwg^FIMGg)FF7j-gEdSw-f#8elMy^qn<_`f(MU3eTY(S1kXU8UY)P<6mu~%n&L_2VQZpe>3ljL51tCoB1*XtJZw##^!A!(-#uwDtu~tCN#*gsN$rbOc^Y*Hp0D>DzRB%Gf4bj`>e8sEQHS8c<4^CRlpDb_kf&GYt31Vgm>Es+r1G#e(Xn(sosS1kh36qkxe+{UO`i1nnrGiVX)&!fn&L_2@xMv!i&c3VbqJoX_Z+^-?L>dN-;3(fsHahf;KAchZ=#eN!84GD&c{RN|KZM8dF21E#*@Uu)<nnRVQa#JXSmM)nHMvoDIPp^o{K2$<=JM@5}_1NLeJ=bL3A3Pz8<zFJZw#LJ{~%s-xu)k`vO}N9z1MKc<|8qc<_A9?+ZV3HZz*y$>w2eqGR!}HQ~WS=i|YX?DvIv`km1fPdX1<6CI0Z@U7{sC4wm)Jar!X{gad%!84eL-xv6QKEE%pHQ~X-)`SNSosS34-`4r7nP=ZUshMvl22(ugJXcZL%hTfj)p#;^_HWXj=ua=AH0o*5A$ah((}TUJD&<D-4Cd+8`6^F~|5xM5;9+Z`W9fW49}k|WXBMU02p+a3Px>_T?7Jtm)1DYj@nrK{L}@Qiiw?n)!Lxsp_C$X=i_)m4MTg+Q<4;#n%8lR|%hRj#RUSJhGovY<Y#z2II+o6-^YP$`dL~iIjo@Kx@}!HIXWu=ko%Y0NiYJ?A7NxyBEjk2G2G9OY+7tchBub;679D~Ik3W5iQf>s#Se{;;ukvj3wyx`IMpHZqJ#0;MES*p1<G~a1*zcdD+z1}FCTIFE^X$7PwbPy$P4Q&&Oro@xr$vY0$>1s8WO1T1J=}{b(x|6Jhv2~zN*7Vejo=x`)2s7Uo?<@DjHY-}dDxohSUR81$AhQB^Ax4r2p+a3PkMjNv+tg?m{uE2@uc$j-=y}%syvN41kcxd4&UT<qCeg5MRjS^)2Ku6;PIyqQOb?r8OYPC^HrW=E@nnkJgGcvO>``sPv_&oQ{h=eDK~<Lt;v(#Ui0j`CoQJcMpHbgJpMPSeX%M}qYlCI^`65wxt-`w_j^%Y8uc{l5IlJN>0Oj^BX|b#^y++-r<e~jqbZ(L9=0Yrmd>a1@!+ZOJVYrsf`_filU`r*?7Jr|rqxDMJgGeXH>rKGDo>*h!SnT=!#BB|=uh{1QC%AKH0lsMc>L*2lyW0@2J+DPc<B5;-1#bx{QuQ>l6csf=vX{#O?dDO*ZDv5VrDeOgQw1O5v9F6+bmill;TO~8T~JaPQ%mJ!`6g{t%=UZL+A7R0v>)}U~9sIhph<@9y%Wnp0D|R;b+cfMpHc5JZw#LEFQKdJb37QJb04*zA#U}Gn(Q_=V5E2WAO~WHNCY&FvWwX&SSrSl5!(>2J`Uy0{_qF_XV~lJb2ie@Zh2I@!<K}I)63u?7Js5^X<f7iYJ}tDoT5KTKvBnPX^EaP1+Ov=|z-AJuNx}4<2`VuoqRO+z6h*JiR(!<!SN%YCIV{Y)y15olocE!4vh&qLdrK!`9?UpJtwY_oQ~(6Qe1fY@UlK?d56FA$T%)_HWXj=uc-+8uhg35IlJN=_*RO5j<mgdUd|aW9MXMG{uw6!`4K{()n~g9z0RcBucpvJZw##bTRYnyC=2No)}H>Wb@3Tw3nwvhv3QJ*}qA9qCcHPY1GrAL-647r%zGJjo=x})2s7Uo^9UNb$!ifiYK9mt%;7M^XYs%ctRfg{gad%!Nb<%Odn>RefOkx+7qKGo@|~;l=kwp=ny;^JjI(VPIRV+dr?Ii^|a^^Ja|IsB1*XtJOg=pb-v0|%%_>r6i+G-TN52i=hOLk@Kku7qLdrK!`9?U@2`3G-IEs6YNIKhR387E)V^4ir%{LC`FhXco7_(Hr~AFAE{%E`bqF3j{`4VAxe+`Ad3tre%2Uk6%xH=ym4~f~j-~VId^~t6Jc}shM)0sTdD7c!o_+VE#kAUJiYJxF|0cCBR^@5bA$Y#tbND8=6aDFaFRDwUo<<#l2ai9!i&Aa`PdCqh{|APFLmB')))"
+     }
+    ]
+   },
+   "of": "rolling-high",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "busiest-window",
+  "average-change"
+ ]
+}

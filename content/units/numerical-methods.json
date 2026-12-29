@@ -1,0 +1,1363 @@
+{
+ "id": "numerical-methods",
+ "title": "Answers by calculation",
+ "goal": "Get an exact answer by trying, halving and simulating, when nobody has a formula.",
+ "proof": [
+  "the-area-under-a-curve",
+  "no-end-in-sight",
+  "only-one-in-a-hundred"
+ ],
+ "steps": [
+  {
+   "id": "watch-numerical",
+   "type": "resources",
+   "title": "Watch: throwing darts at pi",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Approximating Pi (Monte Carlo integration)",
+     "by": "Think Twice",
+     "url": "https://www.youtube.com/watch?v=ELetCV_wX_c",
+     "section": null,
+     "minutes": 2,
+     "optional": false,
+     "why": "Two minutes without a word. You see at once how it works."
+    },
+    {
+     "kind": "video",
+     "title": "Monte Carlo Simulation",
+     "by": "MarbleScience",
+     "url": "https://www.youtube.com/watch?v=7ESK5SaP-bc",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "The same idea, and what else it's used for."
+    },
+    {
+     "kind": "video",
+     "title": "Monte Carlo Simulation, MIT 6.0002",
+     "by": "MIT OpenCourseWare",
+     "url": "https://www.youtube.com/watch?v=OgO1gpXSUzU",
+     "section": null,
+     "minutes": 50,
+     "optional": true,
+     "why": "A full lecture, if you want to know how sure you can be of a simulation."
+    }
+   ]
+  },
+  {
+   "id": "no-formula",
+   "type": "lesson",
+   "title": "When there's no formula",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "At school, every equation had a neat solution. In real life, most don't. That isn't a problem, because the computer can do two things very well: try things out, and get closer step by step.\n\n### Roll the dice\n\nHow large is a lake with a complicated shape? Draw a square around it and drop 10,000 balls from the air, all in random places. If 3,700 land in the water, the lake covers about 37% of the square.\n\nThat's a **Monte Carlo simulation**. You need no formula for the shape. You only need to be able to ask of each ball: in or out?\n\n### How sure are you?\n\nDo it again, and you'll get 3,650 or 3,720. How far off is it usually? For an average over `n` rounds, the usual error is\n\n```text\nthe spread of a single round, divided by √n\n```\n\nThis is called the **standard error**. The root is bad news: for one more digit, you need **a hundred times** as many rounds. So always give two numbers: the answer, and how sure you are.\n\n### The right random numbers\n\nA computer's random numbers aren't really random. They come from a formula with a starting value, the **seed**. With the same seed, you get the same numbers. That's very useful, because you can repeat a run exactly and find your mistake."
+    }
+   ]
+  },
+  {
+   "id": "closer-and-closer",
+   "type": "lesson",
+   "title": "Closer and closer",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "What number, multiplied by itself, makes 10? It's between 3 and 4, because 9 is too little and 16 too much. Try 3.5: too much. So it's between 3 and 3.5. Try the middle again:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Which number squared makes 10?",
+      "values": [
+       3,
+       3.125,
+       3.25,
+       3.5,
+       4
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         4
+        ],
+        "caption": "3 is too small and 4 is too large.",
+        "vars": {
+         "range": 1
+        }
+       },
+       {
+        "active": [
+         0,
+         3
+        ],
+        "caption": "3.5 is too large: 12.25.",
+        "vars": {
+         "range": 0.5
+        }
+       },
+       {
+        "active": [
+         0,
+         2
+        ],
+        "caption": "3.25 is too large: 10.56.",
+        "vars": {
+         "range": 0.25
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "3.125 is too small: 9.77.",
+        "vars": {
+         "range": 0.125
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Each step halves the range. After 10 steps, it's a thousand times smaller, and after 50 there's nothing left to improve. You only need to know in which direction to go.\n\n### How steep is it?\n\nOften, you want to know how much a result changes if you change the input a little. Don't look for a formula. Just **nudge** it: work out the function a tiny bit further to the right and a tiny bit further to the left, and compare.\n\nHow tiny? A computer stores about 16 digits. If the nudge is too large, the curve bends in between. If it's too small, you compare two numbers that are the same in nearly all of these digits, and what's left is mostly rounding. For slopes, about 0.00001 is good, if the numbers are around 1.\n\n### Where's the top?\n\nAt the top of a hill, it doesn't go up or down any more. If you know that there's only one hill, compare two places: the top can't be on the far side of the lower one.\n\nIf there are many hills, all of these methods can get stuck on a small one. Then try several starting points."
+    }
+   ]
+  },
+  {
+   "id": "quiz-numerical",
+   "type": "quiz",
+   "title": "Quick check: closer and closer",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A simulation with 1,000 rounds has a standard error of 0.1. How many rounds do you need for 0.01?",
+     "code": null,
+     "options": [
+      "2,000",
+      "10,000",
+      "100,000"
+     ],
+     "answer": 2,
+     "explain": "Ten times more exact takes a hundred times as many rounds."
+    },
+    {
+     "id": "q2",
+     "prompt": "You halve a range of length 1 again and again. After about how many rounds is it shorter than a millionth?",
+     "code": null,
+     "options": [
+      "20",
+      "1,000",
+      "500,000"
+     ],
+     "answer": 0,
+     "explain": "2 to the power of 20 is a little more than a million."
+    },
+    {
+     "id": "q3",
+     "prompt": "To measure a slope, somebody takes a nudge of 0.00000000000000001. What happens?",
+     "code": null,
+     "options": [
+      "The result is extremely exact",
+      "The result is useless",
+      "Nothing special"
+     ],
+     "answer": 1,
+     "explain": "1 plus this number is still 1 for the computer. Both heights are the same, and the slope comes out as 0."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "import random\n\na = random.Random(7).random()\nb = random.Random(7).random()\nprint(a == b)",
+     "options": [
+      "`True`",
+      "`False`",
+      "It's different every time"
+     ],
+     "answer": 0,
+     "explain": "The same seed always gives the same numbers."
+    }
+   ]
+  },
+  {
+   "id": "estimate-pi",
+   "type": "code",
+   "title": "Estimate pi",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Draw a square with sides of length 1. Around one of its corners, draw a quarter of a circle with radius 1. It covers exactly pi / 4 of the square.\n\n`random` is a function without arguments, which returns a random number from 0 to 1. Throw `points` points into the square. For each one, call `random()` twice: first for `x`, then for `y`. A point is a hit if it's at most 1 away from the corner at (0, 0).\n\nReturn your estimate for pi: 4 times the share of hits.",
+   "examples": [
+    {
+     "input": "random returns 0.5, 0.5, 0.9 and 0.8, one after the other, points = 2",
+     "output": "2.0",
+     "note": "The first point is a hit. The second has a distance of about 1.2."
+    },
+    {
+     "input": "random returns 1.0 and 0.0, points = 1",
+     "output": "4.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`points` is at least 1"
+   ],
+   "starter": "def estimate_pi(random, points: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "estimate_pi"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two points",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([0.5, 0.5, 0.9, 0.8])),__repr__=lambda s:'0.5, 0.5, 0.9, 0.8'))(), 2]",
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "exactly on the edge",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([1.0, 0.0])),__repr__=lambda s:'1.0, 0.0'))(), 1]",
+     "expected": 4.0,
+     "sample": true
+    },
+    {
+     "name": "only the first call is large",
+     "args_py": "[type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([0.95, 0.1, 0.2, 0.99, 0.8, 0.7])),__repr__=lambda s:'0.95, 0.1, 0.2, 0.99, 0.8, 0.7'))(), 3]",
+     "expected": 1.3333333333333333,
+     "sample": false
+    },
+    {
+     "name": "ten thousand points",
+     "args_py": "[type('F',(),dict(__call__=(lambda r: lambda s: r.random())(__import__('random').Random(4)),__repr__=lambda s:'random numbers from 0 to 1'))(), 10_000]",
+     "expected": 3.144,
+     "sample": false
+    },
+    {
+     "name": "fifty thousand points",
+     "args_py": "[type('F',(),dict(__call__=(lambda r: lambda s: r.random())(__import__('random').Random(12)),__repr__=lambda s:'random numbers from 0 to 1'))(), 50_000]",
+     "expected": 3.1528,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far is the point (0.9, 0.8) away from the corner?",
+    "Write down for both points of the first example whether they're hits.",
+    "What do you count, and what do you do with it at the end?"
+   ],
+   "followups": [
+    "How many points do you need for the third digit after the point?"
+   ],
+   "related": []
+  },
+  {
+   "id": "error-bars",
+   "type": "code",
+   "title": "Error bars",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your simulation says $4.20. Could it also be $4.50?\n\n`results` holds the results of all the rounds. Return a list with two numbers: their average, and the **standard error** of this average.\n\nFor the standard error, first work out the standard deviation of the results. This time, divide by the number of results **minus 1**, because you only have a sample. Then divide it by the root of the number of results.",
+   "examples": [
+    {
+     "input": "results = [2, 4, 4, 6]",
+     "output": "[4.0, 0.8165]",
+     "note": "8 / 3 = 2.667, the root of it is 1.633, and divided by the root of 4 it's 0.8165."
+    },
+    {
+     "input": "results = [1, 3]",
+     "output": "[2.0, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least two results"
+   ],
+   "starter": "def with_error(results: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_error"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four rounds",
+     "args": [
+      [
+       2,
+       4,
+       4,
+       6
+      ]
+     ],
+     "expected": [
+      4.0,
+      0.816496580927726
+     ],
+     "sample": true
+    },
+    {
+     "name": "two rounds",
+     "args": [
+      [
+       1,
+       3
+      ]
+     ],
+     "expected": [
+      2.0,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      5.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "wins and losses",
+     "args": [
+      [
+       10,
+       -4,
+       10,
+       10,
+       -4,
+       -4,
+       10,
+       -4
+      ]
+     ],
+     "expected": [
+      3.0,
+      2.6457513110645907
+     ],
+     "sample": false
+    },
+    {
+     "name": "one far away",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       100
+      ]
+     ],
+     "expected": [
+      4.0,
+      4.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average of the first example?",
+    "Work out the squares of the distances. By which number do you divide their sum?",
+    "The standard deviation belongs to a single round. What makes the average of many rounds more exact?"
+   ],
+   "followups": [
+    "In about 19 of 20 cases, the true value is at most two standard errors away. What would you say about the $4.20?"
+   ],
+   "related": []
+  },
+  {
+   "id": "where-is-it-zero",
+   "type": "code",
+   "title": "Where is it zero?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`function` takes a number and returns a number. At `low` and at `high`, its results have different signs, and in between, it crosses 0 exactly once, without any jumps.\n\nReturn the place where it's 0. The tests allow an error of about one millionth.",
+   "examples": [
+    {
+     "input": "function(x) = x² - 10, low = 0, high = 10",
+     "output": "3.1623",
+     "note": "3.16228² is 10."
+    },
+    {
+     "input": "function(x) = 3 - x, low = 0, high = 100",
+     "output": "3.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def find_zero(function, low: float, high: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "find_zero"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the root of 10",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x - 10,__repr__=lambda s:'x² - 10'))(), 0, 10]",
+     "expected": 3.162277660168379,
+     "sample": true
+    },
+    {
+     "name": "downhill",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 3 - x,__repr__=lambda s:'3 - x'))(), 0, 100]",
+     "expected": 3.0,
+     "sample": true
+    },
+    {
+     "name": "below 0",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x**3 + 8,__repr__=lambda s:'x³ + 8'))(), -10, 10]",
+     "expected": -2.0,
+     "sample": false
+    },
+    {
+     "name": "no neat solution",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').cos(x) - x,__repr__=lambda s:'cos(x) - x'))(), 0, 2]",
+     "expected": 0.7390851332151607,
+     "sample": false
+    },
+    {
+     "name": "very steep",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').exp(x) - 1000,__repr__=lambda s:'exp(x) - 1000'))(), 0, 50]",
+     "expected": 6.907755278982137,
+     "sample": false
+    },
+    {
+     "name": "zero at the end",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x - 5,__repr__=lambda s:'x - 5'))(), 1, 5]",
+     "expected": 5.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, is the place you're looking for to the left or to the right of 5?",
+    "Go on with the first example for three more steps. Which range is left?",
+    "How do you decide which half to keep, if the function may rise or fall?"
+   ],
+   "followups": [
+    "How many calls does it take to get ten more digits?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 69: Sqrt(x)",
+     "url": "https://leetcode.com/problems/sqrtx/"
+    }
+   ]
+  },
+  {
+   "id": "how-steep-is-it",
+   "type": "code",
+   "title": "How steep is it?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How much does the result of `function` change if you change its input a little? That's its **slope**: the change of the result, divided by the change of the input, for a tiny change.\n\nYou don't have a formula, you can only call the function. Return its slope at `x`. The tests allow an error of about one millionth. All the functions are smooth, and their results aren't extremely large.",
+   "examples": [
+    {
+     "input": "function(x) = x², x = 3",
+     "output": "6.0",
+     "note": "Near 3, the square grows six times as fast as x."
+    },
+    {
+     "input": "function(x) = 7 - 2x, x = 10",
+     "output": "-2.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def slope(function, x: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "slope"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a square",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x,__repr__=lambda s:'x²'))(), 3]",
+     "expected": 6.000000000039306,
+     "sample": true
+    },
+    {
+     "name": "a straight line",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 7 - 2*x,__repr__=lambda s:'7 - 2x'))(), 10]",
+     "expected": -1.9999999999242843,
+     "sample": true
+    },
+    {
+     "name": "at the top",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 5 - x*x,__repr__=lambda s:'5 - x²'))(), 0]",
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "it bends a lot",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x**3 + x,__repr__=lambda s:'x³ + x'))(), 1]",
+     "expected": 4.000000000092818,
+     "sample": false
+    },
+    {
+     "name": "a wave",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').sin(x),__repr__=lambda s:'sin(x)'))(), 1.2]",
+     "expected": 0.3623577544742406,
+     "sample": false
+    },
+    {
+     "name": "growing",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').exp(x),__repr__=lambda s:'exp(x)'))(), 0.5]",
+     "expected": 1.6487212707194663,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's x² at 3 and at 3.001? How large is the change, compared to 0.001?",
+    "Do the same with 3 and 2.999. On which side of 6 are the two results?",
+    "How could you combine both sides, so that their errors cancel out?"
+   ],
+   "followups": [
+    "Traders call the slope of an option's price its delta. What would they use it for?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-top-of-the-hill",
+   "type": "code",
+   "title": "The top of the hill",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`function` rises from `low` up to a single highest point, and falls from there to `high`. It never stays level. The highest point can also be at one of the ends.\n\nReturn the place of the highest point. The tests allow an error of about one millionth.",
+   "examples": [
+    {
+     "input": "function(x) = -(x - 2)², low = 0, high = 10",
+     "output": "2.0",
+     "note": null
+    },
+    {
+     "input": "function(x) = x * (100 - x), low = 0, high = 100",
+     "output": "50.0",
+     "note": "If you sell for $50, you sell 50 pieces."
+    }
+   ],
+   "constraints": [],
+   "starter": "def top(function, low: float, high: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "top"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a hill",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: -(x-2)**2,__repr__=lambda s:'-(x - 2)²'))(), 0, 10]",
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "the best price",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*(100-x),__repr__=lambda s:'x * (100 - x)'))(), 0, 100]",
+     "expected": 49.99999952316284,
+     "sample": true
+    },
+    {
+     "name": "steep on one side",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*__import__('math').exp(-x),__repr__=lambda s:'x * exp(-x)'))(), 0, 20]",
+     "expected": 1.0000000033121235,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x,__repr__=lambda s:'x'))(), 0, 3]",
+     "expected": 2.999999999999999,
+     "sample": false
+    },
+    {
+     "name": "a sharp top",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: -abs(x+4),__repr__=lambda s:'-|x + 4|'))(), -10, 1]",
+     "expected": -4.0,
+     "sample": false
+    },
+    {
+     "name": "how much to bet",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: .6*__import__('math').log(1+x)+.4*__import__('math').log(1-x),__repr__=lambda s:'0.6 log(1 + x) + 0.4 log(1 - x)'))(), 0, 0.99]",
+     "expected": 0.19999998983822376,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You know the heights at two places, and the right one is higher. Where can't the top be?",
+    "For the first example, look at 3 and 7. Which part of the range can you cut off?",
+    "Why isn't it enough to look at only one place in the middle?"
+   ],
+   "followups": [
+    "What happens if there are two hills?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 162: Find Peak Element",
+     "url": "https://leetcode.com/problems/find-peak-element/"
+    }
+   ]
+  },
+  {
+   "id": "the-average-under-the-bell",
+   "type": "code",
+   "title": "The average under the bell",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Many random things follow the **bell curve**, at least roughly: small values are common, and large ones rare. Its height at `z` is\n\n```text\nexp(-z² / 2) / √(2 * pi)\n```\n\nYou get `payout(z)` dollars if the value `z` comes up. Return what you get **on average**: the area under `payout(z)` times the height of the bell curve, for all `z`.\n\nThe tests allow an error of about one millionth. A simulation isn't exact enough for that. Beyond -10 and 10, the curve is so low that you can ignore it. `payout` has no jumps, but it can have sharp corners.",
+   "examples": [
+    {
+     "input": "payout(z) = z²",
+     "output": "1.0",
+     "note": "That's the variance of the bell curve."
+    },
+    {
+     "input": "payout(z) = max(z - 1, 0)",
+     "output": "0.0833",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every payout is below a million between -10 and 10"
+   ],
+   "starter": "def bell_average(payout) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bell_average"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "z squared",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x,__repr__=lambda s:'z²'))()]",
+     "expected": 0.9999999999999956,
+     "sample": true
+    },
+    {
+     "name": "only above 1",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: max(x-1, 0),__repr__=lambda s:'max(z - 1, 0)'))()]",
+     "expected": 0.08331548066979916,
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 5,__repr__=lambda s:'5'))()]",
+     "expected": 4.999999999999966,
+     "sample": false
+    },
+    {
+     "name": "z itself",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x,__repr__=lambda s:'z'))()]",
+     "expected": -5.72458870823924e-17,
+     "sample": false
+    },
+    {
+     "name": "the distance",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: abs(x),__repr__=lambda s:'|z|'))()]",
+     "expected": 0.7978845940480556,
+     "sample": false
+    },
+    {
+     "name": "growing",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').exp(.5*x),__repr__=lambda s:'exp(0.5z)'))()]",
+     "expected": 1.1331484530668205,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you cut the area into strips of width 0.1, how large is one of them, roughly?",
+    "For z², add up a few strips by hand around z = 0 and z = 1. Which strips hardly count?",
+    "How can you find out whether your strips are narrow enough?"
+   ],
+   "followups": [
+    "The second example is nearly the price of an option. What's still missing?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-area-under-a-curve",
+   "type": "code",
+   "title": "The area under a curve",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`curve` is a function that returns the height at `x`. You're looking for the area between the curve and the x-axis, from `low` to `high`.\n\nThe area is the width of the range, times the **average height**. Find the average height with random places: call `random()` once for each of the `points` places. It returns a number from 0 to 1. Turn it into a place, with 0 for `low` and 1 for `high`.\n\nReturn your estimate.",
+   "examples": [
+    {
+     "input": "curve(x) = 2x, low = 0, high = 10, random returns 0.25 and 0.75, points = 2",
+     "output": "100.0",
+     "note": "At 2.5, the height is 5. At 7.5, it's 15. The average is 10, times the width of 10."
+    },
+    {
+     "input": "curve(x) = x, low = 4, high = 6, random returns 0.5, points = 1",
+     "output": "10.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`points` is at least 1"
+   ],
+   "starter": "def area(curve, low: float, high: float, random, points: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "area"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two places",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 2*x,__repr__=lambda s:'2x'))(), 0, 10, type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([0.25, 0.75])),__repr__=lambda s:'0.25, 0.75'))(), 2]",
+     "expected": 100.0,
+     "sample": true
+    },
+    {
+     "name": "it doesn't start at 0",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x,__repr__=lambda s:'x'))(), 4, 6, type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([0.5])),__repr__=lambda s:'0.5'))(), 1]",
+     "expected": 10.0,
+     "sample": true
+    },
+    {
+     "name": "always the same height",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 3,__repr__=lambda s:'3'))(), -1, 1, type('F',(),dict(__call__=(lambda r: lambda s: r.random())(__import__('random').Random(1)),__repr__=lambda s:'random numbers from 0 to 1'))(), 10]",
+     "expected": 6.0,
+     "sample": false
+    },
+    {
+     "name": "partly below 0",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x,__repr__=lambda s:'x'))(), -2, 1, type('F',(),dict(__call__=(lambda it: lambda s: next(it))(iter([0.0, 0.5, 0.9])),__repr__=lambda s:'0.0, 0.5, 0.9'))(), 3]",
+     "expected": -1.7999999999999998,
+     "sample": false
+    },
+    {
+     "name": "many places",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x,__repr__=lambda s:'x²'))(), 0, 3, type('F',(),dict(__call__=(lambda r: lambda s: r.random())(__import__('random').Random(2)),__repr__=lambda s:'random numbers from 0 to 1'))(), 20_000]",
+     "expected": 8.988357942609852,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If random returns 0.25, which place between 0 and 10 is that? And which between 4 and 6?",
+    "For the first example, write down both places and their heights.",
+    "The average height isn't an area yet. What's missing?"
+   ],
+   "followups": [
+    "Why is this method so popular when a problem has not one, but a hundred inputs?"
+   ],
+   "related": [],
+   "of": "estimate-pi",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-rounds",
+   "type": "code",
+   "title": "How many rounds?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A single round of your simulation has a standard deviation of `spread` cents. The average of many rounds is more exact: its standard error is `spread`, divided by the root of the number of rounds.\n\nReturn the smallest number of rounds with which the standard error is **at most** `wanted` cents.",
+   "examples": [
+    {
+     "input": "spread = 50, wanted = 5",
+     "output": "100",
+     "note": "50 divided by the root of 100 is 5."
+    },
+    {
+     "input": "spread = 10, wanted = 3",
+     "output": "12",
+     "note": "With 11 rounds, it's 3.02. With 12, it's 2.89."
+    }
+   ],
+   "constraints": [
+    "Both numbers are at least 1"
+   ],
+   "starter": "def rounds_needed(spread: int, wanted: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rounds_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten times more exact",
+     "args": [
+      50,
+      5
+     ],
+     "expected": 100,
+     "sample": true
+    },
+    {
+     "name": "it doesn't work out evenly",
+     "args": [
+      10,
+      3
+     ],
+     "expected": 12,
+     "sample": true
+    },
+    {
+     "name": "one round is enough",
+     "args": [
+      4,
+      9
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "exactly the same",
+     "args": [
+      7,
+      7
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "very exact",
+     "args": [
+      2500,
+      1
+     ],
+     "expected": 6250000,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the standard error after 4 rounds in the first example? And after 25?",
+    "For the second example, try 9, 10, 11 and 12 rounds.",
+    "If you want half of the error, how many times as many rounds do you need?"
+   ],
+   "followups": [
+    "Each round takes a millisecond. How long does the last example take?"
+   ],
+   "related": [],
+   "of": "error-bars",
+   "stage": "interview"
+  },
+  {
+   "id": "no-end-in-sight",
+   "type": "code",
+   "title": "No end in sight",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`function` takes a number from 0 upwards. The larger the number, the larger the result, without any jumps. At 0, it's below `target`. At some point it goes above `target`, but nobody tells you where. It could be at 0.001, or at a billion.\n\nReturn the place where it's exactly `target`. The tests allow an error of about one millionth.",
+   "examples": [
+    {
+     "input": "function(x) = x², target = 1000000",
+     "output": "1000.0",
+     "note": null
+    },
+    {
+     "input": "function(x) = 1000x, target = 2",
+     "output": "0.002",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The answer is at most a hundred billion"
+   ],
+   "starter": "def reaches(function, target: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "reaches"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a square",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x,__repr__=lambda s:'x²'))(), 1_000_000]",
+     "expected": 1000.0,
+     "sample": true
+    },
+    {
+     "name": "very close to 0",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 1000*x,__repr__=lambda s:'1000x'))(), 2]",
+     "expected": 0.002,
+     "sample": true
+    },
+    {
+     "name": "far away",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x/1000,__repr__=lambda s:'x / 1000'))(), 5_000_000]",
+     "expected": 5000000000.0,
+     "sample": false
+    },
+    {
+     "name": "it grows very slowly",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').log(1+x),__repr__=lambda s:'log(1 + x)'))(), 15]",
+     "expected": 3269016.372472108,
+     "sample": false
+    },
+    {
+     "name": "growing savings",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 100*1.05**x,__repr__=lambda s:'100 * 1.05^x'))(), 1000]",
+     "expected": 47.19363281906435,
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x**3 - 30,__repr__=lambda s:'x³ - 30'))(), -3]",
+     "expected": 3.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers would you try first, if you know nothing about the size of the answer?",
+    "For x² and a target of 1,000,000, try 1, 2, 4, 8 and so on. When do you know enough?",
+    "As soon as you have one place that's too low and one that's too high, which problem is left?"
+   ],
+   "followups": [
+    "What goes wrong if you simply begin with a range up to 10 to the power of 300?"
+   ],
+   "related": [],
+   "of": "where-is-it-zero",
+   "stage": "interview"
+  },
+  {
+   "id": "how-much-does-it-bend",
+   "type": "code",
+   "title": "How much does it bend?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On a straight road, the slope never changes. In a valley, it goes from downhill to uphill: the road **bends**.\n\nThe bend says how fast the slope itself changes: the change of the slope, divided by the change of `x`, for a tiny change. You can only call the function. Return its bend at `x`. The tests allow an error of about one millionth. All the functions are smooth, and their results aren't extremely large.",
+   "examples": [
+    {
+     "input": "function(x) = x², x = 3",
+     "output": "2.0",
+     "note": "The slope is 2x, so it changes by 2 whenever x changes by 1."
+    },
+    {
+     "input": "function(x) = 7 - 2x, x = 1",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def bend(function, x: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bend"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a square",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x*x,__repr__=lambda s:'x²'))(), 3]",
+     "expected": 2.000000000279556,
+     "sample": true
+    },
+    {
+     "name": "a straight line",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 7 - 2*x,__repr__=lambda s:'7 - 2x'))(), 1]",
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "the other way",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: 5 - 3*x*x,__repr__=lambda s:'5 - 3x²'))(), 0]",
+     "expected": -6.000000000838668,
+     "sample": false
+    },
+    {
+     "name": "it changes",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: x**3,__repr__=lambda s:'x³'))(), 2]",
+     "expected": 11.9999999990128,
+     "sample": false
+    },
+    {
+     "name": "a wave",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').sin(x),__repr__=lambda s:'sin(x)'))(), 1.2]",
+     "expected": -0.9320390081946073,
+     "sample": false
+    },
+    {
+     "name": "growing",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x: __import__('math').exp(x),__repr__=lambda s:'exp(x)'))(), 0.5]",
+     "expected": 1.6487214078431123,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The slope of x² is 6 at 3. What is it at 3.001?",
+    "Take a straight line. How does its height at x compare with the heights a little to the left and to the right?",
+    "Dividing by a tiny number twice makes rounding errors large. What does that mean for your nudge?"
+   ],
+   "followups": [
+    "What does a large bend mean for somebody who only knows the slope?"
+   ],
+   "related": [],
+   "of": "how-steep-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "the-bottom-of-the-valley",
+   "type": "code",
+   "title": "The bottom of the valley",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now there are two inputs. `function` takes `x` and `y`, and returns the height of a landscape. It has a single valley without any bumps: from everywhere, it goes downhill to the lowest point.\n\nReturn `[x, y]` for the lowest point. Both numbers are between -100 and 100. An error of about one ten-thousandth is fine, so you may **round both numbers to 3 digits** after the point. All the answers have at most 2 digits.",
+   "examples": [
+    {
+     "input": "function(x, y) = (x - 3)² + (y + 1)²",
+     "output": "[3.0, -1.0]",
+     "note": null
+    },
+    {
+     "input": "function(x, y) = x² + 10 (y - 2)²",
+     "output": "[-0.0, 2.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def bottom(function) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bottom"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a round valley",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x,y: (x-3)**2 + (y+1)**2,__repr__=lambda s:'(x - 3)² + (y + 1)²'))()]",
+     "expected": [
+      2.9999999997781757,
+      -0.9999999992433648
+     ],
+     "sample": true
+    },
+    {
+     "name": "longer than wide",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x,y: x*x + 10*(y-2)**2,__repr__=lambda s:'x² + 10 (y - 2)²'))()]",
+     "expected": [
+      -1.0013732261359392e-09,
+      1.999999998643486
+     ],
+     "sample": true
+    },
+    {
+     "name": "at an angle",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x,y: x*x + y*y + x*y - 3*x,__repr__=lambda s:'x² + y² + xy - 3x'))()]",
+     "expected": [
+      2.000000001591622,
+      -1.0000000075087687
+     ],
+     "sample": false
+    },
+    {
+     "name": "far away",
+     "args_py": "[type('F',(),dict(__call__=lambda s,x,y: (x-80)**2 + (y+60)**2,__repr__=lambda s:'(x - 80)² + (y + 60)²'))()]",
+     "expected": [
+      79.99999999913157,
+      -59.99999999892677
+     ],
+     "sample": false
+    },
+    {
+     "name": "the best line",
+     "args_py": "[type('F',(),dict(__call__=lambda s,a,b: sum((a*x+b-y)**2 for x,y in [(0,1),(1,3),(2,5),(3,7)]),__repr__=lambda s:'squares of the distances'))()]",
+     "expected": [
+      2.0000000013632078,
+      0.999999997883504
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you hold y fixed, which problem do you know already?",
+    "For x² + y² + xy - 3x, find the best x for y = 0. Then the best y for this x. What happens if you go on like that?",
+    "For every x, there's a best y. How high is the landscape there, and what does this new curve look like?"
+   ],
+   "followups": [
+    "A neural network has millions of inputs instead of two. Which of your ideas still works?"
+   ],
+   "related": [],
+   "of": "the-top-of-the-hill",
+   "stage": "interview"
+  },
+  {
+   "id": "only-one-in-a-hundred",
+   "type": "code",
+   "title": "Only one in a hundred",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Losses that only happen on one day out of 100: how large are they, if the moves follow the bell curve?\n\nThe share of all values **below** `x` is\n\n```text\n(1 + erf(x / √2)) / 2\n```\n\n`erf` is a function from the module `math`. For `x` = 0, this is 0.5, because half of the values are below the middle.\n\nNow you want the opposite. Return the `x` below which exactly `share` of all values lie. The tests allow an error of about one millionth.",
+   "examples": [
+    {
+     "input": "share = 0.01",
+     "output": "-2.3263",
+     "note": "On one day out of 100, the move is worse than 2.33 standard deviations."
+    },
+    {
+     "input": "share = 0.5",
+     "output": "-0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`share` is between 0.00001 and 0.99999"
+   ],
+   "starter": "def level(share: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "level"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one in a hundred",
+     "args": [
+      0.01
+     ],
+     "expected": -2.3263478740408416,
+     "sample": true
+    },
+    {
+     "name": "the middle",
+     "args": [
+      0.5
+     ],
+     "expected": -6.957291061679884e-17,
+     "sample": true
+    },
+    {
+     "name": "nearly all",
+     "args": [
+      0.975
+     ],
+     "expected": 1.9599639845400536,
+     "sample": false
+    },
+    {
+     "name": "one spread above",
+     "args": [
+      0.8413447460685429
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "very rare",
+     "args": [
+      0.0001
+     ],
+     "expected": -3.7190164854556382,
+     "sample": false
+    },
+    {
+     "name": "a quarter",
+     "args": [
+      0.25
+     ],
+     "expected": -0.6744897501960818,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Is the answer for 0.01 above or below 0?",
+    "Work out the share below -2 and below -3. Between which two numbers is the answer for 0.01?",
+    "The share only grows with x. How do you use that to get closer quickly?"
+   ],
+   "followups": [
+    "Real markets have more extreme days than the bell curve. Is your answer too large or too small?"
+   ],
+   "related": [],
+   "of": "the-average-under-the-bell",
+   "stage": "interview"
+  },
+  {
+   "id": "a-line-through-the-points",
+   "type": "code",
+   "title": "A line through the points",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You know the interest rate for 1 year, for 2 years and for 5 years. But you need the one for 3 years. The simplest guess: draw straight lines between the points, and read off the value.\n\n`xs` holds the places of the points, from left to right, without repeats, and `ys` their heights. Return the height of the line at `x`. Left of the first point, take the first height, and right of the last one, take the last.",
+   "examples": [
+    {
+     "input": "xs = [1, 2, 5], ys = [2.0, 3.0, 4.5], x = 3",
+     "output": "3.5",
+     "note": null
+    },
+    {
+     "input": "xs = [1, 2, 5], ys = [2.0, 3.0, 4.5], x = 2",
+     "output": "3.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one point"
+   ],
+   "starter": "def between(xs: list[float], ys: list[float], x: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "between"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three years",
+     "args": [
+      [
+       1,
+       2,
+       5
+      ],
+      [
+       2.0,
+       3.0,
+       4.5
+      ],
+      3
+     ],
+     "expected": 3.5,
+     "sample": true
+    },
+    {
+     "name": "exactly on a point",
+     "args": [
+      [
+       1,
+       2,
+       5
+      ],
+      [
+       2.0,
+       3.0,
+       4.5
+      ],
+      2
+     ],
+     "expected": 3.0,
+     "sample": true
+    },
+    {
+     "name": "too far left",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       7,
+       9
+      ],
+      0
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "too far right",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       7,
+       9
+      ],
+      10
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "one point",
+     "args": [
+      [
+       4
+      ],
+      [
+       6
+      ],
+      4
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "going down",
+     "args": [
+      [
+       0,
+       10
+      ],
+      [
+       1,
+       0
+      ],
+      2.5
+     ],
+     "expected": 0.75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Between which two points is 3, and which part of the way is it?",
+    "If you've gone a third of the way to the right, how far have you gone up?",
+    "How do you find the two neighbours?"
+   ],
+   "followups": [
+    "Where would such a line be a bad guess?"
+   ],
+   "related": [],
+   "of": "where-is-it-zero",
+   "stage": "interview"
+  }
+ ]
+}

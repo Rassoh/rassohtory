@@ -1,0 +1,1654 @@
+{
+ "id": "neural-networks",
+ "title": "Neural networks",
+ "goal": "Stack simple lines into something that bends, and teach it from its mistakes.",
+ "proof": [
+  "how-many-numbers",
+  "whose-fault",
+  "in-small-groups"
+ ],
+ "steps": [
+  {
+   "id": "watch-networks",
+   "type": "resources",
+   "title": "Watch: what a network is",
+   "minutes": 40,
+   "items": [
+    {
+     "kind": "video",
+     "title": "But what is a neural network? | Deep learning chapter 1",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+     "section": null,
+     "minutes": 19,
+     "optional": false,
+     "why": "The best pictures there are for this topic."
+    },
+    {
+     "kind": "video",
+     "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w",
+     "section": null,
+     "minutes": 21,
+     "optional": false,
+     "why": "You know how to go downhill already. Now with thousands of weights."
+    },
+    {
+     "kind": "article",
+     "title": "Neural Networks",
+     "by": "Google",
+     "url": "https://developers.google.com/machine-learning/crash-course/neural-networks",
+     "section": null,
+     "minutes": 20,
+     "optional": true,
+     "why": "With small networks that you can train in the browser."
+    }
+   ]
+  },
+  {
+   "id": "lines-that-bend",
+   "type": "lesson",
+   "title": "Lines that bend",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Is a payment suspicious? Small ones at night are, and large ones by day. A single straight line can't describe that. But several lines together can.\n\nA **neuron** does what you know already: it multiplies each input by a weight, adds it all up, and adds a start. Then comes something new: if the result is below 0, it says 0. This cut is called **ReLU**.\n\nWithout the cut, many lines on top of each other would still be just one line. With it, the result can bend."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "One neuron: 3, 2 and -4 come in",
+      "values": [
+       "3 * 2",
+       "2 * 1",
+       "-4 * 1",
+       "+ 1",
+       "says"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Each input is multiplied by its weight.",
+        "vars": {
+         "sum": 4
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The start is added.",
+        "vars": {
+         "sum": 5
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "5 is above 0, so the neuron says 5. With -5, it would say 0.",
+        "vars": {
+         "says": 5
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Layers\n\nSeveral neurons that get the same inputs are a **layer**. What they say goes into the next layer. The layers between the input and the result are called **hidden**. \"Deep\" learning only means that there are many of them.\n\nWhat does each neuron stand for? Nobody tells it. The weights begin with small random numbers, and training turns them into something useful."
+    }
+   ]
+  },
+  {
+   "id": "blame-goes-back",
+   "type": "lesson",
+   "title": "Blame goes back",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "To take a step downhill, you need to know for **every** weight: if I make it a bit larger, does the error go up or down?\n\nYou could try it out. But with a billion weights, that's a billion tries for a single step.\n\nThere's a much better way. Think of a chain of people who pass on a number. The first one doubles it, the second one multiplies it by 5. If the number at the start grows by 1, the one at the end grows by 10. The effects are simply multiplied.\n\nSo begin at the end, where the mistake is, and walk back. At each step, multiply by how strongly this step passes on a change. That's **backpropagation**. It costs about as much as one more way forward, no matter how many weights there are.\n\n### What does a library do?\n\nPyTorch writes down every calculation while you go forward. Then you call `loss.backward()`, and it walks back through its notes. You'll build this yourself in the last problem.\n\n### When to stop\n\nNow and then, check with data that the network doesn't learn from. At first, both errors go down. At some point, the error of the training keeps going down, but the other one goes up again. Now the network learns by heart, and you should stop.\n\n### Words from job ads\n\n- **Epoch**: once through all examples\n- **Batch**: the group of examples for one step\n- **Loss**: the error that should get smaller\n- **Parameters**: all weights and starts together"
+    }
+   ]
+  },
+  {
+   "id": "quiz-networks",
+   "type": "quiz",
+   "title": "Quick check: networks",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does ReLU make of -3?",
+     "code": null,
+     "options": [
+      "3",
+      "0",
+      "-3"
+     ],
+     "answer": 1,
+     "explain": "Everything below 0 becomes 0."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why does a network need this cut?",
+     "code": null,
+     "options": [
+      "Without it, all layers together are only one line",
+      "It makes the numbers smaller"
+     ],
+     "answer": 0,
+     "explain": "Lines on top of lines stay lines."
+    },
+    {
+     "id": "q3",
+     "prompt": "The training error goes down, the other one goes up. What do you do?",
+     "code": null,
+     "options": [
+      "Keep training",
+      "Stop, and take the best version so far"
+     ],
+     "answer": 1,
+     "explain": "It has begun to learn by heart."
+    },
+    {
+     "id": "q4",
+     "prompt": "200 examples in batches of 50. How many steps does one epoch have?",
+     "code": null,
+     "options": [
+      "4",
+      "50",
+      "200"
+     ],
+     "answer": 0,
+     "explain": "One step for each batch."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "print(max(0, 2 * -5 + 3))",
+     "options": [
+      "7",
+      "0",
+      "3"
+     ],
+     "answer": 1,
+     "explain": "2 * -5 + 3 is -7, so it's cut off."
+    }
+   ]
+  },
+  {
+   "id": "one-neuron",
+   "type": "code",
+   "title": "One neuron",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Multiply each input in `row` by its weight, add it all up, and add `start`. If the result is below 0, return 0.",
+   "examples": [
+    {
+     "input": "weights = [2, 1, -1], start = 1, row = [3, 2, 1]",
+     "output": "8",
+     "note": null
+    },
+    {
+     "input": "weights = [1], start = -5, row = [2]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`weights` and `row` are equally long"
+   ],
+   "starter": "def neuron(weights: list[float], start: float, row: list[float]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "neuron"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it says something",
+     "args": [
+      [
+       2,
+       1,
+       -1
+      ],
+      1,
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": 8,
+     "sample": true
+    },
+    {
+     "name": "cut off",
+     "args": [
+      [
+       1
+      ],
+      -5,
+      [
+       2
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "exactly zero",
+     "args": [
+      [
+       1
+      ],
+      -2,
+      [
+       2
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "no inputs",
+     "args": [
+      [],
+      3,
+      []
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three products in the example?",
+    "When is the start added?",
+    "What should come out for a sum of -3?"
+   ],
+   "followups": [
+    "For which inputs does a neuron with weight 1 and start -5 say anything at all?"
+   ],
+   "related": []
+  },
+  {
+   "id": "through-the-network",
+   "type": "code",
+   "title": "Through the network",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Send a row through a whole network. Each layer is `[weights, starts]`, with one list of weights and one start for each neuron. What one layer says is the input of the next.\n\nIn every layer **except the last one**, numbers below 0 become 0. Return what the last layer says.",
+   "examples": [
+    {
+     "input": "layers = [[[[1, 1], [1, -1]], [0, 0]], [[[1, 2]], [-1]]], row = [3, 1]",
+     "output": "[7]",
+     "note": null
+    },
+    {
+     "input": "layers = [[[[1, 1], [1, -1]], [0, 0]], [[[1, 2]], [-1]]], row = [1, 3]",
+     "output": "[3.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run(layers: list, row: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two layers",
+     "args": [
+      [
+       [
+        [
+         [
+          1,
+          1
+         ],
+         [
+          1,
+          -1
+         ]
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       [
+        [
+         [
+          1,
+          2
+         ]
+        ],
+        [
+         -1
+        ]
+       ]
+      ],
+      [
+       3,
+       1
+      ]
+     ],
+     "expected": [
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "one is cut off",
+     "args": [
+      [
+       [
+        [
+         [
+          1,
+          1
+         ],
+         [
+          1,
+          -1
+         ]
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       [
+        [
+         [
+          1,
+          2
+         ]
+        ],
+        [
+         -1
+        ]
+       ]
+      ],
+      [
+       1,
+       3
+      ]
+     ],
+     "expected": [
+      3.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "the last one may be negative",
+     "args": [
+      [
+       [
+        [
+         [
+          1
+         ]
+        ],
+        [
+         -5
+        ]
+       ]
+      ],
+      [
+       2
+      ]
+     ],
+     "expected": [
+      -3
+     ],
+     "sample": false
+    },
+    {
+     "name": "three layers",
+     "args": [
+      [
+       [
+        [
+         [
+          2
+         ]
+        ],
+        [
+         0
+        ]
+       ],
+       [
+        [
+         [
+          1
+         ],
+         [
+          -1
+         ]
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         [
+          1,
+          1
+         ]
+        ],
+        [
+         0
+        ]
+       ]
+      ],
+      [
+       3
+      ]
+     ],
+     "expected": [
+      6.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no layers",
+     "args": [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do the two neurons of the first layer say in the example?",
+    "What's the input of the second layer?",
+    "How do you notice that you're in the last layer?"
+   ],
+   "followups": [
+    "Why isn't the last layer cut off? Think of a network that predicts profits."
+   ],
+   "related": []
+  },
+  {
+   "id": "feel-the-slope",
+   "type": "code",
+   "title": "Feel the slope",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`f` is any function that turns a list of numbers into one number. How does its result change if you change one of the numbers a little?\n\nFor each number: make it larger by `tiny`, and call `f`. Then make it smaller by `tiny`, and call `f` again. The slope is the difference of the two results, divided by `2 * tiny`. All the other numbers stay as they are.\n\nReturn one slope for each number. Don't change the list you were given.",
+   "examples": [
+    {
+     "input": "f = lambda n: n[0] ** 2 + 3 * n[1]\nnumbers = [2.0, 5.0]\ntiny = 0.001",
+     "output": "[4.0, 3.0]",
+     "note": null
+    },
+    {
+     "input": "f = lambda n: n[0] * n[1] * n[2]\nnumbers = [2.0, 3.0, 4.0]\ntiny = 0.01",
+     "output": "[12.0, 8.0, 6.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def gradient(f, numbers: list[float], tiny: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "gradient"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a square and a triple",
+     "args_py": "[lambda n: n[0] ** 2 + 3 * n[1], [2.0, 5.0], 0.001]",
+     "expected": [
+      3.9999999999995595,
+      3.0000000000001137
+     ],
+     "sample": true
+    },
+    {
+     "name": "they're multiplied",
+     "args_py": "[lambda n: n[0] * n[1] * n[2], [2.0, 3.0, 4.0], 0.01]",
+     "expected": [
+      11.999999999999922,
+      7.9999999999998295,
+      5.999999999999872
+     ],
+     "sample": true
+    },
+    {
+     "name": "no influence",
+     "args_py": "[lambda n: 7.0, [1.0], 0.1]",
+     "expected": [
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no numbers",
+     "args_py": "[lambda n: 1.0, [], 0.1]",
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a large step",
+     "args_py": "[lambda n: n[0] ** 3, [1.0], 1.0]",
+     "expected": [
+      4.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the two results for the first number of the example?",
+    "Which number may be different when it's the turn of the second one?",
+    "How often do you call `f` altogether?"
+   ],
+   "followups": [
+    "Why is this too slow for training, but very useful for testing your own backpropagation?"
+   ],
+   "related": []
+  },
+  {
+   "id": "when-to-stop",
+   "type": "code",
+   "title": "When to stop",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "After each round, you've measured the error with data that the network doesn't learn from. Stop when there has been no progress for `patience` rounds in a row. Progress means that the error is smaller than ever before.\n\nReturn `[round with the best error, last round that was trained]`. The rounds are counted from 0. If you never have to stop, the last round is the end of the list.",
+   "examples": [
+    {
+     "input": "errors = [9, 7, 5, 6, 5, 4], patience = 2",
+     "output": "[2, 4]",
+     "note": null
+    },
+    {
+     "input": "errors = [5, 4, 3], patience = 1",
+     "output": "[2, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one error, and `patience` is at least 1"
+   ],
+   "starter": "def stop(errors: list[float], patience: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stop"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no progress for two rounds",
+     "args": [
+      [
+       9,
+       7,
+       5,
+       6,
+       5,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      2,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "never stopped",
+     "args": [
+      [
+       5,
+       4,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "stopped at once",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "a break, then better",
+     "args": [
+      [
+       5,
+       6,
+       4,
+       5,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      2,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "one round",
+     "args": [
+      [
+       7
+      ],
+      3
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which round is the best error of the example, before you stop?",
+    "Does an error that's equal to the best one count as progress?",
+    "What two things do you have to remember?"
+   ],
+   "followups": [
+    "In the example, round 5 would have been better. What does a larger patience cost?"
+   ],
+   "related": []
+  },
+  {
+   "id": "teach-a-network",
+   "type": "code",
+   "title": "Teach a network",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Teach a real network with one example. It has one hidden layer:\n\n- `hidden` is `[weights, starts]`. Each hidden neuron multiplies the inputs of `row` by its weights, adds them up, and adds its start. Below 0, it says 0.\n- `out` is `[weights, start]`. This last neuron gets what the hidden ones say, and isn't cut off.\n\nThe error is `(result - target)` squared. Take **one step downhill**: change every weight and every start by `-rate` times its slope. Work out all slopes with the old weights.\n\nWhat you need to know:\n\n- For the result, the slope is `2 * (result - target)`\n- If something is a sum, each part gets the same slope as the sum\n- If something is a product, each part gets the slope of the product, times the other part\n- A neuron that was cut off (its sum is 0 or less) passes on a slope of 0\n\nReturn `[hidden, out]` with the new numbers.",
+   "examples": [
+    {
+     "input": "hidden = [[[1, 1], [1, -1]], [0, 0]], out = [[1, 2], 0], row = [1, 2], target = 1, rate = 0.1",
+     "output": "[[[[0.6, 0.2], [1.0, -1.0]], [-0.4, 0.0]], [[-0.2, 2.0], -0.4]]",
+     "note": null
+    },
+    {
+     "input": "hidden = [[[1]], [0]], out = [[2], 1], row = [3], target = 7, rate = 0.1",
+     "output": "[[[[1.0]], [0.0]], [[2.0], 1.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def learn(hidden: list, out: list, row: list[float], target: float, rate: float) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "learn"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one neuron is cut off",
+     "args": [
+      [
+       [
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         -1
+        ]
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       0
+      ],
+      [
+       1,
+       2
+      ],
+      1,
+      0.1
+     ],
+     "expected": [
+      [
+       [
+        [
+         0.6,
+         0.19999999999999996
+        ],
+        [
+         1.0,
+         -1.0
+        ]
+       ],
+       [
+        -0.4,
+        0.0
+       ]
+      ],
+      [
+       [
+        -0.20000000000000018,
+        2.0
+       ],
+       -0.4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no mistake",
+     "args": [
+      [
+       [
+        [
+         1
+        ]
+       ],
+       [
+        0
+       ]
+      ],
+      [
+       [
+        2
+       ],
+       1
+      ],
+      [
+       3
+      ],
+      7,
+      0.1
+     ],
+     "expected": [
+      [
+       [
+        [
+         1.0
+        ]
+       ],
+       [
+        0.0
+       ]
+      ],
+      [
+       [
+        2.0
+       ],
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one neuron",
+     "args": [
+      [
+       [
+        [
+         1
+        ]
+       ],
+       [
+        1
+       ]
+      ],
+      [
+       [
+        2
+       ],
+       0
+      ],
+      [
+       1
+      ],
+      3,
+      0.05
+     ],
+     "expected": [
+      [
+       [
+        [
+         0.8
+        ]
+       ],
+       [
+        0.8
+       ]
+      ],
+      [
+       [
+        1.8
+       ],
+       -0.1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all cut off",
+     "args": [
+      [
+       [
+        [
+         -1
+        ]
+       ],
+       [
+        0
+       ]
+      ],
+      [
+       [
+        2
+       ],
+       1
+      ],
+      [
+       3
+      ],
+      0,
+      0.5
+     ],
+     "expected": [
+      [
+       [
+        [
+         -1.0
+        ]
+       ],
+       [
+        0.0
+       ]
+      ],
+      [
+       [
+        2.0
+       ],
+       0.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three neurons",
+     "args": [
+      [
+       [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ],
+       [
+        0,
+        0,
+        -1
+       ]
+      ],
+      [
+       [
+        1,
+        -1,
+        0.5
+       ],
+       0.5
+      ],
+      [
+       2,
+       1
+      ],
+      0,
+      0.01
+     ],
+     "expected": [
+      [
+       [
+        [
+         0.9,
+         -0.05
+        ],
+        [
+         0.1,
+         1.05
+        ],
+        [
+         0.95,
+         0.975
+        ]
+       ],
+       [
+        -0.05,
+        0.05,
+        -1.025
+       ]
+      ],
+      [
+       [
+        0.9,
+        -1.05,
+        0.4
+       ],
+       0.45
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does each hidden neuron say in the example, and what's the result?",
+    "Which slope do you know first, and who is responsible for it?",
+    "Which weights don't change at all in the example, and why?"
+   ],
+   "followups": [
+    "How could you check your slopes with the function from an earlier problem?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "a-whole-layer",
+   "type": "code",
+   "title": "A whole layer",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A layer has several neurons, and all of them get the same `row`. The first neuron has the weights `weights[0]` and the start `starts[0]`, and so on.\n\nEach one multiplies the inputs by its weights, adds it all up, and adds its start. Below 0, it says 0. Return what all of them say.",
+   "examples": [
+    {
+     "input": "weights = [[1, 1], [1, -1]], starts = [0, 0], row = [2, 3]",
+     "output": "[5, 0.0]",
+     "note": null
+    },
+    {
+     "input": "weights = [[1], [2], [-1]], starts = [0, 1, 1], row = [2]",
+     "output": "[2, 5, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def layer(weights: list[list[float]], starts: list[float], row: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "layer"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two neurons",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        -1
+       ]
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      5,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "three neurons, one input",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        -1
+       ]
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       2
+      ]
+     ],
+     "expected": [
+      2,
+      5,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no neurons",
+     "args": [
+      [],
+      [],
+      [
+       1
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the second neuron of the example say?",
+    "Which things belong together at the same place in both lists?",
+    "Do the neurons influence each other?"
+   ],
+   "followups": [
+    "With 1,000 inputs and 1,000 neurons, how many multiplications are there?"
+   ],
+   "related": [],
+   "of": "one-neuron",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-numbers",
+   "type": "code",
+   "title": "How many numbers?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "\"This model has 7 billion parameters.\" Where does such a number come from?\n\n`sizes` says how many values there are in each layer. The first one is the input. Every value is connected with every neuron of the next layer by a weight, and every neuron also has a start.\n\nReturn `[number of all weights and starts, number in the largest layer]`.",
+   "examples": [
+    {
+     "input": "sizes = [2, 3, 1]",
+     "output": "[13, 9]",
+     "note": null
+    },
+    {
+     "input": "sizes = [5]",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one entry"
+   ],
+   "starter": "def count(sizes: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two inputs, three neurons, one result",
+     "args": [
+      [
+       2,
+       3,
+       1
+      ]
+     ],
+     "expected": [
+      13,
+      9
+     ],
+     "sample": true
+    },
+    {
+     "name": "only an input",
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "handwritten digits",
+     "args": [
+      [
+       784,
+       16,
+       16,
+       10
+      ]
+     ],
+     "expected": [
+      13002,
+      12560
+     ],
+     "sample": false
+    },
+    {
+     "name": "one layer",
+     "args": [
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many weights lie between the 2 inputs and the 3 neurons of the example?",
+    "Which neurons have a start, and which values don't?",
+    "Which numbers do you have to look at together?"
+   ],
+   "followups": [
+    "Each parameter takes up 2 bytes. How much memory does a model with 7 billion of them need?"
+   ],
+   "related": [],
+   "of": "through-the-network",
+   "stage": "interview"
+  },
+  {
+   "id": "whose-fault",
+   "type": "code",
+   "title": "Whose fault is it?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Here's the smallest network of all: a chain. `x` is multiplied by the first weight, the result by the second one, and so on. At the end, it should be `target`. The error is `(result - target)` squared.\n\nFor each weight, find the slope: how strongly does the error change if you change this weight a little?\n\nWhat you need to know:\n\n- For the result itself, the slope of the error is `2 * (result - target)`\n- If `out = weight * into`, then the slope for `weight` is the slope for `out` times `into`\n- And the slope for `into` is the slope for `out` times `weight`\n\nReturn the slopes in the order of the weights. Go through the chain only once in each direction.",
+   "examples": [
+    {
+     "input": "weights = [2, 3], x = 1, target = 5",
+     "output": "[6, 4]",
+     "note": null
+    },
+    {
+     "input": "weights = [2, 3], x = 1, target = 6",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def blame(weights: list[float], x: float, target: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "blame"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two weights",
+     "args": [
+      [
+       2,
+       3
+      ],
+      1,
+      5
+     ],
+     "expected": [
+      6,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no mistake",
+     "args": [
+      [
+       2,
+       3
+      ],
+      1,
+      6
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one weight",
+     "args": [
+      [
+       4
+      ],
+      2,
+      0
+     ],
+     "expected": [
+      32
+     ],
+     "sample": false
+    },
+    {
+     "name": "a zero in the middle",
+     "args": [
+      [
+       2,
+       0,
+       3
+      ],
+      1,
+      1
+     ],
+     "expected": [
+      0,
+      -12,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three weights",
+     "args": [
+      [
+       1,
+       -1,
+       2
+      ],
+      3,
+      0
+     ],
+     "expected": [
+      72,
+      -72,
+      36
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What goes into each of the two weights of the example, and what comes out at the end?",
+    "Which slope do you know first?",
+    "What do you carry along from one weight to the one before it?"
+   ],
+   "followups": [
+    "With 50 weights of 0.5 each, how large is the slope for the first one? This problem has a name: vanishing gradients."
+   ],
+   "related": [],
+   "of": "feel-the-slope",
+   "stage": "interview"
+  },
+  {
+   "id": "in-small-groups",
+   "type": "code",
+   "title": "In small groups",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A network usually takes one step for each small group of examples. In every epoch, the examples are shuffled first.\n\n`orders` holds one shuffled list of row numbers for each epoch. Cut each one into groups of `size`. The last group of an epoch may be smaller, and must never be filled up from the next epoch.\n\nReturn all the groups, one after the other. Each one is a step.",
+   "examples": [
+    {
+     "input": "orders = [[2, 0, 1], [1, 2, 0]], size = 2",
+     "output": "[[2, 0], [1], [1, 2], [0]]",
+     "note": null
+    },
+    {
+     "input": "orders = [[1, 0, 3, 2]], size = 2",
+     "output": "[[1, 0], [3, 2]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1"
+   ],
+   "starter": "def groups(orders: list[list[int]], size: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "groups"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two epochs",
+     "args": [
+      [
+       [
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        2,
+        0
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       2,
+       0
+      ],
+      [
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits",
+     "args": [
+      [
+       [
+        1,
+        0,
+        3,
+        2
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       0
+      ],
+      [
+       3,
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "larger than everything",
+     "args": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no epochs",
+     "args": [
+      [],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which groups does the first epoch of the example have?",
+    "Where does each group begin?",
+    "What happens at the end of an epoch?"
+   ],
+   "followups": [
+    "Why are the rows shuffled again in every epoch?"
+   ],
+   "related": [],
+   "of": "when-to-stop",
+   "stage": "interview"
+  },
+  {
+   "id": "keep-the-receipts",
+   "type": "code",
+   "title": "Keep the receipts",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Build the heart of PyTorch: backpropagation for **any** calculation.\n\n`inputs` holds numbers with names. `steps` is a list of calculations, `[name, kind, a, b]`, where `kind` is `\"+\"` or `\"*\"`. Each one stores its result under a new name. `a` and `b` are inputs, or results of earlier steps. The last step is the final result.\n\nFor each input, how strongly does the final result change if you change this input a little?\n\n- The final result has a slope of 1\n- In a sum, `a` and `b` each get the slope of the sum\n- In a product, `a` gets the slope times the value of `b`, and `b` gets the slope times the value of `a`\n- If something is used several times, its slopes are added up\n\nReturn a dictionary with the slope of each input.",
+   "examples": [
+    {
+     "input": "inputs = {'w': 3, 'x': 2, 'b': 1}, steps = [['wx', '*', 'w', 'x'], ['y', '+', 'wx', 'b']]",
+     "output": "{'w': 2.0, 'x': 3.0, 'b': 1.0}",
+     "note": null
+    },
+    {
+     "input": "inputs = {'x': 3}, steps = [['y', '*', 'x', 'x']]",
+     "output": "{'x': 6.0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def slopes(inputs: dict[str, float], steps: list[list[str]]) -> dict[str, float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "slopes"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      {
+       "w": 3,
+       "x": 2,
+       "b": 1
+      },
+      [
+       [
+        "wx",
+        "*",
+        "w",
+        "x"
+       ],
+       [
+        "y",
+        "+",
+        "wx",
+        "b"
+       ]
+      ]
+     ],
+     "expected": {
+      "w": 2.0,
+      "x": 3.0,
+      "b": 1.0
+     },
+     "sample": true
+    },
+    {
+     "name": "used twice",
+     "args": [
+      {
+       "x": 3
+      },
+      [
+       [
+        "y",
+        "*",
+        "x",
+        "x"
+       ]
+      ]
+     ],
+     "expected": {
+      "x": 6.0
+     },
+     "sample": true
+    },
+    {
+     "name": "never used",
+     "args": [
+      {
+       "x": 1,
+       "z": 9
+      },
+      [
+       [
+        "y",
+        "+",
+        "x",
+        "x"
+       ]
+      ]
+     ],
+     "expected": {
+      "x": 2.0,
+      "z": 0.0
+     },
+     "sample": false
+    },
+    {
+     "name": "two ways to the end",
+     "args": [
+      {
+       "a": 2,
+       "b": 5
+      },
+      [
+       [
+        "p",
+        "*",
+        "a",
+        "b"
+       ],
+       [
+        "q",
+        "+",
+        "p",
+        "a"
+       ],
+       [
+        "r",
+        "*",
+        "q",
+        "p"
+       ]
+      ]
+     ],
+     "expected": {
+      "a": 120.0,
+      "b": 44.0
+     },
+     "sample": false
+    },
+    {
+     "name": "something left over",
+     "args": [
+      {
+       "a": 2
+      },
+      [
+       [
+        "p",
+        "*",
+        "a",
+        "a"
+       ],
+       [
+        "q",
+        "+",
+        "a",
+        "a"
+       ]
+      ]
+     ],
+     "expected": {
+      "a": 2.0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the values of `wx` and `y` in the example?",
+    "In which order do you have to go through the steps for the slopes?",
+    "`x` is used twice in the second case. What must not happen to its first slope?"
+   ],
+   "followups": [
+    "What would you have to add so that it also knows ReLU?"
+   ],
+   "related": [],
+   "of": "teach-a-network",
+   "stage": "interview"
+  }
+ ]
+}

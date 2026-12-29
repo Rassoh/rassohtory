@@ -1,0 +1,1932 @@
+{
+ "id": "event-loops",
+ "title": "Events and async",
+ "goal": "Do many slow things at the same time with a single worker, and see what blocks it.",
+ "proof": [
+  "the-first-good-answer",
+  "when-the-queue-is-full",
+  "timers-you-can-cancel"
+ ],
+ "steps": [
+  {
+   "id": "watch-asyncio",
+   "type": "resources",
+   "title": "Watch: one cook, many pots",
+   "minutes": 21,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Asyncio Explained: Event Loop & Tasks",
+     "by": "CodeLucky",
+     "url": "https://www.youtube.com/watch?v=TUBL6rDSNvM",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "Four minutes with drawings: the loop, coroutines and tasks."
+    },
+    {
+     "kind": "video",
+     "title": "Python tricks: Demystifying async, await, and asyncio",
+     "by": "Sebastiaan Mathôt",
+     "url": "https://www.youtube.com/watch?v=tSLDcRkgTsY",
+     "section": null,
+     "minutes": 16,
+     "optional": false,
+     "why": "A small program, built step by step."
+    },
+    {
+     "kind": "video",
+     "title": "Python Tutorial: AsyncIO - Complete Guide to Asynchronous Programming with Animations",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=oAkLSJNr5zY",
+     "section": null,
+     "minutes": 103,
+     "optional": true,
+     "why": "Very thorough, and 1 hour 43 long. Watch it in parts, if at all."
+    },
+    {
+     "kind": "docs",
+     "title": "Coroutines and Tasks",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/asyncio-task.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "gather, wait_for, create_task and all the others."
+    }
+   ]
+  },
+  {
+   "id": "waiting-is-not-working",
+   "type": "lesson",
+   "title": "Waiting isn't working",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A cook puts rice on the stove. It takes 15 minutes. Does the cook stand there and watch? No, they chop the vegetables, and come back when it rings.\n\nMost programs that deal with a network are bad cooks. They ask for a price, then stand there for 50 ms, doing nothing. If they need 100 prices, that's 5 seconds. Almost all of it is waiting.\n\n### The event loop\n\nAn **event** is something that has happened: a price has arrived, a timer has rung, somebody has clicked. An **event loop** is a loop that takes one event after the other and calls the function that deals with it:\n\n```python\nwhile events:\n    event = events.popleft()\n    handlers[event.kind](event)\n```\n\nThat's the whole idea. Your browser works like this, and so does nearly every trading program."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "One cook, three pots",
+      "values": [
+       "A: ask",
+       "B: ask",
+       "C: ask",
+       "B: answer",
+       "A: answer",
+       "C: answer"
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The first three steps only send a question. That takes no time.",
+        "vars": {
+         "waiting for": "A, B, C"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "Whoever answers first is served first.",
+        "vars": {
+         "waiting for": "A, C"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Then the next one.",
+        "vars": {
+         "waiting for": "C"
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "Three answers in the time of the slowest one.",
+        "vars": {
+         "waiting for": "nobody"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### The one big rule\n\nThere's only **one** cook. If a handler works on something for 2 seconds, nobody else is served for 2 seconds. Engineers say that it **blocks the loop**. So handlers should be short."
+    }
+   ]
+  },
+  {
+   "id": "async-await",
+   "type": "lesson",
+   "title": "async and await",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Python has two words for this. `async def` makes a function that can pause. `await` marks the places where it does:\n\n```python\nimport asyncio\n\nasync def greet(name):\n    await asyncio.sleep(1)\n    return f\"Hi {name}\"\n```\n\n`await` means: \"This will take a while. Go and do something else, and come back when it's ready.\"\n\nCalling `greet(\"Ivy\")` doesn't run anything yet! You get a **coroutine**, a task that's ready to start. It runs when somebody awaits it, or when you hand it to the loop:\n\n```python\nasyncio.run(greet(\"Ivy\"))    # starts a loop and runs it to the end\n```\n\nIn the exercises, the game does that for you. You only write the `async def`.\n\n### One after the other, or at once?\n\n```python\na = await greet(\"Ivy\")       # 1 second\nb = await greet(\"Kai\")       # and another one\n```\n\n```python\na, b = await asyncio.gather(greet(\"Ivy\"), greet(\"Kai\"))   # 1 second for both\n```\n\n`gather` starts them all, waits for all of them, and returns the results **in the order in which you passed them**, no matter who was first.\n\n### More tools\n\n- `asyncio.create_task(greet(\"Ivy\"))` starts something in the background, and goes on at once.\n- `asyncio.wait_for(greet(\"Ivy\"), 0.5)` gives up after half a second with a `TimeoutError`.\n- `asyncio.Semaphore(3)` lets only 3 in at the same time: `async with gate:`.\n- `asyncio.Queue()` passes things from one task to another. `await queue.get()` waits until there's something.\n- `async for` goes through something that has to wait for each item.\n\n`time.sleep(1)` doesn't pause politely. It blocks the whole loop. In async code, always use `await asyncio.sleep(1)`."
+    }
+   ]
+  },
+  {
+   "id": "quiz-async",
+   "type": "quiz",
+   "title": "Quick check: who runs when?",
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "import asyncio\nout = []\nasync def one():\n    out.append(\"A\")\n    await asyncio.sleep(0.01)\n    out.append(\"B\")\nasync def two():\n    out.append(\"C\")\nasync def main():\n    await asyncio.gather(one(), two())\nasyncio.run(main())\nprint(*out)",
+     "options": [
+      "`A B C`",
+      "`A C B`",
+      "`C A B`"
+     ],
+     "answer": 1,
+     "explain": "While `one` sleeps, the loop runs `two`."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "import asyncio\nasync def give(x, wait):\n    await asyncio.sleep(wait)\n    return x\nasync def main():\n    print(await asyncio.gather(give(1, 0.02), give(2, 0.01)))\nasyncio.run(main())",
+     "options": [
+      "`[1, 2]`",
+      "`[2, 1]`",
+      "It changes from run to run"
+     ],
+     "answer": 0,
+     "explain": "The second one is ready first, but `gather` keeps the order in which you passed them."
+    },
+    {
+     "id": "q3",
+     "prompt": "You call `fetch(\"AXQ\")`, an `async def`, and forget the `await`. What do you get?",
+     "code": null,
+     "options": [
+      "The price",
+      "A coroutine that hasn't run",
+      "`None`"
+     ],
+     "answer": 1,
+     "explain": "Nothing has happened yet. Python also warns you: \"coroutine was never awaited\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "A program works out a difficult formula for 10 seconds. Does `async` make that faster?",
+     "code": null,
+     "options": [
+      "Yes, because it can do several things at once",
+      "No, because there's nothing to wait for"
+     ],
+     "answer": 1,
+     "explain": "There's still only one cook. Async helps with waiting, not with working."
+    }
+   ]
+  },
+  {
+   "id": "who-deals-with-it",
+   "type": "code",
+   "title": "Who deals with it?",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write the heart of an event loop.\n\n`handlers` is a dictionary from a kind of event to the function that deals with it. `events` is a list of `[kind, value]`.\n\nWrite `handle_all(events, handlers)`. Go through the events in order, and call the right function with the value. Return a list with everything the functions returned. Skip events that nobody deals with.",
+   "examples": [
+    {
+     "input": "events = [['price', 5], ['click', 1], ['price', 6]], handlers = {'price': double}",
+     "output": "[10, 12]",
+     "note": "`double` returns twice its value. Nobody deals with clicks."
+    }
+   ],
+   "constraints": [
+    "`events` may be empty"
+   ],
+   "starter": "def handle_all(events: list[list], handlers: dict) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "handle_all"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one kind",
+     "args_py": "[[['price', 5], ['click', 1], ['price', 6]], {'price': type('F',(),dict(__call__=lambda s, x: 2 * x,__repr__=lambda s:'double'))()}]",
+     "expected_py": "[10, 12]",
+     "sample": true
+    },
+    {
+     "name": "no events",
+     "args_py": "[[], {}]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "two kinds",
+     "args_py": "[[['a', 1], ['b', 1], ['a', 2]], {'a': type('F',(),dict(__call__=lambda s, x: 2 * x,__repr__=lambda s:'double'))(), 'b': type('F',(),dict(__call__=lambda s, x: -x,__repr__=lambda s:'minus'))()}]",
+     "expected_py": "[2, -1, 4]",
+     "sample": false
+    },
+    {
+     "name": "nobody deals with anything",
+     "args_py": "[[['a', 1]], {}]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "a handler returns None",
+     "args_py": "[[['a', 1]], {'a': type('F',(),dict(__call__=lambda s, x: None,__repr__=lambda s:'silent'))()}]",
+     "expected_py": "[None]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which function deals with the first event in the example, and what do you give it?",
+    "Go through the example event by event, and write down what's added to the answer.",
+    "What do you get out of the dictionary, and what can you do with it?"
+   ],
+   "followups": [
+    "One handler raises an error. Should the others still run?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ring-the-timers",
+   "type": "code",
+   "title": "Ring the timers",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An event loop also looks after timers. Each timer is `[start, every, name]`: it rings for the first time at `start`, and then again every `every` ms. If `every` is 0, it rings only once.\n\nWrite `timers_until(timers, end)`. Return `[time, name]` for each ring up to **and including** `end`, in the order of time. If several ring at the same time, the one that's earlier in `timers` comes first.",
+   "examples": [
+    {
+     "input": "timers = [[0, 10, 'save'], [5, 0, 'open']], end = 20",
+     "output": "[[0, 'save'], [5, 'open'], [10, 'save'], [20, 'save']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Times are whole numbers of at least 0",
+    "`timers` may be empty"
+   ],
+   "starter": "def timers_until(timers: list[list], end: int) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "timers_until"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one repeats",
+     "args": [
+      [
+       [
+        0,
+        10,
+        "save"
+       ],
+       [
+        5,
+        0,
+        "open"
+       ]
+      ],
+      20
+     ],
+     "expected": [
+      [
+       0,
+       "save"
+      ],
+      [
+       5,
+       "open"
+      ],
+      [
+       10,
+       "save"
+      ],
+      [
+       20,
+       "save"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no timers",
+     "args": [
+      [],
+      9
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      [
+       [
+        0,
+        4,
+        "b"
+       ],
+       [
+        0,
+        2,
+        "a"
+       ]
+      ],
+      4
+     ],
+     "expected": [
+      [
+       0,
+       "b"
+      ],
+      [
+       0,
+       "a"
+      ],
+      [
+       2,
+       "a"
+      ],
+      [
+       4,
+       "b"
+      ],
+      [
+       4,
+       "a"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "too late",
+     "args": [
+      [
+       [
+        10,
+        1,
+        "x"
+       ]
+      ],
+      9
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the same name twice",
+     "args": [
+      [
+       [
+        1,
+        0,
+        "x"
+       ],
+       [
+        1,
+        0,
+        "x"
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       1,
+       "x"
+      ],
+      [
+       1,
+       "x"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "names in the other order",
+     "args": [
+      [
+       [
+        3,
+        0,
+        "z"
+       ],
+       [
+        1,
+        2,
+        "y"
+       ]
+      ],
+      3
+     ],
+     "expected": [
+      [
+       1,
+       "y"
+      ],
+      [
+       3,
+       "z"
+      ],
+      [
+       3,
+       "y"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After 'save' has rung at 0, when does it have to ring next?",
+    "Go through the example. After each ring, write down the next ring of every timer.",
+    "At each step you want the earliest one. What do you compare if two times are equal?"
+   ],
+   "followups": [
+    "How would you let somebody switch off a timer?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200 timers, 200,000 rings",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i, 1000, 'x'] for i in range(200)], 999999]",
+      "expected_py": "[[r * 1000 + i, 'x'] for r in range(1000) for i in range(200)]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "ask-everybody-at-once",
+   "type": "code",
+   "title": "Ask everybody at once",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now with real `async`. `fetch(stock)` is an `async` function that returns the price of a stock after a while.\n\nWrite `async def all_prices(stocks, fetch)`. Ask for all the prices **at the same time**. Return a dictionary from stock to price.\n\nThe tests use a pretend server that answers at once, but notices if you ask one after the other.",
+   "examples": [
+    {
+     "input": "stocks = ['AXQ', 'BRZ']",
+     "output": "{'AXQ': 100, 'BRZ': 50}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No stock is listed twice",
+    "`stocks` may be empty"
+   ],
+   "starter": "async def all_prices(stocks: list[str], fetch) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['AXQ', 'BRZ'], g['Fetch']({'AXQ': 100, 'BRZ': 50}, **{'together': 2})])[1])({})",
+     "expected_py": "{'AXQ': 100, 'BRZ': 50}",
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[], g['Fetch']({}, **{})])[1])({})",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "one stock",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['CDL'], g['Fetch']({'CDL': 7}, **{})])[1])({})",
+     "expected_py": "{'CDL': 7}",
+     "sample": false
+    },
+    {
+     "name": "five stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'C', 'D', 'E'], g['Fetch']({'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4}, **{'together': 5})])[1])({})",
+     "expected_py": "{'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you await the first price before you ask for the second, how long does the second one have to wait?",
+    "Look at the lesson again: what does `gather` return, and in which order?",
+    "How do you put names and results together, if both come in the same order?"
+   ],
+   "followups": [
+    "There are 10,000 stocks. What might the server say about that?"
+   ],
+   "related": []
+  },
+  {
+   "id": "not-too-many-at-once",
+   "type": "code",
+   "title": "Not too many at once",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A server only allows `limit` requests at the same time. If you ask for more, it throws you out.\n\nWrite `async def polite_prices(stocks, fetch, limit)`. Return the prices as a list, in the same order as `stocks`. Never have more than `limit` requests open at the same time, but use as many as you're allowed.\n\nThe tests use a pretend server that answers at once, but notices if you ask one after the other.",
+   "examples": [
+    {
+     "input": "stocks = ['A', 'B', 'C'], limit = 2",
+     "output": "[1, 2, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 1",
+    "A stock may be listed twice"
+   ],
+   "starter": "async def polite_prices(stocks: list[str], fetch, limit: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "polite_prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two at a time",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'C'], g['Fetch']({'A': 1, 'B': 2, 'C': 3}, **{'together': 2, 'most': 2}), 2])[1])({})",
+     "expected_py": "[1, 2, 3]",
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[], g['Fetch']({}, **{}), 3])[1])({})",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "one at a time",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'C'], g['Fetch']({'A': 1, 'B': 2, 'C': 3}, **{'most': 1}), 1])[1])({})",
+     "expected_py": "[1, 2, 3]",
+     "sample": false
+    },
+    {
+     "name": "more allowed than needed",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B'], g['Fetch']({'A': 1, 'B': 2}, **{'together': 2, 'most': 9}), 9])[1])({})",
+     "expected_py": "[1, 2]",
+     "sample": false
+    },
+    {
+     "name": "ten stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'], g['Fetch']({'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4, 'F': 5, 'G': 6, 'H': 7, 'I': 8, 'J': 9}, **{'together': 3, 'most': 3}), 3])[1])({})",
+     "expected_py": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]",
+     "sample": false
+    },
+    {
+     "name": "the same one twice",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'A'], g['Fetch']({'A': 1, 'B': 2}, **{'together': 2, 'most': 2}), 2])[1])({})",
+     "expected_py": "[1, 2, 1]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With limit = 2 and three stocks, when may the third request begin?",
+    "Write down for 5 stocks and a limit of 2 which requests are open at each moment.",
+    "Which tool from the lesson lets only a few in at a time? Where exactly does the `fetch` have to be?"
+   ],
+   "followups": [
+    "You could also send them in groups of `limit`, and wait for each group. Why is that slower?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-cook",
+   "type": "code",
+   "title": "One cook, many pots",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Let's simulate an event loop, to see what blocks it.\n\nEach task is a list of numbers: `[work, wait, work, wait, ...]`. While a task **works**, nobody else can. While it **waits**, others may. All tasks are ready at time 0.\n\nThe loop always takes the task that has been ready for the **longest**. If several became ready at the same moment, it takes the one that's earlier in the list.\n\nWrite `finish_times(tasks)`. Return for each task the time at which its last step is over.",
+   "examples": [
+    {
+     "input": "tasks = [[2, 10, 1], [3]]",
+     "output": "[13, 5]",
+     "note": "The first task works until 2, and waits until 12. Meanwhile, the second one works from 2 to 5."
+    }
+   ],
+   "constraints": [
+    "Every task begins with work and has at least one number",
+    "A task may end with a wait. Then it's finished when the wait is over",
+    "All numbers are whole numbers above 0"
+   ],
+   "starter": "def finish_times(tasks: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "finish_times"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "work while the other waits",
+     "args": [
+      [
+       [
+        2,
+        10,
+        1
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      13,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "no tasks",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "somebody blocks the loop",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        50
+       ]
+      ]
+     ],
+     "expected": [
+      52,
+      51
+     ],
+     "sample": false
+    },
+    {
+     "name": "it ends with a wait",
+     "args": [
+      [
+       [
+        2,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "ready at the same time",
+     "args": [
+      [
+       [
+        1,
+        3,
+        1
+       ],
+       [
+        1,
+        2,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "who has been ready longer?",
+     "args": [
+      [
+       [
+        1,
+        5,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      14,
+      13,
+      12
+     ],
+     "sample": false
+    },
+    {
+     "name": "nobody is ready",
+     "args": [
+      [
+       [
+        1,
+        9,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      11
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In 'somebody blocks the loop', the first task is ready again at 2. Why does it only finish at 52?",
+    "For the example, write down for each task when it's ready again, and what time it is now.",
+    "When the loop picks the next task, which two things does it compare? And what does it do if nobody is ready yet?"
+   ],
+   "followups": [
+    "How would you find out in a real program who blocks the loop?"
+   ],
+   "related": []
+  },
+  {
+   "id": "listen-to-all-feeds",
+   "type": "code",
+   "title": "Listen to all the feeds",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your program listens to several feeds at once. A feed is something you can go through with `async for`:\n\n```python\nasync for price in feed:\n    ...\n```\n\nWrite `async def listen(feeds)`. Listen to **all** of them at the same time. Return a list with everything, in the order in which it **arrived**, no matter from which feed. It's over when all the feeds have ended.\n\nThe tests use pretend feeds that depend on each other. If you listen to only one of them, nothing more will come.",
+   "examples": [
+    {
+     "input": "feeds = [feed A, feed B]",
+     "output": "['A1', 'B1', 'A2']",
+     "note": "A sends A1, then B sends B1, then A sends A2."
+    }
+   ],
+   "constraints": [
+    "`feeds` may be empty",
+    "A feed may end without sending anything"
+   ],
+   "starter": "async def listen(feeds: list) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "listen"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "taking turns",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), (lambda a: [[g['Feed'](n, a) for n in 'AB']])(g['Feeds']([('A', 'A1'), ('B', 'B1'), ('A', 'A2')])))[1])({})",
+     "expected_py": "['A1', 'B1', 'A2']",
+     "sample": true
+    },
+    {
+     "name": "no feeds",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), (lambda a: [[g['Feed'](n, a) for n in '']])(g['Feeds']([])))[1])({})",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "one feed",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), (lambda a: [[g['Feed'](n, a) for n in 'A']])(g['Feeds']([('A', 'A1'), ('A', 'A2')])))[1])({})",
+     "expected_py": "['A1', 'A2']",
+     "sample": false
+    },
+    {
+     "name": "one says nothing",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), (lambda a: [[g['Feed'](n, a) for n in 'AB']])(g['Feeds']([('B', 'B1')])))[1])({})",
+     "expected_py": "['B1']",
+     "sample": false
+    },
+    {
+     "name": "three feeds",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), (lambda a: [[g['Feed'](n, a) for n in 'ABC']])(g['Feeds']([('C', 'C1'), ('A', 'A1'), ('C', 'C2'), ('B', 'B1'), ('A', 'A2'), ('C', 'C3')])))[1])({})",
+     "expected_py": "['C1', 'A1', 'C2', 'B1', 'A2', 'C3']",
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), (lambda a: [[g['Feed'](n, a) for n in 'AB']])(g['Feeds']([('A', 'A1'), ('A', 'A2'), ('B', 'B1')])))[1])({})",
+     "expected_py": "['A1', 'A2', 'B1']",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you first go through all of feed A, what happens in the example after A1?",
+    "How many things have to be going on at the same time for three feeds?",
+    "If every listener puts what it hears into the same place, in which order does it end up there?"
+   ],
+   "followups": [
+    "Nobody reads your results quickly enough. How would you slow the feeds down?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "one-thing-leads-to-another",
+   "type": "code",
+   "title": "One thing leads to another",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Often, dealing with one event causes new ones. A price arrives, that triggers an order, and that triggers a confirmation.\n\n`causes` is a dictionary from an event to the list of events it causes. New events go to the **end** of the queue, in their order. Events that aren't in `causes` cause nothing.\n\nWrite `run_loop(first, causes, limit)`. Begin with the event `first`. Return the events in the order in which they were dealt with. Because it might go on forever, stop after `limit` events.",
+   "examples": [
+    {
+     "input": "first = 'price', causes = {'price': ['order', 'log'], 'order': ['done']}, limit = 10",
+     "output": "['price', 'order', 'log', 'done']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 0",
+    "`causes` must not be changed"
+   ],
+   "starter": "def run_loop(first: str, causes: dict[str, list[str]], limit: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_loop"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four events",
+     "args": [
+      "price",
+      {
+       "price": [
+        "order",
+        "log"
+       ],
+       "order": [
+        "done"
+       ]
+      },
+      10
+     ],
+     "expected": [
+      "price",
+      "order",
+      "log",
+      "done"
+     ],
+     "sample": true
+    },
+    {
+     "name": "forever",
+     "args": [
+      "a",
+      {
+       "a": [
+        "b"
+       ],
+       "b": [
+        "a"
+       ]
+      },
+      5
+     ],
+     "expected": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "a"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      "x",
+      {},
+      3
+     ],
+     "expected": [
+      "x"
+     ],
+     "sample": false
+    },
+    {
+     "name": "limit 0",
+     "args": [
+      "x",
+      {
+       "x": [
+        "x"
+       ]
+      },
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "it grows and grows",
+     "args": [
+      "a",
+      {
+       "a": [
+        "a",
+        "a"
+       ]
+      },
+      4
+     ],
+     "expected": [
+      "a",
+      "a",
+      "a",
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice the same",
+     "args": [
+      "a",
+      {
+       "a": [
+        "b",
+        "b"
+       ],
+       "b": [
+        "c"
+       ]
+      },
+      9
+     ],
+     "expected": [
+      "a",
+      "b",
+      "b",
+      "c",
+      "c"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does 'log' come before 'done' in the example?",
+    "After each event of the example, write down which events are still waiting.",
+    "At which end do events leave, and at which do they arrive?"
+   ],
+   "followups": [
+    "What changes if new events go to the front?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "speed": {
+    "title": "200,000 events",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "['a', {'a': ['a', 'a']}, 200000]",
+      "expected_py": "['a'] * 200000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "who-deals-with-it",
+   "stage": "interview"
+  },
+  {
+   "id": "timers-you-can-cancel",
+   "type": "code",
+   "title": "Timers you can cancel",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `Timers`.\n\n- `set(time, name)` sets a timer that rings once. It returns a number: 1 for the first timer, 2 for the second, and so on.\n- `cancel(number)` switches a timer off. It returns `True`, or `False` if there's no such timer, or if it has rung or been cancelled already.\n- `run(until)` lets all the timers ring that are due up to and including `until`. It returns their names in the order of time. For equal times, the one that was set first comes first.",
+   "examples": [
+    {
+     "input": "Timers()\nset(10, \"a\")\nset(5, \"b\")\ncancel(1)\nrun(20)\ncancel(2)",
+     "output": "1, 2, True, ['b'], False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A timer may be set for a time that's already past. Then it rings at the next `run`"
+   ],
+   "starter": "class Timers:\n    def __init__(self):\n        raise NotImplementedError\n\n    def set(self, time: int, name: str) -> int:\n        raise NotImplementedError\n\n    def cancel(self, number: int) -> bool:\n        raise NotImplementedError\n\n    def run(self, until: int) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Timers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one cancelled",
+     "init": [],
+     "calls": [
+      [
+       "set",
+       [
+        10,
+        "a"
+       ],
+       1
+      ],
+      [
+       "set",
+       [
+        5,
+        "b"
+       ],
+       2
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "run",
+       [
+        20
+       ],
+       [
+        "b"
+       ]
+      ],
+      [
+       "cancel",
+       [
+        2
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing set",
+     "init": [],
+     "calls": [
+      [
+       "run",
+       [
+        5
+       ],
+       []
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "in the order of time",
+     "init": [],
+     "calls": [
+      [
+       "set",
+       [
+        3,
+        "c"
+       ],
+       1
+      ],
+      [
+       "set",
+       [
+        1,
+        "a"
+       ],
+       2
+      ],
+      [
+       "set",
+       [
+        3,
+        "b"
+       ],
+       3
+      ],
+      [
+       "run",
+       [
+        3
+       ],
+       [
+        "a",
+        "c",
+        "b"
+       ]
+      ],
+      [
+       "run",
+       [
+        9
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "some are not due yet",
+     "init": [],
+     "calls": [
+      [
+       "set",
+       [
+        1,
+        "a"
+       ],
+       1
+      ],
+      [
+       "set",
+       [
+        9,
+        "b"
+       ],
+       2
+      ],
+      [
+       "run",
+       [
+        5
+       ],
+       [
+        "a"
+       ]
+      ],
+      [
+       "cancel",
+       [
+        2
+       ],
+       true
+      ],
+      [
+       "run",
+       [
+        10
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "cancelled twice",
+     "init": [],
+     "calls": [
+      [
+       "set",
+       [
+        1,
+        "a"
+       ],
+       1
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "set too late",
+     "init": [],
+     "calls": [
+      [
+       "run",
+       [
+        50
+       ],
+       []
+      ],
+      [
+       "set",
+       [
+        3,
+        "x"
+       ],
+       1
+      ],
+      [
+       "run",
+       [
+        50
+       ],
+       [
+        "x"
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why does cancel(2) return False at the end?",
+    "After each call in the example, write down which timers can still ring.",
+    "You need the earliest timer quickly, but also a timer by its number. Does the same collection have to do both?"
+   ],
+   "followups": [
+    "A million timers are set, and nearly all are cancelled. What happens to your memory?"
+   ],
+   "related": [],
+   "of": "ring-the-timers",
+   "stage": "interview"
+  },
+  {
+   "id": "the-first-good-answer",
+   "type": "code",
+   "title": "The first good answer",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several servers know the same price. You ask all of them at the same time, and take the first answer. Some servers are broken: calling them raises a `ConnectionError`. Then you wait for the next best one.\n\nWrite `async def first_answer(servers)`. Each server is an `async` function without arguments. Return the first answer that arrives, or `None` if every server fails.\n\nSome servers never answer at all, so don't wait for everybody.",
+   "examples": [
+    {
+     "input": "servers = [slow, broken, quick]",
+     "output": "the answer of quick",
+     "note": "`broken` was even quicker, but that was no answer."
+    }
+   ],
+   "constraints": [
+    "`servers` may be empty"
+   ],
+   "starter": "async def first_answer(servers: list) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_answer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second is quicker",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[g['Server'](*row) for row in [('slow', 60, 1), ('quick', 5, 2)]]])[1])({})",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "nobody there",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[g['Server'](*row) for row in []]])[1])({})",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "the quickest one is broken",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[g['Server'](*row) for row in [('slow', 90, 1), ('broken', 1, None), ('quick', 30, 3)]]])[1])({})",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "one never answers",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[g['Server'](*row) for row in [('silent', None, 1), ('quick', 5, 2)]]])[1])({})",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "all broken",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[g['Server'](*row) for row in [('b1', 3, None), ('b2', 9, None)]]])[1])({})",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[g['Server'](*row) for row in [('a', 2, 9)]]])[1])({})",
+     "expected_py": "9",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you wait for all of them with gather, what happens if one server never answers?",
+    "Write down in which order things happen for the servers slow, broken and quick.",
+    "After somebody has finished with an error, whom do you still have to wait for?"
+   ],
+   "followups": [
+    "What should happen to the servers that are still working on your question?"
+   ],
+   "related": [],
+   "of": "ask-everybody-at-once",
+   "stage": "interview"
+  },
+  {
+   "id": "do-not-wait-forever",
+   "type": "code",
+   "title": "Do not wait forever",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some requests never come back.\n\nWrite `async def patient_prices(stocks, fetch, seconds)`. Ask for all the prices at the same time. Return a dictionary from stock to price. If a request takes longer than `seconds`, or raises a `ConnectionError`, the price is `None`. One bad stock must not spoil the others.",
+   "examples": [
+    {
+     "input": "stocks = ['A', 'B'], seconds = 0.03",
+     "output": "{'A': 1, 'B': None}",
+     "note": "`fetch(\"B\")` never comes back."
+    }
+   ],
+   "constraints": [
+    "`stocks` may be empty",
+    "No stock is listed twice"
+   ],
+   "starter": "async def patient_prices(stocks: list[str], fetch, seconds: float) -> dict[str, int | None]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "patient_prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one never answers",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B'], g['Fetch']({'A': 1, 'B': 2}, **{'together': 2, 'silent': ['B']}), 0.03])[1])({})",
+     "expected_py": "{'A': 1, 'B': None}",
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [[], g['Fetch']({}, **{}), 0.03])[1])({})",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "one is broken",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'C'], g['Fetch']({'A': 1, 'B': 2, 'C': 3}, **{'together': 3, 'broken': ['A']}), 0.03])[1])({})",
+     "expected_py": "{'A': None, 'B': 2, 'C': 3}",
+     "sample": false
+    },
+    {
+     "name": "everything goes well",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B'], g['Fetch']({'A': 1, 'B': 2}, **{'together': 2}), 0.5])[1])({})",
+     "expected_py": "{'A': 1, 'B': 2}",
+     "sample": false
+    },
+    {
+     "name": "nothing works",
+     "args_py": "(lambda g: (exec(\"\\nimport asyncio\\nclass Fetch:\\n    def __init__(self, prices, together=1, most=None, broken=(), silent=()):\\n        self.prices, self.together, self.most, self.broken, self.silent = prices, together, most, broken, silent\\n        self.running = self.peak = self.calls = 0\\n    def __repr__(self): return 'fetch'\\n    async def __call__(self, stock):\\n        self.running += 1; self.calls += 1; self.peak = max(self.peak, self.running)\\n        wait = 3 * (len(self.prices) - self.calls % 5)\\n        try:\\n            if self.most and self.running > self.most:\\n                raise RuntimeError(f'{self.running} requests at the same time. Only {self.most} are allowed.')\\n            for _ in range(300):\\n                if self.peak >= self.together: break\\n                await asyncio.sleep(0)\\n            else:\\n                raise RuntimeError('The requests were made one after the other, not at the same time.')\\n            if stock in self.silent: await asyncio.Event().wait()\\n            for _ in range(max(wait, 1)): await asyncio.sleep(0)\\n            if stock in self.broken: raise ConnectionError(stock)\\n            return self.prices[stock]\\n        finally: self.running -= 1\\nclass Feeds:\\n    def __init__(self, script): self.script, self.tick = list(script), 0\\nclass Feed:\\n    def __init__(self, name, all): self.name, self.all = name, all\\n    def __repr__(self): return f'feed {self.name}'\\n    def __aiter__(self): return self\\n    async def __anext__(self):\\n        for _ in range(4000):\\n            s = self.all.script\\n            if not any(n == self.name for n, _ in s): raise StopAsyncIteration\\n            if s[0][0] == self.name:\\n                for _ in range(12): await asyncio.sleep(0)\\n                return s.pop(0)[1]\\n            await asyncio.sleep(0)\\n        raise RuntimeError(f'Feed {self.name} is waiting for feed {self.all.script[0][0]}, but nobody listens to that one.')\\nclass Server:\\n    def __init__(self, name, ticks, answer): self.name, self.ticks, self.answer = name, ticks, answer\\n    def __repr__(self): return f'server {self.name}'\\n    async def __call__(self):\\n        if self.ticks is None: await asyncio.Event().wait()\\n        for _ in range(self.ticks): await asyncio.sleep(0)\\n        if self.answer is None: raise ConnectionError(self.name)\\n        return self.answer\\n\", g), [['A', 'B', 'C'], g['Fetch']({'A': 1, 'B': 2, 'C': 3}, **{'together': 3, 'broken': ['A'], 'silent': ['B', 'C']}), 0.03])[1])({})",
+     "expected_py": "{'A': None, 'B': None, 'C': None}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does `gather` do if one of its tasks raises an error?",
+    "For each stock, there are three possible endings. Which?",
+    "Can you deal with all three endings inside a small function for a single stock?"
+   ],
+   "followups": [
+    "Waiting costs time, and giving up costs prices. How would you choose the number of seconds?"
+   ],
+   "related": [],
+   "of": "not-too-many-at-once",
+   "stage": "interview"
+  },
+  {
+   "id": "when-the-queue-is-full",
+   "type": "code",
+   "title": "When the queue is full",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Prices arrive faster than your program can deal with them. They wait in a queue, but the queue only has `room` places. If it's full, a new price is dropped.\n\nYour program takes `work` ms for each price, one after the other. The price it's working on doesn't take up a place in the queue any more. If a price is finished at the same moment as a new one arrives, the program first takes the next one from the queue.\n\nWrite `dropped(arrivals, work, room)`. `arrivals` has the times at which prices arrive, in order. Return the positions of the prices that are dropped.",
+   "examples": [
+    {
+     "input": "arrivals = [0, 1, 2, 3], work = 10, room = 1",
+     "output": "[2, 3]",
+     "note": "The first one is being worked on, and the second one waits."
+    }
+   ],
+   "constraints": [
+    "`room` may be 0. Then a price is only taken if the program has nothing to do",
+    "`work` is at least 1",
+    "Several prices may arrive at the same time, one after the other"
+   ],
+   "starter": "def dropped(arrivals: list[int], work: int, room: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "dropped"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two too many",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      10,
+      1
+     ],
+     "expected": [
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing arrives",
+     "args": [
+      [],
+      5,
+      2
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "just in time",
+     "args": [
+      [
+       0,
+       5,
+       10
+      ],
+      5,
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no queue",
+     "args": [
+      [
+       0,
+       4,
+       5
+      ],
+      5,
+      0
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "a sudden rush",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       0,
+       50
+      ],
+      10,
+      2
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "the queue empties",
+     "args": [
+      [
+       0,
+       1,
+       11,
+       12
+      ],
+      10,
+      1
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "always busy",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2,
+      1
+     ],
+     "expected": [
+      3,
+      5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At time 2 in the example, what is the program doing, and who's in the queue?",
+    "For [0, 1, 11, 12], write down at every arrival who's being worked on and who's waiting.",
+    "When a new price arrives, what do you have to bring up to date first?"
+   ],
+   "followups": [
+    "Which price would you rather drop: the newest or the oldest one?"
+   ],
+   "related": [],
+   "of": "one-cook",
+   "stage": "interview"
+  },
+  {
+   "id": "newest-price-of-each",
+   "type": "code",
+   "title": "Only the newest price",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A slow program doesn't need every price. It only wants the **newest** one of each stock.\n\nWrite a class `Newest`.\n\n- `update(stock, price)` notes a new price, and returns `True`. If the price is the same as the latest one of that stock, nothing has changed, and it returns `False`.\n- `take()` returns `[stock, price]` for the stock that has been waiting the longest, with its newest price, and takes it off the waiting list. If nobody is waiting, it returns `None`.\n\nA stock waits from its first change after it was last taken. A further change while it's waiting doesn't move it back.",
+   "examples": [
+    {
+     "input": "Newest()\nupdate(\"A\", 5)\nupdate(\"B\", 7)\nupdate(\"A\", 6)\ntake()\ntake()\ntake()",
+     "output": "True, True, True, ['A', 6], ['B', 7], None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At the start, no stock has a price, so every first price is a change"
+   ],
+   "starter": "class Newest:\n    def __init__(self):\n        raise NotImplementedError\n\n    def update(self, stock: str, price: int) -> bool:\n        raise NotImplementedError\n\n    def take(self) -> list | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Newest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "A keeps its place",
+     "init": [],
+     "calls": [
+      [
+       "update",
+       [
+        "A",
+        5
+       ],
+       true
+      ],
+      [
+       "update",
+       [
+        "B",
+        7
+       ],
+       true
+      ],
+      [
+       "update",
+       [
+        "A",
+        6
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       [
+        "A",
+        6
+       ]
+      ],
+      [
+       "take",
+       [],
+       [
+        "B",
+        7
+       ]
+      ],
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [],
+     "calls": [
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no change",
+     "init": [],
+     "calls": [
+      [
+       "update",
+       [
+        "A",
+        5
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       [
+        "A",
+        5
+       ]
+      ],
+      [
+       "update",
+       [
+        "A",
+        5
+       ],
+       false
+      ],
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "back in the line",
+     "init": [],
+     "calls": [
+      [
+       "update",
+       [
+        "A",
+        1
+       ],
+       true
+      ],
+      [
+       "update",
+       [
+        "B",
+        1
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       [
+        "A",
+        1
+       ]
+      ],
+      [
+       "update",
+       [
+        "A",
+        2
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       [
+        "B",
+        1
+       ]
+      ],
+      [
+       "take",
+       [],
+       [
+        "A",
+        2
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "there and back",
+     "init": [],
+     "calls": [
+      [
+       "update",
+       [
+        "A",
+        1
+       ],
+       true
+      ],
+      [
+       "update",
+       [
+        "A",
+        2
+       ],
+       true
+      ],
+      [
+       "update",
+       [
+        "A",
+        1
+       ],
+       true
+      ],
+      [
+       "take",
+       [],
+       [
+        "A",
+        1
+       ]
+      ],
+      [
+       "take",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When A changes for the second time in the example, what happens to its place, and what to its price?",
+    "After each call in the example, write down who's waiting and which prices you know.",
+    "Is the order of waiting the same thing as the prices? Which of the two does `take` forget?"
+   ],
+   "followups": [
+    "Which programs must never leave out a price like this?"
+   ],
+   "related": [],
+   "of": "listen-to-all-feeds",
+   "stage": "interview"
+  },
+  {
+   "id": "wait-until-it-is-quiet",
+   "type": "code",
+   "title": "Wait until it's quiet",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody types into a search box. You don't want to search after each letter. So you wait until nothing has changed for `quiet` milliseconds, and only then do the work.\n\n`changes` holds the times of all the changes, from early to late. If the next change comes exactly when the quiet time is over, the work has just been done.\n\nReturn all the times at which the work is done.",
+   "examples": [
+    {
+     "input": "changes = [0, 50, 90, 400], quiet = 100",
+     "output": "[190, 500]",
+     "note": null
+    },
+    {
+     "input": "changes = [], quiet = 100",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def work_times(changes: list[int], quiet: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "work_times"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two pauses",
+     "args": [
+      [
+       0,
+       50,
+       90,
+       400
+      ],
+      100
+     ],
+     "expected": [
+      190,
+      500
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args": [
+      [],
+      100
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "exactly at the end",
+     "args": [
+      [
+       0,
+       100
+      ],
+      100
+     ],
+     "expected": [
+      100,
+      200
+     ],
+     "sample": false
+    },
+    {
+     "name": "one change",
+     "args": [
+      [
+       7
+      ],
+      3
+     ],
+     "expected": [
+      10
+     ],
+     "sample": false
+    },
+    {
+     "name": "at the same moment",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      10
+     ],
+     "expected": [
+      15
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which change of the example is followed by enough quiet?",
+    "What does a new change do to the time at which the work would be done?",
+    "What happens after the very last change?"
+   ],
+   "followups": [
+    "The changes never stop. When is the work done then, and what could you do about it?"
+   ],
+   "related": [],
+   "of": "ring-the-timers",
+   "stage": "interview"
+  }
+ ]
+}

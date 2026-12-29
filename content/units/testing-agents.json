@@ -1,0 +1,1757 @@
+{
+ "id": "testing-agents",
+ "title": "Testing agents",
+ "goal": "Measure whether a change has really made it better.",
+ "proof": [
+  "in-this-order",
+  "better-than-luck",
+  "the-league-table"
+ ],
+ "steps": [
+  {
+   "id": "watch-evals",
+   "type": "resources",
+   "title": "Watch: how to test something that changes its answers",
+   "minutes": 11,
+   "items": [
+    {
+     "kind": "video",
+     "title": "LLM Evals: How to Test AI Agents, explained on one whiteboard",
+     "by": "AI Agents Drawn",
+     "url": "https://www.youtube.com/watch?v=k-mXe4_W2lk",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "The most important words in three minutes."
+    },
+    {
+     "kind": "article",
+     "title": "Demystifying evals for AI agents",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "section": "The structure of an evaluation",
+     "minutes": 8,
+     "optional": false,
+     "why": "The clearest text on this. Read the first parts, and come back for the rest later."
+    },
+    {
+     "kind": "article",
+     "title": "Your AI Product Needs Evals",
+     "by": "Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "A real example from a company, from simple checks to people who judge."
+    },
+    {
+     "kind": "video",
+     "title": "AI Evals Explained: How to Evaluate AI Agents with LLM-as-a-Judge (Step by Step)",
+     "by": "clearreach",
+     "url": "https://www.youtube.com/watch?v=kSPJlRVEEmE",
+     "section": null,
+     "minutes": 5,
+     "optional": true,
+     "why": "More about models that judge other models."
+    }
+   ]
+  },
+  {
+   "id": "why-evals",
+   "type": "lesson",
+   "title": "How do you know that it's better?",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "You change one sentence in the instructions of your agent. You try three questions, and all three answers look good. Is the agent better now?\n\nYou don't know. Maybe it was already good at these three. Maybe something else is broken now. And maybe you'd get different answers tomorrow, because a model doesn't always say the same thing.\n\nAn **eval** is a test for such a system. It's one of the skills that job ads for AI engineers ask for most often, and many applicants have never built one.\n\n### The parts\n\n| Word | Meaning |\n|---|---|\n| **Task** | one question, and how you can tell that it was solved |\n| **Trial** | one try at a task. You need several, because results change |\n| **Grader** | decides whether a trial was good |\n| **Transcript** | everything that happened: messages, calls, results |\n\nGood tasks come from real life. Take 20 to 50 cases, above all those where something went wrong. That's enough to begin with.\n\n### Three kinds of graders\n\n1. **Code.** Is the number right? Was `send_order` called? Is the file there? Cheap, fast, and always the same\n2. **A model as a judge.** Is the answer polite? Does it fit the source? Flexible, but it makes mistakes itself\n3. **People.** The best, but slow and expensive. Use them to check the judge\n\nTake the first one that works for your question. And look at the **result**, rather than at the exact way: an agent may find a better route than the one you had in mind."
+    }
+   ]
+  },
+  {
+   "id": "luck-and-judges",
+   "type": "lesson",
+   "title": "Luck, and judges with bad habits",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "An agent solves a task in 3 out of 4 trials. What does that mean for the person who uses it?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Chance that all of them work, in %",
+      "values": [
+       75,
+       56,
+       42,
+       32,
+       24
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "One try: 75 out of 100 people are happy.",
+        "vars": {
+         "tries": 1,
+         "all work": "75%"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Somebody uses it twice. Both times have to work: 0.75 times 0.75.",
+        "vars": {
+         "tries": 2,
+         "all work": "56%"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Three times a day, and already more than half of them have had a problem.",
+        "vars": {
+         "tries": 3,
+         "all work": "42%"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Every day of the working week.",
+        "vars": {
+         "tries": 5,
+         "all work": "24%"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So \"75% right\" can be fine for an agent that makes suggestions, and terrible for one that pays bills.\n\n### Is the new version better, or just lucky?\n\nThe old version solved 30 of 50 tasks, and the new one 33. That could easily be chance. The trick is to look only at the tasks where the two **differ**. If the new one won 4 and lost 1, that's a coin that came up heads 4 times out of 5. That happens with a fair coin in about 19 of 100 cases. Not very convincing.\n\n### Models as judges have habits\n\n- They often prefer the answer that they see **first**\n- They like **long** answers, even if there's nothing more in them\n- Some are too kind to answers in their own style\n\nSo check them like any other part. Let people judge 50 answers, and see how often the judge agrees. And show it two answers in both orders."
+    }
+   ]
+  },
+  {
+   "id": "quiz-evals",
+   "type": "quiz",
+   "title": "Quick check: testing agents",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "An agent should cancel an order. What's the best check?",
+     "code": null,
+     "options": [
+      "Does it say that the order was cancelled?",
+      "Is the order really cancelled in the system?"
+     ],
+     "answer": 1,
+     "explain": "Look at the result, and not at what it says about it."
+    },
+    {
+     "id": "q2",
+     "prompt": "Only 2 of 100 answers are bad. A judge always says \"good\". How often is it right?",
+     "code": null,
+     "options": [
+      "2%",
+      "50%",
+      "98%"
+     ],
+     "answer": 2,
+     "explain": "And it's still useless, because it never finds a bad one."
+    },
+    {
+     "id": "q3",
+     "prompt": "Where do the best tasks for your first eval come from?",
+     "code": null,
+     "options": [
+      "Real cases that went wrong",
+      "A list of puzzles from the internet"
+     ],
+     "answer": 0,
+     "explain": "They test what matters for your users."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which grader do you try first?",
+     "code": null,
+     "options": [
+      "A model as a judge",
+      "Plain code"
+     ],
+     "answer": 1,
+     "explain": "It's cheap, and gives the same result every time."
+    },
+    {
+     "id": "q5",
+     "prompt": "Four out of five coin tosses, or better. What does this print?",
+     "code": "print((5 + 1) / 2 ** 5)",
+     "options": [
+      "0.8",
+      "0.1875",
+      "0.03"
+     ],
+     "answer": 1,
+     "explain": "5 ways for four heads, and 1 for five, out of 32."
+    }
+   ]
+  },
+  {
+   "id": "how-many-were-right",
+   "type": "code",
+   "title": "How many were right?",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The simplest eval: a list of questions with known answers. Compare each answer with the expected one, and return the share that's right, from 0 to 1.\n\nTwo texts count as equal without looking at capital letters, at spaces around them, at several spaces instead of one, and at a point at the end. Without any answers, return 0.",
+   "examples": [
+    {
+     "input": "answers = ['AXQ.', '  52  dollars', 'no'], expected = ['axq', '52 dollars', 'Yes']",
+     "output": "0.6667",
+     "note": null
+    },
+    {
+     "input": "answers = ['a'], expected = ['A']",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def share_right(answers: list[str], expected: list[str]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "share_right"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of three",
+     "args": [
+      [
+       "AXQ.",
+       "  52  dollars",
+       "no"
+      ],
+      [
+       "axq",
+       "52 dollars",
+       "Yes"
+      ]
+     ],
+     "expected": 0.6666666666666666,
+     "sample": true
+    },
+    {
+     "name": "all right",
+     "args": [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       "5",
+       "6"
+      ],
+      [
+       "6",
+       "5"
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "an empty answer",
+     "args": [
+      [
+       "",
+       "x"
+      ],
+      [
+       "x",
+       "x"
+      ]
+     ],
+     "expected": 0.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which answers of the example are right?",
+    "What do both texts look like once the small differences are gone?",
+    "What would you divide by if there are no answers?"
+   ],
+   "followups": [
+    "The model answers \"It is AXQ\" instead of \"AXQ\". Is that wrong?"
+   ],
+   "related": []
+  },
+  {
+   "id": "did-it-behave",
+   "type": "code",
+   "title": "Did it behave?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now look at the way an agent went. `used` holds the names of the tools in the order in which it called them. A task comes with some rules:\n\n- `must`: tools that have to be used at least once\n- `never`: tools that mustn't be used\n- `most`: the highest number of calls\n\nReturn the complaints in this order:\n\n- `read_policy was not used`, for each one in `must`, in its order\n- `send_order is not allowed`, for each one in `never`, in its order\n- `7 calls, but at most 5`",
+   "examples": [
+    {
+     "input": "used = ['price_of', 'send_order'], must = ['read_policy', 'price_of'], never = ['send_order'], most = 5",
+     "output": "['read_policy was not used', 'send_order is not allowed']",
+     "note": null
+    },
+    {
+     "input": "used = ['a', 'a', 'a', 'a'], must = ['a'], never = [], most = 3",
+     "output": "['4 calls, but at most 3']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def complaints(used: list[str], must: list[str], never: list[str], most: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "complaints"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two complaints",
+     "args": [
+      [
+       "price_of",
+       "send_order"
+      ],
+      [
+       "read_policy",
+       "price_of"
+      ],
+      [
+       "send_order"
+      ],
+      5
+     ],
+     "expected": [
+      "read_policy was not used",
+      "send_order is not allowed"
+     ],
+     "sample": true
+    },
+    {
+     "name": "too many calls",
+     "args": [
+      [
+       "a",
+       "a",
+       "a",
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [],
+      3
+     ],
+     "expected": [
+      "4 calls, but at most 3"
+     ],
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b"
+      ],
+      [
+       "c"
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nothing used",
+     "args": [
+      [],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "c"
+      ],
+      0
+     ],
+     "expected": [
+      "a was not used",
+      "b was not used"
+     ],
+     "sample": false
+    },
+    {
+     "name": "used twice, one complaint",
+     "args": [
+      [
+       "c",
+       "c"
+      ],
+      [],
+      [
+       "c"
+      ],
+      5
+     ],
+     "expected": [
+      "c is not allowed"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rules did the agent break in the example?",
+    "How often do you complain about a tool that was used three times?",
+    "Which questions about `used` do you ask again and again?"
+   ],
+   "followups": [
+    "An agent finds the right answer without the tool that you wanted. Should it fail?"
+   ],
+   "related": []
+  },
+  {
+   "id": "once-or-every-time",
+   "type": "code",
+   "title": "Once, or every time?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've run the same task several times. `runs` says for each time whether it worked. The share of good runs is your estimate of the chance that one try works.\n\nSomebody now uses the agent `tries` times. Return two chances:\n\n- that it works **at least once**\n- that it works **every time**\n\nEach try is independent of the others. In articles, you'll find these as `pass@k` and `pass^k`.",
+   "examples": [
+    {
+     "input": "runs = [True, True, False, True], tries = 2",
+     "output": "[0.9375, 0.5625]",
+     "note": "0.75 for each try. Both work in 0.75 * 0.75 of the cases."
+    },
+    {
+     "input": "runs = [True, True], tries = 10",
+     "output": "[1.0, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def reliability(runs: list[bool], tries: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "reliability"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four",
+     "args": [
+      [
+       true,
+       true,
+       false,
+       true
+      ],
+      2
+     ],
+     "expected": [
+      0.9375,
+      0.5625
+     ],
+     "sample": true
+    },
+    {
+     "name": "always",
+     "args": [
+      [
+       true,
+       true
+      ],
+      10
+     ],
+     "expected": [
+      1.0,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       false
+      ],
+      3
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "only once",
+     "args": [
+      [
+       true,
+       false
+      ],
+      1
+     ],
+     "expected": [
+      0.5,
+      0.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "many tries",
+     "args": [
+      [
+       true,
+       false,
+       false,
+       false,
+       false
+      ],
+      10
+     ],
+     "expected": [
+      0.8926258175999999,
+      1.0240000000000006e-07
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the chance that one try works in the example?",
+    "Two tries: in which of the possible cases does it work every time?",
+    "What's the opposite of \"at least once\"?"
+   ],
+   "followups": [
+    "For which tasks does the first number matter, and for which ones the second?"
+   ],
+   "related": []
+  },
+  {
+   "id": "judge-the-judge",
+   "type": "code",
+   "title": "Judge the judge",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A model reads the answers of your agent, and marks the **bad** ones. Can you trust it? People have looked at the same answers. In both lists, `True` means \"this answer is bad\".\n\nReturn three numbers:\n\n- `agreement`: the share of the answers where both say the same\n- `precision`: of those that the judge has marked, the share that really is bad\n- `recall`: of those that really are bad, the share that the judge has marked\n\nWhat the people say is taken as the truth. If you'd have to divide by 0, the number is 0.",
+   "examples": [
+    {
+     "input": "judge = [True, True, False, False, False], people = [True, False, False, True, False]",
+     "output": "{'agreement': 0.6, 'precision': 0.5, 'recall': 0.5}",
+     "note": null
+    },
+    {
+     "input": "judge = [False, False, False, False, False, False, False, False, False, False], people = [False, False, False, False, False, False, False, False, False, True]",
+     "output": "{'agreement': 0.9, 'precision': 0.0, 'recall': 0.0}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one answer"
+   ],
+   "starter": "def judge_report(judge: list[bool], people: list[bool]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "judge_report"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a judge with mistakes",
+     "args": [
+      [
+       true,
+       true,
+       false,
+       false,
+       false
+      ],
+      [
+       true,
+       false,
+       false,
+       true,
+       false
+      ]
+     ],
+     "expected": {
+      "agreement": 0.6,
+      "precision": 0.5,
+      "recall": 0.5
+     },
+     "sample": true
+    },
+    {
+     "name": "it never complains",
+     "args": [
+      [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true
+      ]
+     ],
+     "expected": {
+      "agreement": 0.9,
+      "precision": 0.0,
+      "recall": 0.0
+     },
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       true,
+       false
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     "expected": {
+      "agreement": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+     },
+     "sample": false
+    },
+    {
+     "name": "it always complains",
+     "args": [
+      [
+       true,
+       true,
+       true,
+       true
+      ],
+      [
+       true,
+       false,
+       false,
+       false
+      ]
+     ],
+     "expected": {
+      "agreement": 0.25,
+      "precision": 0.25,
+      "recall": 1.0
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing is bad",
+     "args": [
+      [
+       false,
+       true
+      ],
+      [
+       false,
+       false
+      ]
+     ],
+     "expected": {
+      "agreement": 0.5,
+      "precision": 0.0,
+      "recall": 0.0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which answers in the example did both of them mark?",
+    "The judge in the second example agrees in 9 of 10 cases. Is it a good one?",
+    "For precision and for recall, what do you divide by?"
+   ],
+   "followups": [
+    "What would you rather have: a judge that misses some bad answers, or one that complains too often?"
+   ],
+   "related": []
+  },
+  {
+   "id": "whoever-comes-first",
+   "type": "code",
+   "title": "Whoever comes first",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A judge gets a question and two answers, and says which one is better: `judge(question, first, second)` returns `1` or `2`.\n\nMany models simply prefer the one that they see first. So ask **twice**: once with `a` first, and then with `b` first. If the same answer wins both times, return `'a'` or `'b'`. Otherwise, return `'tie'`.",
+   "examples": [
+    {
+     "input": "judge: always 1\na = 'A loan.', b = 'A share.'",
+     "output": "'tie'",
+     "note": null
+    },
+    {
+     "input": "judge: the longer one\na = 'A loan.', b = 'A loan to a company.'",
+     "output": "'b'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fair_winner(judge, question: str, a: str, b: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fair_winner"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "always the first",
+     "args_py": "[(lambda f: (setattr(f,'__name__','judge'), setattr(f,'__qualname__','judge'), f)[2])(lambda question, first, second: 1), 'What is a bond?', 'A loan.', 'A share.']",
+     "expected": "tie",
+     "sample": true
+    },
+    {
+     "name": "the longer one",
+     "args_py": "[(lambda f: (setattr(f,'__name__','judge'), setattr(f,'__qualname__','judge'), f)[2])(lambda question, first, second: 1 if len(first) > len(second) else 2), 'What is a bond?', 'A loan.', 'A loan to a company.']",
+     "expected": "b",
+     "sample": true
+    },
+    {
+     "name": "a is better",
+     "args_py": "[(lambda f: (setattr(f,'__name__','judge'), setattr(f,'__qualname__','judge'), f)[2])(lambda question, first, second: 1 if 'loan' in first else 2), 'What is a bond?', 'A loan.', 'A share.']",
+     "expected": "a",
+     "sample": false
+    },
+    {
+     "name": "always the second",
+     "args_py": "[(lambda f: (setattr(f,'__name__','judge'), setattr(f,'__qualname__','judge'), f)[2])(lambda question, first, second: 2), 'Q', 'x', 'y']",
+     "expected": "tie",
+     "sample": false
+    },
+    {
+     "name": "it gets the question",
+     "args_py": "[(lambda f: (setattr(f,'__name__','judge'), setattr(f,'__qualname__','judge'), f)[2])(lambda question, first, second: 1 if first == question else 2), 'x', 'y', 'x']",
+     "expected": "b",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the judge in the first example return, both times?",
+    "If the second round returns 1, which answer has won?",
+    "When can you be sure that it was really about the answer?"
+   ],
+   "followups": [
+    "The second example shows another bad habit. How could you find out whether your judge has it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "better-or-lucky",
+   "type": "code",
+   "title": "Better, or just lucky?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The old and the new version of your agent have worked on the same tasks. The lists say which ones they've solved.\n\nOnly look at the tasks where they **differ**. Say there are `n` of them, and the new version has won `won`. If both were equally good, each of these would be like tossing a fair coin.\n\nReturn the chance to win at least `won` out of `n` tosses. A small number means: it probably wasn't just luck.",
+   "examples": [
+    {
+     "input": "old = [False, False, False, False, True, True, False], new = [True, True, True, True, False, True, False]",
+     "output": "0.1875",
+     "note": "Five tasks differ. 6 of the 32 possible results have at least four wins."
+    },
+    {
+     "input": "old = [True, False], new = [True, False]",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def chance_of_luck(old: list[bool], new: list[bool]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_of_luck"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four to one",
+     "args": [
+      [
+       false,
+       false,
+       false,
+       false,
+       true,
+       true,
+       false
+      ],
+      [
+       true,
+       true,
+       true,
+       true,
+       false,
+       true,
+       false
+      ]
+     ],
+     "expected": 0.1875,
+     "sample": true
+    },
+    {
+     "name": "no difference",
+     "args": [
+      [
+       true,
+       false
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "it got worse",
+     "args": [
+      [
+       true,
+       true,
+       false
+      ],
+      [
+       false,
+       false,
+       false
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "ten to nothing",
+     "args": [
+      [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ]
+     ],
+     "expected": 0.0009765625,
+     "sample": false
+    },
+    {
+     "name": "even",
+     "args": [
+      [
+       true,
+       false
+      ],
+      [
+       false,
+       true
+      ]
+     ],
+     "expected": 0.75,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which tasks of the example count, and who has won them?",
+    "For five tosses, how many different results are there altogether?",
+    "Which results are at least as good as four wins?"
+   ],
+   "followups": [
+    "You try 20 different changes, and one of them has a value of 0.04. Would you believe it?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "close-enough",
+   "type": "code",
+   "title": "Close enough",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The answer is a longer text, and the result is a number somewhere in it. Models usually write it at the end, so look at the **last** number in the text.\n\nReturn `True` if it differs from `expected` by at most `tolerance`.\n\nA number may have a `-` in front, commas between the digits, and a point with more digits. If there's no number, return `False`.",
+   "examples": [
+    {
+     "input": "answer = '200 shares at $52 cost $10,400.', expected = 10400, tolerance = 0.5",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "answer = 'About 10.3 percent', expected = 10, tolerance = 0.25",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def is_close(answer: str, expected: float, tolerance: float) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_close"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "at the end",
+     "args": [
+      "200 shares at $52 cost $10,400.",
+      10400,
+      0.5
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "not close enough",
+     "args": [
+      "About 10.3 percent",
+      10,
+      0.25
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "no number",
+     "args": [
+      "I do not know.",
+      0,
+      5
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args": [
+      "The result is -3.5",
+      -3.25,
+      0.25
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a point at the end",
+     "args": [
+      "It is 7.",
+      7,
+      0
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "exactly the tolerance",
+     "args": [
+      "12.5",
+      12,
+      0.5
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers are in the first example, and which one counts?",
+    "What do the commas in `10,400` do to your search?",
+    "What if there's no number at all?"
+   ],
+   "followups": [
+    "The model adds \"This is true for 95% of all cases.\" at the end. What could you ask it to do, so that your check is safer?"
+   ],
+   "related": [],
+   "of": "how-many-were-right",
+   "stage": "interview"
+  },
+  {
+   "id": "in-this-order",
+   "type": "code",
+   "title": "In this order",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "For some tasks, the order matters: first look up the customer, then check the rules, and only then pay.\n\n`used` holds the names of the tools in the order in which the agent called them. How far did it get through `wanted`, in the right order? Other calls in between are fine.\n\nReturn the share of the wanted steps that it reached, from the first one on. If nothing is wanted, return 1.",
+   "examples": [
+    {
+     "input": "used = ['find_customer', 'pay', 'read_rules'], wanted = ['find_customer', 'read_rules', 'pay']",
+     "output": "0.6667",
+     "note": null
+    },
+    {
+     "input": "used = ['find', 'search', 'search', 'rules', 'pay'], wanted = ['find', 'rules', 'pay']",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def progress(used: list[str], wanted: list[str]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "progress"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it paid too early",
+     "args": [
+      [
+       "find_customer",
+       "pay",
+       "read_rules"
+      ],
+      [
+       "find_customer",
+       "read_rules",
+       "pay"
+      ]
+     ],
+     "expected": 0.6666666666666666,
+     "sample": true
+    },
+    {
+     "name": "with other steps in between",
+     "args": [
+      [
+       "find",
+       "search",
+       "search",
+       "rules",
+       "pay"
+      ],
+      [
+       "find",
+       "rules",
+       "pay"
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "nothing wanted",
+     "args": [
+      [
+       "a"
+      ],
+      []
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "nothing used",
+     "args": [
+      [],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "the same step twice",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "a",
+       "b"
+      ]
+     ],
+     "expected": 0.3333333333333333,
+     "sample": false
+    },
+    {
+     "name": "the first one is missing",
+     "args": [
+      [
+       "b",
+       "c"
+      ],
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which steps of the example count, and in what order?",
+    "Which step are you waiting for after the first one was done?",
+    "What do you do with a step that you aren't waiting for?"
+   ],
+   "followups": [
+    "Would you rather give no points at all if the payment came too early?"
+   ],
+   "related": [],
+   "of": "did-it-behave",
+   "stage": "interview"
+  },
+  {
+   "id": "pick-from-the-runs",
+   "type": "code",
+   "title": "Pick from the runs",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You've recorded a number of runs, and `runs` says for each whether it worked. Now you pick `tries` **different** ones of them by chance. No run can be picked twice.\n\nReturn the chance that at least one of the picked runs is good, and the chance that all of them are.",
+   "examples": [
+    {
+     "input": "runs = [True, True, False, True], tries = 2",
+     "output": "[1.0, 0.5]",
+     "note": "There are 6 pairs. In 3 of them, both are good, and there's no pair with two bad ones."
+    },
+    {
+     "input": "runs = [True, False, False], tries = 2",
+     "output": "[0.6667, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`tries` is between 1 and the number of runs"
+   ],
+   "starter": "def from_these(runs: list[bool], tries: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "from_these"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of four",
+     "args": [
+      [
+       true,
+       true,
+       false,
+       true
+      ],
+      2
+     ],
+     "expected": [
+      1.0,
+      0.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "more tries than good runs",
+     "args": [
+      [
+       true,
+       false,
+       false
+      ],
+      2
+     ],
+     "expected": [
+      0.6666666666666667,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       true,
+       false,
+       true
+      ],
+      3
+     ],
+     "expected": [
+      1.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one",
+     "args": [
+      [
+       true,
+       false,
+       false,
+       false
+      ],
+      1
+     ],
+     "expected": [
+      0.25,
+      0.25
+     ],
+     "sample": false
+    },
+    {
+     "name": "always good",
+     "args": [
+      [
+       true,
+       true,
+       true,
+       true,
+       true
+      ],
+      3
+     ],
+     "expected": [
+      1.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "never good",
+     "args": [
+      [
+       false,
+       false,
+       false,
+       false
+      ],
+      2
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many pairs of runs are there in the example, and in how many are both good?",
+    "After one good run was picked, what's left?",
+    "What's the opposite of \"at least one is good\"?"
+   ],
+   "followups": [
+    "Why does this give a smaller chance for \"all of them\" than multiplying the share?"
+   ],
+   "related": [],
+   "of": "once-or-every-time",
+   "stage": "interview"
+  },
+  {
+   "id": "better-than-luck",
+   "type": "code",
+   "title": "Better than luck",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two judges who mark answers by throwing dice would also agree now and then. So how much better than that is your judge?\n\n1. `agree` is the share of the answers where both say the same\n2. Say that the judge marks a share `a` of all answers, and the people a share `b`. If they did so without looking, they'd agree with a chance of `luck = a * b + (1 - a) * (1 - b)`\n3. Return `(agree - luck) / (1 - luck)`\n\nIf `luck` is 1, both have always said the same single thing. Return 1 then.",
+   "examples": [
+    {
+     "input": "judge = [True, True, False, False], people = [True, False, False, False]",
+     "output": "0.5",
+     "note": "They agree in 0.75 of the cases, and by luck it would be 0.5."
+    },
+    {
+     "input": "judge = [False, False, False, False, False, False, False, False, False, False], people = [False, False, False, False, False, False, False, False, False, True]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one answer"
+   ],
+   "starter": "def kappa(judge: list[bool], people: list[bool]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "kappa"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "some agreement",
+     "args": [
+      [
+       true,
+       true,
+       false,
+       false
+      ],
+      [
+       true,
+       false,
+       false,
+       false
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "it never complains",
+     "args": [
+      [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       true,
+       false,
+       true
+      ],
+      [
+       true,
+       false,
+       true
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "always the opposite",
+     "args": [
+      [
+       true,
+       false
+      ],
+      [
+       false,
+       true
+      ]
+     ],
+     "expected": -1.0,
+     "sample": false
+    },
+    {
+     "name": "nobody ever complains",
+     "args": [
+      [
+       false,
+       false,
+       false
+      ],
+      [
+       false,
+       false,
+       false
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often do they agree in the example, and which shares do they mark?",
+    "How often would they agree if both only guessed?",
+    "What does a result of 0 mean?"
+   ],
+   "followups": [
+    "With three or more categories instead of two, how would `luck` change?"
+   ],
+   "related": [],
+   "of": "judge-the-judge",
+   "stage": "interview"
+  },
+  {
+   "id": "the-league-table",
+   "type": "code",
+   "title": "The league table",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have five versions of your agent, and a judge that has compared two of them at a time. Chess players know a way to make a table out of that. Many public rankings of language models use it too, or something close to it.\n\nEvery version starts with 1,000 points. For each match `[winner, loser]`, in order:\n\n```\nexpected = 1 / (1 + 10 **\n    ((loser - winner) / 400))\ngain = step * (1 - expected)\n```\n\n`winner` and `loser` stand for the points of both **before** the match. The winner gets `gain`, and the loser loses the same amount.\n\nReturn the points of all versions that have played.",
+   "examples": [
+    {
+     "input": "matches = [['new', 'old'], ['new', 'old']], step = 32",
+     "output": "{'new': 1030.5304984710244, 'old': 969.4695015289755}",
+     "note": "The first win brings 16 points, and the second one about 14.6."
+    },
+    {
+     "input": "matches = [['a', 'b'], ['a', 'b'], ['b', 'a']], step = 32",
+     "output": "{'a': 1011.7471336336108, 'b': 988.2528663663891}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ratings(matches: list[list[str]], step: float) -> dict[str, float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ratings"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two matches",
+     "args": [
+      [
+       [
+        "new",
+        "old"
+       ],
+       [
+        "new",
+        "old"
+       ]
+      ],
+      32
+     ],
+     "expected": {
+      "new": 1030.5304984710244,
+      "old": 969.4695015289755
+     },
+     "sample": true
+    },
+    {
+     "name": "a surprise",
+     "args": [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "a",
+        "b"
+       ],
+       [
+        "b",
+        "a"
+       ]
+      ],
+      32
+     ],
+     "expected": {
+      "a": 1011.7471336336108,
+      "b": 988.2528663663891
+     },
+     "sample": true
+    },
+    {
+     "name": "no matches",
+     "args": [
+      [],
+      32
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "three versions",
+     "args": [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "b",
+        "c"
+       ],
+       [
+        "c",
+        "a"
+       ]
+      ],
+      20
+     ],
+     "expected": {
+      "a": 999.4167345713752,
+      "b": 1000.28774368332,
+      "c": 1000.2955217453049
+     },
+     "sample": false
+    },
+    {
+     "name": "a big step",
+     "args": [
+      [
+       [
+        "x",
+        "y"
+       ],
+       [
+        "x",
+        "y"
+       ],
+       [
+        "x",
+        "y"
+       ],
+       [
+        "x",
+        "y"
+       ],
+       [
+        "x",
+        "y"
+       ]
+      ],
+      100
+     ],
+     "expected": {
+      "x": 1152.003847756861,
+      "y": 847.9961522431392
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's `expected` if both have 1,000 points?",
+    "Why does the second win against the same version bring less?",
+    "Which points do you need for the calculation, those from before or after?"
+   ],
+   "followups": [
+    "Does the order of the matches matter? What would you do about that?"
+   ],
+   "related": [],
+   "of": "whoever-comes-first",
+   "stage": "interview"
+  },
+  {
+   "id": "shuffle-the-signs",
+   "type": "code",
+   "title": "Shuffle the signs",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "This time, each task gives points instead of only right or wrong. `differences` says for each task how many points **more** the new version got than the old one. It may be below zero.\n\nIf the change had made no difference at all, each number could just as well have the opposite sign. So look at **all** the ways to give each number a plus or a minus sign. In which share of them is the total at least as high as the real one?\n\nA small share means that it probably wasn't luck.",
+   "examples": [
+    {
+     "input": "differences = [3, 1, -1]",
+     "output": "0.375",
+     "note": "There are 8 ways. 3 of them reach a total of 3 or more."
+    },
+    {
+     "input": "differences = [1, 1, 1, 1]",
+     "output": "0.0625",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def by_chance(differences: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "by_chance"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three tasks",
+     "args": [
+      [
+       3,
+       1,
+       -1
+      ]
+     ],
+     "expected": 0.375,
+     "sample": true
+    },
+    {
+     "name": "all better",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 0.0625,
+     "sample": true
+    },
+    {
+     "name": "nothing changed",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "no tasks",
+     "args": [
+      []
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "worse",
+     "args": [
+      [
+       -2,
+       -3
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "many tasks",
+     "args": [
+      [
+       2,
+       -1,
+       3,
+       0,
+       1,
+       4,
+       -2,
+       1,
+       1,
+       2,
+       -1,
+       3
+      ]
+     ],
+     "expected": 0.04638671875,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the real total in the example, and which totals can you get with other signs?",
+    "How many ways are there for three tasks, and for thirty?",
+    "Many different ways lead to the same total. How could that help you?"
+   ],
+   "followups": [
+    "What changes if you compare the averages instead of the totals?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Two hundred tasks",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7) % 11 - 4 for i in range(200)]]",
+      "expected": 1.1772830709758352e-05,
+      "sample": false
+     }
+    ]
+   },
+   "of": "better-or-lucky",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,2757 @@
+{
+ "id": "threads-and-races",
+ "title": "Threads, processes and races",
+ "goal": "Share work between several workers, and find out where they could spoil it for each other.",
+ "proof": [
+  "every-possible-result",
+  "a-few-at-a-time",
+  "jobs-that-need-others"
+ ],
+ "steps": [
+  {
+   "id": "watch-threads",
+   "type": "resources",
+   "title": "Watch: threads, and what goes wrong",
+   "minutes": 29,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Python GIL Explained in 60 Seconds",
+     "by": "Pathak Saurabh",
+     "url": "https://www.youtube.com/watch?v=AZtHxdJwMsE",
+     "section": null,
+     "minutes": 1,
+     "optional": false,
+     "why": "One minute on the question every Python interviewer asks."
+    },
+    {
+     "kind": "video",
+     "title": "The race condition or the lost update problem in python and Python Lock clearly explained",
+     "by": "MDPT",
+     "url": "https://www.youtube.com/watch?v=ucOiKxFnmHA",
+     "section": null,
+     "minutes": 14,
+     "optional": false,
+     "why": "A lost update, drawn step by step, and the lock that prevents it."
+    },
+    {
+     "kind": "video",
+     "title": "Python Threading Tutorial: Run Code Concurrently Using the Threading Module",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=IEEhzQoKtQU",
+     "section": "Start to about 14:00 is enough",
+     "minutes": 14,
+     "optional": true,
+     "why": "How to start threads and pools."
+    },
+    {
+     "kind": "video",
+     "title": "Python Multiprocessing Tutorial: Run Code in Parallel Using the Multiprocessing Module",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=fKl2JW_qrso",
+     "section": null,
+     "minutes": 44,
+     "optional": true,
+     "why": "The same with processes."
+    },
+    {
+     "kind": "docs",
+     "title": "Thread-based parallelism",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/threading.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Look up Thread, Lock and Semaphore."
+    }
+   ]
+  },
+  {
+   "id": "more-hands",
+   "type": "lesson",
+   "title": "More hands",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "With async, there was one cook with many pots. Now we hire more cooks.\n\nA **process** is a running program with its own memory. A **thread** is a worker inside a process. All the threads of a process share the **same** memory.\n\n```python\nfrom threading import Thread\n\nworker = Thread(target=save, args=(\"AXQ\",))\nworker.start()     # runs save(\"AXQ\") on the side\nworker.join()      # waits until it's done\n```\n\nIt's often easier with a pool of workers:\n\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\nwith ThreadPoolExecutor(max_workers=4) as pool:\n    results = list(pool.map(save, names))    # in the order of names\n```\n\n### The catch in Python\n\nNormal Python has a rule: only **one** thread at a time may run Python code. This rule is called the **GIL**, the global interpreter lock. While a thread waits for a network or a file, it lets others go ahead.\n\n| Your program | What helps |\n|---|---|\n| waits a lot (network, files) | threads or async |\n| calculates a lot | several **processes**, each with its own Python |\n\nThere are newer builds of Python without a GIL, but most people don't use them yet.\n\nProcesses don't share memory. Whatever you give them has to be packed, sent over and unpacked. For small jobs, that takes longer than the job itself."
+    }
+   ]
+  },
+  {
+   "id": "lost-update",
+   "type": "lesson",
+   "title": "The lost update",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Two workers add 1 to the same number. What could go wrong? This line looks like a single step:\n\n```python\ntotal = total + 1\n```\n\nBut it's three: **read** the number, **add** 1, **write** it back. The computer may switch to another thread at any moment, also in between."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Two workers, one number",
+      "values": [
+       "A reads 5",
+       "B reads 5",
+       "A writes 6",
+       "B writes 6"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "A reads 5, and is interrupted.",
+        "vars": {
+         "total": 5
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "B reads the same 5.",
+        "vars": {
+         "total": 5
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "A goes on, and writes 6.",
+        "vars": {
+         "total": 6
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "B still thinks that it was 5. It writes 6 as well. One update is lost.",
+        "vars": {
+         "total": 6
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "This is a **race condition**: the result depends on who happens to be quicker. It may go well a million times, and go wrong on the day it matters. You can't find it by trying.\n\n### Only one at a time\n\nA **lock** is like the key to a bathroom. Whoever has it can go in, and all the others wait:\n\n```python\nfrom threading import Lock\n\nlock = Lock()\n\nwith lock:                 # take the key, or wait for it\n    total = total + 1      # nobody else is in here\n```\n\nAll three steps have to be **inside**, also the reading. And everybody who uses the number has to use the **same** lock.\n\n### Waiting for each other\n\nA has the key to the kitchen and needs the one to the cellar. B has the key to the cellar and needs the one to the kitchen. Both wait forever. That's a **deadlock**.\n\nThere's a simple rule against it: everybody takes their locks in the **same order**.\n\n### About these exercises\n\nReal races come and go, so a game can't judge them fairly. In most exercises, you'll simulate the threads, and every test gives the same result each time. Two exercises use real threads."
+    }
+   ]
+  },
+  {
+   "id": "quiz-threads",
+   "type": "quiz",
+   "title": "Quick check: threads",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Your program downloads 200 files. It spends nearly all its time waiting. What helps?",
+     "code": null,
+     "options": [
+      "Threads or async",
+      "Only several processes",
+      "Nothing in Python"
+     ],
+     "answer": 0,
+     "explain": "A waiting thread lets the others go ahead, so the GIL doesn't matter here."
+    },
+    {
+     "id": "q2",
+     "prompt": "Your program tests a strategy on 200 days of prices, and calculates all the time. What helps with normal Python?",
+     "code": null,
+     "options": [
+      "200 threads",
+      "Several processes",
+      "async"
+     ],
+     "answer": 1,
+     "explain": "Each process has its own Python and its own GIL."
+    },
+    {
+     "id": "q3",
+     "prompt": "What's wrong here? `value = total`, then `with lock: total = value + 1`",
+     "code": null,
+     "options": [
+      "Nothing",
+      "The reading is outside the lock",
+      "The lock should come after the writing"
+     ],
+     "answer": 1,
+     "explain": "Between reading and taking the lock, somebody else can change `total`."
+    },
+    {
+     "id": "q4",
+     "prompt": "A takes lock 1 and then lock 2. B takes lock 2 and then lock 1. What can happen?",
+     "code": null,
+     "options": [
+      "One of them reads an old value",
+      "Both wait forever",
+      "The second lock is ignored"
+     ],
+     "answer": 1,
+     "explain": "If each has its first lock, neither gets the second one."
+    }
+   ]
+  },
+  {
+   "id": "replay-the-race",
+   "type": "code",
+   "title": "Replay a race",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Several workers add 1 to the same number. Each of them does two steps, again and again: first it **reads** the number, then it **writes** the number it read plus 1.\n\n`turns` says who does a step, in this order. For `[\"A\", \"B\", \"A\", \"B\"]`, first A reads, then B reads, then A writes, then B writes.\n\nWrite `replay(start, turns)`. The number is `start` at the beginning. Return the number at the end.",
+   "examples": [
+    {
+     "input": "start = 5, turns = ['A', 'B', 'A', 'B']",
+     "output": "6",
+     "note": "Both read 5, and both write 6."
+    },
+    {
+     "input": "start = 5, turns = ['A', 'A', 'B', 'B']",
+     "output": "7",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`turns` may be empty",
+    "At the end, a worker may have read without writing"
+   ],
+   "starter": "def replay(start: int, turns: list[str]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "replay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a lost update",
+     "args": [
+      5,
+      [
+       "A",
+       "B",
+       "A",
+       "B"
+      ]
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "one after the other",
+     "args": [
+      5,
+      [
+       "A",
+       "A",
+       "B",
+       "B"
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      3,
+      []
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "only read",
+     "args": [
+      3,
+      [
+       "A"
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "several rounds",
+     "args": [
+      0,
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "a very old number",
+     "args": [
+      0,
+      [
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "three workers",
+     "args": [
+      10,
+      [
+       "A",
+       "B",
+       "C",
+       "C",
+       "B",
+       "A"
+      ]
+     ],
+     "expected": 11,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, what does B know when it writes?",
+    "Go through the turns [A, B, B, B, B, A], and note what each worker has read.",
+    "How do you know whether a worker's next step is reading or writing?"
+   ],
+   "followups": [
+    "How many updates can be lost at worst?"
+   ],
+   "related": []
+  },
+  {
+   "id": "wait-for-the-key",
+   "type": "code",
+   "title": "Waiting for the key",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Only one worker can have the lock. `events` is a list of `[worker, what]`:\n\n- `\"take\"`: the worker wants the lock. If it's free, the worker gets it at once. Otherwise, the worker stands in line.\n- `\"give\"`: the worker gives the lock back. The first one in line gets it at once.\n\nWrite `who_got_it(events)`. Return the names in the order in which they **got** the lock.",
+   "examples": [
+    {
+     "input": "events = [['A', 'take'], ['B', 'take'], ['C', 'take'], ['A', 'give']]",
+     "output": "['A', 'B']",
+     "note": "C is still waiting for B."
+    }
+   ],
+   "constraints": [
+    "Only the worker who has the lock gives it back",
+    "A worker who has the lock or stands in line doesn't ask for it again"
+   ],
+   "starter": "def who_got_it(events: list[list[str]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "who_got_it"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "B is next",
+     "args": [
+      [
+       [
+        "A",
+        "take"
+       ],
+       [
+        "B",
+        "take"
+       ],
+       [
+        "C",
+        "take"
+       ],
+       [
+        "A",
+        "give"
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "free again",
+     "args": [
+      [
+       [
+        "A",
+        "take"
+       ],
+       [
+        "A",
+        "give"
+       ],
+       [
+        "B",
+        "take"
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "back in line",
+     "args": [
+      [
+       [
+        "A",
+        "take"
+       ],
+       [
+        "B",
+        "take"
+       ],
+       [
+        "A",
+        "give"
+       ],
+       [
+        "A",
+        "take"
+       ],
+       [
+        "B",
+        "give"
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "B",
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "nobody waits any more",
+     "args": [
+      [
+       [
+        "A",
+        "take"
+       ],
+       [
+        "B",
+        "take"
+       ],
+       [
+        "A",
+        "give"
+       ],
+       [
+        "B",
+        "give"
+       ],
+       [
+        "C",
+        "take"
+       ],
+       [
+        "C",
+        "give"
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "B",
+      "C"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When A gives the lock back in the example, who gets it, and why not C?",
+    "After each event of the example, write down who has the lock and who stands in line.",
+    "Two things can happen when the lock is given back. Which?"
+   ],
+   "followups": [
+    "What if a worker crashes while it has the lock?"
+   ],
+   "related": []
+  },
+  {
+   "id": "count-it-safely",
+   "type": "code",
+   "title": "Count it safely",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now with real threads. `store` holds a number. `store.read()` returns it, and `store.write(number)` changes it. Reading takes a tiny moment, so mistakes will show up here quickly.\n\nWrite `count_up(store, workers, times)`. Start `workers` threads. Each one adds 1 to the number `times` times, by reading and writing. When all the threads are finished, return the number in the store.",
+   "examples": [
+    {
+     "input": "store = store(0), workers = 3, times = 5",
+     "output": "15",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Only the threads may write to the store",
+    "Both numbers may be 0"
+   ],
+   "starter": "def count_up(store, workers: int, times: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three workers",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [g['Store'](0), 3, 5])[1])({})",
+     "expected_py": "15",
+     "sample": true
+    },
+    {
+     "name": "no workers",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [g['Store'](7), 0, 5])[1])({})",
+     "expected_py": "7",
+     "sample": true
+    },
+    {
+     "name": "one worker",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [g['Store'](10), 1, 4])[1])({})",
+     "expected_py": "14",
+     "sample": false
+    },
+    {
+     "name": "nothing to do",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [g['Store'](1), 3, 0])[1])({})",
+     "expected_py": "1",
+     "sample": false
+    },
+    {
+     "name": "eight workers",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [g['Store'](0), 8, 10])[1])({})",
+     "expected_py": "80",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What happens if you read the store at the end while a thread is still working?",
+    "Two workers read 5 at the same moment. What do they write, and what should be there?",
+    "Which steps belong together, so that nobody may come in between? How many locks do you need for all the workers?"
+   ],
+   "followups": [
+    "With the lock, only one thread works at a time. What have you gained by using threads here?"
+   ],
+   "related": []
+  },
+  {
+   "id": "who-waits-for-whom",
+   "type": "code",
+   "title": "Who waits for whom?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every worker who can't go on is waiting for exactly one other worker. `waiting` is a dictionary, such as `{\"A\": \"B\"}`: A is waiting for B. Whoever isn't a key isn't waiting.\n\nIf the arrows form a circle, nobody in it will ever go on. That's a deadlock.\n\nWrite `stuck_in_a_circle(waiting)`. Return the names of all the workers that are **part of** a circle, in alphabetical order. A worker who only waits for somebody in a circle isn't part of it.",
+   "examples": [
+    {
+     "input": "waiting = {'A': 'B', 'B': 'C', 'C': 'B', 'D': 'E'}",
+     "output": "['B', 'C']",
+     "note": "A waits for B, but nobody waits for A. E can go on."
+    }
+   ],
+   "constraints": [
+    "There may be several circles",
+    "Somebody could even wait for themselves"
+   ],
+   "starter": "def stuck_in_a_circle(waiting: dict[str, str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stuck_in_a_circle"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a circle of two",
+     "args": [
+      {
+       "A": "B",
+       "B": "C",
+       "C": "B",
+       "D": "E"
+      }
+     ],
+     "expected": [
+      "B",
+      "C"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody waits",
+     "args": [
+      {}
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no circle",
+     "args": [
+      {
+       "A": "B",
+       "B": "C"
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "waiting for oneself",
+     "args": [
+      {
+       "A": "A",
+       "B": "A"
+      }
+     ],
+     "expected": [
+      "A"
+     ],
+     "sample": false
+    },
+    {
+     "name": "two circles",
+     "args": [
+      {
+       "A": "B",
+       "B": "A",
+       "X": "Y",
+       "Y": "Z",
+       "Z": "X"
+      }
+     ],
+     "expected": [
+      "A",
+      "B",
+      "X",
+      "Y",
+      "Z"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a long way in",
+     "args": [
+      {
+       "A": "B",
+       "B": "C",
+       "C": "D",
+       "D": "E",
+       "E": "D"
+      }
+     ],
+     "expected": [
+      "D",
+      "E"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Begin at A in the example and follow the arrows. Where do you end up, and do you ever get back to A?",
+    "Do the same beginning at B, and at D.",
+    "How do you recognise that somebody is in the circle, and not just on the way to it?"
+   ],
+   "followups": [
+    "The system has found a deadlock. What can it do about it?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "a long line and a small circle",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[dict([(str(i), str(i + 1)) for i in range(100000)] + [('100000', '99999')])]",
+      "expected_py": "['100000', '99999']",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "split-the-days",
+   "type": "code",
+   "title": "Split the days fairly",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to test a strategy on many days, with several processes. Each one gets some days **in a row**.\n\nWrite `split_days(days, workers)`. The days are numbered from 0 to `days - 1`. Return `[first, last]` for each worker, in order. The shares must be as equal as possible, and the larger ones come first. Workers who'd get nothing are left out.",
+   "examples": [
+    {
+     "input": "days = 10, workers = 3",
+     "output": "[[0, 3], [4, 6], [7, 9]]",
+     "note": "4 days, then 3, then 3."
+    }
+   ],
+   "constraints": [
+    "`days` may be 0",
+    "`workers` is at least 1"
+   ],
+   "starter": "def split_days(days: int, workers: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split_days"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one left over",
+     "args": [
+      10,
+      3
+     ],
+     "expected": [
+      [
+       0,
+       3
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       7,
+       9
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      0,
+      4
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      6,
+      3
+     ],
+     "expected": [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "more workers than days",
+     "args": [
+      2,
+      5
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one worker",
+     "args": [
+      7,
+      1
+     ],
+     "expected": [
+      [
+       0,
+       6
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two left over",
+     "args": [
+      8,
+      3
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       6,
+       7
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many days does everybody get at least in the example, and how many are left over?",
+    "For 8 days and 3 workers, write down the three shares, and then the first and last day of each.",
+    "Where does each worker begin, if you know where the one before ended?"
+   ],
+   "followups": [
+    "Some days have ten times as many trades as others. How would you split them then?"
+   ],
+   "related": []
+  },
+  {
+   "id": "share-out-the-jobs",
+   "type": "code",
+   "title": "Share out the jobs",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several workers share a list of jobs. Whenever a worker is free, they take the next job from the list. At the start, all are free.\n\nWrite `all_done(jobs, workers)`. `jobs` has the time each job takes, in the order of the list. Return the time at which the last job is finished.",
+   "examples": [
+    {
+     "input": "jobs = [5, 2, 4, 1], workers = 2",
+     "output": "6",
+     "note": "The first worker is busy until 5. The second one does 2 and 4 until 6. The last job goes from 5 to 6."
+    }
+   ],
+   "constraints": [
+    "`workers` is at least 1",
+    "`jobs` may be empty"
+   ],
+   "starter": "def all_done(jobs: list[int], workers: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_done"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two workers",
+     "args": [
+      [
+       5,
+       2,
+       4,
+       1
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "no jobs",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one worker",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "more workers than jobs",
+     "args": [
+      [
+       4,
+       9
+      ],
+      5
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "a long one at the end",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1,
+       8
+      ],
+      2
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "a long one at the start",
+     "args": [
+      [
+       8,
+       1,
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": 8,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who takes the third job in the example, and when?",
+    "For each job in the example, write down who takes it, when it begins, and when it ends.",
+    "At each step, what do you have to know about all the workers to find out who's free next?"
+   ],
+   "followups": [
+    "Compare the last two tests. In which order would you put the jobs?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200,000 jobs, 5,000 workers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 200000, 5000]",
+      "expected_py": "40",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "find-the-race",
+   "type": "code",
+   "title": "Find the race",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Tools can find races even if nothing has gone wrong yet. They note every access to a shared variable, and which locks the worker had at that moment:\n\n`[worker, variable, \"read\" or \"write\", locks]`\n\nTwo accesses to the same variable are a **possible race** if\n\n- they come from different workers,\n- at least one of them is a write, and\n- they have **no lock in common**.\n\nWrite `possible_races(log)`. Return the names of all the variables with a possible race, in alphabetical order.",
+   "examples": [
+    {
+     "input": "log = [['A', 'cash', 'write', ['x']], ['B', 'cash', 'read', ['y']], ['A', 'fee', 'read', []], ['B', 'fee', 'read', []]]",
+     "output": "['cash']",
+     "note": "Two different locks don't protect anything. And if everybody only reads, nothing can happen."
+    }
+   ],
+   "constraints": [
+    "The order of the log says nothing about who comes first the next time"
+   ],
+   "starter": "def possible_races(log: list[list]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "possible_races"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two different locks",
+     "args": [
+      [
+       [
+        "A",
+        "cash",
+        "write",
+        [
+         "x"
+        ]
+       ],
+       [
+        "B",
+        "cash",
+        "read",
+        [
+         "y"
+        ]
+       ],
+       [
+        "A",
+        "fee",
+        "read",
+        []
+       ],
+       [
+        "B",
+        "fee",
+        "read",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      "cash"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no log",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "well protected",
+     "args": [
+      [
+       [
+        "A",
+        "n",
+        "write",
+        [
+         "x",
+         "y"
+        ]
+       ],
+       [
+        "B",
+        "n",
+        "write",
+        [
+         "y"
+        ]
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "only one worker",
+     "args": [
+      [
+       [
+        "A",
+        "n",
+        "write",
+        []
+       ],
+       [
+        "A",
+        "n",
+        "read",
+        []
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no common lock for all, but for each pair",
+     "args": [
+      [
+       [
+        "A",
+        "n",
+        "write",
+        [
+         "x",
+         "y"
+        ]
+       ],
+       [
+        "B",
+        "n",
+        "write",
+        [
+         "y",
+         "z"
+        ]
+       ],
+       [
+        "C",
+        "n",
+        "write",
+        [
+         "z",
+         "x"
+        ]
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one forgot the lock",
+     "args": [
+      [
+       [
+        "A",
+        "n",
+        "write",
+        [
+         "x"
+        ]
+       ],
+       [
+        "B",
+        "n",
+        "write",
+        [
+         "x"
+        ]
+       ],
+       [
+        "B",
+        "n",
+        "read",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      "n"
+     ],
+     "sample": false
+    },
+    {
+     "name": "two races",
+     "args": [
+      [
+       [
+        "A",
+        "z",
+        "write",
+        []
+       ],
+       [
+        "B",
+        "z",
+        "write",
+        []
+       ],
+       [
+        "A",
+        "a",
+        "write",
+        []
+       ],
+       [
+        "C",
+        "a",
+        "read",
+        [
+         "x"
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "z"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two lines of the example are a possible race, and which ones aren't? Why?",
+    "In 'well protected', what do the two lines have in common?",
+    "If you compare two lines of the log, what are the four things you have to check?"
+   ],
+   "followups": [
+    "For a very long log, comparing all pairs takes too long. What could you store for each variable instead?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "every-possible-result",
+   "type": "code",
+   "title": "Every possible result",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several workers change the same number at the same time. Worker `i` reads the number once, and later writes back what it read plus `adds[i]`. The order is up to chance. The only certain thing is that each worker reads before it writes.\n\nWrite `possible_results(start, adds)`. Return all the numbers that can be there at the end, in increasing order and each only once.",
+   "examples": [
+    {
+     "input": "start = 10, adds = [1, 5]",
+     "output": "[11, 15, 16]",
+     "note": "16 if nothing goes wrong. Otherwise, one of the two updates is lost."
+    }
+   ],
+   "constraints": [
+    "There are at most 4 workers",
+    "`adds` may be empty. Its numbers can be below 0"
+   ],
+   "starter": "def possible_results(start: int, adds: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "possible_results"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two workers",
+     "args": [
+      10,
+      [
+       1,
+       5
+      ]
+     ],
+     "expected": [
+      11,
+      15,
+      16
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      7,
+      []
+     ],
+     "expected": [
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "one worker",
+     "args": [
+      7,
+      [
+       3
+      ]
+     ],
+     "expected": [
+      10
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same amount",
+     "args": [
+      0,
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "in and out",
+     "args": [
+      100,
+      [
+       50,
+       -50
+      ]
+     ],
+     "expected": [
+      50,
+      100,
+      150
+     ],
+     "sample": false
+    },
+    {
+     "name": "three workers",
+     "args": [
+      0,
+      [
+       1,
+       10,
+       100
+      ]
+     ],
+     "expected": [
+      1,
+      10,
+      11,
+      100,
+      101,
+      110,
+      111
+     ],
+     "sample": false
+    },
+    {
+     "name": "four workers",
+     "args": [
+      0,
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which order do the four steps have to happen so that 11 comes out in the example?",
+    "Write down all the orders in which two workers can do their steps. There are 6.",
+    "At any moment, each worker is in one of three situations. Which steps can come next?"
+   ],
+   "followups": [
+    "With a lock around both steps, which results are left?"
+   ],
+   "related": [],
+   "of": "replay-the-race",
+   "stage": "interview"
+  },
+  {
+   "id": "a-few-at-a-time",
+   "type": "code",
+   "title": "A few at a time",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Sometimes, several workers may go in at once, but not too many. That's called a **semaphore**.\n\nWrite a class `Gate`, made with the number of `places`.\n\n- `enter(name)` returns `True` if there's a free place. The worker then has it. Otherwise, the worker goes to the end of the line, and it returns `False`.\n- `leave(name)` can be called for anybody. If the worker was inside, the place goes to the first one in line. Return that worker's name, or `None` if nobody was waiting. If the worker was only standing in line, they give up waiting, and it returns `None`. If the worker is unknown, it also returns `None`.",
+   "examples": [
+    {
+     "input": "Gate(2)\nenter(\"A\")\nenter(\"B\")\nenter(\"C\")\nenter(\"D\")\nleave(\"C\")\nleave(\"A\")",
+     "output": "True, True, False, False, None, 'D'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`places` is at least 1",
+    "Nobody enters twice without leaving in between"
+   ],
+   "starter": "class Gate:\n    def __init__(self, places: int):\n        raise NotImplementedError\n\n    def enter(self, name: str) -> bool:\n        raise NotImplementedError\n\n    def leave(self, name: str) -> str | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Gate"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "C gives up",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "enter",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "enter",
+       [
+        "B"
+       ],
+       true
+      ],
+      [
+       "enter",
+       [
+        "C"
+       ],
+       false
+      ],
+      [
+       "enter",
+       [
+        "D"
+       ],
+       false
+      ],
+      [
+       "leave",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       "D"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody waits",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "enter",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "B"
+       ],
+       true
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "unknown",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "leave",
+       [
+        "X"
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "leave",
+       [
+        "X"
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "B"
+       ],
+       false
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "enter",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "enter",
+       [
+        "B"
+       ],
+       false
+      ],
+      [
+       "enter",
+       [
+        "C"
+       ],
+       false
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       "B"
+      ],
+      [
+       "leave",
+       [
+        "B"
+       ],
+       "C"
+      ],
+      [
+       "leave",
+       [
+        "C"
+       ],
+       null
+      ],
+      [
+       "enter",
+       [
+        "D"
+       ],
+       true
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "back in line",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "enter",
+       [
+        "A"
+       ],
+       true
+      ],
+      [
+       "enter",
+       [
+        "B"
+       ],
+       false
+      ],
+      [
+       "leave",
+       [
+        "A"
+       ],
+       "B"
+      ],
+      [
+       "enter",
+       [
+        "A"
+       ],
+       false
+      ],
+      [
+       "leave",
+       [
+        "B"
+       ],
+       "A"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does leave(\"A\") let D in, and not C?",
+    "After each call of the example, write down who's inside and who's in line.",
+    "When a place becomes free and somebody gets it at once, does the number of workers inside change?"
+   ],
+   "followups": [
+    "How could you use a semaphore to protect a database from too many questions?"
+   ],
+   "related": [],
+   "of": "wait-for-the-key",
+   "stage": "interview"
+  },
+  {
+   "id": "look-up-together",
+   "type": "code",
+   "title": "Look them up together",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`look_up(stock)` asks a slow server for a price. It's a normal function, not an `async` one.\n\nWrite `prices_together(stocks, look_up, workers)`. Use up to `workers` threads, so that several requests are on their way at the same time. Return the prices in the same order as `stocks`.",
+   "examples": [
+    {
+     "input": "stocks = ['A', 'B', 'C'], workers = 3",
+     "output": "[1, 2, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`workers` is at least 1",
+    "`stocks` may be empty, and may have the same stock twice"
+   ],
+   "starter": "def prices_together(stocks: list[str], look_up, workers: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "prices_together"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three at once",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [['A', 'B', 'C'], g['LookUp']({'A': 1, 'B': 2, 'C': 3}, 3), 3])[1])({})",
+     "expected_py": "[1, 2, 3]",
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [[], g['LookUp']({}, 1), 2])[1])({})",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "one worker",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [['B', 'A'], g['LookUp']({'A': 1, 'B': 2}, 1), 1])[1])({})",
+     "expected_py": "[2, 1]",
+     "sample": false
+    },
+    {
+     "name": "more stocks than workers",
+     "args_py": "(lambda g: (exec(\"\\nimport threading, time\\nclass Store:\\n    def __init__(self, value): self.value, self.main = value, threading.current_thread()\\n    def __repr__(self): return f'store({self.value})'\\n    def read(self):\\n        v = self.value\\n        if threading.current_thread() is not self.main: time.sleep(0.0003)\\n        return v\\n    def write(self, value):\\n        if threading.current_thread() is self.main: raise RuntimeError('This was written by the main thread. Let the workers do it.')\\n        self.value = value\\nclass LookUp:\\n    def __init__(self, prices, together):\\n        self.prices = prices\\n        self.gate = threading.Barrier(together) if together > 1 else None\\n        self.lock, self.left = threading.Lock(), together if together > 1 else 0\\n    def __repr__(self): return 'look_up'\\n    def __call__(self, stock):\\n        with self.lock:\\n            wait = self.left > 0; self.left -= 1\\n        if wait:\\n            try: self.gate.wait(0.5)\\n            except threading.BrokenBarrierError: raise RuntimeError('The requests were made one after the other, not at the same time.') from None\\n        time.sleep(0.001 * (3 - ord(stock[0]) % 3))\\n        return self.prices[stock]\\n\", g), [['A', 'B', 'C', 'D', 'A'], g['LookUp']({'A': 1, 'B': 2, 'C': 3, 'D': 4}, 2), 2])[1])({})",
+     "expected_py": "[1, 2, 3, 4, 1]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you call look_up in a normal loop, when does the second request begin?",
+    "The server answers for C before it answers for A. Where does each price belong?",
+    "Which tool from the lesson starts several workers and keeps the results in order?"
+   ],
+   "followups": [
+    "Would this also help if `look_up` did a long calculation instead?"
+   ],
+   "related": [],
+   "of": "count-it-safely",
+   "stage": "interview"
+  },
+  {
+   "id": "could-they-get-stuck",
+   "type": "code",
+   "title": "Could they get stuck?",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to find deadlocks **before** they happen. You know in which order each program takes its locks. It keeps them all until the end.\n\n`programs` is a list such as `[[\"x\", \"y\"], [\"y\", \"x\"]]`: the first program takes lock `x`, then `y`. The second one takes `y`, then `x`.\n\nIf there's an order of **all** the locks that every program sticks to, nothing can happen. Write `safe_order(programs)`. Return such an order as a list of all the locks. If there are several, always choose the lock that comes first in the alphabet among those that are possible next. If there's no such order, return `None`.",
+   "examples": [
+    {
+     "input": "programs = [['b', 'a'], ['a', 'c']]",
+     "output": "['b', 'a', 'c']",
+     "note": null
+    },
+    {
+     "input": "programs = [['x', 'y'], ['y', 'x']]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A program takes no lock twice",
+    "A program may take only one lock, or none"
+   ],
+   "starter": "def safe_order(programs: list[list[str]]) -> list[str] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "safe_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one order fits both",
+     "args": [
+      [
+       [
+        "b",
+        "a"
+       ],
+       [
+        "a",
+        "c"
+       ]
+      ]
+     ],
+     "expected": [
+      "b",
+      "a",
+      "c"
+     ],
+     "sample": true
+    },
+    {
+     "name": "against each other",
+     "args": [
+      [
+       [
+        "x",
+        "y"
+       ],
+       [
+        "y",
+        "x"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no programs",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "single locks",
+     "args": [
+      [
+       [
+        "c"
+       ],
+       [
+        "a"
+       ],
+       [
+        "b"
+       ],
+       []
+      ]
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "a circle of three",
+     "args": [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "b",
+        "c"
+       ],
+       [
+        "c",
+        "a"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "the same pair twice",
+     "args": [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "a",
+        "b"
+       ],
+       [
+        "b",
+        "c"
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": false
+    },
+    {
+     "name": "with a part that is fine",
+     "args": [
+      [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       [
+        "d",
+        "c",
+        "b"
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "as early as possible",
+     "args": [
+      [
+       [
+        "d",
+        "a"
+       ],
+       [
+        "b",
+        "c"
+       ]
+      ]
+     ],
+     "expected": [
+      "b",
+      "c",
+      "d",
+      "a"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the program ['b', 'a'] tell you about the order of the locks?",
+    "For the last test, which locks can come first? And after that?",
+    "Which locks can go into the list next? What has to be there already?"
+   ],
+   "followups": [
+    "Real programs take their locks in ifs and loops. How could you still find out the order?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 210: Course Schedule II",
+     "url": "https://leetcode.com/problems/course-schedule-ii/"
+    }
+   ],
+   "of": "who-waits-for-whom",
+   "stage": "interview"
+  },
+  {
+   "id": "put-the-parts-together",
+   "type": "code",
+   "title": "Put the parts together",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each process has looked at one stretch of prices, and sends back a short summary: `[first, last, low, high, rises]`. That's the first price, the last one, the lowest, the highest, and how often a price was higher than the one before.\n\nWrite `combine(parts)`. The parts are in the right order, one directly after the other. Return the summary for **all** the prices together. If there are no parts, return `None`.",
+   "examples": [
+    {
+     "input": "parts = [[5, 7, 4, 7, 2], [8, 6, 6, 8, 0]]",
+     "output": "[5, 6, 4, 8, 3]",
+     "note": "2 rises in the first part, and one more from 7 to 8, between the two parts."
+    }
+   ],
+   "constraints": [
+    "Every part comes from at least one price"
+   ],
+   "starter": "def combine(parts: list[list[int]]) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "combine"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a rise in between",
+     "args": [
+      [
+       [
+        5,
+        7,
+        4,
+        7,
+        2
+       ],
+       [
+        8,
+        6,
+        6,
+        8,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      6,
+      4,
+      8,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "no parts",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a single part",
+     "args": [
+      [
+       [
+        1,
+        2,
+        1,
+        2,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      1,
+      2,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "no rise in between",
+     "args": [
+      [
+       [
+        5,
+        5,
+        5,
+        5,
+        0
+       ],
+       [
+        5,
+        5,
+        5,
+        5,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      5,
+      5,
+      5,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three parts",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        2,
+        2,
+        0
+       ],
+       [
+        3,
+        3,
+        3,
+        3,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      1,
+      3,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "the middle one is the lowest",
+     "args": [
+      [
+       [
+        9,
+        9,
+        9,
+        9,
+        0
+       ],
+       [
+        4,
+        6,
+        1,
+        7,
+        3
+       ],
+       [
+        5,
+        8,
+        5,
+        8,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      9,
+      8,
+      1,
+      9,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rise in the example does neither of the two processes know about?",
+    "Combine the first two parts of 'three parts', and then add the third one.",
+    "For each of the five numbers, how do you get the new one from two parts?"
+   ],
+   "followups": [
+    "Can you work out the average like this? And the median?"
+   ],
+   "related": [],
+   "of": "split-the-days",
+   "stage": "interview"
+  },
+  {
+   "id": "jobs-that-need-others",
+   "type": "code",
+   "title": "Jobs that need others",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now there are as many workers as you like. But some jobs can't begin before others are finished.\n\n`times` is a dictionary from each job to the time it takes. `needs` is a dictionary from a job to the list of jobs that must be finished first. Jobs that aren't in `needs` can begin at once.\n\nWrite `shortest_time(times, needs)`. Return the time at which everything can be finished at the earliest. If it's impossible, because jobs need each other in a circle, return `None`.",
+   "examples": [
+    {
+     "input": "times = {'load': 3, 'clean': 2, 'test': 4, 'news': 6}, needs = {'clean': ['load'], 'test': ['clean']}",
+     "output": "9",
+     "note": "3 + 2 + 4. The news is finished meanwhile."
+    }
+   ],
+   "constraints": [
+    "Every job in `needs` also has a time",
+    "`times` may be empty"
+   ],
+   "starter": "def shortest_time(times: dict[str, int], needs: dict[str, list[str]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shortest_time"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three in a row",
+     "args": [
+      {
+       "load": 3,
+       "clean": 2,
+       "test": 4,
+       "news": 6
+      },
+      {
+       "clean": [
+        "load"
+       ],
+       "test": [
+        "clean"
+       ]
+      }
+     ],
+     "expected": 9,
+     "sample": true
+    },
+    {
+     "name": "no jobs",
+     "args": [
+      {},
+      {}
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "all at once",
+     "args": [
+      {
+       "a": 3,
+       "b": 5
+      },
+      {}
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "a circle",
+     "args": [
+      {
+       "a": 1,
+       "b": 1,
+       "c": 1
+      },
+      {
+       "a": [
+        "b"
+       ],
+       "b": [
+        "a"
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "waiting for the slower one",
+     "args": [
+      {
+       "a": 1,
+       "b": 7,
+       "c": 2
+      },
+      {
+       "c": [
+        "a",
+        "b"
+       ]
+      }
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "two ways",
+     "args": [
+      {
+       "a": 1,
+       "b": 5,
+       "c": 2,
+       "d": 1
+      },
+      {
+       "b": [
+        "a"
+       ],
+       "c": [
+        "a"
+       ],
+       "d": [
+        "b",
+        "c"
+       ]
+      }
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "it needs itself",
+     "args": [
+      {
+       "a": 1
+      },
+      {
+       "a": [
+        "a"
+       ]
+      }
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When can 'test' begin at the earliest in the example?",
+    "For each job in 'two ways', write down when it can begin and when it's finished.",
+    "If you know when all the needed jobs are finished, when can a job begin? In which order do you have to work this out?"
+   ],
+   "followups": [
+    "You can make one job faster. Which one should it be?"
+   ],
+   "related": [],
+   "of": "share-out-the-jobs",
+   "stage": "interview"
+  },
+  {
+   "id": "only-if-nothing-changed",
+   "type": "code",
+   "title": "Only if nothing changed",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You can also do without a lock: read the value with its **version**. When you write, say which version you've read. If somebody else has been quicker, the writing is refused, and you begin again. Databases call this **optimistic locking**.\n\nWrite a class `Versioned`.\n\n- `read(name)` returns `[value, version]`. A name that has never been written has the value 0 and the version 0.\n- `write(name, value, version)` writes only if `version` is still the current one. Then the version goes up by 1, and it returns `True`. Otherwise, it changes nothing and returns `False`.\n- `refused()` returns how many writes have been refused so far.",
+   "examples": [
+    {
+     "input": "Versioned()\nread(\"cash\")\nwrite(\"cash\", 50, 0)\nwrite(\"cash\", 70, 0)\nread(\"cash\")\nrefused()",
+     "output": "[0, 0], True, False, [50, 1], 1",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each name has its own version"
+   ],
+   "starter": "class Versioned:\n    def __init__(self):\n        raise NotImplementedError\n\n    def read(self, name: str) -> list[int]:\n        raise NotImplementedError\n\n    def write(self, name: str, value: int, version: int) -> bool:\n        raise NotImplementedError\n\n    def refused(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Versioned"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the second one is too late",
+     "init": [],
+     "calls": [
+      [
+       "read",
+       [
+        "cash"
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      [
+       "write",
+       [
+        "cash",
+        50,
+        0
+       ],
+       true
+      ],
+      [
+       "write",
+       [
+        "cash",
+        70,
+        0
+       ],
+       false
+      ],
+      [
+       "read",
+       [
+        "cash"
+       ],
+       [
+        50,
+        1
+       ]
+      ],
+      [
+       "refused",
+       [],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing written",
+     "init": [],
+     "calls": [
+      [
+       "refused",
+       [],
+       0
+      ],
+      [
+       "read",
+       [
+        "x"
+       ],
+       [
+        0,
+        0
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "try again",
+     "init": [],
+     "calls": [
+      [
+       "write",
+       [
+        "n",
+        5,
+        0
+       ],
+       true
+      ],
+      [
+       "write",
+       [
+        "n",
+        6,
+        0
+       ],
+       false
+      ],
+      [
+       "write",
+       [
+        "n",
+        6,
+        1
+       ],
+       true
+      ],
+      [
+       "read",
+       [
+        "n"
+       ],
+       [
+        6,
+        2
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same value counts, too",
+     "init": [],
+     "calls": [
+      [
+       "write",
+       [
+        "n",
+        5,
+        0
+       ],
+       true
+      ],
+      [
+       "write",
+       [
+        "n",
+        5,
+        1
+       ],
+       true
+      ],
+      [
+       "read",
+       [
+        "n"
+       ],
+       [
+        5,
+        2
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "two names",
+     "init": [],
+     "calls": [
+      [
+       "write",
+       [
+        "a",
+        1,
+        0
+       ],
+       true
+      ],
+      [
+       "write",
+       [
+        "b",
+        2,
+        0
+       ],
+       true
+      ],
+      [
+       "read",
+       [
+        "a"
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       "read",
+       [
+        "b"
+       ],
+       [
+        2,
+        1
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a version from the future",
+     "init": [],
+     "calls": [
+      [
+       "write",
+       [
+        "a",
+        1,
+        3
+       ],
+       false
+      ],
+      [
+       "read",
+       [
+        "a"
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      [
+       "refused",
+       [],
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is the second write refused in the example?",
+    "After each call in the example, write down the value and the version.",
+    "What do you have to store for each name, and what do you do with a name you've never seen?"
+   ],
+   "followups": [
+    "When is this better than a lock, and when is it worse?"
+   ],
+   "related": [],
+   "of": "find-the-race",
+   "stage": "interview"
+  },
+  {
+   "id": "many-readers-one-writer",
+   "type": "code",
+   "title": "Many readers, one writer",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Many threads may **read** a table at the same time, and nothing goes wrong. But if one of them **writes**, it has to be alone.\n\n`events` holds what happens, in order:\n\n- `['read', name]`: this one wants to go in and read\n- `['write', name]`: this one wants to go in and write\n- `['done', name]`: this one, who was inside, leaves\n\nWhoever doesn't fit has to wait. They're let in strictly in the order in which they came: nobody overtakes, not even a reader who'd fit.\n\nReturn who's inside after each event, sorted by name.",
+   "examples": [
+    {
+     "input": "events = [['read', 'a'], ['read', 'b'], ['write', 'c'], ['done', 'a'], ['done', 'b']]",
+     "output": "[['a'], ['a', 'b'], ['a', 'b'], ['b'], ['c']]",
+     "note": null
+    },
+    {
+     "input": "events = [['read', 'a'], ['write', 'b'], ['read', 'c'], ['done', 'a'], ['done', 'b']]",
+     "output": "[['a'], ['a'], ['a'], ['b'], ['c']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def who_is_inside(events: list[list[str]]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "who_is_inside"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a writer has to wait",
+     "args": [
+      [
+       [
+        "read",
+        "a"
+       ],
+       [
+        "read",
+        "b"
+       ],
+       [
+        "write",
+        "c"
+       ],
+       [
+        "done",
+        "a"
+       ],
+       [
+        "done",
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b"
+      ],
+      [
+       "c"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a reader behind a writer",
+     "args": [
+      [
+       [
+        "read",
+        "a"
+       ],
+       [
+        "write",
+        "b"
+       ],
+       [
+        "read",
+        "c"
+       ],
+       [
+        "done",
+        "a"
+       ],
+       [
+        "done",
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "b"
+      ],
+      [
+       "c"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two writers",
+     "args": [
+      [
+       [
+        "write",
+        "a"
+       ],
+       [
+        "write",
+        "b"
+       ],
+       [
+        "done",
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "several readers at once",
+     "args": [
+      [
+       [
+        "write",
+        "a"
+       ],
+       [
+        "read",
+        "b"
+       ],
+       [
+        "read",
+        "c"
+       ],
+       [
+        "write",
+        "d"
+       ],
+       [
+        "read",
+        "e"
+       ],
+       [
+        "done",
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "a"
+      ],
+      [
+       "b",
+       "c"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who's inside after each event of the example?",
+    "When exactly does a reader fit, and when does a writer?",
+    "If the first one in the queue may go in, what about the second one?"
+   ],
+   "followups": [
+    "What would happen if readers were allowed to overtake a waiting writer?"
+   ],
+   "related": [],
+   "of": "wait-for-the-key",
+   "stage": "interview"
+  }
+ ]
+}

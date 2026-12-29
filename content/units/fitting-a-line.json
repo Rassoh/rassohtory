@@ -1,0 +1,1465 @@
+{
+ "id": "fitting-a-line",
+ "title": "Fitting a line",
+ "goal": "Predict a number, and get a little better with every step.",
+ "proof": [
+  "how-much-is-explained",
+  "one-row-at-a-time",
+  "words-to-numbers"
+ ],
+ "steps": [
+  {
+   "id": "watch-line",
+   "type": "resources",
+   "title": "Watch: step by step downhill",
+   "minutes": 24,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Gradient Descent, Step-by-Step",
+     "by": "StatQuest with Josh Starmer",
+     "url": "https://www.youtube.com/watch?v=sDv4f4s2SB8",
+     "section": null,
+     "minutes": 24,
+     "optional": false,
+     "why": "The most important idea behind nearly all models. Take your time."
+    },
+    {
+     "kind": "article",
+     "title": "Linear Regression",
+     "by": "Google",
+     "url": "https://developers.google.com/machine-learning/crash-course/linear-regression",
+     "section": null,
+     "minutes": 20,
+     "optional": true,
+     "why": "The same in text, with something to play with."
+    }
+   ]
+  },
+  {
+   "id": "how-wrong",
+   "type": "lesson",
+   "title": "How wrong is a line?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "How long will an agent take for a report? You've measured it a few times: with 1 page it was 5 seconds, with 2 pages 7, and with 3 pages 9.\n\nA straight line could describe that: `seconds = 2 * pages + 3`. The 2 is the **slope**, also called the weight. The 3 is the **start**, or bias. Finding these two numbers from examples is called **linear regression**.\n\n### Which line is the best?\n\nFor each example, look at how far off the line is. Then square these numbers, so that minus signs disappear and large mistakes count more, and take the average. The line with the smallest average wins.\n\n### How do you find it?\n\nImagine you're standing on a hill in thick fog, and want to get down into the valley. You can't see it, but you can feel which way the ground slopes. So you take a small step downhill, and feel again. That's **gradient descent**. Even the largest language models learn exactly like this, only with billions of numbers instead of two.\n\nFor our line, the slope of the ground is easy to work out. `off` is what the line says minus the true value:\n\n```\nfor the slope:  2 * average of (off * x)\nfor the start:  2 * average of off\n```\n\nBoth numbers say where it goes **up**. So go the other way, by a small part of them. This part is the **learning rate**."
+    }
+   ]
+  },
+  {
+   "id": "too-big-steps",
+   "type": "lesson",
+   "title": "Small steps and big ones",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Here's the slope of a line on its way to the best value, which is 2."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The slope after each step",
+      "values": [
+       0,
+       1.0,
+       1.5,
+       1.75,
+       1.88,
+       1.94
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "It begins at 0, which is quite wrong.",
+        "vars": {
+         "slope": 0
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The first step is large, because the ground is steep here.",
+        "vars": {
+         "slope": 1.0
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "The closer it gets, the flatter the ground, and the smaller the steps.",
+        "vars": {
+         "slope": 1.75
+        }
+       },
+       {
+        "active": [
+         4,
+         5
+        ],
+        "caption": "You can stop as soon as hardly anything changes.",
+        "vars": {
+         "slope": 1.94
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### The learning rate\n\nIf it's too small, it takes forever. If it's too large, you jump over the valley, and land even higher on the other side. The numbers get larger and larger, until only `nan` is left. If you see that, the first thing to try is a smaller rate.\n\n### Bring the columns in line\n\nIf one column has values up to 100,000 and another one up to 5, the valley is long and narrow, and the steps go back and forth. So change every column first, so that its average is 0 and its spread is 1. Learn these numbers from the training data only!\n\n### When the model gets too clever\n\nWith enough columns, a model can go through every single point, even through the mistakes in the data. A common remedy: make large weights cost something. Then the model only uses them if they're really worth it. This is called **regularisation**."
+    }
+   ]
+  },
+  {
+   "id": "quiz-line",
+   "type": "quiz",
+   "title": "Quick check: downhill",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The line says 12, but it was 10. What's the squared error?",
+     "code": null,
+     "options": [
+      "2",
+      "4"
+     ],
+     "answer": 1,
+     "explain": "2 times 2."
+    },
+    {
+     "id": "q2",
+     "prompt": "The error gets larger with every step. What do you try first?",
+     "code": null,
+     "options": [
+      "A smaller learning rate",
+      "More steps"
+     ],
+     "answer": 0,
+     "explain": "The steps jump over the valley."
+    },
+    {
+     "id": "q3",
+     "prompt": "You work out the average of a column to rescale it. Which rows do you use?",
+     "code": null,
+     "options": [
+      "All rows",
+      "Only the training data"
+     ],
+     "answer": 1,
+     "explain": "Otherwise, the model already knows something about the test."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "xs, ys = [1, 2, 3], [4, 5, 6]\nguess = sum(ys) / len(ys)\nprint(guess)",
+     "options": [
+      "6.0",
+      "5.0",
+      "4.0"
+     ],
+     "answer": 1,
+     "explain": "It's the average. That's the best guess for a line without any slope."
+    }
+   ]
+  },
+  {
+   "id": "how-wrong-is-it",
+   "type": "code",
+   "title": "How wrong is it?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two numbers are commonly used to say how far off a model is. Return both of them:\n\n- the average of the differences, without looking at the sign. Its name is **MAE**.\n- the square root of the average of the **squared** differences. Its name is **RMSE**. Large mistakes count more here.",
+   "examples": [
+    {
+     "input": "actual = [10, 20, 30], predicted = [10, 20, 36]",
+     "output": "[2.0, 3.4641]",
+     "note": null
+    },
+    {
+     "input": "actual = [1, 2], predicted = [1, 2]",
+     "output": "[0.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both lists are equally long, and not empty"
+   ],
+   "starter": "def errors(actual: list[float], predicted: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "errors"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one large mistake",
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       10,
+       20,
+       36
+      ]
+     ],
+     "expected": [
+      2.0,
+      3.4641016151377544
+     ],
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "both directions",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "expected": [
+      2.0,
+      2.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one number",
+     "args": [
+      [
+       3
+      ],
+      [
+       0
+      ]
+     ],
+     "expected": [
+      3.0,
+      3.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the three differences in the example?",
+    "Which of the two numbers is larger, and why?",
+    "In which order do you square, take the average, and take the root?"
+   ],
+   "followups": [
+    "An agent is usually off by a second, and once by an hour. Which of the two numbers would you tell your boss?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-step-downhill",
+   "type": "code",
+   "title": "One step downhill",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The line says `slope * x + start` for each `x`. Improve it by one step.\n\n1. For each point, find out how far off it is: what the line says, minus `y`\n2. For the slope, the ground goes up by 2 times the average of `off * x`\n3. For the start, it goes up by 2 times the average of `off`\n4. Move both in the opposite direction, by `rate` times these numbers\n\nReturn `[new slope, new start]`.",
+   "examples": [
+    {
+     "input": "slope = 0, start = 0, xs = [1, 2, 3], ys = [5, 7, 9], rate = 0.1",
+     "output": "[3.0667, 1.4]",
+     "note": null
+    },
+    {
+     "input": "slope = 2, start = 3, xs = [1, 2], ys = [5, 7], rate = 0.1",
+     "output": "[2.0, 3.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def step(slope: float, start: float, xs: list[float], ys: list[float], rate: float) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "step"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from zero",
+     "args": [
+      0,
+      0,
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       5,
+       7,
+       9
+      ],
+      0.1
+     ],
+     "expected": [
+      3.066666666666667,
+      1.4000000000000001
+     ],
+     "sample": true
+    },
+    {
+     "name": "already perfect",
+     "args": [
+      2,
+      3,
+      [
+       1,
+       2
+      ],
+      [
+       5,
+       7
+      ],
+      0.1
+     ],
+     "expected": [
+      2.0,
+      3.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "too high",
+     "args": [
+      0,
+      10,
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       0
+      ],
+      0.5
+     ],
+     "expected": [
+      -15.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one point",
+     "args": [
+      1,
+      1,
+      [
+       4
+      ],
+      [
+       3
+      ],
+      0.01
+     ],
+     "expected": [
+      0.84,
+      0.96
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far off is the line at each point of the example?",
+    "Which of the two numbers must you not change before the other one is worked out?",
+    "In which direction does the start move if the line is too low everywhere?"
+   ],
+   "followups": [
+    "What would happen in the example with a rate of 1?"
+   ],
+   "related": []
+  },
+  {
+   "id": "several-inputs",
+   "type": "code",
+   "title": "Several inputs",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A report takes longer if it has more pages, but also if it has more pictures. So now there are several inputs, and each one has its own weight. The model says:\n\n```\nweight 1 * input 1\n  + weight 2 * input 2 + ... + start\n```\n\nBegin with zeros everywhere. Take `steps` steps downhill, and use **all** rows for each one. Each weight changes by `-rate * 2 * average of (off * its input)`, and the start by `-rate * 2 * average of off`. As before, `off` is what the model says minus `y`, before this step.\n\nReturn `[weights, start]`.",
+   "examples": [
+    {
+     "input": "rows = [[1, 0], [0, 1]], ys = [2, 4], rate = 0.1, steps = 1",
+     "output": "[[0.2, 0.4], 0.6]",
+     "note": null
+    },
+    {
+     "input": "rows = [[1, 2]], ys = [3], rate = 0.1, steps = 0",
+     "output": "[[0.0, 0.0], 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fit(rows: list[list[float]], ys: list[float], rate: float, steps: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fit"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one step",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       2,
+       4
+      ],
+      0.1,
+      1
+     ],
+     "expected": [
+      [
+       0.2,
+       0.4
+      ],
+      0.6000000000000001
+     ],
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       3
+      ],
+      0.1,
+      0
+     ],
+     "expected": [
+      [
+       0.0,
+       0.0
+      ],
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one input",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       5,
+       7,
+       9
+      ],
+      0.1,
+      2
+     ],
+     "expected": [
+      [
+       2.711111111111111
+      ],
+      1.2933333333333332
+     ],
+     "sample": false
+    },
+    {
+     "name": "many steps",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      [
+       3,
+       4,
+       6,
+       1
+      ],
+      0.2,
+      500
+     ],
+     "expected": [
+      [
+       1.9999999999999907,
+       2.9999999999999907
+      ],
+      1.000000000000011
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the model say for both rows of the example before the first step?",
+    "Which values belong to the second weight?",
+    "What do you need `off` for, and how often do you work it out in each step?"
+   ],
+   "followups": [
+    "After training, one weight is nearly 0. What does this tell you about its input?"
+   ],
+   "related": []
+  },
+  {
+   "id": "bring-them-in-line",
+   "type": "code",
+   "title": "Bring them in line",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Before you train, change every column so that its average is 0 and its spread is 1. This is so common that every library has a class for it, always with the same two methods:\n\n- `fit(rows)` learns the average and the spread of each column. The spread is the square root of the average squared distance from the average, the **standard deviation**.\n- `transform(rows)` takes each value, minus the average of its column, divided by the spread. Use the numbers from `fit`, also if these are other rows!\n\nIf a column has no spread, all its values become 0. Return a new list, and don't change the rows.",
+   "examples": [
+    {
+     "input": "fit([[1.0, 10.0], [3.0, 10.0]])\ntransform([[1.0, 10.0], [5.0, 12.0]])",
+     "output": "None, [[-1.0, 0.0], [3.0, 0.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Scaler:\n    def fit(self, rows: list[list[float]]) -> None:\n        raise NotImplementedError\n\n    def transform(self, rows: list[list[float]]) -> list[list[float]]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Scaler"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "new rows",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [[[1.0, 10.0], [3.0, 10.0]]]), ('transform', [[[1.0, 10.0], [5.0, 12.0]]])], [(None,), ([[-1.0, 0.0], [3.0, 0.0]],)])]",
+     "sample": true
+    },
+    {
+     "name": "one row",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [[[2.0]]]), ('transform', [[[2.0], [3.0]]])], [(None,), ([[0.0], [0.0]],)])]",
+     "sample": true
+    },
+    {
+     "name": "learned again",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [[[0.0], [4.0]]]), ('transform', [[[4.0]]]), ('fit', [[[0.0], [8.0]]]), ('transform', [[[4.0]]])], [(None,), ([[1.0]],), (None,), ([[0.0]],)])]",
+     "sample": false
+    },
+    {
+     "name": "no rows to change",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [[[0.0], [4.0]]]), ('transform', [[]])], [(None,), ([],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the average and the spread of the first column in the example?",
+    "Which method may look at which rows?",
+    "What would happen with the second column if you simply divided?"
+   ],
+   "followups": [
+    "Where would you store these numbers, so that your finished program uses the same ones?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-exact-answer",
+   "type": "code",
+   "title": "The exact answer",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "For a line, you don't even have to walk down the hill. You can calculate directly where the bottom is.\n\nEach row holds the inputs. The model multiplies each one by its weight, and adds it all up. There's no extra start here: if you want one, give each row an input that's always 1.\n\nAt the bottom, this is true for **every** column `a`:\n\n```\nthe sum over all columns b of\n    weight b * sum of (a * b)\n  = sum of (a * y)\n```\n\n\"Sum of (a * b)\" means: multiply the two columns row by row, and add it all up. So with 2 columns, that's 2 equations with 2 unknown weights. Set them up, solve them, and return the weights as a plain list.\n\nYou may use NumPy.",
+   "examples": [
+    {
+     "input": "rows = [[1, 1], [1, 2], [1, 3]], ys = [5, 7, 9]",
+     "output": "[3.0, 2.0]",
+     "note": null
+    },
+    {
+     "input": "rows = [[1], [2]], ys = [2, 5]",
+     "output": "[2.4]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's always exactly one solution"
+   ],
+   "starter": "def exact(rows: list[list[float]], ys: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exact"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a line with a start",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      [
+       5,
+       7,
+       9
+      ]
+     ],
+     "expected": [
+      3.0,
+      2.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one column",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ],
+      [
+       2,
+       5
+      ]
+     ],
+     "expected": [
+      2.4
+     ],
+     "sample": true
+    },
+    {
+     "name": "it doesn't fit exactly",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       0,
+       1,
+       5
+      ]
+     ],
+     "expected": [
+      -0.5,
+      2.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "a zero at the front",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       1,
+       3,
+       2
+      ]
+     ],
+     "expected": [
+      3.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "three columns",
+     "args": [
+      [
+       [
+        1,
+        0,
+        2
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        2,
+        1
+       ],
+       [
+        1,
+        3,
+        5
+       ]
+      ],
+      [
+       3,
+       1,
+       4,
+       2
+      ]
+     ],
+     "expected": [
+      2.5,
+      -0.0,
+      -0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the two equations of the example?",
+    "How do you solve two equations with two unknowns by hand?",
+    "NumPy can solve such equations. In which form does it want them?"
+   ],
+   "followups": [
+    "With 10,000 columns, solving this takes very long. What do you do instead?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-much-is-explained",
+   "type": "code",
+   "title": "How much is explained?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Is an error of 6 a lot? That depends on how much the numbers vary anyway. So compare the model with somebody who always says the average of `actual`.\n\n1. Add up the squared differences between `actual` and its average\n2. Add up the squared differences between `actual` and `predicted`\n3. Return `1 - second / first`\n\nA 1 means perfect, a 0 means no better than the average, and it can even be negative. This number is called **R²**. If all the actual numbers are the same, return `None`.",
+   "examples": [
+    {
+     "input": "actual = [1, 2, 3], predicted = [1, 2, 4]",
+     "output": "0.5",
+     "note": null
+    },
+    {
+     "input": "actual = [1, 2, 3], predicted = [2, 2, 2]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def explained(actual: list[float], predicted: list[float]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "explained"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half of it",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       4
+      ]
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "the average",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       4,
+       8
+      ],
+      [
+       4,
+       8
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "worse than the average",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": -3.0,
+     "sample": false
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       6
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the simplest guess say in the example, and what are its squared errors?",
+    "Which of the two sums belongs to the model?",
+    "When would you divide by zero?"
+   ],
+   "followups": [
+    "Somebody shows you a model for share prices with an R² of 0.98. What do you ask?"
+   ],
+   "related": [],
+   "of": "how-wrong-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "all-the-way-down",
+   "type": "code",
+   "title": "All the way down",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now walk until it's flat. Begin with a slope of 0 and a start of 0, and do the same step again and again:\n\n- `off` is what the line says minus `y`\n- the slope changes by `-rate * 2 * average of (off * x)`\n- the start changes by `-rate * 2 * average of off`\n\nAfter each step, work out the average of the squared `off`. Stop when it differs from the one before by less than `small`, or after `most` steps. The very first line, before any step, has an error too.\n\nReturn `[slope, start, number of steps]`.",
+   "examples": [
+    {
+     "input": "xs = [1, 2, 3], ys = [2, 2, 2], rate = 0.1, small = 1.0, most = 50",
+     "output": "[0.6933, 0.4, 2]",
+     "note": null
+    },
+    {
+     "input": "xs = [1, 2, 3], ys = [5, 7, 9], rate = 0.05, small = 0.0, most = 3",
+     "output": "[2.5079, 1.1788, 3]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def descend(xs: list[float], ys: list[float], rate: float, small: float, most: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "descend"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps are enough",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       2,
+       2
+      ],
+      0.1,
+      1.0,
+      50
+     ],
+     "expected": [
+      0.6933333333333334,
+      0.4,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "cut off",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       5,
+       7,
+       9
+      ],
+      0.05,
+      0.0,
+      3
+     ],
+     "expected": [
+      2.507925925925926,
+      1.178777777777778,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       0
+      ],
+      0.1,
+      0.001,
+      10
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "no steps",
+     "args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      0.1,
+      0.1,
+      0
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nearly there",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       5,
+       7,
+       9
+      ],
+      0.1,
+      1e-06,
+      1000
+     ],
+     "expected": [
+      2.005199518811176,
+      2.988180271596991,
+      206
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which errors do you compare after the first step of the example?",
+    "What do you have to remember from one round to the next?",
+    "When exactly do you count a step?"
+   ],
+   "followups": [
+    "The error goes up instead of down. How could your function notice that?"
+   ],
+   "related": [],
+   "of": "one-step-downhill",
+   "stage": "interview"
+  },
+  {
+   "id": "one-row-at-a-time",
+   "type": "code",
+   "title": "One row at a time",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "With a billion examples, you can't look at all of them before each step. So take a step after **every single row**. The way gets a bit wobbly, but you arrive much sooner.\n\nThe model says `weight 1 * input 1 + ... + start`, and begins with zeros. For each row, in order:\n\n- `off` is what the model says now, minus `y`\n- each weight changes by `-rate * 2 * off * its input`\n- the start changes by `-rate * 2 * off`\n\nGo through all the rows `rounds` times. (Such a round is called an **epoch**.) Return `[weights, start]`.",
+   "examples": [
+    {
+     "input": "rows = [[1], [2]], ys = [2, 4], rate = 0.1, rounds = 1",
+     "output": "[[1.52], 0.96]",
+     "note": null
+    },
+    {
+     "input": "rows = [[1, 2]], ys = [3], rate = 0.1, rounds = 0",
+     "output": "[[0.0, 0.0], 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fit_rows(rows: list[list[float]], ys: list[float], rate: float, rounds: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fit_rows"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rows",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ],
+      [
+       2,
+       4
+      ],
+      0.1,
+      1
+     ],
+     "expected": [
+      [
+       1.52
+      ],
+      0.96
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rounds",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       3
+      ],
+      0.1,
+      0
+     ],
+     "expected": [
+      [
+       0.0,
+       0.0
+      ],
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "two inputs",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       2,
+       4
+      ],
+      0.25,
+      2
+     ],
+     "expected": [
+      [
+       0.25,
+       1.875
+      ],
+      2.125
+     ],
+     "sample": false
+    },
+    {
+     "name": "many rounds",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       5,
+       7,
+       9
+      ],
+      0.05,
+      300
+     ],
+     "expected": [
+      [
+       2.0000007821792543
+      ],
+      2.9999976534622372
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the weight and the start after the first row of the example?",
+    "With which values do you begin the second row?",
+    "How many steps do 3 rounds with 100 rows have?"
+   ],
+   "followups": [
+    "In practice, people use small groups of rows, for example 32. What could be the advantage of that?"
+   ],
+   "related": [],
+   "of": "several-inputs",
+   "stage": "interview"
+  },
+  {
+   "id": "words-to-numbers",
+   "type": "code",
+   "title": "Words to numbers",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A model can only calculate with numbers. But one of your columns holds the name of the stock exchange. You could number them: Sydney 1, Tokyo 2, London 3. But then the model believes that Tokyo is the average of Sydney and London!\n\nSo each word gets a column of its own, with a 1 or a 0. That's called **one-hot encoding**.\n\n- `fit(words)` learns the words. Return the different ones, in alphabetical order.\n- `transform(word)` returns a list with one number for each word that was learned, in the same order: a 1 for this word, and 0 for all others. If the word is new, all are 0.",
+   "examples": [
+    {
+     "input": "fit(['Tokyo', 'London', 'Tokyo', 'Sydney'])\ntransform('Sydney')\ntransform('Paris')",
+     "output": "['London', 'Sydney', 'Tokyo'], [0, 1, 0], [0, 0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Words:\n    def fit(self, words: list[str]) -> list[str]:\n        raise NotImplementedError\n\n    def transform(self, word: str) -> list[int]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Words"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three exchanges",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [['Tokyo', 'London', 'Tokyo', 'Sydney']]), ('transform', ['Sydney']), ('transform', ['Paris'])], [(['London', 'Sydney', 'Tokyo'],), ([0, 1, 0],), ([0, 0, 0],)])]",
+     "sample": true
+    },
+    {
+     "name": "one word",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [['a']]), ('transform', ['a'])], [(['a'],), ([1],)])]",
+     "sample": true
+    },
+    {
+     "name": "learned again",
+     "init_py": "[]",
+     "calls_py": "[(*c, *r) for c, r in zip([('fit', [['a', 'b']]), ('fit', [['c']]), ('transform', ['a'])], [(['a', 'b'],), (['c'],), ([0],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many numbers does each word become in the example?",
+    "Which place does `Sydney` have, and why?",
+    "What do you do with a word that you've never seen?"
+   ],
+   "followups": [
+    "A column with 50,000 different words would become 50,000 columns. What do language models do instead?"
+   ],
+   "related": [],
+   "of": "bring-them-in-line",
+   "stage": "interview"
+  },
+  {
+   "id": "keep-them-small",
+   "type": "code",
+   "title": "Keep them small",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Here, there's only one input, and no start: the model says `weight * x`. With few examples, the best weight is often too large, because it follows every coincidence. So make it cost something:\n\n```\nweight = sum of (x * y)\n      / (sum of (x * x) + strength)\n```\n\nThe larger the `strength`, the smaller the weight. But how strong should it be? Let rows decide that the model hasn't learned from.\n\nBoth `train` and `check` hold `[x, y]`. For each strength, work out the weight from `train`, and then the average squared error on `check`. Return `[strength, weight, error]` for the strength with the smallest error. If several are equal, take the smallest strength.",
+   "examples": [
+    {
+     "input": "train = [[1, 3], [2, 6]], check = [[1, 2], [2, 5]], strengths = [0, 1, 10]",
+     "output": "[1, 2.5, 0.125]",
+     "note": null
+    },
+    {
+     "input": "train = [[1, 2]], check = [[2, 4]], strengths = [0, 5]",
+     "output": "[0, 2.0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def best_strength(train: list[list[float]], check: list[list[float]], strengths: list[float]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_strength"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a bit of strength helps",
+     "args": [
+      [
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        6
+       ]
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      [
+       0,
+       1,
+       10
+      ]
+     ],
+     "expected": [
+      1,
+      2.5,
+      0.125
+     ],
+     "sample": true
+    },
+    {
+     "name": "none is needed",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        2,
+        4
+       ]
+      ],
+      [
+       0,
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      2.0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "a tie",
+     "args": [
+      [
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       3,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      0.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "one strength",
+     "args": [
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      0.5,
+      0.25
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which weight do you get for each strength in the example?",
+    "Which rows decide about the weight, and which ones about the strength?",
+    "What happens to the weight if the strength is enormous?"
+   ],
+   "followups": [
+    "After choosing, how would you find out how good the model really is?"
+   ],
+   "related": [],
+   "of": "the-exact-answer",
+   "stage": "interview"
+  }
+ ]
+}

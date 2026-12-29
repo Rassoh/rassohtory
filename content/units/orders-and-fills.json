@@ -1,0 +1,2527 @@
+{
+ "id": "orders-and-fills",
+ "title": "Orders and fills",
+ "goal": "Send orders, follow them until the last share, and never lose count.",
+ "proof": [
+  "all-or-nothing",
+  "the-emergency-brake",
+  "never-trust-a-fill"
+ ],
+ "steps": [
+  {
+   "id": "watch-orders",
+   "type": "resources",
+   "title": "Watch: three kinds of orders",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Understanding Market, Limit, and Stop Orders",
+     "by": "Charles Schwab",
+     "url": "https://www.youtube.com/watch?v=Tiyystl8x40",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "The three orders you will meet first."
+    },
+    {
+     "kind": "article",
+     "title": "Types of Orders",
+     "by": "US SEC, Investor.gov",
+     "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "Plain definitions of the same three."
+    }
+   ]
+  },
+  {
+   "id": "now-or-at-my-price",
+   "type": "lesson",
+   "title": "Now, or at my price",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "When you press \"buy\", you send an **order** to an exchange. An order says what you want to buy or sell, how much of it, and how picky you are.\n\nA **market order** isn't picky at all: \"Buy 100 shares, now, whatever they cost.\" You get them at once, but you don't know the price in advance.\n\nA **limit order** has a worst price that you accept: \"Buy 100 shares, but for $20 at most.\" You'll never pay more. But if nobody sells at that price, you get nothing.\n\nSo you can be sure of the trade, or sure of the price, but not of both.\n\n### What decides whether it happens?\n\nWhen you buy, somebody else has to sell. So a buyer has to look at the **ask**, the lowest price at which somebody sells. A seller looks at the **bid**, the highest price that somebody pays.\n\nIf your limit isn't good enough for anybody, the order isn't thrown away. It **waits** at the exchange until somebody accepts it, or until you cancel it. Waiting costs nothing, but the price may run away from you.\n\n### Stop orders\n\nA **stop order** sleeps until the price reaches a certain level. Then it wakes up and becomes a market order. People use it as an emergency brake: \"If my share falls to $18, sell it.\"\n\nA brake isn't a guarantee. If the price jumps from $19 straight to $15, the order wakes up at $15."
+    }
+   ]
+  },
+  {
+   "id": "bit-by-bit",
+   "type": "lesson",
+   "title": "Orders come in pieces",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "You want 1,000 shares, but the cheapest seller only has 300. What happens?\n\nYou get those 300, and the rest of your order goes on. Each piece is called a **fill**, and an order with some of its shares is **partially filled**. A large order can easily have a hundred fills, all at different prices."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "You want 10 apples, and three farmers come by",
+      "values": [
+       4,
+       3,
+       5
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first farmer has 4 apples. You take them all.",
+        "vars": {
+         "still missing": 6
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The second one has 3.",
+        "vars": {
+         "still missing": 3
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The third has 5, but you only need 3 more. The farmer keeps 2.",
+        "vars": {
+         "still missing": 0
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### What do you have to keep track of?\n\nFor each order: how many shares are still **missing**? It's the most important number, because it tells you when you're done.\n\n### Fees\n\nThe broker, the company that passes on your orders, usually wants a **fee**. It's often a small amount for each share, with a **minimum** for each order. The minimum hurts if you trade in small amounts: at least $1 for one share at $10 is 10% of your money.\n\n### The exchange sends messages\n\nYou don't see fills directly. The exchange sends you a message for each of them: \"300 shares of order 17, at $20.01\". Messages can arrive twice, or in the wrong order. A good program still ends up with the right number of shares. A bad one buys the rest a second time."
+    }
+   ]
+  },
+  {
+   "id": "quiz-orders",
+   "type": "quiz",
+   "title": "Quick check: orders",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The bid is $9.98 and the ask is $10.02. You send a limit order to buy at $10.00. What happens?",
+     "code": null,
+     "options": [
+      "You buy at $10.00",
+      "You buy at $10.02",
+      "It waits"
+     ],
+     "answer": 2,
+     "explain": "The cheapest seller wants $10.02, and you pay $10.00 at most. So your order waits."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which order can end without a single share?",
+     "code": null,
+     "options": [
+      "A market order in a busy stock",
+      "A limit order"
+     ],
+     "answer": 1,
+     "explain": "If nobody accepts your limit, nothing happens. That's the price for being picky."
+    },
+    {
+     "id": "q3",
+     "prompt": "You have a share, and a stop order to sell at $18. Overnight, bad news arrives, and the first price in the morning is $12. What do you get?",
+     "code": null,
+     "options": [
+      "About $18",
+      "About $12",
+      "Nothing, the order is never triggered"
+     ],
+     "answer": 1,
+     "explain": "The stop only wakes the order up. After that, it's sold at the price that's there."
+    },
+    {
+     "id": "q4",
+     "prompt": "Your order for 500 shares has fills of 200 and 150. The program restarts and asks the exchange. What's still open?",
+     "code": null,
+     "options": [
+      "500",
+      "350",
+      "150"
+     ],
+     "answer": 2,
+     "explain": "500 - 200 - 150 = 150."
+    }
+   ]
+  },
+  {
+   "id": "will-it-fill",
+   "type": "code",
+   "title": "Will it fill?",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay right now, and the **ask** the lowest one at which somebody sells.\n\nYou send a limit order. `side` is `\"buy\"` or `\"sell\"`, and `limit` is the worst price in cents that you accept. A price of exactly `limit` is still fine.\n\nReturn whether you can trade at once.",
+   "examples": [
+    {
+     "input": "side = 'buy', limit = 1003, bid = 998, ask = 1002",
+     "output": "True",
+     "note": "Somebody sells for 1002, and you'd pay up to 1003."
+    },
+    {
+     "input": "side = 'buy', limit = 1000, bid = 998, ask = 1002",
+     "output": "False",
+     "note": "The cheapest seller wants 1002."
+    }
+   ],
+   "constraints": [
+    "All prices are whole cents",
+    "The bid is below the ask"
+   ],
+   "starter": "def fills_now(side: str, limit: int, bid: int, ask: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fills_now"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "good enough",
+     "args": [
+      "buy",
+      1003,
+      998,
+      1002
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "too picky",
+     "args": [
+      "buy",
+      1000,
+      998,
+      1002
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "exactly the ask",
+     "args": [
+      "buy",
+      1002,
+      998,
+      1002
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a seller",
+     "args": [
+      "sell",
+      998,
+      998,
+      1002
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "a picky seller",
+     "args": [
+      "sell",
+      999,
+      998,
+      1002
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "almost anything will do",
+     "args": [
+      "sell",
+      1,
+      998,
+      1002
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Who do you need for your trade: somebody who buys, or somebody who sells?",
+    "In the second example, what does the cheapest seller want?",
+    "For which of the two sides is a lower price better?"
+   ],
+   "followups": [
+    "What does an exchange do with an order that can't trade at once?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-average-price",
+   "type": "code",
+   "title": "The average price",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Your order has been filled in several pieces. Each fill is a pair `[price, shares]`, with the price in cents.\n\nReturn the average price that you've paid **per share**. If there are no fills, return `None`.",
+   "examples": [
+    {
+     "input": "fills = [[100, 300], [104, 100]]",
+     "output": "101.0",
+     "note": "40,400 cents for 400 shares."
+    },
+    {
+     "input": "fills = []",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def average_price(fills: list[list[int]]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "mostly cheap",
+     "args": [
+      [
+       [
+        100,
+        300
+       ],
+       [
+        104,
+        100
+       ]
+      ]
+     ],
+     "expected": 101.0,
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "one fill",
+     "args": [
+      [
+       [
+        250,
+        7
+       ]
+      ]
+     ],
+     "expected": 250.0,
+     "sample": false
+    },
+    {
+     "name": "the same price",
+     "args": [
+      [
+       [
+        10,
+        1
+       ],
+       [
+        10,
+        999
+       ]
+      ]
+     ],
+     "expected": 10.0,
+     "sample": false
+    },
+    {
+     "name": "many",
+     "args": [
+      [
+       [
+        1000,
+        5
+       ],
+       [
+        1001,
+        20
+       ],
+       [
+        1003,
+        75
+       ],
+       [
+        1010,
+        100
+       ]
+      ]
+     ],
+     "expected": 1006.225,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Would 102 be a fair answer for the first example?",
+    "How much money did all 400 shares cost?",
+    "Which two totals do you need?"
+   ],
+   "followups": [
+    "What changes if you also want to include the fees?"
+   ],
+   "related": []
+  },
+  {
+   "id": "filled-or-waiting",
+   "type": "code",
+   "title": "Filled or waiting?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay right now, and the **ask** the lowest one at which somebody sells.\n\nSeveral orders arrive at the same time. Each one is `[id, side, limit]`, where `side` is `\"buy\"` or `\"sell\"`, and `limit` is the worst price it accepts. For a **market order**, `limit` is `None`, because it accepts any price.\n\nReturn two lists: the ids of the orders that trade at once, and the ids of those that have to wait. Keep their order. There are enough shares for everybody.",
+   "examples": [
+    {
+     "input": "orders = [['a', 'buy', None], ['b', 'buy', 100], ['c', 'sell', 100]], bid = 100, ask = 102",
+     "output": "[['a', 'c'], ['b']]",
+     "note": "Order b would need a seller at 100, but the cheapest one wants 102."
+    },
+    {
+     "input": "orders = [], bid = 100, ask = 102",
+     "output": "[[], []]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def sort_orders(orders: list[list], bid: int, ask: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sort_orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of each",
+     "args": [
+      [
+       [
+        "a",
+        "buy",
+        null
+       ],
+       [
+        "b",
+        "buy",
+        100
+       ],
+       [
+        "c",
+        "sell",
+        100
+       ]
+      ],
+      100,
+      102
+     ],
+     "expected": [
+      [
+       "a",
+       "c"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      100,
+      102
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "all wait",
+     "args": [
+      [
+       [
+        "x",
+        "buy",
+        99
+       ],
+       [
+        "y",
+        "sell",
+        101
+       ]
+      ],
+      98,
+      102
+     ],
+     "expected": [
+      [],
+      [
+       "x",
+       "y"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all trade",
+     "args": [
+      [
+       [
+        "x",
+        "buy",
+        102
+       ],
+       [
+        "y",
+        "sell",
+        98
+       ],
+       [
+        "z",
+        "sell",
+        null
+       ]
+      ],
+      98,
+      102
+     ],
+     "expected": [
+      [
+       "x",
+       "y",
+       "z"
+      ],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "mixed",
+     "args": [
+      [
+       [
+        "1",
+        "sell",
+        103
+       ],
+       [
+        "2",
+        "buy",
+        103
+       ],
+       [
+        "3",
+        "sell",
+        99
+       ],
+       [
+        "4",
+        "buy",
+        101
+       ],
+       [
+        "5",
+        "buy",
+        null
+       ]
+      ],
+      100,
+      102
+     ],
+     "expected": [
+      [
+       "2",
+       "3",
+       "5"
+      ],
+      [
+       "1",
+       "4"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which orders don't care about the price?",
+    "Order b wants to buy for 100 at most. What does the cheapest seller ask for?",
+    "Can you put the question \"does it trade?\" into one place, and use it for every order?"
+   ],
+   "followups": [
+    "What if there are only 100 shares at the ask, and three orders want them?"
+   ],
+   "related": []
+  },
+  {
+   "id": "filled-bit-by-bit",
+   "type": "code",
+   "title": "Bit by bit",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy `shares` shares, and pay `limit` cents at most for each. Your order waits at the exchange, and sellers come by one after the other. Each offer is a pair `[price, shares]`.\n\nYou buy from every seller whose price isn't above your limit: as many shares as there are, but never more than you still need.\n\nReturn your fills as pairs `[price, shares]`, in the order in which they happen.",
+   "examples": [
+    {
+     "input": "limit = 100, shares = 500, offers = [[100, 200], [101, 400], [99, 400]]",
+     "output": "[[100, 200], [99, 300]]",
+     "note": "The seller at 99 has 400 shares, but you only need 300 more."
+    },
+    {
+     "input": "limit = 100, shares = 10, offers = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`shares` is at least 1",
+    "Every offer has at least 1 share"
+   ],
+   "starter": "def work_order(limit: int, shares: int, offers: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "work_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is too expensive",
+     "args": [
+      100,
+      500,
+      [
+       [
+        100,
+        200
+       ],
+       [
+        101,
+        400
+       ],
+       [
+        99,
+        400
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       100,
+       200
+      ],
+      [
+       99,
+       300
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody comes",
+     "args": [
+      100,
+      10,
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "the first is enough",
+     "args": [
+      50,
+      10,
+      [
+       [
+        50,
+        100
+       ],
+       [
+        49,
+        100
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       50,
+       10
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "it stays open",
+     "args": [
+      20,
+      100,
+      [
+       [
+        20,
+        30
+       ],
+       [
+        19,
+        30
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       20,
+       30
+      ],
+      [
+       19,
+       30
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all too expensive",
+     "args": [
+      20,
+      5,
+      [
+       [
+        21,
+        5
+       ],
+       [
+        25,
+        5
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      9,
+      6,
+      [
+       [
+        9,
+        2
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        7,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       9,
+       2
+      ],
+      [
+       8,
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which offers can you ignore completely?",
+    "How many shares are missing after each offer of the first example?",
+    "How many shares do you take if the seller has more than you need?"
+   ],
+   "followups": [
+    "Two buyers wait at the same price. Who should get the shares?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-brokers-bill",
+   "type": "code",
+   "title": "The broker's bill",
+   "minutes": 10,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your broker charges `per_share` cents for each share. But for every **order**, you pay at least `minimum` cents, however small it is.\n\nAn order can have several fills. Each fill is a pair `[order, shares]`. Return all the fees together, in cents.",
+   "examples": [
+    {
+     "input": "fills = [['a', 300], ['b', 10], ['a', 200]], per_share = 0.5, minimum = 100",
+     "output": "350.0",
+     "note": "Order a: 500 * 0.5 = 250. Order b: only 5, so the minimum of 100."
+    },
+    {
+     "input": "fills = [], per_share = 0.5, minimum = 100",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def total_fee(fills: list[list], per_share: float, minimum: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "total_fee"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one large and one small order",
+     "args": [
+      [
+       [
+        "a",
+        300
+       ],
+       [
+        "b",
+        10
+       ],
+       [
+        "a",
+        200
+       ]
+      ],
+      0.5,
+      100
+     ],
+     "expected": 350.0,
+     "sample": true
+    },
+    {
+     "name": "no fills",
+     "args": [
+      [],
+      0.5,
+      100
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "many pieces, one order",
+     "args": [
+      [
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ],
+       [
+        "a",
+        1
+       ]
+      ],
+      1,
+      20
+     ],
+     "expected": 50,
+     "sample": false
+    },
+    {
+     "name": "no minimum",
+     "args": [
+      [
+       [
+        "a",
+        3
+       ],
+       [
+        "b",
+        4
+       ]
+      ],
+      2,
+      0
+     ],
+     "expected": 14,
+     "sample": false
+    },
+    {
+     "name": "three orders",
+     "args": [
+      [
+       [
+        "x",
+        100
+       ],
+       [
+        "y",
+        100
+       ],
+       [
+        "z",
+        100
+       ],
+       [
+        "y",
+        300
+       ]
+      ],
+      1,
+      150
+     ],
+     "expected": 700,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To what does the minimum belong: to each fill, or to each order?",
+    "How many shares does each order have in the first example?",
+    "What do you have to know about an order before you can work out its fee?"
+   ],
+   "followups": [
+    "You want to buy 1,000 shares. Is it cheaper as one order, or as ten?"
+   ],
+   "related": []
+  },
+  {
+   "id": "what-is-still-open",
+   "type": "code",
+   "title": "What's still open?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your program has crashed. After the restart, the exchange sends all the messages of the day again. Each one is `[number, kind, order, shares]`:\n\n- `\"new\"`: the order was accepted, for so many shares\n- `\"fill\"`: so many shares of it were traded\n- `\"cancel\"`: the order is gone. `shares` is 0 here\n\nThe numbers say in which order things **really** happened. But the messages arrive mixed up, and some of them arrive twice, with the same number.\n\nReturn the orders that are still open, and how many shares each of them is still missing. An order that's complete isn't open any more. A cancellation can come too late, when the order is already complete. Ignore it then.",
+   "examples": [
+    {
+     "input": "messages = [[2, 'fill', 'a', 30], [1, 'new', 'a', 100], [3, 'new', 'b', 50], [2, 'fill', 'a', 30]]",
+     "output": "{'a': 70, 'b': 50}",
+     "note": "Number 2 came twice, but it only happened once."
+    },
+    {
+     "input": "messages = []",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def open_orders(messages: list[list]) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "open_orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "mixed up",
+     "args": [
+      [
+       [
+        2,
+        "fill",
+        "a",
+        30
+       ],
+       [
+        1,
+        "new",
+        "a",
+        100
+       ],
+       [
+        3,
+        "new",
+        "b",
+        50
+       ],
+       [
+        2,
+        "fill",
+        "a",
+        30
+       ]
+      ]
+     ],
+     "expected": {
+      "a": 70,
+      "b": 50
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "complete",
+     "args": [
+      [
+       [
+        1,
+        "new",
+        "a",
+        10
+       ],
+       [
+        2,
+        "fill",
+        "a",
+        4
+       ],
+       [
+        5,
+        "fill",
+        "a",
+        6
+       ]
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "cancelled",
+     "args": [
+      [
+       [
+        4,
+        "cancel",
+        "a",
+        0
+       ],
+       [
+        1,
+        "new",
+        "a",
+        10
+       ],
+       [
+        2,
+        "fill",
+        "a",
+        4
+       ]
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "too late",
+     "args": [
+      [
+       [
+        1,
+        "new",
+        "a",
+        10
+       ],
+       [
+        2,
+        "fill",
+        "a",
+        10
+       ],
+       [
+        3,
+        "cancel",
+        "a",
+        0
+       ],
+       [
+        4,
+        "new",
+        "b",
+        1
+       ]
+      ]
+     ],
+     "expected": {
+      "b": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "two fills that look alike",
+     "args": [
+      [
+       [
+        1,
+        "new",
+        "a",
+        10
+       ],
+       [
+        2,
+        "fill",
+        "a",
+        3
+       ],
+       [
+        3,
+        "fill",
+        "a",
+        3
+       ]
+      ]
+     ],
+     "expected": {
+      "a": 4
+     },
+     "sample": false
+    },
+    {
+     "name": "several orders",
+     "args": [
+      [
+       [
+        9,
+        "fill",
+        "c",
+        5
+       ],
+       [
+        1,
+        "new",
+        "a",
+        5
+       ],
+       [
+        3,
+        "new",
+        "c",
+        20
+       ],
+       [
+        2,
+        "new",
+        "b",
+        7
+       ],
+       [
+        6,
+        "cancel",
+        "b",
+        0
+       ],
+       [
+        9,
+        "fill",
+        "c",
+        5
+       ],
+       [
+        7,
+        "fill",
+        "a",
+        5
+       ],
+       [
+        1,
+        "new",
+        "a",
+        5
+       ]
+      ]
+     ],
+     "expected": {
+      "c": 15
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, how many shares of order a have really been traded?",
+    "Put the messages of the first example into the order in which they happened.",
+    "How do you recognise a message that you've already used? Can two different fills look alike?"
+   ],
+   "followups": [
+    "Number 7 is missing. What should your program do?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-long-does-it-wait",
+   "type": "code",
+   "title": "How long does it wait?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay right now, and the **ask** the lowest one at which somebody sells.\n\nYour limit order waits at the exchange. `side` is `\"buy\"` or `\"sell\"`, and `limit` is the worst price that you accept. `quotes` holds the prices that appear one after the other, as pairs `[bid, ask]`.\n\nReturn the place of the first quote at which you can trade, counted from 0. If there's none, return `None`.",
+   "examples": [
+    {
+     "input": "side = 'buy', limit = 100, quotes = [[100, 102], [99, 101], [98, 100], [95, 97]]",
+     "output": "2",
+     "note": "The ask is 102, then 101, then 100."
+    },
+    {
+     "input": "side = 'sell', limit = 110, quotes = [[100, 102], [105, 107]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_fill(side: str, limit: int, quotes: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_fill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the third one",
+     "args": [
+      "buy",
+      100,
+      [
+       [
+        100,
+        102
+       ],
+       [
+        99,
+        101
+       ],
+       [
+        98,
+        100
+       ],
+       [
+        95,
+        97
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "it never comes",
+     "args": [
+      "sell",
+      110,
+      [
+       [
+        100,
+        102
+       ],
+       [
+        105,
+        107
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      "sell",
+      90,
+      [
+       [
+        90,
+        92
+       ],
+       [
+        95,
+        96
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no quotes",
+     "args": [
+      "buy",
+      100,
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a seller waits",
+     "args": [
+      "sell",
+      105,
+      [
+       [
+        100,
+        105
+       ],
+       [
+        104,
+        106
+       ],
+       [
+        106,
+        107
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the two prices is important for you, if you buy?",
+    "Go through the first example, quote by quote.",
+    "When may you stop looking?"
+   ],
+   "followups": [
+    "Is it good news for a buyer if the order fills after a long wait?"
+   ],
+   "related": [],
+   "of": "will-it-fill",
+   "stage": "interview"
+  },
+  {
+   "id": "what-may-the-rest-cost",
+   "type": "code",
+   "title": "What may the rest cost?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy `shares` shares, for an average price of `goal` cents each. You already have some of them: each fill is a pair `[price, shares]`.\n\nReturn the average price that the **missing** shares may cost, so that you reach your goal exactly.",
+   "examples": [
+    {
+     "input": "fills = [[102, 100]], shares = 300, goal = 100",
+     "output": "99.0",
+     "note": "300 shares may cost 30,000. You've spent 10,200, so 19,800 are left for 200 shares."
+    },
+    {
+     "input": "fills = [], shares = 50, goal = 80",
+     "output": "80.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one share is missing"
+   ],
+   "starter": "def price_for_rest(fills: list[list[int]], shares: int, goal: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "price_for_rest"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too expensive so far",
+     "args": [
+      [
+       [
+        102,
+        100
+       ]
+      ],
+      300,
+      100
+     ],
+     "expected": 99.0,
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "args": [
+      [],
+      50,
+      80
+     ],
+     "expected": 80.0,
+     "sample": true
+    },
+    {
+     "name": "cheap so far",
+     "args": [
+      [
+       [
+        90,
+        50
+       ],
+       [
+        95,
+        50
+       ]
+      ],
+      200,
+      100
+     ],
+     "expected": 107.5,
+     "sample": false
+    },
+    {
+     "name": "only one is missing",
+     "args": [
+      [
+       [
+        100,
+        9
+       ]
+      ],
+      10,
+      101
+     ],
+     "expected": 110.0,
+     "sample": false
+    },
+    {
+     "name": "two prices",
+     "args": [
+      [
+       [
+        1010,
+        300
+       ],
+       [
+        1004,
+        200
+       ]
+      ],
+      1000,
+      1005
+     ],
+     "expected": 1002.4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much may the whole order cost in the first example?",
+    "How much of that have you already spent, and how many shares are missing?",
+    "What do you get if you share out the money that's left?"
+   ],
+   "followups": [
+    "What does it mean if the answer is negative?"
+   ],
+   "related": [],
+   "of": "the-average-price",
+   "stage": "interview"
+  },
+  {
+   "id": "the-emergency-brake",
+   "type": "code",
+   "title": "The emergency brake",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **stop order** sleeps until the price reaches its level:\n\n- a `\"sell\"` stop wakes up when the price is at its level **or below**\n- a `\"buy\"` stop wakes up when the price is at its level **or above**\n\n`stops` holds the orders as `[id, side, level]`. `prices` holds the prices of the day, one after the other. Each order wakes up only once.\n\nReturn the ids in the order in which they wake up. If several wake up at the same price, keep their order from `stops`.",
+   "examples": [
+    {
+     "input": "stops = [['a', 'sell', 95], ['b', 'sell', 98], ['c', 'buy', 105]], prices = [100, 97, 94]",
+     "output": "['b', 'a']",
+     "note": "At 97, order b wakes up. At 94, order a does."
+    },
+    {
+     "input": "stops = [['a', 'sell', 90]], prices = [100, 95, 91]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def triggered(stops: list[list], prices: list[int]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "triggered"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a falling day",
+     "args": [
+      [
+       [
+        "a",
+        "sell",
+        95
+       ],
+       [
+        "b",
+        "sell",
+        98
+       ],
+       [
+        "c",
+        "buy",
+        105
+       ]
+      ],
+      [
+       100,
+       97,
+       94
+      ]
+     ],
+     "expected": [
+      "b",
+      "a"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing happens",
+     "args": [
+      [
+       [
+        "a",
+        "sell",
+        90
+       ]
+      ],
+      [
+       100,
+       95,
+       91
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "a jump",
+     "args": [
+      [
+       [
+        "a",
+        "sell",
+        95
+       ],
+       [
+        "b",
+        "sell",
+        98
+       ],
+       [
+        "c",
+        "sell",
+        90
+       ]
+      ],
+      [
+       100,
+       92
+      ]
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "up and down",
+     "args": [
+      [
+       [
+        "a",
+        "buy",
+        110
+       ],
+       [
+        "b",
+        "sell",
+        100
+       ],
+       [
+        "c",
+        "buy",
+        105
+       ]
+      ],
+      [
+       104,
+       106,
+       99,
+       112
+      ]
+     ],
+     "expected": [
+      "c",
+      "b",
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "only once",
+     "args": [
+      [
+       [
+        "a",
+        "sell",
+        50
+       ]
+      ],
+      [
+       50,
+       60,
+       50
+      ]
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which orders have to be checked when a new price arrives?",
+    "Go through the second and the third price of the first example.",
+    "At a price of 92, which sell levels have been reached: the higher or the lower ones? Which one is always next?"
+   ],
+   "followups": [
+    "If many people have a brake at the same level, what happens to the price there?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand orders",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[\"o%d\" % i, \"sell\", 100_000 - i] for i in range(100_000)], [100_001 + (i * 7919) % 50 for i in range(20_000)]]",
+      "expected": [],
+      "sample": false
+     }
+    ]
+   },
+   "of": "filled-or-waiting",
+   "stage": "interview"
+  },
+  {
+   "id": "all-or-nothing",
+   "type": "code",
+   "title": "All or nothing",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some orders are all or nothing: either you get **all** the shares at once, or none. They're called **fill or kill**.\n\nYou want to buy `shares` shares, for `limit` cents at most. All the `offers` are there at the same time, as pairs `[price, shares]`, in any order. The exchange always gives you the cheapest shares first.\n\nReturn your fills as pairs `[price, shares]`, from cheap to expensive. If you can't get all the shares, return an empty list.",
+   "examples": [
+    {
+     "input": "limit = 102, shares = 500, offers = [[102, 400], [100, 300], [105, 900]]",
+     "output": "[[100, 300], [102, 200]]",
+     "note": "First 300 shares at 100, then 200 of the 400 at 102."
+    },
+    {
+     "input": "limit = 101, shares = 500, offers = [[102, 400], [100, 300]]",
+     "output": "[]",
+     "note": "Only 300 shares cost 101 or less."
+    }
+   ],
+   "constraints": [
+    "No two offers have the same price"
+   ],
+   "starter": "def fill_or_kill(limit: int, shares: int, offers: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fill_or_kill"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "enough shares",
+     "args": [
+      102,
+      500,
+      [
+       [
+        102,
+        400
+       ],
+       [
+        100,
+        300
+       ],
+       [
+        105,
+        900
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       100,
+       300
+      ],
+      [
+       102,
+       200
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "not enough",
+     "args": [
+      101,
+      500,
+      [
+       [
+        102,
+        400
+       ],
+       [
+        100,
+        300
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no offers",
+     "args": [
+      10,
+      1,
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "the cheapest is enough",
+     "args": [
+      50,
+      5,
+      [
+       [
+        49,
+        10
+       ],
+       [
+        48,
+        5
+       ],
+       [
+        47,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       47,
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      10,
+      9,
+      [
+       [
+        10,
+        4
+       ],
+       [
+        8,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       8,
+       5
+      ],
+      [
+       10,
+       4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is missing",
+     "args": [
+      10,
+      10,
+      [
+       [
+        10,
+        4
+       ],
+       [
+        8,
+        5
+       ],
+       [
+        11,
+        1
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the offers do you use first?",
+    "How many shares can you get for 102 or less in the first example? And for 101 or less in the second?",
+    "At what point do you know that you'll get all the shares?"
+   ],
+   "followups": [
+    "When would you rather have nothing than a part?"
+   ],
+   "related": [],
+   "of": "filled-bit-by-bit",
+   "stage": "interview"
+  },
+  {
+   "id": "the-more-the-cheaper",
+   "type": "code",
+   "title": "The more, the cheaper",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Another broker gives a discount to those who trade a lot. `levels` holds pairs `[start, fee]`. With `[[0, 1.0], [1000, 0.5]]`, the first 1,000 shares of the month cost 1 cent each, and every share **after** them costs half a cent.\n\nYou've traded `shares` shares this month. Return all the fees, in cents.",
+   "examples": [
+    {
+     "input": "shares = 1500, levels = [[0, 1.0], [1000, 0.5]]",
+     "output": "1250.0",
+     "note": "1000 * 1 + 500 * 0.5."
+    },
+    {
+     "input": "shares = 800, levels = [[0, 1.0], [1000, 0.5]]",
+     "output": "800.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The first level starts at 0",
+    "The levels are sorted by `start`"
+   ],
+   "starter": "def monthly_fees(shares: int, levels: list[list[float]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "monthly_fees"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two levels",
+     "args": [
+      1500,
+      [
+       [
+        0,
+        1.0
+       ],
+       [
+        1000,
+        0.5
+       ]
+      ]
+     ],
+     "expected": 1250.0,
+     "sample": true
+    },
+    {
+     "name": "the discount isn't reached",
+     "args": [
+      800,
+      [
+       [
+        0,
+        1.0
+       ],
+       [
+        1000,
+        0.5
+       ]
+      ]
+     ],
+     "expected": 800.0,
+     "sample": true
+    },
+    {
+     "name": "nothing traded",
+     "args": [
+      0,
+      [
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "exactly on the border",
+     "args": [
+      1000,
+      [
+       [
+        0,
+        1.0
+       ],
+       [
+        1000,
+        0.5
+       ]
+      ]
+     ],
+     "expected": 1000.0,
+     "sample": false
+    },
+    {
+     "name": "three levels",
+     "args": [
+      5000,
+      [
+       [
+        0,
+        1.0
+       ],
+       [
+        1000,
+        0.5
+       ],
+       [
+        3000,
+        0.1
+       ]
+      ]
+     ],
+     "expected": 2200.0,
+     "sample": false
+    },
+    {
+     "name": "one level",
+     "args": [
+      7,
+      [
+       [
+        0,
+        3
+       ]
+      ]
+     ],
+     "expected": 21,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Do the first 1,000 shares become cheaper if you trade more?",
+    "In the first example, how many shares cost 1 cent, and how many half a cent?",
+    "For each level, how many of your shares belong to it?"
+   ],
+   "followups": [
+    "Income tax often works the same way. Can a pay rise ever leave you with less money?"
+   ],
+   "related": [],
+   "of": "the-brokers-bill",
+   "stage": "interview"
+  },
+  {
+   "id": "never-trust-a-fill",
+   "type": "code",
+   "title": "Never trust a fill",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You check every fill that the exchange reports, before you believe it. `orders` holds your orders as `[id, side, limit, shares]`, where `limit` is the worst price that you accept. `fills` holds the reports as `[id, price, shares]`, in the order in which they arrive.\n\nA fill is **wrong** if\n\n- you don't have an order with this id\n- or its price is worse than your limit\n- or it has more shares than the order is still missing\n\nA wrong fill doesn't change what the order is missing. Return the places of all the wrong fills, counted from 0.",
+   "examples": [
+    {
+     "input": "orders = [['a', 'buy', 100, 50]], fills = [['a', 99, 30], ['a', 100, 30], ['a', 100, 20]]",
+     "output": "[1]",
+     "note": "After the first fill, 20 are missing. So 30 are too many. The last fill is fine."
+    },
+    {
+     "input": "orders = [['a', 'buy', 100, 50]], fills = [['b', 100, 1]]",
+     "output": "[0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def fill_errors(orders: list[list], fills: list[list]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fill_errors"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too many shares",
+     "args": [
+      [
+       [
+        "a",
+        "buy",
+        100,
+        50
+       ]
+      ],
+      [
+       [
+        "a",
+        99,
+        30
+       ],
+       [
+        "a",
+        100,
+        30
+       ],
+       [
+        "a",
+        100,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "an unknown order",
+     "args": [
+      [
+       [
+        "a",
+        "buy",
+        100,
+        50
+       ]
+      ],
+      [
+       [
+        "b",
+        100,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no fills",
+     "args": [
+      [
+       [
+        "a",
+        "sell",
+        100,
+        50
+       ]
+      ],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a seller",
+     "args": [
+      [
+       [
+        "a",
+        "sell",
+        100,
+        50
+       ]
+      ],
+      [
+       [
+        "a",
+        99,
+        10
+       ],
+       [
+        "a",
+        101,
+        10
+       ],
+       [
+        "a",
+        100,
+        40
+       ]
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "two orders",
+     "args": [
+      [
+       [
+        "a",
+        "buy",
+        10,
+        5
+       ],
+       [
+        "b",
+        "sell",
+        12,
+        5
+       ]
+      ],
+      [
+       [
+        "a",
+        11,
+        5
+       ],
+       [
+        "b",
+        12,
+        5
+       ],
+       [
+        "a",
+        10,
+        5
+       ],
+       [
+        "b",
+        13,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      [
+       [
+        "x",
+        1,
+        1
+       ],
+       [
+        "x",
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you have to know about an order to check a fill?",
+    "How many shares is the order in the first example missing after each fill?",
+    "What happens to the number of missing shares if a fill is wrong?"
+   ],
+   "followups": [
+    "Is it better to stop trading when a wrong fill arrives, or to go on?"
+   ],
+   "related": [],
+   "of": "what-is-still-open",
+   "stage": "interview"
+  },
+  {
+   "id": "show-only-a-price-that-moves",
+   "type": "code",
+   "title": "The order that follows",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy, and always be at the same price as the best of the other buyers. Exchanges offer an order that does this by itself, a **pegged** order: when the best price moves, it moves too, up and down. But it never goes above your `limit`.\n\n`bids` holds the best price of the other buyers, moment by moment, beginning with moment 0. Return a list of `[moment, price]` for each time at which your order gets a **new** price. The first one counts too.",
+   "examples": [
+    {
+     "input": "limit = 52, bids = [50, 51, 51, 53, 54, 51]",
+     "output": "[[0, 50], [1, 51], [3, 52], [5, 51]]",
+     "note": null
+    },
+    {
+     "input": "limit = 10, bids = [9, 9, 9]",
+     "output": "[[0, 9]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def order_prices(limit: int, bids: list[int]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "order_prices"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up to the limit",
+     "args": [
+      52,
+      [
+       50,
+       51,
+       51,
+       53,
+       54,
+       51
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       50
+      ],
+      [
+       1,
+       51
+      ],
+      [
+       3,
+       52
+      ],
+      [
+       5,
+       51
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "it never moves",
+     "args": [
+      10,
+      [
+       9,
+       9,
+       9
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       9
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      5,
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "always above the limit",
+     "args": [
+      5,
+      [
+       7,
+       8,
+       6
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       5
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "down and up",
+     "args": [
+      9,
+      [
+       8,
+       7,
+       8
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       8
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       2,
+       8
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which price does your order have at each moment of the example?",
+    "If the best price goes from 53 to 54, does your order change?",
+    "What do you compare the new price with?"
+   ],
+   "followups": [
+    "Two orders follow each other, and each wants to be one cent better. What happens?"
+   ],
+   "related": [],
+   "of": "filled-bit-by-bit",
+   "stage": "interview"
+  }
+ ]
+}

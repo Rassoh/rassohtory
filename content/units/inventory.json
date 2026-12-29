@@ -1,0 +1,2099 @@
+{
+ "id": "inventory",
+ "title": "Holding just enough",
+ "goal": "Measure what holding shares costs you, and see the limit coming.",
+ "proof": [
+  "too-much-for-too-long",
+  "who-gives-to-whom",
+  "how-long-did-you-hold-them"
+ ],
+ "steps": [
+  {
+   "id": "read-inventory",
+   "type": "resources",
+   "title": "Read: the problem with holding",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "article",
+     "title": "Market maker",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Market_maker",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "Only the part \"How a market maker makes money\"."
+    },
+    {
+     "kind": "article",
+     "title": "Inventory theory",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Inventory_theory",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "The same problem in a shop with real goods."
+    }
+   ]
+  },
+  {
+   "id": "the-fish-shop",
+   "type": "lesson",
+   "title": "The fish shop",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A fish shop buys in the morning and sells during the day. If it has too little, customers leave with empty hands. If it has too much, it has to throw fish away in the evening. The owner earns with **selling** fish, not with **having** it.\n\nA market maker is in the same position. Its shares are called its **inventory**. As long as it's small, everything's fine. But sometimes, twenty people in a row sell, and nobody buys. Suddenly, it owns 2,000 shares that it never wanted.\n\nWhat's bad about that?\n\n- **The price can move.** 2,000 shares and a move of 50 cents: that's $1,000. The gap only brought $20.\n- **The money is stuck.** It's missing elsewhere.\n- **The night is coming.** While the exchange is closed, a lot can happen, and you can't do anything about it.\n\nIt works in both directions. If you owe 2,000 shares (you're **short**), it's just as dangerous.\n\n### What people do about it\n\nAnybody who has too much wants to get rid of it, and there are several ways: find somebody inside your own firm who needs exactly that, wait for the right customers, or give up the patience and sell to whoever pays right now. Each of these costs something. To weigh them up, you first need numbers: how much do I hold, for how long, and how likely is it to get worse?"
+    }
+   ]
+  },
+  {
+   "id": "a-drunk-on-a-bridge",
+   "type": "lesson",
+   "title": "A walk on a narrow bridge",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Each customer either buys from you or sells to you. If both are equally likely, your inventory goes for a random walk: one step to the left, one to the right."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Your shares after each customer, with a limit of 3 in both directions",
+      "values": [
+       0,
+       1,
+       0,
+       1,
+       2,
+       3
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "You begin with nothing.",
+        "vars": {
+         "shares": 0
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "Somebody sells you one share.",
+        "vars": {
+         "shares": 1
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Somebody buys one from you.",
+        "vars": {
+         "shares": 0
+        }
+       },
+       {
+        "active": [
+         3,
+         4,
+         5
+        ],
+        "caption": "Now, three people in a row want to sell.",
+        "vars": {
+         "shares": 3
+        }
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "You're at the limit. You may not buy any more, so you only have half a quote left.",
+        "vars": {
+         "shares": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "You'd think that it evens out. In the long run, about as many come from each side. But the **distance** from the middle grows all the same, with the root of the number of customers. After 100 customers, you're about 10 shares away from 0, and after 10,000, about 100.\n\nSo sooner or later, **every** limit is reached. The only question is how soon. And once you're there, you can only serve one side, which is bad for business.\n\n### Which shares are you holding?\n\nIf you buy 10 shares at nine o'clock, and 10 more at eleven, and then sell 10: which ones have gone? A common answer is: the oldest ones. That's called **first in, first out**, or FIFO. Then you know how long the remaining ones have been lying there. Old shares are like old fish. If something has been there for hours, nobody wanted it at your price."
+    }
+   ]
+  },
+  {
+   "id": "quiz-inventory",
+   "type": "quiz",
+   "title": "Quick check: holding",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You earn 1 cent per share with the gap, and hold 1,000 shares. The price falls by 5 cents. How many shares do you have to trade to make up for it?",
+     "code": null,
+     "options": [
+      "50",
+      "1,000",
+      "5,000"
+     ],
+     "answer": 2,
+     "explain": "You've lost $50, and earn 1 cent with each share."
+    },
+    {
+     "id": "q2",
+     "prompt": "Buyers and sellers come equally often. What happens to your inventory if you do nothing?",
+     "code": null,
+     "options": [
+      "It always stays near 0",
+      "It wanders further and further away"
+     ],
+     "answer": 1,
+     "explain": "The average is 0, but the distance grows with the root of the number of customers."
+    },
+    {
+     "id": "q3",
+     "prompt": "You owe 500 shares. Which customers help you now?",
+     "code": null,
+     "options": [
+      "Those who sell to you",
+      "Those who buy from you"
+     ],
+     "answer": 0,
+     "explain": "You need shares, so you're glad about everybody who brings some."
+    },
+    {
+     "id": "q4",
+     "prompt": "Another desk in your firm wants to sell exactly what you need. What's the advantage?",
+     "code": null,
+     "options": [
+      "Neither of you has to pay the gap in the market",
+      "The price rises"
+     ],
+     "answer": 0,
+     "explain": "You trade inside, and save the costs on both sides."
+    }
+   ]
+  },
+  {
+   "id": "how-often-are-you-flat",
+   "type": "code",
+   "title": "How often are you flat?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "If you hold nothing at all, you're **flat**. `positions` says how many shares you had at each full minute. A negative number means that you owed some.\n\nReturn which part of the time you were flat, as a number from 0 to 1. If there's no data, return 0.",
+   "examples": [
+    {
+     "input": "positions = [0, 5, -3, 0, 2]",
+     "output": "0.4",
+     "note": "2 of 5."
+    },
+    {
+     "input": "positions = [1, 1]",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def flat_part(positions: list[int]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "flat_part"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of five",
+     "args": [
+      [
+       0,
+       5,
+       -3,
+       0,
+       2
+      ]
+     ],
+     "expected": 0.4,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "no data",
+     "args": [
+      []
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "always",
+     "args": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "once",
+     "args": [
+      [
+       4,
+       -4,
+       0,
+       8
+      ]
+     ],
+     "expected": 0.25,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At how many of the five minutes did you hold nothing?",
+    "What do you divide that by?",
+    "What do you do with an empty list?"
+   ],
+   "followups": [
+    "Somebody is always flat. Are they a good market maker?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-much-did-you-hold",
+   "type": "code",
+   "title": "How much did you hold?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You held 1,000 shares for one second, and 10 shares for an hour. On average, how much was that? Not 505!\n\nEach item of `changes` is a pair `[time, position]`: from this time on, you held so many shares, until the next change, or until `end`. Negative numbers are shares that you owed. Their size counts just the same.\n\nReturn the average size of your position from the first change to `end`, with each position weighted by how long it lasted.",
+   "examples": [
+    {
+     "input": "changes = [[0, 10], [5, -20], [6, 0]], end = 10",
+     "output": "7.0",
+     "note": "10 * 5 + 20 * 1 + 0 * 4 = 70, over 10 seconds."
+    },
+    {
+     "input": "changes = [[3, 7]], end = 4",
+     "output": "7.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one change, and `end` is after the last one",
+    "Sorted by time"
+   ],
+   "starter": "def average_size(changes: list[list[int]], end: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_size"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three positions",
+     "args": [
+      [
+       [
+        0,
+        10
+       ],
+       [
+        5,
+        -20
+       ],
+       [
+        6,
+        0
+       ]
+      ],
+      10
+     ],
+     "expected": 7.0,
+     "sample": true
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       [
+        3,
+        7
+       ]
+      ],
+      4
+     ],
+     "expected": 7.0,
+     "sample": true
+    },
+    {
+     "name": "flat",
+     "args": [
+      [
+       [
+        0,
+        0
+       ]
+      ],
+      9
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "short all day",
+     "args": [
+      [
+       [
+        0,
+        -5
+       ],
+       [
+        10,
+        -15
+       ]
+      ],
+      20
+     ],
+     "expected": 10.0,
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        7,
+        -2
+       ],
+       [
+        15,
+        6
+       ]
+      ],
+      20
+     ],
+     "expected": 3.5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long did you hold 10 shares, and how long did you owe 20?",
+    "What's the sum of size times time in the example?",
+    "How do you find out how long the last position lasted?"
+   ],
+   "followups": [
+    "And if every night counted ten times as much?"
+   ],
+   "related": []
+  },
+  {
+   "id": "ask-your-own-desk-first",
+   "type": "code",
+   "title": "Ask your own desk first",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Several desks of your firm trade the same stock. One wants to buy, and another one wants to sell. It would be silly if both went to the exchange and paid the gap there.\n\n`wishes` says how many shares each desk wants to buy. If the number is negative, it wants to sell.\n\nReturn `[inside, rest]`: how many shares can change hands inside the firm, and what remains for the exchange. The rest is positive if it has to be bought, and negative if it has to be sold.",
+   "examples": [
+    {
+     "input": "wishes = {'options': 300, 'etf': -120, 'arb': -50}",
+     "output": "[170, 130]",
+     "note": "170 shares can be handed over inside. 130 are still missing."
+    },
+    {
+     "input": "wishes = {}",
+     "output": "[0, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cross_inside(wishes: dict[str, int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cross_inside"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three desks",
+     "args": [
+      {
+       "options": 300,
+       "etf": -120,
+       "arb": -50
+      }
+     ],
+     "expected": [
+      170,
+      130
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      {
+       "a": 5,
+       "b": -5
+      }
+     ],
+     "expected": [
+      5,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "all want the same",
+     "args": [
+      {
+       "a": -5,
+       "b": -7
+      }
+     ],
+     "expected": [
+      0,
+      -12
+     ],
+     "sample": false
+    },
+    {
+     "name": "more sellers",
+     "args": [
+      {
+       "a": 10,
+       "b": 20,
+       "c": -100,
+       "d": 0
+      }
+     ],
+     "expected": [
+      30,
+      -70
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares do the desks want to buy altogether, and how many do they want to sell?",
+    "How many of these can meet inside the firm?",
+    "What does the difference between the two sums tell you?"
+   ],
+   "followups": [
+    "At which price should the desks trade with each other, so that both are happy?"
+   ],
+   "related": []
+  },
+  {
+   "id": "when-must-you-begin",
+   "type": "code",
+   "title": "When must you begin?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to be flat at the close. But you don't want to attract attention, so in each minute, you trade at most `percent` percent of the volume, rounded down to whole shares.\n\n`position` is what you hold now, or owe if it's negative. `volumes` says how many shares will probably be traded in each minute that's left.\n\nReturn the latest minute, counted from 0, in which you can begin and still get rid of everything by the close. If you're already flat, you never have to begin: return the number of minutes. If even beginning at once isn't enough, return `None`.",
+   "examples": [
+    {
+     "input": "position = 100, volumes = [500, 200, 300, 900], percent = 10",
+     "output": "2",
+     "note": "90 in the last minute, and 30 in the one before."
+    },
+    {
+     "input": "position = 1000, volumes = [500, 200], percent = 10",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`percent` is from 1 to 100"
+   ],
+   "starter": "def latest_start(position: int, volumes: list[int], percent: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "latest_start"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "busy at the end",
+     "args": [
+      100,
+      [
+       500,
+       200,
+       300,
+       900
+      ],
+      10
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "not possible",
+     "args": [
+      1000,
+      [
+       500,
+       200
+      ],
+      10
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "already flat",
+     "args": [
+      0,
+      [
+       5,
+       5
+      ],
+      10
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "short",
+     "args": [
+      -30,
+      [
+       100,
+       100,
+       100
+      ],
+      10
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only the last minute",
+     "args": [
+      5,
+      [
+       10,
+       50
+      ],
+      10
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "no time left",
+     "args": [
+      5,
+      [],
+      50
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares can you trade in the last minute of the first example?",
+    "That isn't enough. How much is it with the minute before?",
+    "From which end do you go through the minutes?"
+   ],
+   "followups": [
+    "The volume in the last minutes is only a guess. How would you protect yourself?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-walk-to-the-limit",
+   "type": "code",
+   "title": "The walk to the limit",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You begin with nothing. Each customer buys one share from you or sells one to you, and both are equally likely. So your position goes up or down by one each time.\n\nYou have a limit: at `limit` shares, long or short, an alarm goes off.\n\nReturn the chance that the alarm goes off at least once while `customers` customers come.",
+   "examples": [
+    {
+     "input": "limit = 2, customers = 3",
+     "output": "0.5",
+     "note": "After two customers, it's a half. The third one only gets you to 1 or -1."
+    },
+    {
+     "input": "limit = 1, customers = 0",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 1"
+   ],
+   "starter": "def chance_to_hit(limit: int, customers: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "chance_to_hit"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three customers",
+     "args": [
+      2,
+      3
+     ],
+     "expected": 0.5,
+     "sample": true
+    },
+    {
+     "name": "nobody comes",
+     "args": [
+      1,
+      0
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "at once",
+     "args": [
+      1,
+      1
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "it can't get that far",
+     "args": [
+      5,
+      4
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a busy day",
+     "args": [
+      10,
+      100
+     ],
+     "expected": 0.6341478139139741,
+     "sample": false
+    },
+    {
+     "name": "a quiet limit",
+     "args": [
+      30,
+      200
+     ],
+     "expected": 0.06816259863677762,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After two customers, which positions are possible, and how likely is each of them?",
+    "If the alarm hasn't gone off after two customers, can it still go off with the third one?",
+    "If you know how likely each position is now, how do you get to the next customer?"
+   ],
+   "followups": [
+    "With twice the limit, how many more customers does it take until the alarm is just as likely?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-shelf",
+   "type": "code",
+   "title": "How old is it?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to know at any moment how long the oldest of your shares has been lying there.\n\nWrite a class `Shelf`. It begins empty.\n\n`trade(time, shares)` tells it about a trade: you've bought `shares` shares, or sold them if the number is negative. If you sell, the **oldest** shares go first. You can also sell more than you have. Then you owe the rest, and these owed shares have an age as well, from this trade on. If you buy again, the oldest debts are paid back first.\n\n`oldest(now)` returns how long ago the oldest shares that you still hold (or owe) were traded. If you're flat, it returns 0.",
+   "examples": [
+    {
+     "input": "trade(1, 10)\ntrade(4, 5)\noldest(6)\ntrade(7, -10)\noldest(9)\ntrade(10, -5)\noldest(12)",
+     "output": "None, None, 5, None, 5, None, 0",
+     "note": "At time 6, the oldest shares are from time 1. After the first sale, only those from time 4 are left."
+    }
+   ],
+   "constraints": [
+    "The time never goes backwards"
+   ],
+   "starter": "class Shelf:\n    def __init__(self):\n        raise NotImplementedError\n\n    def trade(self, time: int, shares: int) -> None:\n        raise NotImplementedError\n\n    def oldest(self, now: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Shelf"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "first in, first out",
+     "init": [],
+     "calls": [
+      [
+       "trade",
+       [
+        1,
+        10
+       ],
+       null
+      ],
+      [
+       "trade",
+       [
+        4,
+        5
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        6
+       ],
+       5
+      ],
+      [
+       "trade",
+       [
+        7,
+        -10
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        9
+       ],
+       5
+      ],
+      [
+       "trade",
+       [
+        10,
+        -5
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        12
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "from long to short",
+     "init": [],
+     "calls": [
+      [
+       "trade",
+       [
+        1,
+        5
+       ],
+       null
+      ],
+      [
+       "trade",
+       [
+        3,
+        -8
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        10
+       ],
+       7
+      ],
+      [
+       "trade",
+       [
+        11,
+        3
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        12
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing there",
+     "init": [],
+     "calls": [
+      [
+       "oldest",
+       [
+        5
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "only a part",
+     "init": [],
+     "calls": [
+      [
+       "trade",
+       [
+        0,
+        10
+       ],
+       null
+      ],
+      [
+       "trade",
+       [
+        2,
+        -9
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        5
+       ],
+       5
+      ],
+      [
+       "trade",
+       [
+        6,
+        -1
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        7
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "short for longer",
+     "init": [],
+     "calls": [
+      [
+       "trade",
+       [
+        0,
+        -4
+       ],
+       null
+      ],
+      [
+       "trade",
+       [
+        5,
+        -4
+       ],
+       null
+      ],
+      [
+       "trade",
+       [
+        6,
+        5
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        10
+       ],
+       5
+      ],
+      [
+       "trade",
+       [
+        11,
+        10
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        20
+       ],
+       9
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing traded",
+     "init": [],
+     "calls": [
+      [
+       "trade",
+       [
+        3,
+        0
+       ],
+       null
+      ],
+      [
+       "oldest",
+       [
+        9
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At time 7, 10 shares are sold in the example. Which ones are left?",
+    "What happens if you sell 8 shares, but only have 5?",
+    "What do you have to remember for each purchase?"
+   ],
+   "followups": [
+    "How would you find out how many shares are older than an hour?"
+   ],
+   "related": [],
+   "stage": "production"
+  },
+  {
+   "id": "quickly-or-quietly",
+   "type": "code",
+   "title": "Quickly or quietly?",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You have to get rid of `shares` shares in `steps` steps. If you sell a lot at once, you push the price down. If you wait, the price can run away in the meantime. What's the best plan?\n\nIn each step, you sell some whole number of shares, from 0 up to what you have. Two things cost you something:\n\n- selling `x` shares in one step costs `impact * x * x`\n- if `y` shares are left after a step, they cost `risk * y * y` until the next one\n\nAfter the last step, nothing may be left. Return the lowest possible total cost.",
+   "examples": [
+    {
+     "input": "shares = 4, steps = 2, impact = 1, risk = 1",
+     "output": "11",
+     "note": "3 first, then 1: 9 + 1 + 1. Or 2 and 2: 4 + 4 + 4."
+    },
+    {
+     "input": "shares = 5, steps = 1, impact = 2, risk = 9",
+     "output": "50",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`steps` is at least 1"
+   ],
+   "starter": "def cheapest_exit(shares: int, steps: int, impact: int, risk: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cheapest_exit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      4,
+      2,
+      1,
+      1
+     ],
+     "expected": 11,
+     "sample": true
+    },
+    {
+     "name": "all at once",
+     "args": [
+      5,
+      1,
+      2,
+      9
+     ],
+     "expected": 50,
+     "sample": true
+    },
+    {
+     "name": "no hurry",
+     "args": [
+      6,
+      3,
+      1,
+      0
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      0,
+      3,
+      5,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "waiting is terrible",
+     "args": [
+      10,
+      4,
+      1,
+      100
+     ],
+     "expected": 100,
+     "sample": false
+    },
+    {
+     "name": "a real plan",
+     "args": [
+      30,
+      6,
+      2,
+      1
+     ],
+     "expected": 902,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does it cost to sell everything in the first step of the first example? And 2 and 2?",
+    "If you sell 3 in the first step, which question remains?",
+    "How many different questions of this kind are there at most?"
+   ],
+   "followups": [
+    "How does the best plan look if `risk` is large? And if it's 0?"
+   ],
+   "related": [],
+   "stage": "optimise",
+   "speed": {
+    "title": "A longer plan",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[100, 40, 3, 1]",
+      "expected": 13033,
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-quickly-does-it-turn-over",
+   "type": "code",
+   "title": "How quickly does it turn over?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Two shops both have 10 fish lying in the window. One sells 100 a day, and the other one 5. Which one has the fresher fish?\n\n`positions` says how many shares you had at each full minute, with negative numbers for shares that you owed. Before that, you had nothing. The number of shares that you **traded** is the sum of all the changes, without the sign.\n\nDivide it by the **average size** of your position, also without the sign. Return the result, or `None` if you never held anything.",
+   "examples": [
+    {
+     "input": "positions = [5, -5, 5, 0]",
+     "output": "8.0",
+     "note": "5 + 10 + 10 + 5 = 30 shares traded, and 3.75 held on average."
+    },
+    {
+     "input": "positions = [10, 10, 10, 10]",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def turnover(positions: list[int]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turnover"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back and forth",
+     "args": [
+      [
+       5,
+       -5,
+       5,
+       0
+      ]
+     ],
+     "expected": 8.0,
+     "sample": true
+    },
+    {
+     "name": "held all the time",
+     "args": [
+      [
+       10,
+       10,
+       10,
+       10
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "never anything",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "no data",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "growing",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": 1.6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many shares did you trade to get from 5 to -5?",
+    "How large was your position on average, without the sign?",
+    "What about the very first position? Where did it come from?"
+   ],
+   "followups": [
+    "Which of the two would you like to be larger: the shares traded, or the shares held?"
+   ],
+   "related": [],
+   "of": "how-often-are-you-flat",
+   "stage": "interview"
+  },
+  {
+   "id": "too-much-for-too-long",
+   "type": "code",
+   "title": "Too much for too long",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "It can happen that you hold too much for a moment. It gets dangerous when it doesn't stop.\n\nEach item of `changes` is a pair `[time, position]`: from this time on, you held so many shares, until the next change, or until `end`. Your position is **too large** if its size, without the sign, is above `limit`.\n\nReturn how long the longest stretch was in which it was too large **without a break**. If it changes from one size that's too large to another one, the stretch goes on.",
+   "examples": [
+    {
+     "input": "changes = [[0, 5], [2, 12], [4, -15], [9, 3], [11, 20]], end = 14, limit = 10",
+     "output": "7",
+     "note": "From 2 to 9, and from 11 to 14."
+    },
+    {
+     "input": "changes = [[0, 5]], end = 10, limit = 5",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Sorted by time, and `end` is after the last change"
+   ],
+   "starter": "def longest_over(changes: list[list[int]], end: int, limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_over"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stretches",
+     "args": [
+      [
+       [
+        0,
+        5
+       ],
+       [
+        2,
+        12
+       ],
+       [
+        4,
+        -15
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        11,
+        20
+       ]
+      ],
+      14,
+      10
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       [
+        0,
+        5
+       ]
+      ],
+      10,
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no changes",
+     "args": [
+      [],
+      10,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "until the end",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        3,
+        9
+       ]
+      ],
+      20,
+      5
+     ],
+     "expected": 17,
+     "sample": false
+    },
+    {
+     "name": "all the time",
+     "args": [
+      [
+       [
+        1,
+        -9
+       ],
+       [
+        2,
+        9
+       ]
+      ],
+      8,
+      2
+     ],
+     "expected": 7,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When does the first stretch begin in the example, and when does it end?",
+    "At time 4, the position changes. Why does the stretch go on?",
+    "What about a stretch that's still going on at the end?"
+   ],
+   "followups": [
+    "Should being too long and being too short count as one stretch? What speaks against it?"
+   ],
+   "related": [],
+   "of": "how-much-did-you-hold",
+   "stage": "interview"
+  },
+  {
+   "id": "who-gives-to-whom",
+   "type": "code",
+   "title": "Who gives to whom?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Several desks want to trade the same stock with one another. `wishes` says how many shares each desk wants to buy, or to sell if the number is negative.\n\nNow somebody has to write down who gives how many shares to whom. Go through the sellers and the buyers in **alphabetical order**. The first seller gives to the first buyer, as much as possible. Whoever is finished makes room for the next one, until one side has nobody left.\n\nReturn the list of transfers `[from, to, shares]`.",
+   "examples": [
+    {
+     "input": "wishes = {'cy': 300, 'ada': -120, 'bob': -50}",
+     "output": "[['ada', 'cy', 120], ['bob', 'cy', 50]]",
+     "note": "Then cy still needs 130, but nobody sells any more."
+    },
+    {
+     "input": "wishes = {}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def transfers(wishes: dict[str, int]) -> list[list]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "transfers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two sellers",
+     "args": [
+      {
+       "cy": 300,
+       "ada": -120,
+       "bob": -50
+      }
+     ],
+     "expected": [
+      [
+       "ada",
+       "cy",
+       120
+      ],
+      [
+       "bob",
+       "cy",
+       50
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {}
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "only buyers",
+     "args": [
+      {
+       "a": 5
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one to one",
+     "args": [
+      {
+       "b": 7,
+       "a": -7
+      }
+     ],
+     "expected": [
+      [
+       "a",
+       "b",
+       7
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      {
+       "a": 10,
+       "b": -15,
+       "c": 20,
+       "d": -5,
+       "e": -30,
+       "f": 8
+      }
+     ],
+     "expected": [
+      [
+       "b",
+       "a",
+       10
+      ],
+      [
+       "b",
+       "c",
+       5
+      ],
+      [
+       "d",
+       "c",
+       5
+      ],
+      [
+       "e",
+       "c",
+       10
+      ],
+      [
+       "e",
+       "f",
+       8
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which seller comes first, and how much can they give?",
+    "After that, how many shares does cy still want?",
+    "After each transfer, at least one of the two is finished. How do you go on?"
+   ],
+   "followups": [
+    "How many transfers can there be at most, with a given number of desks?"
+   ],
+   "related": [],
+   "of": "ask-your-own-desk-first",
+   "stage": "interview"
+  },
+  {
+   "id": "wait-for-the-right-customers",
+   "type": "code",
+   "title": "Wait for the right customers",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You hold too many shares, but you don't want to pay for getting rid of them. So you simply wait, and only serve the customers who help you.\n\n`position` is what you hold, or owe if it's negative. `customers` holds what each customer wants: a positive number means that they buy so many shares from you, and a negative one that they sell so many to you.\n\n- If you hold shares, you only serve the ones who buy\n- If you owe shares, you only serve the ones who sell\n- You only give them as much as you need to get to 0\n\nReturn after how many customers you're flat, or `None` if that doesn't happen. If you're flat from the beginning, that's 0.",
+   "examples": [
+    {
+     "input": "position = 10, customers = [4, -5, 8, 2]",
+     "output": "3",
+     "note": "4 go to the first one, and 6 to the third."
+    },
+    {
+     "input": "position = 10, customers = [1, 2, 3]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def when_flat(position: int, customers: list[int]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "when_flat"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the third one",
+     "args": [
+      10,
+      [
+       4,
+       -5,
+       8,
+       2
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      10,
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "flat already",
+     "args": [
+      0,
+      [
+       5
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "short",
+     "args": [
+      -6,
+      [
+       3,
+       -4,
+       -2
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "nobody comes",
+     "args": [
+      3,
+      []
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which customers help you in the first example?",
+    "How many shares do you have left after the first one?",
+    "Does it matter that the third one wants more than you have?"
+   ],
+   "followups": [
+    "How much did the price move while you were waiting? How could you include that?"
+   ],
+   "related": [],
+   "of": "when-must-you-begin",
+   "stage": "interview"
+  },
+  {
+   "id": "stuck-at-the-edge",
+   "type": "code",
+   "title": "Stuck at the edge",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You may never hold more than `limit` shares, and never owe more than `limit`. If a customer would push you beyond that, you turn them away, and your position stays where it is.\n\nEach customer sells you one share with a chance of `up`, and buys one from you with a chance of `down`. Otherwise, they only look, and nothing happens.\n\nYou begin with nothing. Return the chance that after `customers` customers, you're exactly at one of the two edges, and can only serve one side.",
+   "examples": [
+    {
+     "input": "limit = 1, customers = 2, up = 0.5, down = 0.3",
+     "output": "0.66",
+     "note": "Only position 0 isn't at an edge. After one customer, the chance of that is 0.2."
+    },
+    {
+     "input": "limit = 2, customers = 0, up = 0.5, down = 0.5",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 1",
+    "`up + down` is at most 1"
+   ],
+   "starter": "def at_the_edge(limit: int, customers: int, up: float, down: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "at_the_edge"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two customers",
+     "args": [
+      1,
+      2,
+      0.5,
+      0.3
+     ],
+     "expected": 0.6599999999999999,
+     "sample": true
+    },
+    {
+     "name": "nobody comes",
+     "args": [
+      2,
+      0,
+      0.5,
+      0.5
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "all of them sell",
+     "args": [
+      3,
+      5,
+      1,
+      0
+     ],
+     "expected": 1.0,
+     "sample": false
+    },
+    {
+     "name": "nothing ever happens",
+     "args": [
+      1,
+      10,
+      0,
+      0
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "a long day",
+     "args": [
+      5,
+      200,
+      0.4,
+      0.4
+     ],
+     "expected": 0.18181818181762427,
+     "sample": false
+    },
+    {
+     "name": "more sellers",
+     "args": [
+      4,
+      30,
+      0.5,
+      0.2
+     ],
+     "expected": 0.5827244343202073,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which positions are possible after the first customer, and with which chances?",
+    "If you're at the upper edge and somebody wants to sell, where are you afterwards?",
+    "Three things can happen to each position. Where does each part of its chance go?"
+   ],
+   "followups": [
+    "How would you change `up` and `down` with your prices, if you're near the edge?"
+   ],
+   "related": [],
+   "of": "the-walk-to-the-limit",
+   "stage": "interview"
+  },
+  {
+   "id": "how-long-did-you-hold-them",
+   "type": "code",
+   "title": "How long did you hold them?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How long did your shares lie there on average, until you sold them?\n\nEach trade is a pair `[time, shares]`, sorted by time. You buy with a positive number, and sell with a negative one. You never sell more than you have. The **oldest** shares are always sold first.\n\nFor each share that was sold, look at the time between its purchase and its sale. Return the average of these times over all the shares that were sold. Shares that you still hold don't count. If nothing was sold, return `None`.",
+   "examples": [
+    {
+     "input": "trades = [[0, 10], [4, 10], [10, -15]]",
+     "output": "8.6667",
+     "note": "10 shares for 10 seconds, and 5 shares for 6 seconds."
+    },
+    {
+     "input": "trades = [[0, 5]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The shares of a trade are never 0"
+   ],
+   "starter": "def average_hold(trades: list[list[int]]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_hold"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two purchases, one sale",
+     "args": [
+      [
+       [
+        0,
+        10
+       ],
+       [
+        4,
+        10
+       ],
+       [
+        10,
+        -15
+       ]
+      ]
+     ],
+     "expected": 8.666666666666666,
+     "sample": true
+    },
+    {
+     "name": "nothing sold",
+     "args": [
+      [
+       [
+        0,
+        5
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "sold at once",
+     "args": [
+      [
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        -5
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        0,
+        4
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        5,
+        -3
+       ],
+       [
+        6,
+        -5
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        12,
+        -4
+       ]
+      ]
+     ],
+     "expected": 5.25,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which 15 shares were sold at time 10, and when had they been bought?",
+    "How long was each of these two groups there?",
+    "Do you have to look at every single share, or can you count in groups?"
+   ],
+   "followups": [
+    "The shares that you still hold are missing here. Why could that make you look too good?"
+   ],
+   "related": [],
+   "of": "the-shelf",
+   "stage": "interview"
+  },
+  {
+   "id": "the-cheapest-way-out",
+   "type": "code",
+   "title": "The cheapest way out",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to get rid of `shares` shares, and there are several ways: customers, other desks, the exchange, a large fund. Each of them costs something different, and takes only so many.\n\nEach offer is a pair `[cost, most]`: what each share costs you there, and how many shares it takes at most.\n\nReturn the lowest total cost to get rid of everything, or `None` if all the offers together aren't enough.",
+   "examples": [
+    {
+     "input": "shares = 100, offers = [[3, 50], [1, 60], [2, 20]]",
+     "output": "160",
+     "note": "60 for 1, 20 for 2, and 20 for 3."
+    },
+    {
+     "input": "shares = 10, offers = [[1, 5]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def way_out(shares: int, offers: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "way_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two ways are enough",
+     "args": [
+      100,
+      [
+       [
+        3,
+        50
+       ],
+       [
+        1,
+        60
+       ],
+       [
+        2,
+        20
+       ]
+      ]
+     ],
+     "expected": 160,
+     "sample": true
+    },
+    {
+     "name": "not enough",
+     "args": [
+      10,
+      [
+       [
+        1,
+        5
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      0,
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      7,
+      [
+       [
+        2,
+        3
+       ],
+       [
+        5,
+        4
+       ]
+      ]
+     ],
+     "expected": 26,
+     "sample": false
+    },
+    {
+     "name": "one free way",
+     "args": [
+      10,
+      [
+       [
+        0,
+        4
+       ],
+       [
+        9,
+        9
+       ]
+      ]
+     ],
+     "expected": 54,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where would you go first in the first example?",
+    "How many shares are left after that?",
+    "When do you know that it isn't enough?"
+   ],
+   "followups": [
+    "Each way also has a fixed fee, however few shares you give. Is your method still right?"
+   ],
+   "related": [],
+   "of": "quickly-or-quietly",
+   "stage": "interview"
+  },
+  {
+   "id": "the-same-thing-in-many-stocks",
+   "type": "code",
+   "title": "The same thing in many stocks",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A desk holds forty different stocks. That looks like forty risks. But if the whole market falls, nearly all of them fall. An **index** is a basket with the whole market in it, and you can trade it like a share.\n\nA stock's **beta** says how strongly it moves with the index: with a beta of 1.5, it moves by 1.5% if the index moves by 1%.\n\nEach position is `[shares, price, beta]`. Shares that you've sold and still owe are negative. How many shares of the index would you have to buy (positive) or sell (negative), so that a move of the whole market doesn't matter any more? Round to whole shares.",
+   "examples": [
+    {
+     "input": "positions = [[100, 50, 1.2], [-20, 100, 0.5]], index_price = 100",
+     "output": "-50",
+     "note": "The first one moves like $6,000 of the index, and the second one like -$1,000. So sell 50 shares for $100 each."
+    },
+    {
+     "input": "positions = [], index_price = 100",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def index_shares(positions: list[list[float]], index_price: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "index_shares"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       [
+        100,
+        50,
+        1.2
+       ],
+       [
+        -20,
+        100,
+        0.5
+       ]
+      ],
+      100
+     ],
+     "expected": -50,
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      [],
+      100
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "it cancels out",
+     "args": [
+      [
+       [
+        10,
+        10,
+        1
+       ],
+       [
+        -5,
+        20,
+        1
+       ]
+      ],
+      50
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "sold too much",
+     "args": [
+      [
+       [
+        -100,
+        30,
+        1.5
+       ]
+      ],
+      90
+     ],
+     "expected": 50,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If the index rises by 1%, how many dollars does each position of the example win or lose?",
+    "What does the whole desk win or lose then?",
+    "How many dollars of the index would lose just as much?"
+   ],
+   "followups": [
+    "Which risk is still there afterwards?"
+   ],
+   "related": [],
+   "of": "ask-your-own-desk-first",
+   "stage": "interview"
+  }
+ ]
+}

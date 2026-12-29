@@ -1,0 +1,1883 @@
+{
+ "id": "slices-and-tuples",
+ "title": "Lists, slices and rows of data",
+ "goal": "Pull rows apart, pick out the pieces you need, and rearrange them.",
+ "proof": [
+  "deal-the-orders",
+  "rotate-the-grid"
+ ],
+ "steps": [
+  {
+   "id": "watch-slices",
+   "type": "resources",
+   "title": "Watch or skip: slices, tuples, comprehensions",
+   "minutes": 44,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Slicing Lists and Strings",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=ajrtAuDg3yw",
+     "section": null,
+     "minutes": 11,
+     "optional": false,
+     "why": "Start, stop and step, with plenty of examples."
+    },
+    {
+     "kind": "video",
+     "title": "Tuples & Tuple Unpacking in Python",
+     "by": "Academind",
+     "url": "https://www.youtube.com/watch?v=LaswEEqcgv0",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "The tidy way to read rows with a fixed shape."
+    },
+    {
+     "kind": "video",
+     "title": "Comprehensions",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=3dt4OGnU5sM",
+     "section": null,
+     "minutes": 18,
+     "optional": true,
+     "why": "How to read and write comprehensions."
+    },
+    {
+     "kind": "docs",
+     "title": "List Comprehensions",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
+     "section": "List Comprehensions",
+     "minutes": null,
+     "optional": true,
+     "why": "The official short version."
+    }
+   ]
+  },
+  {
+   "id": "pick-the-pieces",
+   "type": "lesson",
+   "title": "Pick out the pieces you need",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "### Slices\n\n`items[start:stop:step]` gives you a new list. It begins at `start` and ends **just before** `stop`."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "days = [Mo, Tu, We, Th, Fr]",
+      "values": [
+       "Mo",
+       "Tu",
+       "We",
+       "Th",
+       "Fr"
+      ],
+      "frames": [
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "days[1:3] begins at 1 and stops before 3."
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "days[:2] has no start, so it begins at the front."
+       },
+       {
+        "active": [
+         3,
+         4
+        ],
+        "caption": "days[-2:] has no stop. A negative number counts from the back."
+       },
+       {
+        "active": [
+         0,
+         2,
+         4
+        ],
+        "caption": "days[::2] takes every second one."
+       },
+       {
+        "active": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "caption": "days[1:99] goes too far, and that is fine. A slice never fails."
+       }
+      ]
+     }
+    },
+    {
+     "md": "One thing to look out for: `days[-n:]` gives the last `n` items, but `days[-0:]` is the same as `days[0:]`, which is **everything**.\n\n### Tuples and unpacking\n\nA tuple is a row with a fixed shape. Give each part a name:\n\n```python\nname, age, city = (\"Ivy\", 31, \"Perth\")\nfirst, *rest = [4, 7, 9]              # first is 4, rest is [7, 9]\na, b = b, a                           # swap\nfor name, age, _ in people:           # _ means: I don't need this one\n    ...\n```\n\n### A list out of a list\n\n```python\n[name.upper() for name, age, _ in people if age >= 18]\n```\n\nRead it as: this, for each of those, if this is true.\n\n### Lists in lists\n\nA grid is a list of rows, and `grid[row][column]` picks one square.\n\nA famous trap: `[[0] * 3] * 2` doesn't make two rows. It makes one row, twice. Change one, and the \"other\" changes too. Write `[[0] * 3 for _ in range(2)]`.\n\n`zip` walks through several lists side by side, and stops at the end of the shortest. A star in front of a list of lists, as in `zip(*rows)`, hands over each inner list as a separate argument."
+    }
+   ]
+  },
+  {
+   "id": "quiz-slices",
+   "type": "quiz",
+   "title": "Quick check: slices and rows",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "n = [1, 2, 3, 4]\nprint(n[1:3])",
+     "options": [
+      "`[2, 3]`",
+      "`[2, 3, 4]`",
+      "`[1, 2, 3]`"
+     ],
+     "answer": 0,
+     "explain": "It begins at position 1 and stops before position 3."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "g = [[0] * 2] * 2\ng[0][0] = 9\nprint(g)",
+     "options": [
+      "`[[9, 0], [0, 0]]`",
+      "`[[9, 0], [9, 0]]`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "Both rows are the same list."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "n = [1, 2, 3]\ncount = 0\nprint(n[-count:])",
+     "options": [
+      "`[]`",
+      "`[1, 2, 3]`",
+      "`[3]`"
+     ],
+     "answer": 1,
+     "explain": "`-0` is just 0, so the slice begins at the front."
+    }
+   ]
+  },
+  {
+   "id": "closing-prices",
+   "type": "code",
+   "title": "Column of closing prices",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "For each day, you have a row with four prices: the first of the day (the **open**), the highest, the lowest and the last (the **close**).\n\nWrite `closes(days)`. Return a list with only the close of each day.",
+   "examples": [
+    {
+     "input": "days = [(10, 15, 9, 12), (12, 13, 8, 9)]",
+     "output": "[12, 9]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` may be empty"
+   ],
+   "starter": "def closes(days: list[tuple[int, int, int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "closes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args_py": "[[(10, 15, 9, 12), (12, 13, 8, 9)]]",
+     "expected_py": "[12, 9]",
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args_py": "[[(1, 4, 1, 3)]]",
+     "expected_py": "[3]",
+     "sample": false
+    },
+    {
+     "name": "three equal days",
+     "args_py": "[[(5, 5, 5, 5), (5, 5, 5, 5), (5, 5, 5, 5)]]",
+     "expected_py": "[5, 5, 5]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At which position in each row is the close?",
+    "Write down what you get from each row of the example.",
+    "You make a new list with one value for each row. How do you get at that value?"
+   ],
+   "followups": [
+    "How would you get the opening prices as well, in one go?"
+   ],
+   "related": []
+  },
+  {
+   "id": "latest-first",
+   "type": "code",
+   "title": "Every few ticks, latest first",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The full price history is too long for the screen. Write `thin_out(prices, step)`. Begin with the **latest** price, which is the last one in the list, and go back in steps of `step`. Return those prices, latest first.",
+   "examples": [
+    {
+     "input": "prices = [1, 2, 3, 4, 5, 6], step = 2",
+     "output": "[6, 4, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`step` is at least 1",
+    "`prices` may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def thin_out(prices: list[int], step: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "thin_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "every second one",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      2
+     ],
+     "expected": [
+      6,
+      4,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      3,
+      2,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "a very large step",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      10
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "it ends on the first",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      3
+     ],
+     "expected": [
+      4,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which position does the first price of your answer come from?",
+    "For six prices and a step of 2, write down the positions you visit.",
+    "A step can also go backwards. What does the slice need then?"
+   ],
+   "followups": [
+    "How would you keep the prices in their old order instead?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "split-into-days",
+   "type": "code",
+   "title": "Split a tape into days",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **tape** is one long list of prices. You know how many prices there are in each day.\n\nWrite `split_days(prices, size)`. Return a list of days, each a list with `size` prices, in order. The last day may be shorter.",
+   "examples": [
+    {
+     "input": "prices = [1, 2, 3, 4, 5], size = 2",
+     "output": "[[1, 2], [3, 4], [5]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "`prices` may be empty",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def split_days(prices: list[int], size: int) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "split_days"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the last one is short",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one day is enough",
+     "args": [
+      [
+       1,
+       2
+      ],
+      5
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one price each",
+     "args": [
+      [
+       7,
+       8
+      ],
+      1
+     ],
+     "expected": [
+      [
+       7
+      ],
+      [
+       8
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At which positions do the days begin in the example?",
+    "For seven prices and a size of 3, write down where each day begins and ends.",
+    "What happens if a slice goes past the end? Do you need a special case for the last day?"
+   ],
+   "followups": [
+    "How would you leave out a last day that isn't complete?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "turn-the-table",
+   "type": "code",
+   "title": "Turn the table on its side",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your table has one **row for each day** and one column for each stock. To draw a line for each stock, you need it the other way round: one row for each stock.\n\nWrite `turn(table)`. The first column becomes the first row, the second column the second row, and so on. Return a list of lists.",
+   "examples": [
+    {
+     "input": "table = [[1, 2, 3], [4, 5, 6]]",
+     "output": "[[1, 4], [2, 5], [3, 6]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one row and one column, and all rows have the same length",
+    "Leave `table` unchanged"
+   ],
+   "starter": "def turn(table: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turn"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two by three",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       6
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one square",
+     "args": [
+      [
+       [
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       7
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one column",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three by three",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       4,
+       7
+      ],
+      [
+       2,
+       5,
+       8
+      ],
+      [
+       3,
+       6,
+       9
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many rows does the answer have for a table with 2 rows and 3 columns?",
+    "Where does the 6 in the example stand before, and where after?",
+    "To build one new row, what do you take from each old row?"
+   ],
+   "followups": [
+    "What do you get if you turn it twice?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 867: Transpose Matrix",
+     "url": "https://leetcode.com/problems/transpose-matrix/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "spiral",
+   "type": "code",
+   "title": "Read the grid in a spiral",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "A classic interview puzzle. Write `spiral(grid)`. Begin at the top left, go right along the top row, down the last column, back along the bottom row and up the first column. Then go on in the same way with what's left inside. Return all the numbers in that order.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+     "output": "[1, 2, 3, 6, 9, 8, 7, 4, 5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one row and one column, and all rows have the same length",
+    "Leave `grid` unchanged"
+   ],
+   "starter": "def spiral(grid: list[list[int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spiral"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three by three",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      6,
+      9,
+      8,
+      7,
+      4,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "one column",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "one square",
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "wide",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        5,
+        6,
+        7,
+        8
+       ],
+       [
+        9,
+        10,
+        11,
+        12
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      12,
+      11,
+      10,
+      9,
+      5,
+      6,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "tall",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      4,
+      6,
+      5,
+      3
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After you have read the top row, what is left of the grid?",
+    "Trace the grid with one row. After the top row, is there still a bottom row to read?",
+    "You need to know which part of the grid is still unread. How few numbers can describe that?"
+   ],
+   "followups": [
+    "How would you fill a grid in a spiral with 1, 2, 3 and so on?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 54: Spiral Matrix",
+     "url": "https://leetcode.com/problems/spiral-matrix/"
+    }
+   ],
+   "check_inputs_unchanged": true
+  }
+ ],
+ "variations": [
+  {
+   "id": "strong-days",
+   "type": "code",
+   "title": "The strong days",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The rows are the same: open, highest, lowest and close.\n\nWrite `strong_days(days)`. A day is strong if it closed **above its open**, and also **at its highest price**. Return the positions of the strong days.",
+   "examples": [
+    {
+     "input": "days = [(10, 15, 9, 12), (12, 14, 8, 14)]",
+     "output": "[1]",
+     "note": "Day 0 rose too, but it closed below its highest price."
+    }
+   ],
+   "constraints": [
+    "`days` may be empty"
+   ],
+   "starter": "def strong_days(days: list[tuple[int, int, int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "strong_days"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of two",
+     "args_py": "[[(10, 15, 9, 12), (12, 14, 8, 14)]]",
+     "expected_py": "[1]",
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "it never moved",
+     "args_py": "[[(5, 5, 5, 5)]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args_py": "[[(1, 3, 1, 3), (2, 4, 1, 4)]]",
+     "expected_py": "[0, 1]",
+     "sample": false
+    },
+    {
+     "name": "it fell",
+     "args_py": "[[(9, 9, 2, 3)]]",
+     "expected_py": "[]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is a day that never moved not a strong day?",
+    "Give each of the four numbers in the second row a name. Which ones do you compare?",
+    "You return positions, not rows. Where do you get them from?"
+   ],
+   "followups": [
+    "How would you count strong days in a row?"
+   ],
+   "related": [],
+   "of": "closing-prices",
+   "stage": "interview"
+  },
+  {
+   "id": "trim-both-ends",
+   "type": "code",
+   "title": "Cut off both ends",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The first and the last prices of the day are often wild. Write `trim(prices, count)`. Return the prices without the first `count` and without the last `count`. If nothing is left, return an empty list.",
+   "examples": [
+    {
+     "input": "prices = [9, 5, 6, 5, 1], count = 1",
+     "output": "[5, 6, 5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`count` can be 0",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def trim(prices: list[int], count: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trim"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one from each end",
+     "args": [
+      [
+       9,
+       5,
+       6,
+       5,
+       1
+      ],
+      1
+     ],
+     "expected": [
+      5,
+      6,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "cut off nothing",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      0
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "more than there is",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      2
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one left",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For five prices and a count of 1, at which position do you begin, and where do you stop?",
+    "Try a count of 0 with what you have in mind. What happens at the back?",
+    "How can you work out where to stop without a negative number?"
+   ],
+   "followups": [
+    "How would you cut off a percentage instead?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "latest-first",
+   "stage": "interview"
+  },
+  {
+   "id": "deal-the-orders",
+   "type": "code",
+   "title": "Deal the orders out",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Orders are given to the desks in turn, like cards: the first order to desk 0, the second to desk 1, and so on. After the last desk, it's desk 0 again.\n\nWrite `deal(orders, desks)`. Return a list with one list for each desk, with its orders in the order they came. A desk without any orders gets an empty list.",
+   "examples": [
+    {
+     "input": "orders = ['A', 'B', 'C', 'D', 'E'], desks = 2",
+     "output": "[['A', 'C', 'E'], ['B', 'D']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`desks` is at least 1",
+    "Leave `orders` unchanged"
+   ],
+   "starter": "def deal(orders: list[str], desks: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "deal"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two desks",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      2
+     ],
+     "expected": [
+      [
+       "A",
+       "C",
+       "E"
+      ],
+      [
+       "B",
+       "D"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "too many desks",
+     "args": [
+      [
+       "A"
+      ],
+      3
+     ],
+     "expected": [
+      [
+       "A"
+      ],
+      [],
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args": [
+      [],
+      2
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "one desk",
+     "args": [
+      [
+       "A",
+       "B"
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three desks",
+     "args": [
+      [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F",
+       "G"
+      ],
+      3
+     ],
+     "expected": [
+      [
+       "A",
+       "D",
+       "G"
+      ],
+      [
+       "B",
+       "E"
+      ],
+      [
+       "C",
+       "F"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which positions of the list go to desk 1 in the example?",
+    "Deal seven orders to three desks by hand, and write down the positions for each desk.",
+    "For one desk, what is the first position, and how far is it to the next?"
+   ],
+   "followups": [
+    "What goes wrong if you begin with `[[]] * desks`?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "split-into-days",
+   "stage": "interview"
+  },
+  {
+   "id": "rotate-the-grid",
+   "type": "code",
+   "title": "Rotate the grid",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "For a tall screen, the whole chart is rotated by a quarter turn **clockwise**, like a photo on your phone.\n\nWrite `rotate(grid)`. Return the rotated grid as a new list of lists.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2, 3], [4, 5, 6]]",
+     "output": "[[4, 1], [5, 2], [6, 3]]",
+     "note": "The left column, read from the bottom up, is the new top row."
+    }
+   ],
+   "constraints": [
+    "There is at least one row and one column, and all rows have the same length",
+    "Leave `grid` unchanged"
+   ],
+   "starter": "def rotate(grid: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rotate"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two by three",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       3
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one square",
+     "args": [
+      [
+       [
+        7
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       7
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two by two",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one column",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers of the example stand in the new top row, and in what order?",
+    "Turn [[1, 2], [3, 4]] by hand. Where does each number go?",
+    "Compare it with a table that is only turned on its side. What is different about each row?"
+   ],
+   "followups": [
+    "How would you turn it the other way? And by half a turn?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 48: Rotate Image",
+     "url": "https://leetcode.com/problems/rotate-image/"
+    }
+   ],
+   "check_inputs_unchanged": true,
+   "of": "turn-the-table",
+   "stage": "interview"
+  },
+  {
+   "id": "every-diagonal",
+   "type": "code",
+   "title": "Read the diagonals",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Write `diagonals(grid)`. A diagonal here runs from the **top right to the bottom left**. Return a list with one list for each diagonal, starting with the one that holds only the top left square. Read each diagonal from top to bottom.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2, 3], [4, 5, 6]]",
+     "output": "[[1], [2, 4], [3, 5], [6]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There is at least one row and one column, and all rows have the same length",
+    "Leave `grid` unchanged"
+   ],
+   "starter": "def diagonals(grid: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "diagonals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two by three",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       6
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one square",
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       5
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one column",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three by three",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       5,
+       7
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       9
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Write down the row and the column of 3 and of 5. What do they have in common?",
+    "Do the same for every square of a grid with 3 rows and 3 columns.",
+    "If you can tell from a square's position which diagonal it belongs to, what is left to do?"
+   ],
+   "followups": [
+    "How would you read every second diagonal upwards?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "spiral",
+   "stage": "interview"
+  },
+  {
+   "id": "clear-the-lines",
+   "type": "code",
+   "title": "Clear the lines",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Wherever there's a 0 in the table, the measurement has failed. Then nobody trusts the whole row, nor the whole column.\n\nReturn the table with a 0 in every cell of these rows and columns. The others stay the same.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2, 3], [4, 0, 6], [7, 8, 9]]",
+     "output": "[[1, 0, 3], [0, 0, 0], [7, 0, 9]]",
+     "note": null
+    },
+    {
+     "input": "grid = [[1, 2]]",
+     "output": "[[1, 2]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def clear(grid: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "clear"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one failure",
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        0,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       0,
+       3
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       7,
+       0,
+       9
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rows",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two failures",
+     "args": [
+      [
+       [
+        0,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one row",
+     "args": [
+      [
+       [
+        1,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which cells become 0 in the example?",
+    "If you write zeros while you're still looking, what goes wrong?",
+    "What do you have to know before you may change anything?"
+   ],
+   "followups": [
+    "Can you do it in the table itself, with hardly any extra memory?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 73: Set Matrix Zeroes",
+     "url": "https://leetcode.com/problems/set-matrix-zeroes/"
+    }
+   ],
+   "of": "turn-the-table",
+   "stage": "interview"
+  },
+  {
+   "id": "the-next-day-on-the-map",
+   "type": "code",
+   "title": "The next day on the map",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "This is the famous **Game of Life**. Each cell of a map is alive, 1, or empty, 0. It has up to eight neighbours, the diagonal ones included. Overnight, all the cells change at the same moment:\n\n- A living cell with 2 or 3 living neighbours stays alive\n- An empty cell with exactly 3 living neighbours comes to life\n- All the others are empty the next day\n\nReturn the map of the next day.",
+   "examples": [
+    {
+     "input": "grid = [[0, 1, 0], [0, 1, 0], [0, 1, 0]]",
+     "output": "[[0, 0, 0], [1, 1, 1], [0, 0, 0]]",
+     "note": null
+    },
+    {
+     "input": "grid = [[1]]",
+     "output": "[[0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def next_day(grid: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "next_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a line turns",
+     "args": [
+      [
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "alone",
+     "args": [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "a block stays",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no map",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "too crowded",
+     "args": [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many living neighbours does the cell in the middle of the example have? And the one to its left?",
+    "What happens at the edge of the map? What does Python do with place -1?",
+    "If you change a cell at once, what do its neighbours see?"
+   ],
+   "followups": [
+    "The map has no edge, and only a few cells are alive. How would you store it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 289: Game of Life",
+     "url": "https://leetcode.com/problems/game-of-life/"
+    }
+   ],
+   "of": "spiral",
+   "stage": "interview"
+  }
+ ]
+}

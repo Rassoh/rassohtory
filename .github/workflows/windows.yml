@@ -1,0 +1,33 @@
+# Tests the game on a real Windows computer, window included. Start it from the Actions
+# tab, or push to a branch called windows-test.
+name: Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-test]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set the game up and open it, as a player would
+        run: python tests/open_on_windows.py
+      - name: Run the tests
+        if: always()
+        run: .venv\Scripts\python.exe -X utf8 -m pytest -q -m "not exercise"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            logs/app.log
+            logs/*.png

@@ -1,0 +1,2448 @@
+{
+ "id": "prefix-sums",
+ "title": "Running totals that answer anything",
+ "goal": "Prepare totals once, then answer questions about any stretch in one step.",
+ "steps": [
+  {
+   "id": "watch-totals",
+   "type": "resources",
+   "title": "Watch: totals up to a day",
+   "minutes": 4,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Prefix Sum Array",
+     "by": "Profound Academy",
+     "url": "https://www.youtube.com/watch?v=xbYr9JOC2Lk",
+     "section": "0:00 - 4:25",
+     "minutes": 4,
+     "optional": false,
+     "why": "How many views did a video get up to each day? \"Prefix\" just means the part of a list from the start up to some point."
+    }
+   ]
+  },
+  {
+   "id": "totals-up-to-here",
+   "type": "lesson",
+   "title": "Prepare once, answer many times",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A cyclist writes down the kilometres for each day: `[30, 10, 50, 20, 40]`. Friends keep asking \"how far had you gone by the end of day 3?\" Adding up from the start every time is a waste, because each answer contains the one before it.\n\nSo keep a second list: the **total so far**. It's useful to begin it with a 0, for \"before I set off\"."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The total before each day, plus one at the end",
+      "values": [
+       0,
+       30,
+       40,
+       90,
+       110,
+       150
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Before day 1: nothing yet.",
+        "vars": {
+         "total": 0
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "Day 1 adds 30.",
+        "vars": {
+         "day": 30,
+         "total": 30
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "Day 2 adds 10. We only need the total before it, not all the days.",
+        "vars": {
+         "day": 10,
+         "total": 40
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Day 3 adds 50.",
+        "vars": {
+         "day": 50,
+         "total": 90
+        }
+       },
+       {
+        "active": [
+         3,
+         4,
+         5
+        ],
+        "caption": "Days 4 and 5. Five days make six totals.",
+        "vars": {
+         "total": 150
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "```python\nkm = [30, 10, 50, 20, 40]\ntotals = [0]\nfor day in km:\n    totals.append(totals[-1] + day)\n# [0, 30, 40, 90, 110, 150]\n```\n\nWith the 0 in front, `totals[i]` is the sum of the **first `i` days**. That matches how slices work: `totals[3]` is `sum(km[:3])`.\n\n### Why bother?\n\nBuilding the list takes `O(n)` once. After that, a question about a stretch of days doesn't need the days any more. You have a list of milestones, and the distance between two milestones is easy to find. How would you get it from `totals`? That's your first real problem below.\n\nPython has a ready-made tool for this: `itertools.accumulate(km, initial=0)`."
+    }
+   ]
+  },
+  {
+   "id": "quiz-totals",
+   "type": "quiz",
+   "title": "Quick check: totals so far",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "totals = [0]\nfor x in [2, 3, 4]:\n    totals.append(totals[-1] + x)\nprint(totals)",
+     "options": [
+      "`[2, 5, 9]`",
+      "`[0, 2, 5, 9]`",
+      "`[0, 2, 3, 4]`"
+     ],
+     "answer": 1,
+     "explain": "It starts with 0, and then there is one total for each number."
+    },
+    {
+     "id": "q2",
+     "prompt": "A list has 100 numbers. How long is its list of totals, with the 0 in front?",
+     "code": null,
+     "options": [
+      "99",
+      "100",
+      "101"
+     ],
+     "answer": 2,
+     "explain": "One for \"nothing yet\", and then one after each number."
+    },
+    {
+     "id": "q3",
+     "prompt": "`totals` is `[0, 30, 40, 90]`. What was the second number in the original list?",
+     "code": null,
+     "options": [
+      "10",
+      "40",
+      "50"
+     ],
+     "answer": 0,
+     "explain": "It took the total from 30 to 40."
+    }
+   ]
+  },
+  {
+   "id": "profit-so-far",
+   "type": "code",
+   "title": "Profit so far",
+   "minutes": 6,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A desk writes down its profit or loss for each day. The boss wants a chart of the total so far.\n\nWrite `profit_so_far(days)`. Return a list with the total profit after each day. Don't include a 0 at the front this time.",
+   "examples": [
+    {
+     "input": "days = [5, -2, 4]",
+     "output": "[5, 3, 7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` may be empty, and losses are negative",
+    "Leave `days` unchanged"
+   ],
+   "starter": "def profit_so_far(days: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "profit_so_far"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a loss in the middle",
+     "args": [
+      [
+       5,
+       -2,
+       4
+      ]
+     ],
+     "expected": [
+      5,
+      3,
+      7
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       -3
+      ]
+     ],
+     "expected": [
+      -3
+     ],
+     "sample": false
+    },
+    {
+     "name": "only losses",
+     "args": [
+      [
+       -1,
+       -1,
+       -1
+      ]
+     ],
+     "expected": [
+      -1,
+      -2,
+      -3
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the total after day 2, and how did you get it from the total after day 1?",
+    "Trace [-1, -1]. Write down the total you carry from day to day.",
+    "How many numbers do you need to remember as you walk along the list?"
+   ],
+   "followups": [
+    "On which day was the total at its highest?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "profit-between",
+   "type": "code",
+   "title": "Profit between any two days",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Clients ask about all sorts of periods: \"how did you do from day 2 to day 5?\"\n\nWrite `profit_between(days, questions)`. `days` holds the profit for each day, starting with day 0. Each question is a tuple of a first and a last day, and **both of them count**. Return a list with the total profit for each question.\n\nThere can be a great many questions.",
+   "examples": [
+    {
+     "input": "days = [5, -2, 4, 1], questions = [(0, 1), (1, 3)]",
+     "output": "[3, 3]",
+     "note": "5 - 2, and -2 + 4 + 1."
+    }
+   ],
+   "constraints": [
+    "The first day is never after the last, and both are in the list"
+   ],
+   "starter": "def profit_between(days: list[int], questions: list[tuple[int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "profit_between"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two questions",
+     "args_py": "[[5, -2, 4, 1], [(0, 1), (1, 3)]]",
+     "sample": true,
+     "expected": [
+      3,
+      3
+     ]
+    },
+    {
+     "name": "a single day",
+     "args_py": "[[5, -2, 4], [(1, 1)]]",
+     "sample": true,
+     "expected": [
+      -2
+     ]
+    },
+    {
+     "name": "no questions",
+     "args_py": "[[1, 2], []]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "the whole time",
+     "args_py": "[[5, -2, 4, 1], [(0, 3)]]",
+     "sample": false,
+     "expected": [
+      8
+     ]
+    },
+    {
+     "name": "the last day",
+     "args_py": "[[1, 2, 3], [(2, 2), (0, 2)]]",
+     "sample": false,
+     "expected": [
+      3,
+      6
+     ]
+    }
+   ],
+   "hints": [
+    "You know the total after every day. Which two of them have something to do with days 1 to 3?",
+    "Trace a question that starts on day 0. What has to come off the total?",
+    "Think of milestones on a road. Which one do you subtract, and is it the one at the first day or the one before it?"
+   ],
+   "followups": [
+    "What if someone corrects the profit for one day? How much of your preparation has to be done again?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 303: Range Sum Query",
+     "url": "https://leetcode.com/problems/range-sum-query-immutable/"
+    },
+    {
+     "title": "Video: Prefix Sum Array and Range Sum Queries, by Profound Academy",
+     "url": "https://www.youtube.com/watch?v=xbYr9JOC2Lk"
+    }
+   ],
+   "speed": {
+    "title": "60,000 days and 60,000 long questions",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 60000, [(i, 59999) for i in range(60000)]]",
+      "expected_py": "list(range(60000, 0, -1))",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "balance-point",
+   "type": "code",
+   "title": "Where does it balance?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A trader looks for the day that splits the period in two: the profit from all the days before it equals the profit from all the days after it. The day itself counts for neither side.\n\nWrite `balance_day(days)`. Return the index of the earliest such day, or `-1` if there isn't one. A side with no days has a profit of 0.",
+   "examples": [
+    {
+     "input": "days = [1, 7, 3, 6, 5, 6]",
+     "output": "3",
+     "note": "1 + 7 + 3 = 11, and 5 + 6 = 11."
+    }
+   ],
+   "constraints": [
+    "`days` may be empty"
+   ],
+   "starter": "def balance_day(days: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "balance_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       1,
+       7,
+       3,
+       6,
+       5,
+       6
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "nothing balances",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": -1,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": -1,
+     "sample": false
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       9
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the first day",
+     "args": [
+      [
+       2,
+       1,
+       -1
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "the last day",
+     "args": [
+      [
+       -1,
+       1,
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "the earliest wins",
+     "args": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For day 3 of the example, what is on each side? What do the two sides and the day itself add up to?",
+    "Trace [2, 1, -1]. What is on the left of day 0?",
+    "If you know the total of everything and the total before a day, what is left for the days after it?"
+   ],
+   "followups": [
+    "Do you need a whole list of totals here, or is one number enough?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 724: Find Pivot Index",
+     "url": "https://leetcode.com/problems/find-pivot-index/"
+    }
+   ],
+   "speed": {
+    "title": "60,000 days, and nothing balances",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 59999 + [100000]]",
+      "expected_py": "-1",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "look-back-for-a-total",
+   "type": "lesson",
+   "title": "Look back for the total you need",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Now for a trick that turns up in a lot of interviews. It joins two things you know: totals so far, and a dictionary of what you've seen.\n\nA hiker writes down the height gained or lost on each stretch: `[+3, -1, -2, +4, -4]`. At which points was the hiker back at a height they'd **been at before**?"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Height after each stretch, starting at 0",
+      "values": [
+       0,
+       3,
+       2,
+       0,
+       4,
+       0
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The start is at height 0. Write down: 0, seen at point 0.",
+        "vars": {
+         "first seen": "{0: 0}"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "+3 takes us to 3. That is new.",
+        "vars": {
+         "first seen": "{0: 0, 3: 1}"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "-1 takes us to 2. New.",
+        "vars": {
+         "first seen": "{0: 0, 3: 1, 2: 2}"
+        }
+       },
+       {
+        "active": [
+         0,
+         3
+        ],
+        "caption": "-2 takes us to 0. We have been at 0 before, at point 0!",
+        "vars": {
+         "height": 0,
+         "last there": "point 0"
+        }
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "So between those two points, the gains and losses cancel out: 3 - 1 - 2 = 0.",
+        "vars": {
+         "sum of stretches": 0
+        }
+       },
+       {
+        "active": [
+         0,
+         3,
+         5
+        ],
+        "caption": "+4 and then -4 brings us back to 0 again.",
+        "vars": {
+         "height": 0
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Two equal totals mean that **everything in between adds up to 0**. You found that stretch without trying out every start and end.\n\nThe same thinking works for other amounts. If you're at 10 now and were once at 7, then what lies between adds up to 3. So at each point you can ask: which earlier total would give me what I'm looking for? A dictionary tells you in one look whether you've had it.\n\n### What to store\n\nThat depends on the question.\n\n- **Is there one?** A set of totals is enough.\n- **How many are there?** Store how often you've had each total.\n- **How long is the longest?** Store where you **first** had each total, and don't overwrite it.\n\nAnd don't forget the start. The total before anything has happened is 0, and it belongs in the dictionary too. Leaving it out loses every stretch that begins with the first item.\n\nSliding windows can do some of these, but only if every number is positive. With losses in the list, making a window longer can make its total smaller, and then you no longer know which end to move."
+    }
+   ]
+  },
+  {
+   "id": "quiz-look-back",
+   "type": "quiz",
+   "title": "Quick check: equal totals",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The total is 12 now, and it was 5 a while ago. What does everything in between add up to?",
+     "code": null,
+     "options": [
+      "5",
+      "7",
+      "17"
+     ],
+     "answer": 1,
+     "explain": "12 - 5."
+    },
+    {
+     "id": "q2",
+     "prompt": "The totals are `[0, 4, 1, 4, 6, 1]`. How many stretches add up to 0?",
+     "code": null,
+     "options": [
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": 1,
+     "explain": "4 appears twice and 1 appears twice. Each pair of equal totals is one stretch."
+    },
+    {
+     "id": "q3",
+     "prompt": "You want the **longest** stretch between two equal totals. The total is 4 at points 1, 3 and 8. Which one do you remember?",
+     "code": null,
+     "options": [
+      "Point 1",
+      "Point 3",
+      "All of them"
+     ],
+     "answer": 0,
+     "explain": "The earliest one gives the longest stretch."
+    }
+   ]
+  },
+  {
+   "id": "runs-that-hit-a-target",
+   "type": "code",
+   "title": "Runs that add up to a target",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Risk control has a strange number in a report, and wants to know which stretch of trades could have made it.\n\nWrite `count_runs(profits, target)`. Return how many runs of neighbouring trades add up to exactly `target`. A run has at least one trade.",
+   "examples": [
+    {
+     "input": "profits = [1, 2, 1], target = 3",
+     "output": "2",
+     "note": "[1, 2] and [2, 1]"
+    }
+   ],
+   "constraints": [
+    "Profits can be negative or 0"
+   ],
+   "starter": "def count_runs(profits: list[int], target: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_runs"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       1,
+       2,
+       1
+      ],
+      3
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      [
+       1,
+       1
+      ],
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "zeros count too",
+     "args": [
+      [
+       0,
+       0
+      ],
+      0
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a loss in between",
+     "args": [
+      [
+       3,
+       -3,
+       3
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "one trade",
+     "args": [
+      [
+       7
+      ],
+      7
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In [1, 2, 1], which runs add up to 3? Where does each one start and end?",
+    "Trace [3, -3, 3] with a target of 3. What is the total after each trade, and which earlier total would complete a 3?",
+    "Different runs can end at the same trade. So what do you need to know about an earlier total, besides that it existed?"
+   ],
+   "followups": [
+    "Why would a sliding window give the wrong answer when there are losses?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 560: Subarray Sum Equals K",
+     "url": "https://leetcode.com/problems/subarray-sum-equals-k/"
+    },
+    {
+     "title": "Video: Subarray Sum Equals K, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=fFVZt-6sgyo"
+    }
+   ],
+   "speed": {
+    "title": "20,000 trades of 1",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1] * 20000, 10000]",
+      "expected_py": "10001",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "as-many-buys-as-sells",
+   "type": "code",
+   "title": "As many buys as sells",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A quiet market has about as many buyers as sellers. Each trade is marked `\"B\"` if a buyer started it, and `\"S\"` if a seller did.\n\nWrite `longest_even(trades)`. `trades` is a string of `B` and `S`. Return the length of the longest stretch with exactly as many `B`s as `S`s, or `0` if there is none.",
+   "examples": [
+    {
+     "input": "trades = \"BBSBSSB\"",
+     "output": "6",
+     "note": "BBSBSS has three of each."
+    }
+   ],
+   "constraints": [
+    "`trades` may be empty"
+   ],
+   "starter": "def longest_even(trades: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_even"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      "BBSBSSB"
+     ],
+     "expected": 6,
+     "sample": true
+    },
+    {
+     "name": "only buyers",
+     "args": [
+      "BBB"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      ""
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a pair",
+     "args": [
+      "SB"
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "hidden in the middle",
+     "args": [
+      "BBBSSBBB"
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "everything",
+     "args": [
+      "SSBB"
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      "BBBBSB"
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Say you add 1 for each B and take 1 away for each S. What does a stretch with as many of each add up to?",
+    "Trace BBS. Write down your count at the start and after each letter. When have you seen a number before?",
+    "If the count is the same at two places, what do you know about the letters between them? Which of the earlier places would you rather have?"
+   ],
+   "followups": [
+    "How would you do it with three kinds of letter, all equally often?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 525: Contiguous Array",
+     "url": "https://leetcode.com/problems/contiguous-array/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "['BS' * 50000]",
+      "expected_py": "100000",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "grids-and-changes",
+   "type": "lesson",
+   "title": "Totals in a grid, and totals of changes",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "### Adding up a rectangle\n\nThe same idea works in two directions. In a cinema, each seat is a `1` if it's sold. Prepare a table where each entry is the total of the **whole rectangle from the top left corner** to that point. As before, a border of zeros saves you from special cases.\n\nHow do you fill in one entry? Take the rectangle above it and the rectangle to its left. The part where those two overlap has now been counted twice."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Total up to row 2, column 2, of a cinema with every seat sold",
+      "values": [
+       "above: 2",
+       "left: 2",
+       "overlap: 1",
+       "this seat: 1"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The rectangle above has 1 row of 2 seats.",
+        "vars": {
+         "total": 2
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The rectangle to the left has 2 rows of 1 seat.",
+        "vars": {
+         "total": 4
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The top left seat was in both of them, so take it away once.",
+        "vars": {
+         "total": 3
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "Add this seat itself. 2 rows of 2 seats make 4.",
+        "vars": {
+         "total": 4
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "```python\ntotal[r + 1][c + 1] = (total[r][c + 1] + total[r + 1][c]\n                       - total[r][c] + seat[r][c])\n```\n\n### Going the other way: mark the changes\n\nSo far, you had the values and wanted totals. Sometimes it's the other way round: you have lots of statements such as \"from Monday to Thursday, 3 extra staff\".\n\nYou could add 3 to each of the four days. But if you're only told where the number **goes up** and where it **goes back down**, a total so far rebuilds all the days in one walk. A bus driver does this: \"2 got on here, 5 got off there\" is all you need to know how full the bus was between any two stops.\n\nYou met this in Time ranges, where a start added one and an end took one away."
+    }
+   ]
+  },
+  {
+   "id": "quiz-grid",
+   "type": "quiz",
+   "title": "Quick check: overlaps and changes",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "Above there are 10 sold seats, to the left 8, and 5 are in both. This seat is sold. What is the total?",
+     "code": null,
+     "options": [
+      "14",
+      "19",
+      "24"
+     ],
+     "answer": 0,
+     "explain": "10 + 8 - 5 + 1."
+    },
+    {
+     "id": "q2",
+     "prompt": "A bus is empty. The changes at five stops are `[+4, 0, -1, 0, -3]`. How many people are on it after the third stop?",
+     "code": null,
+     "options": [
+      "3",
+      "4",
+      "0"
+     ],
+     "answer": 0,
+     "explain": "4 + 0 - 1."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why is a border of zeros handy in a grid of totals?",
+     "code": null,
+     "options": [
+      "It makes the grid square",
+      "The first row and column need no special case",
+      "It saves memory"
+     ],
+     "answer": 1,
+     "explain": "Every entry then has something above it and to its left."
+    }
+   ]
+  },
+  {
+   "id": "block-of-the-heat-map",
+   "type": "code",
+   "title": "Any block of the heat map",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **heat map** shows how many trades there were at each price (row) and minute (column). The desk drags a box over it and wants the total at once.\n\nWrite a class `HeatMap`:\n\n- `HeatMap(grid)` takes a list of rows of numbers.\n- `total(top, left, bottom, right)` returns the sum of all the squares in the box. All four edges are **included**.\n\nThere will be many boxes on the same map.",
+   "examples": [
+    {
+     "input": "HeatMap([[1, 2, 3], [4, 5, 6]]), total(0, 1, 1, 2)",
+     "output": "16",
+     "note": "2 + 3 + 5 + 6"
+    }
+   ],
+   "constraints": [
+    "The grid has at least one row and one column, and every row has the same length",
+    "The box is always inside the grid"
+   ],
+   "starter": "class HeatMap:\n    def __init__(self, grid: list[list[int]]):\n        raise NotImplementedError\n\n    def total(self, top: int, left: int, bottom: int, right: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "HeatMap"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "init": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        0,
+        1,
+        1,
+        2
+       ],
+       16
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one square",
+     "init": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        1,
+        0,
+        1,
+        0
+       ],
+       4
+      ],
+      [
+       "total",
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "everything",
+     "init": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6
+       ]
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        0,
+        0,
+        2,
+        1
+       ],
+       21
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one row, one column",
+     "init": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        1,
+        0,
+        1,
+        2
+       ],
+       15
+      ],
+      [
+       "total",
+       [
+        0,
+        2,
+        2,
+        2
+       ],
+       18
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "away from the edges",
+     "init": [
+      [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        5,
+        6,
+        1
+       ],
+       [
+        1,
+        7,
+        8,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "calls": [
+      [
+       "total",
+       [
+        1,
+        1,
+        2,
+        2
+       ],
+       26
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Draw the grid and shade everything from the top left corner to the bottom right corner of the box. Which parts don't belong?",
+    "Trace the box of the 6 alone in [[1, 2, 3], [4, 5, 6]]. What do you take away, and what did you take away twice?",
+    "Four totals from the corner are enough for any box. Which four?"
+   ],
+   "followups": [
+    "What would totals for each row alone cost for one question? When is that good enough?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 304: Range Sum Query 2D",
+     "url": "https://leetcode.com/problems/range-sum-query-2d-immutable/"
+    },
+    {
+     "title": "Video: Range Sum Query 2D, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=KE8MQuwE2yA"
+    }
+   ],
+   "speed": {
+    "title": "A 200 by 200 map and 40,000 large boxes",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "all ones",
+      "init_py": "[[[1] * 200 for _ in range(200)]]",
+      "calls_py": "[['total', [i % 100, 0, 199, 199], (200 - i % 100) * 200] for i in range(40000)]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "extra-staff",
+   "type": "code",
+   "title": "How many traders on duty?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The desk plans its staff with requests such as `(2, 5, 3)`: from day 2 to day 5, **both included**, 3 extra traders.\n\nWrite `on_duty(days, requests)`. `days` is the number of days, counted from 0. Return a list with the number of traders on duty each day.",
+   "examples": [
+    {
+     "input": "days = 5, requests = [(0, 2, 1), (1, 3, 2)]",
+     "output": "[1, 3, 3, 2, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`days` is at least 1",
+    "Every request is inside the plan"
+   ],
+   "starter": "def on_duty(days: int, requests: list[tuple[int, int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "on_duty"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two requests",
+     "args_py": "[5, [(0, 2, 1), (1, 3, 2)]]",
+     "sample": true,
+     "expected": [
+      1,
+      3,
+      3,
+      2,
+      0
+     ]
+    },
+    {
+     "name": "no requests",
+     "args_py": "[3, []]",
+     "sample": true,
+     "expected": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "up to the last day",
+     "args_py": "[3, [(1, 2, 4)]]",
+     "sample": false,
+     "expected": [
+      0,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "a single day",
+     "args_py": "[3, [(1, 1, 7)]]",
+     "sample": false,
+     "expected": [
+      0,
+      7,
+      0
+     ]
+    },
+    {
+     "name": "the same days twice",
+     "args_py": "[2, [(0, 1, 1), (0, 1, 1)]]",
+     "sample": false,
+     "expected": [
+      2,
+      2
+     ]
+    }
+   ],
+   "hints": [
+    "On which days does the number in the example change, and by how much?",
+    "Trace (1, 1, 7) with 3 days. On which day are the 7 gone again?",
+    "If you know only the change from one day to the next, how do you get the number on each day?"
+   ],
+   "followups": [
+    "Where have you seen a list of changes and a list of totals before?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1109: Corporate Flight Bookings",
+     "url": "https://leetcode.com/problems/corporate-flight-bookings/"
+    }
+   ],
+   "stage": "optimise",
+   "speed": {
+    "title": "20,000 days and 20,000 long requests",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[20000, [(0, 19999, 1)] * 20000]",
+      "expected_py": "[20000] * 20000",
+      "sample": false
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "undo-the-totals",
+   "type": "code",
+   "title": "Work back to the days",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Someone deleted the daily profits. All that's left is the chart of totals.\n\nWrite `daily_profit(totals)`. `totals` holds the total profit after each day. Return the profit for each single day.",
+   "examples": [
+    {
+     "input": "totals = [5, 3, 7]",
+     "output": "[5, -2, 4]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`totals` may be empty",
+    "Leave `totals` unchanged"
+   ],
+   "starter": "def daily_profit(totals: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "daily_profit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up and down",
+     "args": [
+      [
+       5,
+       3,
+       7
+      ]
+     ],
+     "expected": [
+      5,
+      -2,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       -3
+      ]
+     ],
+     "expected": [
+      -3
+     ],
+     "sample": false
+    },
+    {
+     "name": "flat",
+     "args": [
+      [
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": [
+      4,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "falling",
+     "args": [
+      [
+       -1,
+       -2,
+       -3
+      ]
+     ],
+     "expected": [
+      -1,
+      -1,
+      -1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The total went from 5 to 3. What happened that day?",
+    "Trace [4, 4]. What was the total before the first day?",
+    "Each day needs two totals. Where does the first day get its earlier one from?"
+   ],
+   "followups": [
+    "Which of the two is quicker to work out from the other?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "profit-so-far",
+   "stage": "interview"
+  },
+  {
+   "id": "rising-days-between",
+   "type": "code",
+   "title": "How many good days?",
+   "minutes": 15,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `rises_between(prices, questions)`. A day is a **rise** if its price is higher than the day before. Day 0 is never a rise.\n\nEach question is a first and a last day, both included. Return, for each question, how many days in it were rises.",
+   "examples": [
+    {
+     "input": "prices = [5, 7, 6, 8, 9], questions = [(0, 2), (3, 4)]",
+     "output": "[1, 2]",
+     "note": "Days 1, 3 and 4 are rises."
+    }
+   ],
+   "constraints": [
+    "The first day is never after the last, and both are in the list"
+   ],
+   "starter": "def rises_between(prices: list[int], questions: list[tuple[int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rises_between"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two questions",
+     "args_py": "[[5, 7, 6, 8, 9], [(0, 2), (3, 4)]]",
+     "sample": true,
+     "expected": [
+      1,
+      2
+     ]
+    },
+    {
+     "name": "the first day",
+     "args_py": "[[5, 7], [(0, 0), (1, 1)]]",
+     "sample": true,
+     "expected": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "no change is not a rise",
+     "args_py": "[[4, 4, 4], [(0, 2)]]",
+     "sample": false,
+     "expected": [
+      0
+     ]
+    },
+    {
+     "name": "always rising",
+     "args_py": "[[1, 2, 3, 4], [(0, 3), (1, 3), (2, 2)]]",
+     "sample": false,
+     "expected": [
+      3,
+      3,
+      1
+     ]
+    },
+    {
+     "name": "always falling",
+     "args_py": "[[4, 3, 2], [(0, 2)]]",
+     "sample": false,
+     "expected": [
+      0
+     ]
+    }
+   ],
+   "hints": [
+    "Write a 1 under each day that is a rise and a 0 under the others. What is a question asking about those?",
+    "Trace [5, 7] with the question (1, 1). Which day does it depend on that isn't in the question?",
+    "What could you count up once, before looking at any question?"
+   ],
+   "followups": [
+    "How would you answer \"what share of the days were rises?\""
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 days and 20,000 long questions",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(20000)), [(i, 19999) for i in range(1, 20000)]]",
+      "expected_py": "list(range(19999, 0, -1))",
+      "sample": false
+     }
+    ]
+   },
+   "of": "profit-between",
+   "stage": "interview"
+  },
+  {
+   "id": "even-cuts",
+   "type": "code",
+   "title": "Cut it into two equal parts",
+   "minutes": 15,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `even_cuts(days)`. You can cut the list between two neighbouring days, so that every day is on one side and neither side is empty. Return how many of these cuts give both sides the same total profit.",
+   "examples": [
+    {
+     "input": "days = [2, -1, 1, 0, 2]",
+     "output": "3",
+     "note": "After day 0, after day 2 or after day 3. Both sides add up to 2 each time."
+    }
+   ],
+   "constraints": [
+    "`days` may be empty"
+   ],
+   "starter": "def even_cuts(days: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "even_cuts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       2,
+       -1,
+       1,
+       0,
+       2
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no way",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one day cannot be cut",
+     "args": [
+      [
+       0
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no days",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two equal days",
+     "args": [
+      [
+       4,
+       4
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all zero",
+     "args": [
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "below zero",
+     "args": [
+      [
+       -3,
+       1,
+       -2
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many places are there to cut a list of 5 days?",
+    "Trace [0, 0, 0, 0]. Which cuts leave a side empty, and shouldn't be counted?",
+    "As the cut moves one day to the right, what happens to each side?"
+   ],
+   "followups": [
+    "What if you made two cuts, for three equal parts?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "60,000 quiet days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[0] * 60000]",
+      "expected_py": "59999",
+      "sample": false
+     }
+    ]
+   },
+   "of": "balance-point",
+   "stage": "interview"
+  },
+  {
+   "id": "longest-run-to-target",
+   "type": "code",
+   "title": "The longest run that hits it",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `longest_run_to(profits, target)`. Return the number of trades in the **longest** run of neighbouring trades that adds up to exactly `target`. If there is none, return `0`.",
+   "examples": [
+    {
+     "input": "profits = [1, -1, 5, -2, 3], target = 3",
+     "output": "4",
+     "note": "1 - 1 + 5 - 2 = 3"
+    }
+   ],
+   "constraints": [
+    "Profits can be negative or 0"
+   ],
+   "starter": "def longest_run_to(profits: list[int], target: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_run_to"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       1,
+       -1,
+       5,
+       -2,
+       3
+      ],
+      3
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "no such run",
+     "args": [
+      [
+       2,
+       4
+      ],
+      3
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      6
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "not from the start",
+     "args": [
+      [
+       -2,
+       -1,
+       2,
+       1
+      ],
+      1
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "zeros make it longer",
+     "args": [
+      [
+       0,
+       3,
+       0
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "back to zero",
+     "args": [
+      [
+       4,
+       -4,
+       4,
+       -4
+      ],
+      0
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what is the total after the fourth trade?",
+    "Trace [4, -4, 4, -4] with a target of 0. The total is 0 several times. Which one gives the longest run?",
+    "When you meet a total you've already had, should you write down the new place?"
+   ],
+   "followups": [
+    "How would you return where the run starts and ends?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "20,000 trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1, -1] * 10000, 0]",
+      "expected_py": "20000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "runs-that-hit-a-target",
+   "stage": "interview"
+  },
+  {
+   "id": "count-the-even-stretches",
+   "type": "code",
+   "title": "How many calm stretches?",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `count_even(trades)`. `trades` is a string of `B`, `S` and `-`, where `-` is a trade nobody could classify. Return how many stretches have exactly as many `B`s as `S`s. A stretch has at least one trade, and one made only of `-` counts, with zero of each.",
+   "examples": [
+    {
+     "input": "trades = \"BS-\"",
+     "output": "3",
+     "note": "\"BS\", \"-\" and \"BS-\""
+    }
+   ],
+   "constraints": [
+    "`trades` may be empty"
+   ],
+   "starter": "def count_even(trades: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_even"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      "BS-"
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "only buyers",
+     "args": [
+      "BB"
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      ""
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two unknown",
+     "args": [
+      "--"
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "back and forth",
+     "args": [
+      "BSBS"
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "late",
+     "args": [
+      "BBS"
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "unknown in the middle",
+     "args": [
+      "B-S"
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In \"BS-\", what is your count at the start and after each letter?",
+    "Trace \"--\". How many stretches are there, and how many times did you have the same count?",
+    "Each time you come back to a count, how many earlier places can a stretch begin at?"
+   ],
+   "followups": [
+    "How does the answer change if a stretch needs at least one `B`?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "40,000 buys and then 40,000 sells",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "['B' * 40000 + 'S' * 40000]",
+      "expected_py": "40000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "as-many-buys-as-sells",
+   "stage": "interview"
+  },
+  {
+   "id": "busiest-square",
+   "type": "code",
+   "title": "The busiest square",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `busiest_square(grid, size)`. Look at every square box of `size` by `size` that fits in the grid. Return the largest total of any of them, or `None` if none fits.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2, 0], [0, 3, 4]], size = 2",
+     "output": "9",
+     "note": "2 + 0 + 3 + 4"
+    }
+   ],
+   "constraints": [
+    "The grid has at least one row and one column, and every row has the same length",
+    "`size` is at least 1. Numbers can be negative"
+   ],
+   "starter": "def busiest_square(grid: list[list[int]], size: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "busiest_square"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        0,
+        3,
+        4
+       ]
+      ],
+      2
+     ],
+     "expected": 9,
+     "sample": true
+    },
+    {
+     "name": "does not fit",
+     "args": [
+      [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        0,
+        3,
+        4
+       ]
+      ],
+      3
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "single squares",
+     "args": [
+      [
+       [
+        1,
+        9
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      1
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "the whole grid",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      2
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "all below zero",
+     "args": [
+      [
+       [
+        -5,
+        -2
+       ],
+       [
+        -3,
+        -4
+       ]
+      ],
+      1
+     ],
+     "expected": -2,
+     "sample": false
+    },
+    {
+     "name": "bottom right",
+     "args": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many 2 by 2 boxes fit in the example, and where can their top left corners be?",
+    "Trace a grid of negative numbers with a size of 1. What should your \"best so far\" be before you have seen a box?",
+    "Once you can get the total of any box in one step, what is left to do?"
+   ],
+   "followups": [
+    "How would you find the best box of **any** size?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "400 by 400, boxes of 200 by 200",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[1] * 400 for _ in range(400)], 200]",
+      "expected_py": "40000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "block-of-the-heat-map",
+   "stage": "interview"
+  },
+  {
+   "id": "overbooked",
+   "type": "code",
+   "title": "Is the plan over the limit?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Orders take up room in the desk's daily limit. Each order is a tuple of a first day, a last day and a size, and it takes up that size on **every** day from the first to the last, both included.\n\nWrite `over_limit(orders, limit)`. Return the earliest day on which the total size is more than `limit`, or `-1` if there is no such day.",
+   "examples": [
+    {
+     "input": "orders = [(1, 4, 5), (3, 6, 4)], limit = 8",
+     "output": "3",
+     "note": "From day 3 the total is 9."
+    }
+   ],
+   "constraints": [
+    "Days are whole numbers from 0 to 1,000,000,000",
+    "Sizes are above 0, and `limit` is 0 or more"
+   ],
+   "starter": "def over_limit(orders: list[tuple[int, int, int]], limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "over_limit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "[[(1, 4, 5), (3, 6, 4)], 8]",
+     "sample": true,
+     "expected": 3
+    },
+    {
+     "name": "never",
+     "args_py": "[[(1, 4, 5), (5, 6, 4)], 8]",
+     "sample": true,
+     "expected": -1
+    },
+    {
+     "name": "no orders",
+     "args_py": "[[], 0]",
+     "sample": false,
+     "expected": -1
+    },
+    {
+     "name": "exactly the limit is fine",
+     "args_py": "[[(0, 2, 4), (0, 2, 4)], 8]",
+     "sample": false,
+     "expected": -1
+    },
+    {
+     "name": "one is enough",
+     "args_py": "[[(7, 7, 9)], 8]",
+     "sample": false,
+     "expected": 7
+    },
+    {
+     "name": "far away",
+     "args_py": "[[(999999999, 1000000000, 2), (1000000000, 1000000000, 1)], 2]",
+     "sample": false,
+     "expected": 1000000000
+    },
+    {
+     "name": "not in order",
+     "args_py": "[[(5, 9, 3), (2, 6, 3)], 5]",
+     "sample": false,
+     "expected": 5
+    }
+   ],
+   "hints": [
+    "On which days in the example does the total change?",
+    "Trace (1, 4, 5) and (5, 6, 4). On day 5, does the first order still take up room?",
+    "You can't make a list with a billion days in it. Which days are worth looking at?"
+   ],
+   "followups": [
+    "What would you need to know to suggest a day when an order still fits?"
+   ],
+   "related": [],
+   "of": "extra-staff",
+   "stage": "interview"
+  },
+  {
+   "id": "in-full-boxes",
+   "type": "code",
+   "title": "In full boxes",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Paper shares were once packed in boxes of `box` pieces each. Every day, some more arrived.\n\nReturn how many runs of neighbouring days have a total that fits **exactly** into full boxes, with nothing left over. A total of 0 fits too. The numbers can be negative, if shares were taken away.",
+   "examples": [
+    {
+     "input": "shares = [4, 5, 0, -2, -3, 1], box = 5",
+     "output": "7",
+     "note": null
+    },
+    {
+     "input": "shares = [1, 1], box = 5",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`box` is at least 1"
+   ],
+   "starter": "def full_boxes(shares: list[int], box: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "full_boxes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "boxes of 5",
+     "args": [
+      [
+       4,
+       5,
+       0,
+       -2,
+       -3,
+       1
+      ],
+      5
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "nothing fits",
+     "args": [
+      [
+       1,
+       1
+      ],
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "boxes of 1",
+     "args": [
+      [
+       7,
+       8
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       6
+      ],
+      3
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which runs of the example can be divided by 5?",
+    "What do two running totals have in common, if the piece between them fits exactly?",
+    "So what do you have to count while you walk along?"
+   ],
+   "followups": [
+    "What does Python give for `-3 % 5`? Other languages give something else."
+   ],
+   "related": [
+    {
+     "title": "LeetCode 974: Subarray Sums Divisible by K",
+     "url": "https://leetcode.com/problems/subarray-sums-divisible-by-k/"
+    }
+   ],
+   "speed": {
+    "title": "Twenty thousand days",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(i * 7919) % 101 - 50 for i in range(20_000)], 37]",
+      "expected": 7616961,
+      "sample": false
+     }
+    ]
+   },
+   "of": "runs-that-hit-a-target",
+   "stage": "interview"
+  },
+  {
+   "id": "everybody-but-me",
+   "type": "code",
+   "title": "Everybody but me",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Return a list in which each place holds the product of **all the other** numbers.\n\nTry to do it without dividing. What would happen with a 0?",
+   "examples": [
+    {
+     "input": "factors = [2, 3, 4, 5]",
+     "output": "[60, 40, 30, 24]",
+     "note": "60, 40, 30 and 24."
+    },
+    {
+     "input": "factors = [2, 0, 4]",
+     "output": "[0, 8, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one number. The product of no numbers is 1"
+   ],
+   "starter": "def without_me(factors: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "without_me"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four numbers",
+     "args": [
+      [
+       2,
+       3,
+       4,
+       5
+      ]
+     ],
+     "expected": [
+      60,
+      40,
+      30,
+      24
+     ],
+     "sample": true
+    },
+    {
+     "name": "one zero",
+     "args": [
+      [
+       2,
+       0,
+       4
+      ]
+     ],
+     "expected": [
+      0,
+      8,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "two zeros",
+     "args": [
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "negative",
+     "args": [
+      [
+       -1,
+       2,
+       -3
+      ]
+     ],
+     "expected": [
+      -6,
+      3,
+      -2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the answer for the 3 in the example?",
+    "Which numbers does each answer consist of: some on the left, and some on the right?",
+    "What can you prepare in one walk, and what in a second one?"
+   ],
+   "followups": [
+    "Can you do it with only the list for the answer, and no other?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 238: Product of Array Except Self",
+     "url": "https://leetcode.com/problems/product-of-array-except-self/"
+    }
+   ],
+   "speed": {
+    "title": "Twenty thousand numbers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[(-1) ** i for i in range(20_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm7F%1AP2mmlE6TlAi5d7N!5u81mR>u2Fk|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzB%Rd*o#F<7')))"
+     }
+    ]
+   },
+   "of": "balance-point",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "rising-days-between",
+  "longest-run-to-target"
+ ]
+}

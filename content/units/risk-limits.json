@@ -1,0 +1,1970 @@
+{
+ "id": "risk-limits",
+ "title": "Risk limits and drawdown",
+ "goal": "Build the rules that keep a desk alive, even on its worst day.",
+ "proof": [
+  "cut-the-large-ones",
+  "slow-down-first",
+  "the-largest-safe-size"
+ ],
+ "steps": [
+  {
+   "id": "watch-drawdown",
+   "type": "resources",
+   "title": "Watch: how deep can it go?",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "video",
+     "title": "The Maximum Drawdown explained in 3 minutes",
+     "by": "letYourMoneyGrow.com",
+     "url": "https://www.youtube.com/watch?v=sgqQWb3tT6U",
+     "section": null,
+     "minutes": 3,
+     "optional": false,
+     "why": "The most common way to measure a bad time."
+    },
+    {
+     "kind": "video",
+     "title": "The Kelly Criterion",
+     "by": "Mutual Information",
+     "url": "https://www.youtube.com/watch?v=-9JM9suCIHs",
+     "section": null,
+     "minutes": 9,
+     "optional": false,
+     "why": "Why betting too much ruins you, even if you're right."
+    },
+    {
+     "kind": "article",
+     "title": "Drawdown",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Drawdown_(economics)",
+     "section": null,
+     "minutes": 2,
+     "optional": true,
+     "why": "The definition."
+    }
+   ]
+  },
+  {
+   "id": "stay-in-the-game",
+   "type": "lesson",
+   "title": "Stay in the game",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "You have a coin that shows heads in 60 of 100 cases, and you may bet on heads as often as you like. A dream. How much of your money do you bet each time?\n\nIf you bet **everything**, you're broke after the first tails. That happens after two or three rounds. A good idea isn't enough. You have to survive long enough for it to pay.\n\nThat's why every trading firm has people who do nothing but look after the **limits**. They don't ask \"is this a good idea?\", but \"what if it's a bad one?\"\n\n### The most important limits\n\n- **Position limit**: you may never hold more than so many shares, neither long nor short.\n- **Loss limit**: if you've lost so much today, you stop, and get rid of everything.\n- **Limit per trade**: no single trade may cost more than a small part of your money.\n- **Limit per group**: ten different banks aren't ten different bets. If one falls, they all do.\n\n### Decide in advance\n\nThe rules have to be fixed **before** something happens. In the middle of a loss, everybody finds a reason why it's different this time. That's why it isn't a person who decides, but a program that nobody can argue with. The best limit is one that switches the desk off, and doesn't switch it on again on the same day."
+    }
+   ]
+  },
+  {
+   "id": "how-much-per-trade",
+   "type": "lesson",
+   "title": "How much per trade?",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A cook buys fish for the evening. If nobody comes, the fish is lost. So he asks himself: how much can I throw away without having to close the restaurant? Not: how much could I earn?\n\nTraders do the same. Many of them risk 1% of their money per trade, or less. What does it matter?\n\n| Lost per trade | After 10 losses in a row, there's left |\n|---|---|\n| 1% | 90% |\n| 5% | 60% |\n| 20% | 11% |\n\nTen losses in a row sounds unlikely. But in a thousand trades with a chance of one half each, it's more likely than not that it happens at least once.\n\n### What you risk isn't what you pay\n\nYou buy shares for $5,000, but you'll sell them if they fall by 2%. Then you've **paid** $5,000, but only **risk** about $100. The price at which you give up is called a **stop**. The closer it is, the more shares you can afford for the same risk.\n\nCareful: a price can jump over the stop. Then you lose more than planned.\n\n### Orders that are still open\n\nYou have 80 shares, and 100 is the limit. Two orders for 15 shares each are still waiting. Everything's fine now. But if both are filled, you have 110. So you have to count what **could** happen, and not only what has happened."
+    }
+   ]
+  },
+  {
+   "id": "quiz-risk",
+   "type": "quiz",
+   "title": "Quick check: limits",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You have a limit of 100 shares, and are short 60. How many shares may you still sell?",
+     "code": null,
+     "options": [
+      "40",
+      "160",
+      "60"
+     ],
+     "answer": 0,
+     "explain": "-60 - 40 = -100. That's the limit on the other side."
+    },
+    {
+     "id": "q2",
+     "prompt": "You risk 1% of $20,000. You buy at $50, and give up at $48. How many shares can you buy?",
+     "code": null,
+     "options": [
+      "4",
+      "100",
+      "400"
+     ],
+     "answer": 1,
+     "explain": "You may lose $200, and each share can lose $2."
+    },
+    {
+     "id": "q3",
+     "prompt": "Your desk has a loss limit of $1,000 a day. At noon, you're at -$1,000, and at one o'clock, the price turns in your favour. What does the limit say?",
+     "code": null,
+     "options": [
+      "Go on, because it looks better now",
+      "The day is over"
+     ],
+     "answer": 1,
+     "explain": "A limit that you can talk to isn't a limit."
+    },
+    {
+     "id": "q4",
+     "prompt": "You lose half of your money. How much do you have to gain to get it back?",
+     "code": null,
+     "options": [
+      "50%",
+      "100%",
+      "200%"
+     ],
+     "answer": 1,
+     "explain": "Half of it has to double."
+    }
+   ]
+  },
+  {
+   "id": "not-more-than-this",
+   "type": "code",
+   "title": "Not more than this",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A trader wants to hold `wanted` shares. A negative number means that they want to owe shares. But nobody may hold more than `limit` shares, or owe more than `limit`.\n\nReturn the position that's allowed: what they want, or as close to it as possible.",
+   "examples": [
+    {
+     "input": "wanted = 150, limit = 100",
+     "output": "100",
+     "note": null
+    },
+    {
+     "input": "wanted = -120, limit = 100",
+     "output": "-100",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 0"
+   ],
+   "starter": "def allowed_position(wanted: int, limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "allowed_position"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too many",
+     "args": [
+      150,
+      100
+     ],
+     "expected": 100,
+     "sample": true
+    },
+    {
+     "name": "too many the other way",
+     "args": [
+      -120,
+      100
+     ],
+     "expected": -100,
+     "sample": true
+    },
+    {
+     "name": "fine",
+     "args": [
+      30,
+      100
+     ],
+     "expected": 30,
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      -100,
+      100
+     ],
+     "expected": -100,
+     "sample": false
+    },
+    {
+     "name": "nothing is allowed",
+     "args": [
+      5,
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the largest position, and what's the smallest one?",
+    "What's the answer in both examples?",
+    "How can you cut off a number at both ends?"
+   ],
+   "followups": [
+    "Is it better to cut an order down, or to refuse it altogether?"
+   ],
+   "related": []
+  },
+  {
+   "id": "when-do-you-stop",
+   "type": "code",
+   "title": "When do you stop?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`profits` holds the result of each day. A loss is negative. You've promised to stop as soon as you've lost `most_loss` or more **altogether**.\n\nReturn the day on which you have to stop, counted from 0. If that never happens, return `None`.",
+   "examples": [
+    {
+     "input": "profits = [100, -250, -200, 500], most_loss = 300",
+     "output": "2",
+     "note": "100, -150, -350."
+    },
+    {
+     "input": "profits = [-10, 20, -10], most_loss = 50",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most_loss` is above 0"
+   ],
+   "starter": "def stop_day(profits: list[int], most_loss: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stop_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "on the third day",
+     "args": [
+      [
+       100,
+       -250,
+       -200,
+       500
+      ],
+      300
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       -10,
+       20,
+       -10
+      ],
+      50
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      1
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      [
+       -20,
+       -30
+      ],
+      50
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "at once",
+     "args": [
+      [
+       -100
+      ],
+      10
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the total after each day of the first example?",
+    "On which of these days is the total loss 300 or more?",
+    "The profit on the last day would have saved you. Does that matter?"
+   ],
+   "followups": [
+    "What if the loss is measured from your best day, and not from the beginning?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-risk-switch",
+   "type": "code",
+   "title": "The switch that stays off",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You build the switch that protects the whole desk. Nobody can talk to it.\n\nWrite a class `RiskLimits`, made with `most_shares` and `most_loss`.\n\n`allowed(wanted, profit)` is called again and again during the day. `wanted` is the position that the strategy would like to have, and `profit` is what the desk has made today up to now. It's negative if it has lost money. The method returns the position that the desk **may** have:\n\n- normally `wanted`, but never more than `most_shares`, and never less than `-most_shares`\n- if `profit` is `-most_loss` or lower, 0. And from then on **always** 0, even if the profit recovers",
+   "examples": [
+    {
+     "input": "most_shares = 100\nmost_loss = 500\nallowed(150, 20)\nallowed(-130, -499)\nallowed(50, -500)\nallowed(50, 300)",
+     "output": "100, -100, 0, 0",
+     "note": "At the third call, the loss limit is reached. After that, nothing is allowed any more."
+    }
+   ],
+   "constraints": [
+    "`most_shares` is at least 0, and `most_loss` is above 0"
+   ],
+   "starter": "class RiskLimits:\n    def __init__(self, most_shares: int, most_loss: int):\n        raise NotImplementedError\n\n    def allowed(self, wanted: int, profit: int) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "RiskLimits"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "shut for good",
+     "init": [
+      100,
+      500
+     ],
+     "calls": [
+      [
+       "allowed",
+       [
+        150,
+        20
+       ],
+       100
+      ],
+      [
+       "allowed",
+       [
+        -130,
+        -499
+       ],
+       -100
+      ],
+      [
+       "allowed",
+       [
+        50,
+        -500
+       ],
+       0
+      ],
+      [
+       "allowed",
+       [
+        50,
+        300
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "an ordinary day",
+     "init": [
+      10,
+      100
+     ],
+     "calls": [
+      [
+       "allowed",
+       [
+        5,
+        0
+       ],
+       5
+      ],
+      [
+       "allowed",
+       [
+        -5,
+        -50
+       ],
+       -5
+      ],
+      [
+       "allowed",
+       [
+        0,
+        99
+       ],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "shut at once",
+     "init": [
+      10,
+      100
+     ],
+     "calls": [
+      [
+       "allowed",
+       [
+        5,
+        -1000
+       ],
+       0
+      ],
+      [
+       "allowed",
+       [
+        5,
+        0
+       ],
+       0
+      ],
+      [
+       "allowed",
+       [
+        -20,
+        50
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a profit is never a problem",
+     "init": [
+      10,
+      100
+     ],
+     "calls": [
+      [
+       "allowed",
+       [
+        11,
+        1000000
+       ],
+       10
+      ],
+      [
+       "allowed",
+       [
+        -11,
+        1000000
+       ],
+       -10
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing allowed",
+     "init": [
+      0,
+      10
+     ],
+     "calls": [
+      [
+       "allowed",
+       [
+        5,
+        1
+       ],
+       0
+      ],
+      [
+       "allowed",
+       [
+        -5,
+        1
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the desk have to do at the third call?",
+    "At the fourth call, the desk is winning again. Why is the answer still 0?",
+    "What does the object have to remember between two calls?"
+   ],
+   "followups": [
+    "The switch gets the profit too late. What could happen in the meantime?"
+   ],
+   "related": [],
+   "stage": "production",
+   "desk": "risk"
+  },
+  {
+   "id": "how-many-shares-can-you-afford-to-lose-on",
+   "type": "code",
+   "title": "How many shares?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You have `money` cents. With a single trade, you want to lose at most `percent` percent of that.\n\nYou buy at `entry` cents, and sell as soon as the price falls to `stop` cents. Return the largest whole number of shares that you can buy. You also have to be able to pay for them.",
+   "examples": [
+    {
+     "input": "money = 1000000, percent = 1, entry = 5000, stop = 4800",
+     "output": "50",
+     "note": "You may lose 10,000 cents, and each share can lose 200."
+    },
+    {
+     "input": "money = 100000, percent = 2, entry = 1000, stop = 999",
+     "output": "100",
+     "note": "The risk would allow 2,000 shares, but you can only pay for 100."
+    }
+   ],
+   "constraints": [
+    "`stop` is below `entry`"
+   ],
+   "starter": "def shares_for(money: int, percent: int, entry: int, stop: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "shares_for"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one percent",
+     "args": [
+      1000000,
+      1,
+      5000,
+      4800
+     ],
+     "expected": 50,
+     "sample": true
+    },
+    {
+     "name": "you can't pay for more",
+     "args": [
+      100000,
+      2,
+      1000,
+      999
+     ],
+     "expected": 100,
+     "sample": true
+    },
+    {
+     "name": "not even one",
+     "args": [
+      1000,
+      1,
+      900,
+      800
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      500000,
+      1,
+      2500,
+      2370
+     ],
+     "expected": 38,
+     "sample": false
+    },
+    {
+     "name": "a wide stop",
+     "args": [
+      2000000,
+      3,
+      10000,
+      4000
+     ],
+     "expected": 10,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many cents may you lose altogether in the first example?",
+    "How much does a single share lose if it goes wrong?",
+    "In the second example, the stop is very close. How many shares would that allow, and what do they cost?"
+   ],
+   "followups": [
+    "The stop is twice as far away. How many shares can you buy now, and is your risk any different?"
+   ],
+   "related": []
+  },
+  {
+   "id": "too-much-of-one-thing",
+   "type": "code",
+   "title": "Too much of one thing",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Ten positions in ten banks are really one large bet on banks. So there's a limit for each group.\n\n- `positions` holds the value of each position in dollars. It's negative if you owe the shares\n- `groups` says to which group each stock belongs\n- `limits` says how much each group may have at most, all sizes added up. A position that you owe counts just as much as one that you own\n\nReturn the names of all the groups that are over their limit, in alphabetical order.",
+   "examples": [
+    {
+     "input": "positions = {'AXB': 300, 'BNB': -250, 'CAR': 400}, groups = {'AXB': 'banks', 'BNB': 'banks', 'CAR': 'cars'}, limits = {'banks': 500, 'cars': 500}",
+     "output": "['banks']",
+     "note": "300 + 250 = 550."
+    },
+    {
+     "input": "positions = {}, groups = {}, limits = {'banks': 1}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def over_limit(positions: dict[str, int], groups: dict[str, str], limits: dict[str, int]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "over_limit"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too many banks",
+     "args": [
+      {
+       "AXB": 300,
+       "BNB": -250,
+       "CAR": 400
+      },
+      {
+       "AXB": "banks",
+       "BNB": "banks",
+       "CAR": "cars"
+      },
+      {
+       "banks": 500,
+       "cars": 500
+      }
+     ],
+     "expected": [
+      "banks"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no positions",
+     "args": [
+      {},
+      {},
+      {
+       "banks": 1
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      {
+       "A": 5,
+       "B": 5
+      },
+      {
+       "A": "x",
+       "B": "x"
+      },
+      {
+       "x": 10
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two groups",
+     "args": [
+      {
+       "A": 9,
+       "B": 8,
+       "C": 7
+      },
+      {
+       "A": "z",
+       "B": "y",
+       "C": "x"
+      },
+      {
+       "x": 7,
+       "y": 7,
+       "z": 7
+      }
+     ],
+     "expected": [
+      "y",
+      "z"
+     ],
+     "sample": false
+    },
+    {
+     "name": "groups without a position",
+     "args": [
+      {
+       "A": 1
+      },
+      {
+       "A": "x",
+       "B": "y"
+      },
+      {
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "expected": [
+      "x"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much do the banks have altogether in the first example?",
+    "Does it help the banks that one of the positions is negative?",
+    "What do you have to collect before you can compare?"
+   ],
+   "followups": [
+    "For which question would it be right to subtract the negative positions?"
+   ],
+   "related": []
+  },
+  {
+   "id": "orders-that-could-still-fill",
+   "type": "code",
+   "title": "Orders that could still fill",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You sit between the strategies and the exchange, and check each new order. Your position may never be more than `limit` shares, and never less than `-limit`, **whatever** happens to the orders that are still open. Each of them could be filled at any time, or never.\n\nThese messages arrive one after the other:\n\n- `[\"new\", id, side, shares]`: somebody wants to send an order, with `side` as `\"buy\"` or `\"sell\"`. Allow it only if the limit still holds in the worst case\n- `[\"fill\", id, shares]`: so many shares of an order have been traded. The rest is still open\n- `[\"cancel\", id]`: the rest of the order is gone\n\nYou begin with no shares. An order that you refuse is never sent. Fills and cancellations of orders that you don't know are to be ignored.\n\nReturn for each `\"new\"` message whether the order is allowed.",
+   "examples": [
+    {
+     "input": "messages = [['new', 'a', 'buy', 60], ['new', 'b', 'buy', 50], ['new', 'c', 'sell', 80], ['cancel', 'a'], ['new', 'd', 'buy', 50]], limit = 100",
+     "output": "[True, False, True, True]",
+     "note": "60 + 50 would be too many. The open sale of 80 doesn't help, because it may never happen. Without order a, there's room for d."
+    },
+    {
+     "input": "messages = [], limit = 10",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A fill is never larger than what's still open"
+   ],
+   "starter": "def check_orders(messages: list[list], limit: int) -> list[bool]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "check_orders"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two purchases and a sale",
+     "args": [
+      [
+       [
+        "new",
+        "a",
+        "buy",
+        60
+       ],
+       [
+        "new",
+        "b",
+        "buy",
+        50
+       ],
+       [
+        "new",
+        "c",
+        "sell",
+        80
+       ],
+       [
+        "cancel",
+        "a"
+       ],
+       [
+        "new",
+        "d",
+        "buy",
+        50
+       ]
+      ],
+      100
+     ],
+     "expected": [
+      true,
+      false,
+      true,
+      true
+     ],
+     "sample": true
+    },
+    {
+     "name": "no messages",
+     "args": [
+      [],
+      10
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "a fill changes nothing for its side",
+     "args": [
+      [
+       [
+        "new",
+        "a",
+        "buy",
+        10
+       ],
+       [
+        "fill",
+        "a",
+        10
+       ],
+       [
+        "new",
+        "b",
+        "buy",
+        1
+       ],
+       [
+        "new",
+        "c",
+        "sell",
+        20
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      true,
+      false,
+      true
+     ],
+     "sample": false
+    },
+    {
+     "name": "partly filled, then cancelled",
+     "args": [
+      [
+       [
+        "new",
+        "a",
+        "buy",
+        10
+       ],
+       [
+        "fill",
+        "a",
+        4
+       ],
+       [
+        "cancel",
+        "a"
+       ],
+       [
+        "new",
+        "b",
+        "buy",
+        6
+       ],
+       [
+        "new",
+        "c",
+        "buy",
+        1
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      true,
+      true,
+      false
+     ],
+     "sample": false
+    },
+    {
+     "name": "unknown orders",
+     "args": [
+      [
+       [
+        "new",
+        "a",
+        "buy",
+        99
+       ],
+       [
+        "fill",
+        "a",
+        99
+       ],
+       [
+        "cancel",
+        "a"
+       ],
+       [
+        "new",
+        "b",
+        "sell",
+        10
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      false,
+      true
+     ],
+     "sample": false
+    },
+    {
+     "name": "a busy day",
+     "args": [
+      [
+       [
+        "new",
+        "a",
+        "sell",
+        5
+       ],
+       [
+        "new",
+        "b",
+        "buy",
+        8
+       ],
+       [
+        "fill",
+        "a",
+        5
+       ],
+       [
+        "fill",
+        "b",
+        3
+       ],
+       [
+        "new",
+        "c",
+        "sell",
+        6
+       ],
+       [
+        "new",
+        "d",
+        "sell",
+        8
+       ],
+       [
+        "fill",
+        "b",
+        5
+       ],
+       [
+        "new",
+        "e",
+        "buy",
+        7
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, what's the largest position that could come out if order b were allowed as well?",
+    "An open sale could make up for a purchase. May you count on that?",
+    "Which three numbers do you need at every moment? How does a fill change them?"
+   ],
+   "followups": [
+    "What happens if a fill arrives after you've cancelled the order?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "how-much-room-is-left",
+   "type": "code",
+   "title": "How much room is left?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You hold `position` shares. If the number is negative, you owe them. You may never hold more than `limit` shares, or owe more than `limit`.\n\nReturn how many shares you can still trade on the given `side`: `\"buy\"` or `\"sell\"`. If you're already beyond the limit, for whatever reason, return 0 for the side that would make it worse.",
+   "examples": [
+    {
+     "input": "position = 30, limit = 100, side = 'buy'",
+     "output": "70",
+     "note": null
+    },
+    {
+     "input": "position = 30, limit = 100, side = 'sell'",
+     "output": "130",
+     "note": "From 30 down to -100."
+    }
+   ],
+   "constraints": [
+    "`limit` is at least 0"
+   ],
+   "starter": "def room(position: int, limit: int, side: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "room"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "buying",
+     "args": [
+      30,
+      100,
+      "buy"
+     ],
+     "expected": 70,
+     "sample": true
+    },
+    {
+     "name": "selling",
+     "args": [
+      30,
+      100,
+      "sell"
+     ],
+     "expected": 130,
+     "sample": true
+    },
+    {
+     "name": "no room",
+     "args": [
+      100,
+      100,
+      "buy"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "beyond the limit",
+     "args": [
+      120,
+      100,
+      "buy"
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "back from beyond",
+     "args": [
+      120,
+      100,
+      "sell"
+     ],
+     "expected": 220,
+     "sample": false
+    },
+    {
+     "name": "short",
+     "args": [
+      -60,
+      100,
+      "sell"
+     ],
+     "expected": 40,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You have 30 shares, and 100 is the limit. How many can you buy?",
+    "If you sell, where's the end on the other side?",
+    "What would a simple subtraction give you if you're already beyond the limit?"
+   ],
+   "followups": [
+    "Two traders share one limit. What can go wrong if both ask at the same time?"
+   ],
+   "related": [],
+   "of": "not-more-than-this",
+   "stage": "interview"
+  },
+  {
+   "id": "a-stop-that-follows",
+   "type": "code",
+   "title": "A stop that follows",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You own a share, and want to keep it as long as it rises. But if it falls by `drop` percent or more below its **highest** price so far, you sell.\n\n`prices` holds the price of each day, beginning with the day on which you bought it. Return the day on which you sell, counted from 0. If you never do, return `None`.",
+   "examples": [
+    {
+     "input": "prices = [100, 120, 110, 107, 130], drop = 10",
+     "output": "3",
+     "note": "The highest price is 120, so 108 is the stop."
+    },
+    {
+     "input": "prices = [100, 95, 99], drop = 10",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`drop` is above 0 and below 100"
+   ],
+   "starter": "def trailing_stop(prices: list[float], drop: float) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trailing_stop"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten percent",
+     "args": [
+      [
+       100,
+       120,
+       110,
+       107,
+       130
+      ],
+      10
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args": [
+      [
+       100,
+       95,
+       99
+      ],
+      10
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      5
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "at a new high, it begins again",
+     "args": [
+      [
+       10,
+       20,
+       19,
+       40,
+       31,
+       30
+      ],
+      25
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      [
+       100,
+       75
+      ],
+      25
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the highest price up to each day of the first example?",
+    "How low may the price fall on each of these days?",
+    "Does your stop ever go down again?"
+   ],
+   "followups": [
+    "The price jumps from 120 to 60 overnight. What does your stop do for you?"
+   ],
+   "related": [],
+   "of": "when-do-you-stop",
+   "stage": "interview"
+  },
+  {
+   "id": "slow-down-first",
+   "type": "code",
+   "title": "Slow down first",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Instead of stopping suddenly, you could slow down. The more you've lost, the smaller you trade.\n\n`levels` holds pairs `[loss, percent]`, from the smallest loss to the largest. With `[[100, 50], [200, 0]]`, you trade at 50% of your full size once you've lost 100 or more altogether, and not at all from 200 on. With a smaller loss, you trade at full size. If you win some of it back, you may trade larger again.\n\n`profits` holds the result of each day. Return for each day the size for the **next** day: the percentage of `full` that applies, rounded down.",
+   "examples": [
+    {
+     "input": "profits = [-60, -50, -100, 150], full = 80, levels = [[100, 50], [200, 0]]",
+     "output": "[80, 40, 0, 80]",
+     "note": "-60, -110, -210, -60."
+    },
+    {
+     "input": "profits = [-1000, 5], full = 10, levels = []",
+     "output": "[10, 10]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def sizes(profits: list[int], full: int, levels: list[list]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sizes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "slower and faster again",
+     "args": [
+      [
+       -60,
+       -50,
+       -100,
+       150
+      ],
+      80,
+      [
+       [
+        100,
+        50
+       ],
+       [
+        200,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      80,
+      40,
+      0,
+      80
+     ],
+     "sample": true
+    },
+    {
+     "name": "no levels",
+     "args": [
+      [
+       -1000,
+       5
+      ],
+      10,
+      []
+     ],
+     "expected": [
+      10,
+      10
+     ],
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      10,
+      [
+       [
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      [
+       -10
+      ],
+      7,
+      [
+       [
+        10,
+        50
+       ]
+      ]
+     ],
+     "expected": [
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "three levels",
+     "args": [
+      [
+       -10,
+       -10,
+       -10,
+       -10,
+       25
+      ],
+      100,
+      [
+       [
+        10,
+        75
+       ],
+       [
+        25,
+        40
+       ],
+       [
+        40,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      75,
+      75,
+      40,
+      5,
+      75
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the total after each day of the first example?",
+    "Which level applies to each of these totals?",
+    "Several levels can fit. Which one counts?"
+   ],
+   "followups": [
+    "Does it make sense to trade smaller after a loss, if the next bet is just as good as before?"
+   ],
+   "related": [],
+   "of": "the-risk-switch",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-losses-in-a-row",
+   "type": "code",
+   "title": "How many losses in a row?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "With each trade that goes wrong, you lose `percent` percent of the money that you have at that moment. You begin with 100%.\n\nReturn after how many losses **in a row** you have `left` percent or less.",
+   "examples": [
+    {
+     "input": "percent = 10, left = 50",
+     "output": "7",
+     "note": "After six losses, about 53.1% are left, and after seven, about 47.8%."
+    },
+    {
+     "input": "percent = 10, left = 100",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`percent` is above 0 and below 100",
+    "`left` is above 0"
+   ],
+   "starter": "def losses_until(percent: float, left: float) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "losses_until"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "until half is gone",
+     "args": [
+      10,
+      50
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "already there",
+     "args": [
+      10,
+      100
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one is enough",
+     "args": [
+      60,
+      50
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "small bets",
+     "args": [
+      1,
+      50
+     ],
+     "expected": 69,
+     "sample": false
+    },
+    {
+     "name": "until almost nothing is left",
+     "args": [
+      20,
+      1
+     ],
+     "expected": 21,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's left after one loss of 10%? And after two?",
+    "Is the second loss as large as the first one?",
+    "When do you stop counting?"
+   ],
+   "followups": [
+    "How likely is such a row if you win every second trade?"
+   ],
+   "related": [],
+   "of": "how-many-shares-can-you-afford-to-lose-on",
+   "stage": "interview"
+  },
+  {
+   "id": "cut-the-large-ones",
+   "type": "code",
+   "title": "Cut the large ones",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "All your positions together may be worth `most` dollars at most, but they're worth more. You don't want to touch the small ones. So you choose a height, and cut down every position that's above it to exactly this height.\n\nReturn the largest whole number for this height with which all the positions together are worth at most `most`. If they aren't worth too much in the first place, return the value of the largest position, or 0 if there are none.",
+   "examples": [
+    {
+     "input": "values = [100, 300, 500], most = 600",
+     "output": "250",
+     "note": "100 + 250 + 250."
+    },
+    {
+     "input": "values = [10, 20], most = 100",
+     "output": "20",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All values are above 0",
+    "`most` is at least 0"
+   ],
+   "starter": "def cap(values: list[int], most: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cap"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are cut",
+     "args": [
+      [
+       100,
+       300,
+       500
+      ],
+      600
+     ],
+     "expected": 250,
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      [
+       10,
+       20
+      ],
+      100
+     ],
+     "expected": 20,
+     "sample": true
+    },
+    {
+     "name": "no positions",
+     "args": [
+      [],
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all are cut",
+     "args": [
+      [
+       50,
+       60,
+       70
+      ],
+      30
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "rounded down",
+     "args": [
+      [
+       10,
+       10,
+       10
+      ],
+      20
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "one giant",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       1000
+      ],
+      50
+     ],
+     "expected": 44,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the positions worth together if you cut at 200 in the first example? And at 300?",
+    "If you cut higher, does the sum get larger or smaller?",
+    "The smallest position stays as it is. How much money is left for the others after that?"
+   ],
+   "followups": [
+    "Instead, you could make all the positions smaller by the same percentage. When is that better?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand positions",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[1 + (i * 7919) % 100_003 for i in range(100_000)], 2_000_000_000]",
+      "expected": 22540,
+      "sample": false
+     }
+    ]
+   },
+   "of": "too-much-of-one-thing",
+   "stage": "interview"
+  },
+  {
+   "id": "the-largest-safe-size",
+   "type": "code",
+   "title": "The largest safe size",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You know what a strategy would have made with **one** share: `moves` holds the result of each day in cents. With more shares, every result gets larger by the same factor.\n\nYou can bear to be `most` cents below your best moment so far, but not more. At the beginning, before the first day, your best moment is 0.\n\nReturn the largest number of shares with which that would never have happened. If the strategy never fell at all, any size would be fine. Return `None` then.",
+   "examples": [
+    {
+     "input": "moves = [5, -3, 1, -4, 10], most = 20",
+     "output": "3",
+     "note": "One share fell by 6 at most: from 5 to -1."
+    },
+    {
+     "input": "moves = [1, 2, 3], most = 10",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 0"
+   ],
+   "starter": "def safe_size(moves: list[int], most: int) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "safe_size"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the fall goes on",
+     "args": [
+      [
+       5,
+       -3,
+       1,
+       -4,
+       10
+      ],
+      20
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "never fell",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      10
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no days",
+     "args": [
+      [],
+      10
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "it begins with a loss",
+     "args": [
+      [
+       -7,
+       20
+      ],
+      50
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "not even one share",
+     "args": [
+      [
+       -100
+      ],
+      99
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "several falls",
+     "args": [
+      [
+       10,
+       -4,
+       2,
+       -5,
+       20,
+       -6,
+       -1,
+       3,
+       -2
+      ],
+      70
+     ],
+     "expected": 10,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How far below its best moment is the strategy after each day of the first example?",
+    "What's the deepest point for one share? And for two?",
+    "How often does the deepest fall of one share fit into what you can bear?"
+   ],
+   "followups": [
+    "The past was kind. How would you leave room for a worse future?"
+   ],
+   "related": [],
+   "of": "orders-that-could-still-fill",
+   "stage": "interview"
+  },
+  {
+   "id": "when-does-the-broker-call",
+   "type": "code",
+   "title": "When does the broker call?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You buy shares, and pay only a part with your own money. The broker lends you the rest. If the price falls, the loss is all yours, because the loan stays the same.\n\nSo the broker watches your part: the value of the shares minus the loan. If it falls below a share of `least` of the value, they call you, and you have to pay in more at once. That's a **margin call**.\n\nReturn the price at which it happens. If you didn't borrow anything, return 0.",
+   "examples": [
+    {
+     "input": "shares = 100, price = 50, own_money = 2500, least = 0.25",
+     "output": "33.3333",
+     "note": "At $33.33 the shares are worth 3,333, and the loan is 2,500. So a quarter of it is yours."
+    },
+    {
+     "input": "shares = 10, price = 20, own_money = 200, least = 0.25",
+     "output": "0.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def call_price(shares: int, price: float, own_money: float, least: float) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "call_price"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "half borrowed",
+     "args": [
+      100,
+      50,
+      2500,
+      0.25
+     ],
+     "expected": 33.333333333333336,
+     "sample": true
+    },
+    {
+     "name": "without a loan",
+     "args": [
+      10,
+      20,
+      200,
+      0.25
+     ],
+     "expected": 0.0,
+     "sample": true
+    },
+    {
+     "name": "almost everything borrowed",
+     "args": [
+      100,
+      50,
+      1300,
+      0.25
+     ],
+     "expected": 49.33333333333333,
+     "sample": false
+    },
+    {
+     "name": "more than enough money",
+     "args": [
+      10,
+      20,
+      500,
+      0.3
+     ],
+     "expected": 0.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How large is the loan in the example, and how large is your part at a price of 40?",
+    "Which of these change with the price: the value, the loan, your part?",
+    "At the border, your part is exactly `least` of the value. So how much of the value is the loan?"
+   ],
+   "followups": [
+    "Many people get such a call on the same day. What happens to the price then?"
+   ],
+   "related": [],
+   "of": "not-more-than-this",
+   "stage": "interview"
+  },
+  {
+   "id": "the-whole-firm",
+   "type": "code",
+   "title": "The whole firm",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every trader has a limit, and so has each team, and the firm as a whole. A team holds what it bought itself, plus everything that the teams **below** it hold.\n\nEach team is `[name, limit, own, teams]`: its limit, its own position, and a list with the teams below it, which look the same. A position is negative if somebody has sold more than they had.\n\nReturn the names of all the teams whose position is larger than their limit, in alphabetical order. For this, the sign doesn't matter.",
+   "examples": [
+    {
+     "input": "team = ['firm', 100, 0, [['A', 50, 10, [['ann', 30, 45, []]]], ['B', 50, 20, []]]]",
+     "output": "['A', 'ann']",
+     "note": "Ann holds 45 with a limit of 30. So A has 55 with a limit of 50. The firm holds 75, and that's fine."
+    },
+    {
+     "input": "team = ['firm', 10, 0, [['x', 20, 30, []], ['y', 40, -30, []]]]",
+     "output": "['x']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def too_large(team: list) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "too_large"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three levels",
+     "args": [
+      [
+       "firm",
+       100,
+       0,
+       [
+        [
+         "A",
+         50,
+         10,
+         [
+          [
+           "ann",
+           30,
+           45,
+           []
+          ]
+         ]
+        ],
+        [
+         "B",
+         50,
+         20,
+         []
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "A",
+      "ann"
+     ],
+     "sample": true
+    },
+    {
+     "name": "they balance out",
+     "args": [
+      [
+       "firm",
+       10,
+       0,
+       [
+        [
+         "x",
+         20,
+         30,
+         []
+        ],
+        [
+         "y",
+         40,
+         -30,
+         []
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "x"
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly at the limit",
+     "args": [
+      [
+       "solo",
+       5,
+       -5,
+       []
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       "a",
+       1,
+       1,
+       [
+        [
+         "b",
+         1,
+         1,
+         [
+          [
+           "c",
+           0,
+           1,
+           []
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does team A hold altogether in the example?",
+    "What do you have to know about the teams below before you can judge a team?",
+    "How would you get the position of a team, if somebody could already tell you those of the teams below?"
+   ],
+   "followups": [
+    "A trader wants to buy 10 more. Whose limits do you have to look at?"
+   ],
+   "related": [],
+   "of": "too-much-of-one-thing",
+   "stage": "interview"
+  }
+ ]
+}

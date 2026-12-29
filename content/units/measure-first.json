@@ -1,0 +1,2497 @@
+{
+  "id": "measure-first",
+  "title": "Measure first: profiling",
+  "goal": "Time code fairly, read a profile, and find the part that is worth fixing.",
+  "proof": [
+    "percentile-from-counts",
+    "how-fast-must-it-be",
+    "too-many-slow-ones"
+  ],
+  "steps": [
+    {
+      "id": "watch-profiling",
+      "type": "resources",
+      "title": "Watch: find the slow part",
+      "minutes": 11,
+      "items": [
+        {
+          "kind": "video",
+          "title": "How To FIND SLOW CODE In Python & OPTIMIZE IT (FT. cProfile)",
+          "by": "Indently",
+          "url": "https://www.youtube.com/watch?v=qXLh5sZLpHE",
+          "section": null,
+          "minutes": 10,
+          "optional": false,
+          "why": "A slow program, the profiler that ships with Python, and the fix."
+        },
+        {
+          "kind": "video",
+          "title": "P50, P90, P99: latency percentiles explained",
+          "by": "Quetic CS",
+          "url": "https://www.youtube.com/watch?v=zkWFyo0W-Lo",
+          "section": null,
+          "minutes": 1,
+          "optional": false,
+          "why": "One minute on why the average hides the worst moments."
+        },
+        {
+          "kind": "docs",
+          "title": "time.perf_counter",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/time.html#time.perf_counter",
+          "section": "time.perf_counter",
+          "minutes": null,
+          "optional": true,
+          "why": "The right clock for measuring short times."
+        },
+        {
+          "kind": "docs",
+          "title": "The Python Profilers",
+          "by": "Python documentation",
+          "url": "https://docs.python.org/3/library/profile.html",
+          "section": "Instant User's Manual",
+          "minutes": null,
+          "optional": true,
+          "why": "What each column of a profile means."
+        }
+      ]
+    },
+    {
+      "id": "do-not-guess",
+      "type": "lesson",
+      "title": "Don't guess, measure",
+      "minutes": 7,
+      "blocks": [
+        {
+          "md": "Your program is slow. You think you know why. Most people are wrong about that, even after years. So measure first, then change one thing, then measure again.\n\n```python\nfrom time import perf_counter\n\nstart = perf_counter()\ndo_the_work()\nprint(perf_counter() - start)\n```\n\n`perf_counter()` gives you seconds from a very fine clock. A single number means nothing, only the difference between two.\n\n### The same work, a different time\n\nRun the same code five times, and you get five different times. Your computer does other things as well, and they get in the way."
+        },
+        {
+          "visual": {
+            "kind": "array",
+            "title": "Five runs of the same code, in ms",
+            "values": [
+              31,
+              14,
+              12,
+              19,
+              12
+            ],
+            "frames": [
+              {
+                "active": [
+                  0
+                ],
+                "caption": "The first run is often slow. Files and caches are still cold."
+              },
+              {
+                "active": [
+                  3
+                ],
+                "caption": "Here, another program was busy."
+              },
+              {
+                "active": [
+                  2,
+                  4
+                ],
+                "caption": "The fastest runs are the ones that nobody disturbed.",
+                "vars": {
+                  "fastest": 12
+                }
+              }
+            ]
+          }
+        },
+        {
+          "md": "Nothing can make your code **faster** than it is, but many things can make it slower. So if you want to compare two versions of your code, compare their **fastest** runs. That's also what the help for Python's `timeit` recommends.\n\n### Which part is slow?\n\nA **profiler** watches a whole program and notes how long each function took. Run `python -m cProfile my_program.py`, and you get a table like this:\n\n```\nncalls  tottime  cumtime  function\n     1    0.010    2.000  main\n   500    1.700    1.800  read_prices\n  5000    0.100    0.100  clean\n```\n\n- `cumtime` is the time from start to end, **including** all the functions that were called inside.\n- `tottime` is the function's **own** time, without the others.\n\n`main` has the largest `cumtime`, but it only waits for the others. `read_prices` has the largest `tottime`. That's where to look."
+        }
+      ]
+    },
+    {
+      "id": "worst-moments",
+      "type": "lesson",
+      "title": "The average hides the worst moments",
+      "minutes": 6,
+      "blocks": [
+        {
+          "md": "Ten messages went through your program. Here's how long each one took:\n\n```python\n[2, 2, 2, 2, 2, 2, 2, 2, 2, 82]\n```\n\nThe average is 10 ms. But no message took anything like 10 ms! Nine were quick, and one was terribly late. If prices jump, everybody sends messages at once, and it's exactly then that yours is late.\n\nThat's why engineers sort the times and look at certain places:\n\n- **p50**: half of the times are at most this long. This is the median.\n- **p99**: 99 out of 100 times are at most this long.\n- **max**: the worst one.\n\nA \"p\" number is called a **percentile**. For the ten messages, p50 is 2 ms and p99 is 82 ms. These two numbers tell the story much better than an average of 10.\n\n### How much can it help?\n\nA program takes 100 ms, and 10 of them are for writing the log. Even if you make the log a thousand times faster, the program still takes 90 ms. The part that you **don't** touch sets the limit. This is called **Amdahl's law**, and interviewers love it."
+        }
+      ]
+    },
+    {
+      "id": "quiz-measure",
+      "type": "quiz",
+      "title": "Quick check: what do the numbers say?",
+      "minutes": 5,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "Version A ran in 20, 11 and 35 ms. Version B ran in 14, 15 and 14 ms. Which one is probably the faster code?",
+          "code": null,
+          "options": [
+            "A",
+            "B",
+            "You can only tell from the average"
+          ],
+          "answer": 0,
+          "explain": "A managed it in 11 ms. The other runs were disturbed by something."
+        },
+        {
+          "id": "q2",
+          "prompt": "In a profile, `main` has a `cumtime` of 5 seconds and a `tottime` of 0.01. What does that mean?",
+          "code": null,
+          "options": [
+            "`main` is slow and should be rewritten",
+            "`main` calls something that is slow",
+            "The profile is wrong"
+          ],
+          "answer": 1,
+          "explain": "Nearly all of the 5 seconds were spent in functions that `main` called."
+        },
+        {
+          "id": "q3",
+          "prompt": "A task takes 100 ms. Reading takes 80 of them. You make the reading 4 times as fast. How long does the task take now?",
+          "code": null,
+          "options": [
+            "25 ms",
+            "40 ms",
+            "20 ms"
+          ],
+          "answer": 1,
+          "explain": "Reading takes 20 ms now, and the other 20 ms stay as they were."
+        },
+        {
+          "id": "q4",
+          "prompt": "p99 is 50 ms. How many of 1,000 messages took longer than 50 ms?",
+          "code": null,
+          "options": [
+            "At most 10",
+            "Exactly 99",
+            "None"
+          ],
+          "answer": 0,
+          "explain": "At least 99 out of 100 took 50 ms or less. That leaves at most 1 in 100."
+        }
+      ]
+    },
+    {
+      "id": "which-is-faster",
+      "type": "code",
+      "title": "Which version is faster?",
+      "minutes": 8,
+      "difficulty": "warmup",
+      "optional": false,
+      "prompt": "You ran two versions of your code several times. The lists hold the times in ms.\n\nWrite `faster(a, b)`. Compare the **fastest** run of each. Return `\"a\"` or `\"b\"` for the version that was faster, or `\"same\"` if the two fastest runs are equal.",
+      "examples": [
+        {
+          "input": "a = [20, 11, 35], b = [14, 15, 14]",
+          "output": "'a'",
+          "note": "11 against 14"
+        },
+        {
+          "input": "a = [12, 13], b = [40, 12]",
+          "output": "'same'",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "Both lists have at least one time",
+        "They may have different lengths"
+      ],
+      "starter": "def faster(a: list[int], b: list[int]) -> str:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "faster"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one good run is enough",
+          "args": [
+            [
+              20,
+              11,
+              35
+            ],
+            [
+              14,
+              15,
+              14
+            ]
+          ],
+          "expected": "a",
+          "sample": true
+        },
+        {
+          "name": "equal at best",
+          "args": [
+            [
+              12,
+              13
+            ],
+            [
+              40,
+              12
+            ]
+          ],
+          "expected": "same",
+          "sample": true
+        },
+        {
+          "name": "b is faster",
+          "args": [
+            [
+              9,
+              9,
+              9
+            ],
+            [
+              30,
+              30,
+              8
+            ]
+          ],
+          "expected": "b",
+          "sample": false
+        },
+        {
+          "name": "one run each",
+          "args": [
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ],
+          "expected": "a",
+          "sample": false
+        },
+        {
+          "name": "different lengths",
+          "args": [
+            [
+              7,
+              8,
+              9,
+              10
+            ],
+            [
+              7
+            ]
+          ],
+          "expected": "same",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which run of a counts in the first example?",
+        "Write down the one number that matters for each list in both examples.",
+        "Once you have these two numbers, how many different answers are there?"
+      ],
+      "followups": [
+        "Two fastest runs of 100 ms and 101 ms are hardly different. How would you say so?"
+      ],
+      "related": []
+    },
+    {
+      "id": "build-a-stopwatch",
+      "type": "code",
+      "title": "Time some work yourself",
+      "minutes": 14,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Write `measure(work, clock, runs)`. `work` and `clock` are functions without arguments:\n\n- `clock()` returns the time now, in ms.\n- `work()` does the work. It takes a while, and returns nothing.\n\nDo the work `runs` times. Return a list with how long each run took.\n\nIn the tests, the clock isn't a real one. It only moves on while the work is being done. That way, the answer is always the same. In real life, you'd pass in `time.perf_counter`.",
+      "examples": [
+        {
+          "input": "measure(work, clock, 3)",
+          "output": "[5, 9, 4]",
+          "note": "The clock shows 100, then 105, 114 and 118."
+        }
+      ],
+      "constraints": [
+        "`runs` may be 0",
+        "Call `work` exactly `runs` times"
+      ],
+      "starter": "def measure(work, clock, runs: int) -> list[int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "measure"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three runs",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: s.__setitem__(0, s[0] + s[1].pop(0)),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))()])([100, [5, 9, 4, 50]])+[3]",
+          "expected_py": "[5, 9, 4]",
+          "sample": true
+        },
+        {
+          "name": "no runs",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: s.__setitem__(0, s[0] + s[1].pop(0)),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))()])([100, [5]])+[0]",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "one run",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: s.__setitem__(0, s[0] + s[1].pop(0)),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))()])([100, [7, 7]])+[1]",
+          "expected_py": "[7]",
+          "sample": false
+        },
+        {
+          "name": "some work takes no time",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: s.__setitem__(0, s[0] + s[1].pop(0)),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))()])([100, [0, 3, 0, 9]])+[3]",
+          "expected_py": "[0, 3, 0]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "The clock shows 105 after the first run. How do you know that the run took 5 ms, and not 105?",
+        "For three runs, write down everything in order: when do you look at the clock, and when do you do the work?",
+        "Which number from before the work do you still need after it?"
+      ],
+      "followups": [
+        "What would go wrong if you looked at the clock only once before all the runs?"
+      ],
+      "related": []
+    },
+    {
+      "id": "the-percentile",
+      "type": "code",
+      "title": "Find p99",
+      "minutes": 16,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Write `percentile(times, p)`. Return the **smallest time in the list** for which at least `p` percent of all the times are that long or shorter.\n\nTake care with decimals. If you work with whole numbers only, nothing can go wrong with the rounding.",
+      "examples": [
+        {
+          "input": "times = [2, 82, 2, 5], p = 50",
+          "output": "2",
+          "note": "2 of the 4 times are at most 2. That is 50 percent."
+        },
+        {
+          "input": "times = [2, 82, 2, 5], p = 75",
+          "output": "5",
+          "note": null
+        },
+        {
+          "input": "times = [2, 82, 2, 5], p = 99",
+          "output": "82",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`times` has at least one number",
+        "`p` is a whole number from 1 to 100",
+        "Leave `times` unchanged"
+      ],
+      "starter": "def percentile(times: list[int], p: int) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "percentile"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the median",
+          "args": [
+            [
+              2,
+              82,
+              2,
+              5
+            ],
+            50
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "three of four",
+          "args": [
+            [
+              2,
+              82,
+              2,
+              5
+            ],
+            75
+          ],
+          "expected": 5,
+          "sample": true
+        },
+        {
+          "name": "nearly all",
+          "args": [
+            [
+              2,
+              82,
+              2,
+              5
+            ],
+            99
+          ],
+          "expected": 82,
+          "sample": true
+        },
+        {
+          "name": "a single time",
+          "args": [
+            [
+              7
+            ],
+            1
+          ],
+          "expected": 7,
+          "sample": false
+        },
+        {
+          "name": "all of them",
+          "args": [
+            [
+              3,
+              1,
+              2
+            ],
+            100
+          ],
+          "expected": 3,
+          "sample": false
+        },
+        {
+          "name": "p99 of a hundred",
+          "args": [
+            [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85,
+              84,
+              83,
+              82,
+              81,
+              80,
+              79,
+              78,
+              77,
+              76,
+              75,
+              74,
+              73,
+              72,
+              71,
+              70,
+              69,
+              68,
+              67,
+              66,
+              65,
+              64,
+              63,
+              62,
+              61,
+              60,
+              59,
+              58,
+              57,
+              56,
+              55,
+              54,
+              53,
+              52,
+              51,
+              50,
+              49,
+              48,
+              47,
+              46,
+              45,
+              44,
+              43,
+              42,
+              41,
+              40,
+              39,
+              38,
+              37,
+              36,
+              35,
+              34,
+              33,
+              32,
+              31,
+              30,
+              29,
+              28,
+              27,
+              26,
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            99
+          ],
+          "expected": 99,
+          "sample": false
+        },
+        {
+          "name": "p1 of a hundred",
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100
+            ],
+            1
+          ],
+          "expected": 1,
+          "sample": false
+        },
+        {
+          "name": "just over",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            34
+          ],
+          "expected": 2,
+          "sample": false
+        },
+        {
+          "name": "rounding trap",
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100
+            ],
+            7
+          ],
+          "expected": 7,
+          "sample": false
+        },
+        {
+          "name": "p29 of a hundred",
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100
+            ],
+            29
+          ],
+          "expected": 29,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "For p = 75 and 4 times: how many of the times have to be at most as long as your answer?",
+        "Sort the example. For each time, write down which percentage is at most that long.",
+        "How do you get from p and the number of times to a place in the sorted list? Which way do you have to round?"
+      ],
+      "followups": [
+        "Python can do this in one line without rounding errors. Why is `0.07 * 100` a problem?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true
+    },
+    {
+      "id": "own-time",
+      "type": "code",
+      "title": "Each function's own time",
+      "minutes": 26,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Build the heart of a profiler. While a program ran, somebody wrote down when each function began and ended:\n\n```python\n[\"main\", \"start\", 0]\n[\"load\", \"start\", 2]\n[\"load\", \"end\", 7]\n[\"main\", \"end\", 10]\n```\n\nWrite `own_time(log)`. Return a dictionary with each function's **own** time: the time it was running, without the time it waited for a function it had called.\n\nAbove, `load` took 5 ms. `main` took 10 ms, but waited for 5 of them, so its own time is 5.",
+      "examples": [
+        {
+          "input": "log = [['main', 'start', 0], ['load', 'start', 2], ['load', 'end', 7], ['main', 'end', 10]]",
+          "output": "{'main': 5, 'load': 5}",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "The log is in the order of time, and every start has its end",
+        "The function that began last always ends first",
+        "A function can run several times, and can even call itself. Then add everything up"
+      ],
+      "starter": "def own_time(log: list[list]) -> dict[str, int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "own_time"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one inside the other",
+          "args": [
+            [
+              [
+                "main",
+                "start",
+                0
+              ],
+              [
+                "load",
+                "start",
+                2
+              ],
+              [
+                "load",
+                "end",
+                7
+              ],
+              [
+                "main",
+                "end",
+                10
+              ]
+            ]
+          ],
+          "expected": {
+            "main": 5,
+            "load": 5
+          },
+          "sample": true
+        },
+        {
+          "name": "one after the other",
+          "args": [
+            [
+              [
+                "a",
+                "start",
+                0
+              ],
+              [
+                "a",
+                "end",
+                3
+              ],
+              [
+                "b",
+                "start",
+                3
+              ],
+              [
+                "b",
+                "end",
+                4
+              ]
+            ]
+          ],
+          "expected": {
+            "a": 3,
+            "b": 1
+          },
+          "sample": true
+        },
+        {
+          "name": "nothing ran",
+          "args": [
+            []
+          ],
+          "expected": {},
+          "sample": false
+        },
+        {
+          "name": "called twice",
+          "args": [
+            [
+              [
+                "m",
+                "start",
+                0
+              ],
+              [
+                "x",
+                "start",
+                1
+              ],
+              [
+                "x",
+                "end",
+                3
+              ],
+              [
+                "x",
+                "start",
+                5
+              ],
+              [
+                "x",
+                "end",
+                6
+              ],
+              [
+                "m",
+                "end",
+                9
+              ]
+            ]
+          ],
+          "expected": {
+            "m": 6,
+            "x": 3
+          },
+          "sample": false
+        },
+        {
+          "name": "it calls itself",
+          "args": [
+            [
+              [
+                "f",
+                "start",
+                0
+              ],
+              [
+                "f",
+                "start",
+                2
+              ],
+              [
+                "f",
+                "end",
+                5
+              ],
+              [
+                "f",
+                "end",
+                6
+              ]
+            ]
+          ],
+          "expected": {
+            "f": 6
+          },
+          "sample": false
+        },
+        {
+          "name": "three deep",
+          "args": [
+            [
+              [
+                "a",
+                "start",
+                0
+              ],
+              [
+                "b",
+                "start",
+                1
+              ],
+              [
+                "c",
+                "start",
+                2
+              ],
+              [
+                "c",
+                "end",
+                8
+              ],
+              [
+                "b",
+                "end",
+                9
+              ],
+              [
+                "a",
+                "end",
+                10
+              ]
+            ]
+          ],
+          "expected": {
+            "a": 2,
+            "b": 2,
+            "c": 6
+          },
+          "sample": false
+        },
+        {
+          "name": "a pause between",
+          "args": [
+            [
+              [
+                "a",
+                "start",
+                5
+              ],
+              [
+                "a",
+                "end",
+                6
+              ],
+              [
+                "a",
+                "start",
+                50
+              ],
+              [
+                "a",
+                "end",
+                52
+              ]
+            ]
+          ],
+          "expected": {
+            "a": 3
+          },
+          "sample": false
+        }
+      ],
+      "hints": [
+        "At time 7, `load` ends. Which function goes on running, and how do you know?",
+        "Go through the example line by line. Between each line and the next, who's running, and for how long?",
+        "Several functions may be waiting at the same time. Which of them carries on first?"
+      ],
+      "followups": [
+        "Most profilers don't write down every call. They look 100 times a second at what is running. What are the good and bad sides of that?"
+      ],
+      "related": [
+        {
+          "title": "LeetCode 636: Exclusive Time of Functions",
+          "url": "https://leetcode.com/problems/exclusive-time-of-functions/"
+        }
+      ]
+    },
+    {
+      "id": "what-is-worth-fixing",
+      "type": "code",
+      "title": "What is worth fixing?",
+      "minutes": 16,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "You know how many ms each part of your program takes, and you have some ideas for making parts faster:\n\n- `parts` is a dictionary such as `{\"read\": 60, \"sort\": 30}`.\n- `ideas` is a list of `[part, factor]`. `[\"read\", 3]` would make reading 3 times as fast.\n\nYou only have time for one idea. Write `best_idea(parts, ideas)`. Return the position in `ideas` of the one that saves the most time. If two save the same, take the first one. If there are no ideas, return `None`.",
+      "examples": [
+        {
+          "input": "parts = {'read': 60, 'sort': 30}, ideas = [['sort', 10], ['read', 2]]",
+          "output": "1",
+          "note": "Sorting would take 3 ms instead of 30 and save 27. Reading would save 30."
+        }
+      ],
+      "constraints": [
+        "Every factor is a whole number of at least 1, and divides the time without a rest"
+      ],
+      "starter": "def best_idea(parts: dict[str, int], ideas: list[list]) -> int | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "best_idea"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "a small factor on a big part",
+          "args": [
+            {
+              "read": 60,
+              "sort": 30
+            },
+            [
+              [
+                "sort",
+                10
+              ],
+              [
+                "read",
+                2
+              ]
+            ]
+          ],
+          "expected": 1,
+          "sample": true
+        },
+        {
+          "name": "no ideas",
+          "args": [
+            {
+              "read": 60
+            },
+            []
+          ],
+          "expected": null,
+          "sample": true
+        },
+        {
+          "name": "equally good",
+          "args": [
+            {
+              "a": 20,
+              "b": 20
+            },
+            [
+              [
+                "b",
+                2
+              ],
+              [
+                "a",
+                2
+              ]
+            ]
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "it does nothing",
+          "args": [
+            {
+              "a": 10
+            },
+            [
+              [
+                "a",
+                1
+              ]
+            ]
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "two ideas for one part",
+          "args": [
+            {
+              "a": 12,
+              "b": 4
+            },
+            [
+              [
+                "a",
+                2
+              ],
+              [
+                "a",
+                3
+              ],
+              [
+                "b",
+                4
+              ]
+            ]
+          ],
+          "expected": 1,
+          "sample": false
+        },
+        {
+          "name": "huge factor, tiny part",
+          "args": [
+            {
+              "log": 1000,
+              "net": 9000
+            },
+            [
+              [
+                "log",
+                1000
+              ],
+              [
+                "net",
+                2
+              ]
+            ]
+          ],
+          "expected": 1,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "How many ms does each idea save in the example?",
+        "Work out the time saved for ['a', 2], ['a', 3] and ['b', 4] with a = 12 and b = 4.",
+        "How do you get the time saved from the time before and the factor?"
+      ],
+      "followups": [
+        "You do the best idea first. Can the second best change because of that?"
+      ],
+      "related": []
+    },
+    {
+      "id": "delay-report",
+      "type": "code",
+      "title": "A report on the latest delays",
+      "minutes": 30,
+      "difficulty": "hard",
+      "optional": false,
+      "prompt": "The desk wants to see its delay at any moment, but only for the **latest** messages. Old ones say nothing about now.\n\nWrite a class `DelayReport`, made with a size.\n\n- `add(ms)` notes how long a message took, and returns nothing. Only the latest `size` messages count.\n- `at(p)` returns the smallest delay for which at least `p` percent of the messages that count are that long or shorter. If there are none yet, it returns `None`.\n\nA desk asks much more often than you think. In the speed trial, there are 200,000 messages and nearly as many questions.",
+      "examples": [
+        {
+          "input": "DelayReport(4)\nadd(2)\nadd(82)\nadd(2)\nadd(5)\nat(75)\nadd(5)\nat(99)\nadd(5)\nat(99)",
+          "output": "None, None, None, None, 5, None, 82, None, 5",
+          "note": "With the last 5, the 82 is gone."
+        }
+      ],
+      "constraints": [
+        "`size` is at least 1",
+        "All delays are whole numbers from 0 to 1,000",
+        "`p` is a whole number from 1 to 100"
+      ],
+      "starter": "class DelayReport:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def add(self, ms: int) -> None:\n        raise NotImplementedError\n\n    def at(self, p: int) -> int | None:\n        raise NotImplementedError\n",
+      "entry": {
+        "kind": "class",
+        "name": "DelayReport"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "the slow one leaves",
+          "init": [
+            4
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                2
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                82
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                2
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                5
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                75
+              ],
+              5
+            ],
+            [
+              "add",
+              [
+                5
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                99
+              ],
+              82
+            ],
+            [
+              "add",
+              [
+                5
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                99
+              ],
+              5
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "nothing yet",
+          "init": [
+            3
+          ],
+          "calls": [
+            [
+              "at",
+              [
+                50
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                7
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                50
+              ],
+              7
+            ],
+            [
+              "at",
+              [
+                100
+              ],
+              7
+            ]
+          ],
+          "sample": true
+        },
+        {
+          "name": "only the latest one",
+          "init": [
+            1
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                9
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                4
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                1
+              ],
+              4
+            ],
+            [
+              "at",
+              [
+                100
+              ],
+              4
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "not full yet",
+          "init": [
+            100
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                3
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                1
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                2
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                33
+              ],
+              1
+            ],
+            [
+              "at",
+              [
+                34
+              ],
+              2
+            ],
+            [
+              "at",
+              [
+                67
+              ],
+              3
+            ]
+          ],
+          "sample": false
+        },
+        {
+          "name": "the same delay several times",
+          "init": [
+            3
+          ],
+          "calls": [
+            [
+              "add",
+              [
+                5
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                5
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                5
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                6
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                66
+              ],
+              5
+            ],
+            [
+              "at",
+              [
+                67
+              ],
+              6
+            ],
+            [
+              "add",
+              [
+                6
+              ],
+              null
+            ],
+            [
+              "add",
+              [
+                6
+              ],
+              null
+            ],
+            [
+              "at",
+              [
+                1
+              ],
+              6
+            ]
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, why does the 82 disappear, and what do you have to remember to notice that?",
+        "After every add, write down the messages that count, and then the same ones in order of size.",
+        "There are only 1,001 possible delays. What could you keep for each of them, so that nothing has to be sorted?"
+      ],
+      "followups": [
+        "What would you do if delays could be any number?"
+      ],
+      "related": [],
+      "stage": "production",
+      "speed": {
+        "title": "200,000 messages and questions",
+        "time_limit_s": 10,
+        "tests": [
+          {
+            "name": "big input",
+            "init": [
+              20000
+            ],
+            "calls_py": "[['add',[i%7],None] for i in range(20000)]+[c for i in range(20000,200000) for c in (['add',[i%7],None],['at',[50],3])]",
+            "sample": false
+          }
+        ]
+      }
+    }
+  ],
+  "variations": [
+    {
+      "id": "drop-the-cold-runs",
+      "type": "code",
+      "title": "Drop the cold runs",
+      "minutes": 10,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "The first runs are often slow, because nothing is ready yet. Engineers call them **warm-up** runs, and leave them out.\n\nWrite `warm_times(times, warmup)`. Leave out the first `warmup` runs. Of the others, return the fastest and the slowest as `[fastest, slowest]`. If nothing is left, return `None`.",
+      "examples": [
+        {
+          "input": "times = [90, 14, 12, 19], warmup = 1",
+          "output": "[12, 19]",
+          "note": null
+        },
+        {
+          "input": "times = [90], warmup = 1",
+          "output": "None",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`warmup` may be 0, or larger than the number of runs",
+        "Leave `times` unchanged"
+      ],
+      "starter": "def warm_times(times: list[int], warmup: int) -> list[int] | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "warm_times"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "one cold run",
+          "args": [
+            [
+              90,
+              14,
+              12,
+              19
+            ],
+            1
+          ],
+          "expected": [
+            12,
+            19
+          ],
+          "sample": true
+        },
+        {
+          "name": "nothing left",
+          "args": [
+            [
+              90
+            ],
+            1
+          ],
+          "expected": null,
+          "sample": true
+        },
+        {
+          "name": "no warm-up",
+          "args": [
+            [
+              5,
+              3,
+              4
+            ],
+            0
+          ],
+          "expected": [
+            3,
+            5
+          ],
+          "sample": false
+        },
+        {
+          "name": "one run left",
+          "args": [
+            [
+              50,
+              40,
+              7
+            ],
+            2
+          ],
+          "expected": [
+            7,
+            7
+          ],
+          "sample": false
+        },
+        {
+          "name": "more warm-up than runs",
+          "args": [
+            [
+              5,
+              6
+            ],
+            9
+          ],
+          "expected": null,
+          "sample": false
+        },
+        {
+          "name": "no runs",
+          "args": [
+            [],
+            0
+          ],
+          "expected": null,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "Which runs count in the first example?",
+        "Write down what's left for times = [50, 40, 7] and warmup = 2.",
+        "What happens with the fastest and the slowest if there are no runs left?"
+      ],
+      "followups": [
+        "How could you find out how many warm-up runs you need?"
+      ],
+      "related": [],
+      "check_inputs_unchanged": true,
+      "of": "which-is-faster",
+      "stage": "interview"
+    },
+    {
+      "id": "time-only-the-work",
+      "type": "code",
+      "title": "Time only the work",
+      "minutes": 14,
+      "difficulty": "easy",
+      "optional": false,
+      "prompt": "Some work needs something to work **on**. Making that takes time too, but it shouldn't be measured.\n\nWrite `measure_only(prepare, work, clock, runs)`. For every run, call `prepare()`, which returns something, and hand it to `work(thing)`. Return a list with how long each **work** took, without the preparation.",
+      "examples": [
+        {
+          "input": "measure_only(prepare, work, clock, 2)",
+          "output": "[3, 8]",
+          "note": "Preparing took 50 ms each time, but nobody asked."
+        }
+      ],
+      "constraints": [
+        "Prepare something new for every run",
+        "`runs` may be 0"
+      ],
+      "starter": "def measure_only(prepare, work, clock, runs: int) -> list[int]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "measure_only"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two runs",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: (s.__setitem__(0, s[0]+50), s[1].pop(0))[1],__repr__=lambda s:'prepare'))(), type('F',(),dict(__call__=lambda self, thing: s.__setitem__(0, s[0] + thing),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))(), 2])([0, [3, 8, 5]])",
+          "expected_py": "[3, 8]",
+          "sample": true
+        },
+        {
+          "name": "no runs",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: (s.__setitem__(0, s[0]+50), s[1].pop(0))[1],__repr__=lambda s:'prepare'))(), type('F',(),dict(__call__=lambda self, thing: s.__setitem__(0, s[0] + thing),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))(), 0])([0, [1]])",
+          "expected_py": "[]",
+          "sample": true
+        },
+        {
+          "name": "one run",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: (s.__setitem__(0, s[0]+50), s[1].pop(0))[1],__repr__=lambda s:'prepare'))(), type('F',(),dict(__call__=lambda self, thing: s.__setitem__(0, s[0] + thing),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))(), 1])([0, [6, 6]])",
+          "expected_py": "[6]",
+          "sample": false
+        },
+        {
+          "name": "four runs",
+          "args_py": "(lambda s: [type('F',(),dict(__call__=lambda self: (s.__setitem__(0, s[0]+50), s[1].pop(0))[1],__repr__=lambda s:'prepare'))(), type('F',(),dict(__call__=lambda self, thing: s.__setitem__(0, s[0] + thing),__repr__=lambda s:'work'))(), type('F',(),dict(__call__=lambda self: s[0],__repr__=lambda s:'clock'))(), 4])([0, [1, 0, 2, 0, 9]])",
+          "expected_py": "[1, 0, 2, 0]",
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, what does the clock show when the first preparation is over?",
+        "Write down the four things that happen in one run, in order.",
+        "At which two moments do you have to look at the clock?"
+      ],
+      "followups": [
+        "Why is it a bad idea to prepare once and use the same thing in all the runs?"
+      ],
+      "related": [],
+      "of": "build-a-stopwatch",
+      "stage": "interview"
+    },
+    {
+      "id": "percentile-from-counts",
+      "type": "code",
+      "title": "p99 without the list",
+      "minutes": 18,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Millions of messages a day are too many to keep. So the desk only **counts**: `counts[ms]` says how many messages took exactly that many ms. Such a list of counts is called a **histogram**.\n\nWrite `percentile_from_counts(counts, p)`. Return the smallest number of ms for which at least `p` percent of all the messages took that long or less. If there were no messages, return `None`.",
+      "examples": [
+        {
+          "input": "counts = [0, 0, 9, 0, 1], p = 50",
+          "output": "2",
+          "note": "9 messages took 2 ms, and 1 took 4 ms."
+        },
+        {
+          "input": "counts = [0, 0, 9, 0, 1], p = 99",
+          "output": "4",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`p` is a whole number from 1 to 100",
+        "The counts can be in the billions, so you can't write out all the times"
+      ],
+      "starter": "def percentile_from_counts(counts: list[int], p: int) -> int | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "percentile_from_counts"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "p50",
+          "args": [
+            [
+              0,
+              0,
+              9,
+              0,
+              1
+            ],
+            50
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "p99",
+          "args": [
+            [
+              0,
+              0,
+              9,
+              0,
+              1
+            ],
+            99
+          ],
+          "expected": 4,
+          "sample": true
+        },
+        {
+          "name": "exactly at the edge",
+          "args": [
+            [
+              0,
+              0,
+              9,
+              0,
+              1
+            ],
+            90
+          ],
+          "expected": 2,
+          "sample": false
+        },
+        {
+          "name": "no messages",
+          "args": [
+            [
+              0,
+              0,
+              0
+            ],
+            50
+          ],
+          "expected": null,
+          "sample": false
+        },
+        {
+          "name": "an empty list",
+          "args": [
+            [],
+            99
+          ],
+          "expected": null,
+          "sample": false
+        },
+        {
+          "name": "all of them",
+          "args": [
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            100
+          ],
+          "expected": 3,
+          "sample": false
+        },
+        {
+          "name": "billions",
+          "args": [
+            [
+              0,
+              99000000000,
+              1000000000
+            ],
+            99
+          ],
+          "expected": 1,
+          "sample": false
+        },
+        {
+          "name": "just over billions",
+          "args": [
+            [
+              0,
+              98999999999,
+              1000000001
+            ],
+            99
+          ],
+          "expected": 2,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "How many messages are there in the example, and how many of them have to be at most as long as your answer?",
+        "Go through the counts of the example, and keep track of how many messages you've passed.",
+        "When do you know that you've passed enough?"
+      ],
+      "followups": [
+        "What do you lose if you only count in steps of 10 ms?"
+      ],
+      "related": [],
+      "of": "the-percentile",
+      "stage": "interview"
+    },
+    {
+      "id": "who-called-whom",
+      "type": "code",
+      "title": "The slowest path",
+      "minutes": 26,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "This time, the calls come as a list of `[name, start, end]`, in the order in which they **began**. Again, a call that begins inside another one also ends inside it.\n\nSomebody wants to know where the time went. Begin with the call that took the longest from start to end. Then go to the longest call **directly** inside it, then to the longest directly inside that, until there's none.\n\nWrite `slowest_path(calls)`. Return the names on the way. If two calls took equally long, take the one that began first.",
+      "examples": [
+        {
+          "input": "calls = [['main', 0, 10], ['load', 1, 7], ['parse', 2, 3], ['trade', 8, 9]]",
+          "output": "['main', 'load', 'parse']",
+          "note": null
+        }
+      ],
+      "constraints": [
+        "`calls` may be empty",
+        "No two calls begin at the same time, and none begins at the moment another one ends",
+        "A call that ended before another began is not around it"
+      ],
+      "starter": "def slowest_path(calls: list[list]) -> list[str]:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "slowest_path"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three deep",
+          "args": [
+            [
+              [
+                "main",
+                0,
+                10
+              ],
+              [
+                "load",
+                1,
+                7
+              ],
+              [
+                "parse",
+                2,
+                3
+              ],
+              [
+                "trade",
+                8,
+                9
+              ]
+            ]
+          ],
+          "expected": [
+            "main",
+            "load",
+            "parse"
+          ],
+          "sample": true
+        },
+        {
+          "name": "no calls",
+          "args": [
+            []
+          ],
+          "expected": [],
+          "sample": true
+        },
+        {
+          "name": "one call",
+          "args": [
+            [
+              [
+                "a",
+                0,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            "a"
+          ],
+          "sample": false
+        },
+        {
+          "name": "two at the top",
+          "args": [
+            [
+              [
+                "a",
+                0,
+                3
+              ],
+              [
+                "b",
+                4,
+                20
+              ],
+              [
+                "c",
+                5,
+                6
+              ]
+            ]
+          ],
+          "expected": [
+            "b",
+            "c"
+          ],
+          "sample": false
+        },
+        {
+          "name": "not directly inside",
+          "args": [
+            [
+              [
+                "m",
+                0,
+                100
+              ],
+              [
+                "a",
+                1,
+                10
+              ],
+              [
+                "b",
+                20,
+                60
+              ],
+              [
+                "c",
+                21,
+                59
+              ],
+              [
+                "d",
+                70,
+                75
+              ]
+            ]
+          ],
+          "expected": [
+            "m",
+            "b",
+            "c"
+          ],
+          "sample": false
+        },
+        {
+          "name": "equally long",
+          "args": [
+            [
+              [
+                "m",
+                0,
+                20
+              ],
+              [
+                "a",
+                1,
+                5
+              ],
+              [
+                "b",
+                6,
+                10
+              ]
+            ]
+          ],
+          "expected": [
+            "m",
+            "a"
+          ],
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, which calls are directly inside `main`, and which one isn't?",
+        "For each call in the example, write down the call that it's directly inside of.",
+        "While you go through the calls in order, which ones are still running? Which of them is the innermost?"
+      ],
+      "followups": [
+        "How would you draw such a list of calls? Look up \"flame graph\"."
+      ],
+      "related": [],
+      "of": "own-time",
+      "stage": "interview"
+    },
+    {
+      "id": "how-fast-must-it-be",
+      "type": "code",
+      "title": "How fast must it be?",
+      "minutes": 18,
+      "difficulty": "medium",
+      "optional": false,
+      "prompt": "Your boss wants the whole program to finish in `goal` ms. You may only change one part.\n\nWrite `speed_needed(parts, name, goal)`. Return by which **whole-number** factor the part `name` has to become faster, so that the whole program takes at most `goal` ms. Use the smallest factor that's enough. If no factor is enough, return `None`.",
+      "examples": [
+        {
+          "input": "parts = {'read': 60, 'sort': 30}, name = 'read', goal = 50",
+          "output": "3",
+          "note": "Reading may take 20 ms at most."
+        },
+        {
+          "input": "parts = {'read': 60, 'sort': 30}, name = 'read', goal = 30",
+          "output": "None",
+          "note": "Sorting alone takes 30 ms."
+        }
+      ],
+      "constraints": [
+        "All times are whole numbers above 0",
+        "If it is fast enough already, the factor is 1",
+        "After dividing, a part may take a fraction of a ms"
+      ],
+      "starter": "def speed_needed(parts: dict[str, int], name: str, goal: int) -> int | None:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "speed_needed"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "three times",
+          "args": [
+            {
+              "read": 60,
+              "sort": 30
+            },
+            "read",
+            50
+          ],
+          "expected": 3,
+          "sample": true
+        },
+        {
+          "name": "impossible",
+          "args": [
+            {
+              "read": 60,
+              "sort": 30
+            },
+            "read",
+            30
+          ],
+          "expected": null,
+          "sample": true
+        },
+        {
+          "name": "fast enough",
+          "args": [
+            {
+              "read": 60,
+              "sort": 30
+            },
+            "sort",
+            90
+          ],
+          "expected": 1,
+          "sample": false
+        },
+        {
+          "name": "round up",
+          "args": [
+            {
+              "a": 50,
+              "b": 10
+            },
+            "a",
+            30
+          ],
+          "expected": 3,
+          "sample": false
+        },
+        {
+          "name": "even less time",
+          "args": [
+            {
+              "a": 50,
+              "b": 10
+            },
+            "a",
+            5
+          ],
+          "expected": null,
+          "sample": false
+        },
+        {
+          "name": "only one part",
+          "args": [
+            {
+              "a": 10
+            },
+            "a",
+            1
+          ],
+          "expected": 10,
+          "sample": false
+        },
+        {
+          "name": "exactly there",
+          "args": [
+            {
+              "a": 10,
+              "b": 5
+            },
+            "a",
+            10
+          ],
+          "expected": 2,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "In the example, how many ms are left for reading?",
+        "For a = 50, b = 10 and goal = 30, which factors are not quite enough?",
+        "How do you get from the time a part takes and the time it may take to the factor? Which way do you have to round?"
+      ],
+      "followups": [
+        "What does this say about promising \"10 times faster\"?"
+      ],
+      "related": [],
+      "of": "what-is-worth-fixing",
+      "stage": "interview"
+    },
+    {
+      "id": "too-many-slow-ones",
+      "type": "code",
+      "title": "Too many slow moments",
+      "minutes": 28,
+      "difficulty": "hard",
+      "optional": false,
+      "prompt": "The desk has promised: in any `size` messages in a row, at least `p` percent take `limit` ms or less.\n\nWrite `broken_promises(times, size, p, limit)`. Return how many stretches of exactly `size` messages in a row broke that promise.",
+      "examples": [
+        {
+          "input": "times = [1, 9, 9, 1, 1], size = 3, p = 60, limit = 5",
+          "output": "2",
+          "note": "[1, 9, 9] and [9, 9, 1] each have only one quick message of three. [9, 1, 1] has two, and that is 66 percent."
+        }
+      ],
+      "constraints": [
+        "`size` is at least 1. If there are fewer messages, no stretch exists",
+        "`p` is a whole number from 1 to 100"
+      ],
+      "starter": "def broken_promises(times: list[int], size: int, p: int, limit: int) -> int:\n    raise NotImplementedError\n",
+      "entry": {
+        "kind": "function",
+        "name": "broken_promises"
+      },
+      "compare": "exact",
+      "time_limit_s": 5,
+      "tests": [
+        {
+          "name": "two of three stretches",
+          "args": [
+            [
+              1,
+              9,
+              9,
+              1,
+              1
+            ],
+            3,
+            60,
+            5
+          ],
+          "expected": 2,
+          "sample": true
+        },
+        {
+          "name": "all quick",
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            2,
+            100,
+            1
+          ],
+          "expected": 0,
+          "sample": true
+        },
+        {
+          "name": "too few messages",
+          "args": [
+            [
+              9,
+              9
+            ],
+            3,
+            50,
+            1
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "one at a time",
+          "args": [
+            [
+              1,
+              9,
+              1,
+              9
+            ],
+            1,
+            1,
+            5
+          ],
+          "expected": 2,
+          "sample": false
+        },
+        {
+          "name": "exactly enough",
+          "args": [
+            [
+              1,
+              9,
+              1,
+              9
+            ],
+            2,
+            50,
+            5
+          ],
+          "expected": 0,
+          "sample": false
+        },
+        {
+          "name": "just not enough",
+          "args": [
+            [
+              1,
+              9,
+              1,
+              9
+            ],
+            2,
+            51,
+            5
+          ],
+          "expected": 3,
+          "sample": false
+        },
+        {
+          "name": "no messages",
+          "args": [
+            [],
+            1,
+            50,
+            5
+          ],
+          "expected": 0,
+          "sample": false
+        }
+      ],
+      "hints": [
+        "How many quick messages does a stretch of 3 need for 60 percent?",
+        "For each stretch in the example, write down the number of quick messages. What changes from one stretch to the next?",
+        "Do you really need the percentile, or is a simpler count enough?"
+      ],
+      "followups": [
+        "Which stretch would you show first to somebody who has to fix it?"
+      ],
+      "related": [],
+      "speed": {
+        "title": "200,000 messages",
+        "time_limit_s": 2,
+        "tests": [
+          {
+            "name": "big input",
+            "args_py": "[[i%10 for i in range(200000)], 1000, 91, 8]",
+            "expected_py": "199001",
+            "sample": false
+          }
+        ]
+      },
+      "of": "delay-report",
+      "stage": "interview"
+    }
+  ]
+}

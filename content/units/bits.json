@@ -1,0 +1,1766 @@
+{
+ "id": "bits",
+ "title": "Bits and binary messages",
+ "goal": "Read, change and pack data bit by bit, as the exchanges send it.",
+ "proof": [
+  "pack-an-order",
+  "two-without-partners"
+ ],
+ "steps": [
+  {
+   "id": "watch-bits",
+   "type": "resources",
+   "title": "Watch: ones, zeros and six operators",
+   "minutes": 9,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Bit manipulation explained: binary, AND OR XOR, shifts",
+     "by": "rebcoder",
+     "url": "https://www.youtube.com/watch?v=rsuly6rfIvk",
+     "section": "0:44 - 9:47",
+     "minutes": 9,
+     "optional": false,
+     "why": "Slowly, on a board. Stop at 9:47, because the rest gives away some of the problems."
+    },
+    {
+     "kind": "docs",
+     "title": "Bitwise operations on integer types",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types",
+     "section": "Bitwise Operations on Integer Types",
+     "minutes": null,
+     "optional": true,
+     "why": "All the operators in one table."
+    }
+   ]
+  },
+  {
+   "id": "switches",
+   "type": "lesson",
+   "title": "A number is a row of switches",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "In 305, every place is worth ten times as much as the one to its right. A computer only has the digits 0 and 1, so every place is worth **twice** as much: 1, 2, 4, 8, 16. One such digit is a **bit**.\n\n`13` is `8 + 4 + 1`, so in binary it's `1101`. Python can show you that, and you can type such numbers yourself:\n\n```python\nf\"{13:b}\"        # '1101'\n0b1101           # 13\n```\n\nBits are counted **from the right, beginning with 0**. So bit 0 of 13 is on, bit 1 is off, and bits 2 and 3 are on.\n\n### A row of switches\n\nYou can use a single number as a row of switches. In a house, bit 0 is the kitchen light, bit 1 the hall and bit 2 the bedroom. `5`, or `101`, means that the kitchen and the bedroom are lit.\n\nThese operators work on every place separately:\n\n```python\n0b1100 & 0b1010      # 1000: \"and\", 1 where both are 1\n0b1100 | 0b1010      # 1110: \"or\", 1 where at least one is 1\n0b1100 ^ 0b1010      # 0110: \"xor\", 1 where the two are different\n```\n\nAnd two of them move all the bits:\n\n```python\n1 << 3        # 1000 in binary, so 8: three places to the left\n13 >> 2       # 11 in binary, so 3: the last two places fall off\n```\n\n`1 << k` is a number in which only bit `k` is on. It's also 2 to the power of `k`.\n\n### Cutting out a piece\n\nA date is packed into the number `11001_0111`: the day in front, and the month in the last four places."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Get the day and the month out of 110010111",
+      "values": [
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "1"
+      ],
+      "frames": [
+       {
+        "active": [
+         5,
+         6,
+         7,
+         8
+        ],
+        "caption": "The whole number is 407. The last four places are the month.",
+        "vars": {
+         "number": 407
+        }
+       },
+       {
+        "active": [
+         5,
+         6,
+         7,
+         8
+        ],
+        "caption": "With `& 0b1111`, only the last four places are left: 0111, so July.",
+        "vars": {
+         "407 & 15": 7
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "caption": "With `>> 4`, the last four places fall off. That leaves 11001, so the 25th.",
+        "vars": {
+         "407 >> 4": 25
+        },
+        "leave": [
+         5,
+         6,
+         7,
+         8
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "A number like `0b1111`, which lets some places through and blocks the others, is called a **mask**. You get one with `n` ones from `(1 << n) - 1`.\n\nWatch out for the order: `&`, `|` and `^` come **after** `+` and `<<`. If in doubt, use brackets."
+    }
+   ]
+  },
+  {
+   "id": "quiz-bits",
+   "type": "quiz",
+   "title": "Quick check: switches",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(6 & 3, 6 | 3)",
+     "options": [
+      "`2 7`",
+      "`2 5`",
+      "`7 2`"
+     ],
+     "answer": 0,
+     "explain": "6 is 110 and 3 is 011. Both are on only in the middle, which is 2. At least one is on in every place, which is 7."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "print(6 ^ 3)",
+     "options": [
+      "`3`",
+      "`5`",
+      "`9`"
+     ],
+     "answer": 1,
+     "explain": "6 is 110 and 3 is 011. The first and the last place are different: 101."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print(5 << 3)",
+     "options": [
+      "`40`",
+      "`20`",
+      "`8`"
+     ],
+     "answer": 0,
+     "explain": "Every place to the left doubles the number: 5, 10, 20, 40."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "print(9 ^ 9)",
+     "options": [
+      "`0`",
+      "`9`",
+      "`81`"
+     ],
+     "answer": 0,
+     "explain": "A number is never different from itself."
+    }
+   ]
+  },
+  {
+   "id": "is-this-flag-on",
+   "type": "code",
+   "title": "Is this flag on?",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Exchanges send many yes-or-no facts about an order in one number, one bit for each. Such a bit is called a **flag**.\n\nWrite `is_on(flags, place)`. Return `True` if the bit at `place` is on. Places are counted from the right, beginning with 0.",
+   "examples": [
+    {
+     "input": "flags = 10, place = 1",
+     "output": "True",
+     "note": "10 is 1010 in binary."
+    },
+    {
+     "input": "flags = 10, place = 2",
+     "output": "False",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`flags` and `place` are 0 or more"
+   ],
+   "starter": "def is_on(flags: int, place: int) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "is_on"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "on",
+     "args": [
+      10,
+      1
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "off",
+     "args": [
+      10,
+      2
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "all off",
+     "args": [
+      0,
+      0
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "the last bit",
+     "args": [
+      1,
+      0
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "beyond the first bit",
+     "args": [
+      7,
+      3
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "a high one",
+     "args": [
+      1099511627776,
+      40
+     ],
+     "expected": true,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Write 10 in binary. Which places are on?",
+    "For place 1, which other number has only this one bit on? What do 10 and that number have in common?",
+    "The answer has to be `True` or `False`. What do you have to compare your result with?"
+   ],
+   "followups": [
+    "What are two different ways to do this?"
+   ],
+   "related": []
+  },
+  {
+   "id": "count-the-flags",
+   "type": "code",
+   "title": "Count the flags",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `count_flags(flags)`. Return how many bits of the number are on.\n\nPython can do this for you, with `bit_count` or `bin`. Don't use them here.",
+   "examples": [
+    {
+     "input": "flags = 13",
+     "output": "3",
+     "note": "1101"
+    }
+   ],
+   "constraints": [
+    "`flags` is 0 or more"
+   ],
+   "starter": "def count_flags(flags: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_flags"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three",
+     "args": [
+      13
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "none",
+     "args": [
+      0
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args": [
+      64
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      255
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "a large number",
+     "args": [
+      1125899907891201
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How do you find out whether the very last bit is on?",
+    "Go through 13 and look at one bit after the other. What's left of the number each time?",
+    "When are you done?"
+   ],
+   "followups": [
+    "Is there a way that takes only as many steps as there are ones?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 191: Number of 1 Bits",
+     "url": "https://leetcode.com/problems/number-of-1-bits/"
+    }
+   ]
+  },
+  {
+   "id": "the-order-with-no-partner",
+   "type": "code",
+   "title": "The order with no partner",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "At the end of the day, every order number should appear exactly twice: once in your list, and once in the exchange's. The two lists have been mixed together, and one number appears only **once**.\n\nWrite `no_partner(numbers)`. Return that number.\n\nFind any correct way first. Then try to do it with one loop and a single extra variable.",
+   "examples": [
+    {
+     "input": "numbers = [4, 1, 2, 1, 2]",
+     "output": "4",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Exactly one number appears once, and all the others exactly twice",
+    "Numbers are 0 or more"
+   ],
+   "starter": "def no_partner(numbers: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "no_partner"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "at the start",
+     "args": [
+      [
+       4,
+       1,
+       2,
+       1,
+       2
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "only one number",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       3,
+       3,
+       9,
+       5,
+       5
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "it is 0",
+     "args": [
+      [
+       6,
+       0,
+       6
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "large numbers",
+     "args": [
+      [
+       1000000000,
+       5,
+       1000000000
+      ]
+     ],
+     "expected": 5,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is `9 ^ 9`? And `0 ^ 5`?",
+    "Combine the numbers of the example with `^`, one after the other. Write down each result in binary.",
+    "Does the order matter? What happens to two equal numbers that don't stand next to each other?"
+   ],
+   "followups": [
+    "Why would adding them up not be enough?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 136: Single Number",
+     "url": "https://leetcode.com/problems/single-number/"
+    },
+    {
+     "title": "Video: Single Number, by NeetCode",
+     "url": "https://www.youtube.com/watch?v=qMPX1AOa83k"
+    }
+   ],
+   "speed": {
+    "title": "200,001 numbers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(100000))+[123456]+list(range(100000))]",
+      "expected_py": "123456",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "unpack-a-message",
+   "type": "code",
+   "title": "Unpack an order",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Real exchanges don't send text, but tightly packed numbers. In this one, an order takes 32 bits. From **left to right**:\n\n| Bits | Meaning |\n|---|---|\n| 1 | the side: 0 for buy, 1 for sell |\n| 7 | the number of the stock |\n| 10 | the number of shares |\n| 14 | the price in cents |\n\nWrite `unpack(message)`. Return a list `[side, stock, shares, price]`, with `\"buy\"` or `\"sell\"` as the side.",
+   "examples": [
+    {
+     "input": "message = 0b1_0000011_0000001010_00100111110110",
+     "output": "['sell', 3, 10, 2550]",
+     "note": "The underscores only make the number easier to read."
+    }
+   ],
+   "constraints": [
+    "`message` is from 0 to 2³² - 1"
+   ],
+   "starter": "def unpack(message: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unpack"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a sell order",
+     "args": [
+      2197981686
+     ],
+     "expected": [
+      "sell",
+      3,
+      10,
+      2550
+     ],
+     "sample": true
+    },
+    {
+     "name": "all zeros",
+     "args": [
+      0
+     ],
+     "expected": [
+      "buy",
+      0,
+      0,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all ones",
+     "args": [
+      4294967295
+     ],
+     "expected": [
+      "sell",
+      127,
+      1023,
+      16383
+     ],
+     "sample": false
+    },
+    {
+     "name": "only the price",
+     "args": [
+      9999
+     ],
+     "expected": [
+      "buy",
+      0,
+      0,
+      9999
+     ],
+     "sample": false
+    },
+    {
+     "name": "one share",
+     "args": [
+      83902465
+     ],
+     "expected": [
+      "buy",
+      5,
+      1,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which bits hold the price? What do you have to do to get rid of all the others?",
+    "For the shares, how many places are to the right of them? And how many places long are they?",
+    "Each of the four parts needs the same two moves. Which ones, and in which order?"
+   ],
+   "followups": [
+    "How many bytes would the same order take as text?"
+   ],
+   "related": [
+    {
+     "title": "Python docs: struct, for messages made of whole bytes",
+     "url": "https://docs.python.org/3/library/struct.html"
+    }
+   ],
+   "stage": "production"
+  },
+  {
+   "id": "sets-as-numbers",
+   "type": "lesson",
+   "title": "A whole set in one number",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "You can also see a row of switches as a **set**: bit `k` is on if number `k` is in it. With four toppings, `0b0101` is a pizza with toppings 0 and 2.\n\n```python\na | b                # everything that is in at least one of them\na & b                # what both have\na & b == 0           # True if they have nothing in common\n(1 << n) - 1         # the set with all n things\n```\n\n### Every possible set\n\nWith 3 toppings, the numbers from 0 to 7 are all the possible pizzas: `000`, `001`, `010` and so on to `111`. So a plain `for` loop goes through **every** selection:\n\n```python\nfor pizza in range(1 << 3):\n    toppings = [k for k in range(3) if pizza >> k & 1]\n```\n\nWith 20 things, there are about a million selections, and with 30 a billion. So this is only for small numbers of things.\n\nA number can also be the key of a dictionary, or the index of a list. That's handy if you want to remember something for each set, as in dynamic programming: \"the cheapest way to have **exactly these** things so far\"."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sets",
+   "type": "quiz",
+   "title": "Quick check: sets as numbers",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print([k for k in range(4) if 6 >> k & 1])",
+     "options": [
+      "`[0, 1]`",
+      "`[1, 2]`",
+      "`[2, 3]`"
+     ],
+     "answer": 1,
+     "explain": "6 is 110, so bits 1 and 2 are on."
+    },
+    {
+     "id": "q2",
+     "prompt": "How many different sets can you make from 5 things, with the empty one?",
+     "code": null,
+     "options": [
+      "10",
+      "25",
+      "32"
+     ],
+     "answer": 2,
+     "explain": "Each of them is in or out: 2 · 2 · 2 · 2 · 2."
+    },
+    {
+     "id": "q3",
+     "prompt": "Pizza `a` is `0b0011` and pizza `b` is `0b0110`. Which toppings does at least one of them have?",
+     "code": null,
+     "options": [
+      "`0b0111`",
+      "`0b0010`",
+      "`0b0101`"
+     ],
+     "answer": 0,
+     "explain": "`a | b` is on wherever one of the two is."
+    }
+   ]
+  },
+  {
+   "id": "fewest-feeds",
+   "type": "code",
+   "title": "Cover everything with the fewest feeds",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want prices for `count` stocks, numbered from 0. You can subscribe to data feeds, and each one covers certain stocks. Every feed costs the same, so you want as few as possible.\n\nWrite `fewest_feeds(count, feeds)`. `feeds` is a list with the stock numbers that each feed covers. Return the smallest number of feeds that cover all the stocks together. If that's impossible, return `None`.",
+   "examples": [
+    {
+     "input": "count = 4, feeds = [[0, 1], [1, 2, 3], [0, 3], [2]]",
+     "output": "2",
+     "note": "The first two"
+    }
+   ],
+   "constraints": [
+    "`count` is from 0 to 12, and there are at most 12 feeds"
+   ],
+   "starter": "def fewest_feeds(count: int, feeds: list[list[int]]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fewest_feeds"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of four",
+     "args": [
+      4,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "one stock is missing",
+     "args": [
+      3,
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "no stocks",
+     "args": [
+      0,
+      [
+       []
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "no feeds",
+     "args": [
+      1,
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "one covers all",
+     "args": [
+      3,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        2
+       ],
+       [
+        2,
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "the largest one is a trap",
+     "args": [
+      6,
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        0,
+        1,
+        4
+       ],
+       [
+        2,
+        3,
+        5
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which stocks are still missing after the first feed in the example?",
+    "In 'the largest one is a trap', what happens if you begin with the feed that covers four stocks?",
+    "For what's still missing, it doesn't matter **which** feeds you have, but only which stocks are covered. How many different situations can there be with 12 stocks?"
+   ],
+   "followups": [
+    "How would you do it if the feeds had different prices?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1125: Smallest Sufficient Team",
+     "url": "https://leetcode.com/problems/smallest-sufficient-team/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "flip-the-switches",
+   "type": "code",
+   "title": "Switch it on, switch it off",
+   "minutes": 11,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `change(flags, steps)`. Each step is a pair `[what, place]`, where `what` is one of these:\n\n- `\"on\"`: switch the bit at `place` on. If it's on already, nothing changes.\n- `\"off\"`: switch it off. If it's off already, nothing changes.\n- `\"flip\"`: switch it to the opposite.\n\nReturn the number after all the steps.",
+   "examples": [
+    {
+     "input": "flags = 5, steps = [[\"on\", 1], [\"off\", 0], [\"flip\", 2]]",
+     "output": "2",
+     "note": "101, 111, 110, 010"
+    }
+   ],
+   "constraints": [
+    "`steps` may be empty"
+   ],
+   "starter": "def change(flags: int, steps: list[list]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "change"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three steps",
+     "args": [
+      5,
+      [
+       [
+        "on",
+        1
+       ],
+       [
+        "off",
+        0
+       ],
+       [
+        "flip",
+        2
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "nothing changes",
+     "args": [
+      4,
+      [
+       [
+        "on",
+        2
+       ],
+       [
+        "off",
+        0
+       ]
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args": [
+      9,
+      []
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "flip twice",
+     "args": [
+      6,
+      [
+       [
+        "flip",
+        5
+       ],
+       [
+        "flip",
+        5
+       ]
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "everything off",
+     "args": [
+      3,
+      [
+       [
+        "off",
+        0
+       ],
+       [
+        "off",
+        1
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a new high bit",
+     "args": [
+      0,
+      [
+       [
+        "on",
+        10
+       ]
+      ]
+     ],
+     "expected": 1024,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which number has only the bit at place 2 on?",
+    "Go through the example in binary, step by step.",
+    "For each of the three, look at the table in the lesson. Which operator leaves all the other places as they are?"
+   ],
+   "followups": [
+    "Is there a way to switch off a bit in a single step?"
+   ],
+   "related": [],
+   "of": "is-this-flag-on",
+   "stage": "interview"
+  },
+  {
+   "id": "how-many-are-different",
+   "type": "code",
+   "title": "How many bits are different?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A message was damaged on its way. You have the number that was sent, and the one that arrived.\n\nWrite `damaged_bits(sent, arrived)`. Return the number of places at which the two are different.",
+   "examples": [
+    {
+     "input": "sent = 12, arrived = 9",
+     "output": "2",
+     "note": "1100 and 1001"
+    }
+   ],
+   "constraints": [
+    "Both are 0 or more"
+   ],
+   "starter": "def damaged_bits(sent: int, arrived: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "damaged_bits"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two",
+     "args": [
+      12,
+      9
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      77,
+      77
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one is 0",
+     "args": [
+      0,
+      7
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      5,
+      10
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "different lengths",
+     "args": [
+      1024,
+      1
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Write 12 and 9 underneath each other in binary. Where do they differ?",
+    "Which operator from the lesson gives you a 1 exactly where the two are different?",
+    "Once you have that number, which question is left?"
+   ],
+   "followups": [
+    "How could a computer notice by itself that a message is damaged?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 461: Hamming Distance",
+     "url": "https://leetcode.com/problems/hamming-distance/"
+    }
+   ],
+   "of": "count-the-flags",
+   "stage": "interview"
+  },
+  {
+   "id": "two-without-partners",
+   "type": "code",
+   "title": "Two without partners",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now **two** different numbers appear only once, and all the others exactly twice.\n\nWrite `two_alone(numbers)`. Return the two numbers in a list, the smaller one first.\n\nCounting them all is correct. The challenge is to do it with only a few variables.",
+   "examples": [
+    {
+     "input": "numbers = [1, 2, 1, 3, 2, 5]",
+     "output": "[3, 5]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Numbers are 0 or more"
+   ],
+   "starter": "def two_alone(numbers: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "two_alone"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "3 and 5",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       3,
+       2,
+       5
+      ]
+     ],
+     "expected": [
+      3,
+      5
+     ],
+     "sample": true
+    },
+    {
+     "name": "only the two",
+     "args": [
+      [
+       9,
+       4
+      ]
+     ],
+     "expected": [
+      4,
+      9
+     ],
+     "sample": true
+    },
+    {
+     "name": "one is 0",
+     "args": [
+      [
+       0,
+       6,
+       6,
+       8
+      ]
+     ],
+     "expected": [
+      0,
+      8
+     ],
+     "sample": false
+    },
+    {
+     "name": "very similar",
+     "args": [
+      [
+       6,
+       7,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      6,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "far apart",
+     "args": [
+      [
+       1024,
+       5,
+       3,
+       5
+      ]
+     ],
+     "expected": [
+      3,
+      1024
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you combine all the numbers of the example with `^`, which two are left over?",
+    "The result is `3 ^ 5`, so 110 in binary. What does a 1 in it tell you about 3 and 5?",
+    "Could you split all the numbers into two groups, so that the two loners end up in different groups, and equal numbers in the same one?"
+   ],
+   "followups": [
+    "Does it matter which of the different bits you use?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 260: Single Number III",
+     "url": "https://leetcode.com/problems/single-number-iii/"
+    }
+   ],
+   "of": "the-order-with-no-partner",
+   "stage": "interview"
+  },
+  {
+   "id": "pack-an-order",
+   "type": "code",
+   "title": "Pack an order",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The other direction. From left to right, the 32 bits are: 1 for the side (0 is buy, 1 is sell), 7 for the stock, 10 for the shares and 14 for the price.\n\nWrite `pack(side, stock, shares, price)`. Return the message as one number. If one of the three numbers is below 0, or too large for its bits, raise a `ValueError`. Otherwise it would silently damage its neighbour.",
+   "examples": [
+    {
+     "input": "side = 'sell', stock = 3, shares = 10, price = 2550",
+     "output": "2197981686",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`side` is always `\"buy\"` or `\"sell\"`"
+   ],
+   "starter": "def pack(side: str, stock: int, shares: int, price: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "pack"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a sell order",
+     "args": [
+      "sell",
+      3,
+      10,
+      2550
+     ],
+     "expected": 2197981686,
+     "sample": true
+    },
+    {
+     "name": "too many shares",
+     "args_py": "['buy', 3, 1024, 2550]",
+     "raises": "ValueError",
+     "sample": true
+    },
+    {
+     "name": "all zeros",
+     "args": [
+      "buy",
+      0,
+      0,
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all ones",
+     "args": [
+      "sell",
+      127,
+      1023,
+      16383
+     ],
+     "expected": 4294967295,
+     "sample": false
+    },
+    {
+     "name": "no such stock",
+     "args_py": "['buy', 128, 1, 1]",
+     "raises": "ValueError",
+     "sample": false
+    },
+    {
+     "name": "price too high",
+     "args_py": "['buy', 1, 1, 16384]",
+     "raises": "ValueError",
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args_py": "['buy', 1, -1, 1]",
+     "raises": "ValueError",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the largest number that fits into 10 bits?",
+    "Build the example from left to right. How do you make room for the next part?",
+    "How can you put a part into places that are all 0 so far?"
+   ],
+   "followups": [
+    "How would you check that `unpack(pack(...))` always gives back the same order?"
+   ],
+   "related": [],
+   "of": "unpack-a-message",
+   "stage": "interview"
+  },
+  {
+   "id": "teams-that-do-not-clash",
+   "type": "code",
+   "title": "Traders who share no desk",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Every trader needs certain desks, and brings in a certain profit. Two traders can't work today if they need the same desk.\n\nWrite `best_day(traders)`. `traders` is a list of `[profit, desks]`, where `desks` is a list of desk numbers. Return the highest total profit of a group in which no desk is needed twice.",
+   "examples": [
+    {
+     "input": "traders = [[10, [0, 1]], [7, [1, 2]], [6, [0]], [2, [3]]]",
+     "output": "15",
+     "note": "7, 6 and 2"
+    }
+   ],
+   "constraints": [
+    "Desk numbers are from 0 to 11, and there are at most 14 traders",
+    "Profits are at least 1",
+    "`traders` may be empty"
+   ],
+   "starter": "def best_day(traders: list[list]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_day"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three of four",
+     "args": [
+      [
+       [
+        10,
+        [
+         0,
+         1
+        ]
+       ],
+       [
+        7,
+        [
+         1,
+         2
+        ]
+       ],
+       [
+        6,
+        [
+         0
+        ]
+       ],
+       [
+        2,
+        [
+         3
+        ]
+       ]
+      ]
+     ],
+     "expected": 15,
+     "sample": true
+    },
+    {
+     "name": "no traders",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       [
+        1,
+        [
+         0
+        ]
+       ],
+       [
+        2,
+        [
+         1
+        ]
+       ],
+       [
+        3,
+        [
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "everybody wants the same",
+     "args": [
+      [
+       [
+        4,
+        [
+         5
+        ]
+       ],
+       [
+        9,
+        [
+         5
+        ]
+       ],
+       [
+        7,
+        [
+         5
+        ]
+       ]
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "one who needs no desk",
+     "args": [
+      [
+       [
+        3,
+        []
+       ],
+       [
+        4,
+        [
+         0
+        ]
+       ],
+       [
+        5,
+        [
+         0
+        ]
+       ]
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "the big one blocks two",
+     "args": [
+      [
+       [
+        10,
+        [
+         0,
+         1
+        ]
+       ],
+       [
+        6,
+        [
+         0
+        ]
+       ],
+       [
+        6,
+        [
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": 12,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, why can't the 10 and the 7 work together?",
+    "For each trader, there are two possibilities. What do you need to know about the ones chosen so far to decide whether the next one fits?",
+    "How can you check in a single step whether two sets of desks have something in common?"
+   ],
+   "followups": [
+    "How would you solve it for 40 traders and only 12 desks?"
+   ],
+   "related": [],
+   "of": "fewest-feeds",
+   "stage": "interview"
+  },
+  {
+   "id": "count-for-everybody",
+   "type": "code",
+   "title": "Count for everybody",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return how many ones each number from 0 to `n` has when it's written in binary.",
+   "examples": [
+    {
+     "input": "n = 5",
+     "output": "[0, 1, 1, 2, 1, 2]",
+     "note": "0, 1, 10, 11, 100 and 101."
+    },
+    {
+     "input": "n = 0",
+     "output": "[0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ones_up_to(n: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ones_up_to"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up to 5",
+     "args": [
+      5
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "only 0",
+     "args": [
+      0
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "up to 8",
+     "args": [
+      8
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      2,
+      2,
+      3,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "up to 16",
+     "args": [
+      16
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      2,
+      2,
+      3,
+      1,
+      2,
+      2,
+      3,
+      2,
+      3,
+      3,
+      4,
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How do you write 5 in binary, and how many ones does it have?",
+    "How are 5 and 2 related, if you look at their bits?",
+    "If you know the counts of all the smaller numbers, what's missing for the next one?"
+   ],
+   "followups": [
+    "Which numbers have exactly one 1?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 338: Counting Bits",
+     "url": "https://leetcode.com/problems/counting-bits/"
+    }
+   ],
+   "of": "count-the-flags",
+   "stage": "interview"
+  },
+  {
+   "id": "add-without-plus",
+   "type": "code",
+   "title": "Add without plus",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Add two whole numbers without using `+`, `-`, `sum` or multiplication. Only work with their bits. Both numbers are 0 or larger.\n\nThat's how a computer does it, deep inside.",
+   "examples": [
+    {
+     "input": "a = 4, b = 3",
+     "output": "7",
+     "note": null
+    },
+    {
+     "input": "a = 3, b = 1",
+     "output": "4",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def add(a: int, b: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "add"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "no carry",
+     "args": [
+      4,
+      3
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "with a carry",
+     "args": [
+      3,
+      1
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      0,
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "only one",
+     "args": [
+      0,
+      9
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "a long carry",
+     "args": [
+      255,
+      1
+     ],
+     "expected": 256,
+     "sample": false
+    },
+    {
+     "name": "large",
+     "args": [
+      123456,
+      654321
+     ],
+     "expected": 777777,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's 4 + 3 in binary? Where do the ones go?",
+    "Where do both numbers have a 1, and what happens there on paper?",
+    "You've got the sum without the carries, and the carries. What do you do with these two?"
+   ],
+   "followups": [
+    "What goes wrong in Python with negative numbers?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 371: Sum of Two Integers",
+     "url": "https://leetcode.com/problems/sum-of-two-integers/"
+    }
+   ],
+   "of": "is-this-flag-on",
+   "stage": "interview"
+  },
+  {
+   "id": "the-most-different-pair",
+   "type": "code",
+   "title": "The most different pair",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "If you compare two numbers with `^`, you get a 1 wherever their bits are different. The larger the result, the higher up they differ.\n\nReturn the largest value of `a ^ b` for any two numbers in the list. You may take the same number twice, which gives 0.",
+   "examples": [
+    {
+     "input": "numbers = [3, 10, 5, 25, 2, 8]",
+     "output": "28",
+     "note": "5 is `00101`, and 25 is `11001`. That gives `11100`, which is 28."
+    },
+    {
+     "input": "numbers = [7]",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one number, and none is negative"
+   ],
+   "starter": "def most_different(numbers: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "most_different"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "six numbers",
+     "args": [
+      [
+       3,
+       10,
+       5,
+       25,
+       2,
+       8
+      ]
+     ],
+     "expected": 28,
+     "sample": true
+    },
+    {
+     "name": "one number",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "two",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       4,
+       4
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "with a zero",
+     "args": [
+      [
+       0,
+       16,
+       15
+      ]
+     ],
+     "expected": 31,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two numbers of the example are the most different?",
+    "Which bit of the answer is worth more: the highest one, or all the others together?",
+    "If you wish for a certain result, and know one of the two numbers, which partner do you need?"
+   ],
+   "followups": [
+    "How would a trie of bits help here?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 421: Maximum XOR of Two Numbers in an Array",
+     "url": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/"
+    }
+   ],
+   "speed": {
+    "title": "Twelve thousand numbers",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i * 7919 % 1_000_003 for i in range(12_000)]]",
+      "expected": 1048557,
+      "sample": false
+     }
+    ]
+   },
+   "of": "the-order-with-no-partner",
+   "stage": "interview"
+  }
+ ]
+}

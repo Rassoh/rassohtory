@@ -1,0 +1,934 @@
+{
+ "id": "numbers-and-rules",
+ "title": "Numbers, decisions and functions",
+ "goal": "Work something out, apply rules in the right order, and hand back the answer.",
+ "proof": [
+  "market-status",
+  "to-tick"
+ ],
+ "steps": [
+  {
+   "id": "watch-numbers",
+   "type": "resources",
+   "title": "Watch or skip: numbers, rules, functions",
+   "minutes": 28,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Integers and Floats",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=khKv-8q7YmY",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "Arithmetic, // and %, and comparing numbers."
+    },
+    {
+     "kind": "video",
+     "title": "Conditionals and Booleans",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=DZwmZ8Usvnk",
+     "section": null,
+     "minutes": 16,
+     "optional": false,
+     "why": "if, elif and else, and what counts as false."
+    }
+   ]
+  },
+  {
+   "id": "work-out-decide",
+   "type": "lesson",
+   "title": "Work it out, decide, hand it back",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "You know most of this already. Read it once, answer the quiz, and go straight to the problems. If you'd rather prove the topic at once, take the proof problems.\n\n### Whole numbers\n\nYou have 17 eggs, and a box holds 6.\n\n```python\n17 / 6           # 2.8333333333333335   always a float\n17 // 6          # 2    full boxes\n17 % 6           # 5    eggs left over\ndivmod(17, 6)    # (2, 5)   both at once\n```\n\n`//` always rounds **down**. For negative numbers, that means away from zero: `-7 // 2` is `-4`.\n\n`round` has a surprise too. When a number is exactly in the middle, it goes to the nearest **even** one: `round(2.5)` is `2`, and `round(3.5)` is `4`.\n\n### The first rule that fits\n\nPython tries `if` and each `elif` from the top, and stops at the first one that's true. So the order matters:\n\n```python\ndef ticket(age):\n    if age < 4:\n        return \"free\"\n    if age < 16:\n        return \"child\"\n    return \"adult\"\n```\n\nThe second check doesn't need `age >= 4`. Everyone younger has already left the function with a `return`.\n\n| | |\n|---|---|\n| `4 <= age < 16` | both checks in one |\n| `min(price, 500)` | never more than 500 |\n| `max(price, 0)` | never less than 0 |\n\n### Money\n\nIn this game, prices are in whole **cents**. That way there are no tiny errors to worry about: `0.1 + 0.2` is not quite `0.3` in Python, but `10 + 20` is always `30`."
+    }
+   ]
+  },
+  {
+   "id": "quiz-numbers",
+   "type": "quiz",
+   "title": "Quick check: numbers and rules",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(13 // 4, 13 % 4)",
+     "options": [
+      "`3 1`",
+      "`3.25 1`",
+      "`4 1`"
+     ],
+     "answer": 0,
+     "explain": "`//` rounds down to 3, and 1 is left over."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "n = 500\nif n > 10:\n    print(\"medium\")\nelif n > 100:\n    print(\"big\")",
+     "options": [
+      "`big`",
+      "`medium`",
+      "`big` and then `medium`"
+     ],
+     "answer": 1,
+     "explain": "The first true check wins, and the rest are skipped. The checks are in the wrong order here."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print(round(2.5))",
+     "options": [
+      "`3`",
+      "`2`",
+      "`2.5`"
+     ],
+     "answer": 1,
+     "explain": "Exactly in the middle, `round` goes to the even number."
+    }
+   ]
+  },
+  {
+   "id": "trade-cost",
+   "type": "code",
+   "title": "What does this trade cost?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You buy some shares of a company. Whoever carries out the trade for you, the **broker**, takes a fee.\n\nWrite `trade_cost(shares, price, fee)`. The fee is charged **once** for the whole trade. Return what you pay in total, in cents.",
+   "examples": [
+    {
+     "input": "shares = 10, price = 2550, fee = 500",
+     "output": "26000",
+     "note": "10 times 2550, plus 500"
+    }
+   ],
+   "constraints": [
+    "All of them are whole numbers, 0 or more",
+    "If you buy 0 shares, there is no trade and no fee"
+   ],
+   "starter": "def trade_cost(shares: int, price: int, fee: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trade_cost"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten shares",
+     "args": [
+      10,
+      2550,
+      500
+     ],
+     "expected": 26000,
+     "sample": true
+    },
+    {
+     "name": "no trade, no fee",
+     "args": [
+      0,
+      2550,
+      500
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no fee",
+     "args": [
+      3,
+      100,
+      0
+     ],
+     "expected": 300,
+     "sample": false
+    },
+    {
+     "name": "one share",
+     "args": [
+      1,
+      7,
+      2
+     ],
+     "expected": 9,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do ten shares cost before the fee?",
+    "Work out the answer for 0 shares by hand. What would a plain formula say?",
+    "There's one special case. When should you check for it?"
+   ],
+   "followups": [
+    "How would you return the average cost of each share?"
+   ],
+   "related": []
+  },
+  {
+   "id": "refuse-an-order",
+   "type": "code",
+   "title": "Should this order be refused?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before an order goes out, the desk checks it. Write `check_order(shares, price, cash)`. Go through these rules **in this order**, and return the text of the first one that applies:\n\n1. `shares` is 0 or below: `\"bad size\"`\n2. `shares` is above 100: `\"too big\"`\n3. the order costs more than `cash`: `\"not enough cash\"`\n4. otherwise: `\"ok\"`",
+   "examples": [
+    {
+     "input": "shares = 5, price = 200, cash = 900",
+     "output": "\"not enough cash\"",
+     "note": "The order costs 1000."
+    }
+   ],
+   "constraints": [
+    "`price` is at least 1, and `cash` is 0 or more"
+   ],
+   "starter": "def check_order(shares: int, price: int, cash: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "check_order"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "too dear",
+     "args": [
+      5,
+      200,
+      900
+     ],
+     "expected": "not enough cash",
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      5,
+      200,
+      1000
+     ],
+     "expected": "ok",
+     "sample": true
+    },
+    {
+     "name": "no shares",
+     "args": [
+      0,
+      200,
+      1000
+     ],
+     "expected": "bad size",
+     "sample": false
+    },
+    {
+     "name": "below 0",
+     "args": [
+      -3,
+      200,
+      1000
+     ],
+     "expected": "bad size",
+     "sample": false
+    },
+    {
+     "name": "two rules at once",
+     "args": [
+      101,
+      200,
+      5
+     ],
+     "expected": "too big",
+     "sample": false
+    },
+    {
+     "name": "exactly the limit",
+     "args": [
+      100,
+      1,
+      100
+     ],
+     "expected": "ok",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which rules does an order for 101 shares break if you have 5 cents?",
+    "Go through all four rules for 100 shares at 1 cent, with 100 cents of cash.",
+    "Once a rule applies, do you still need the ones below it?"
+   ],
+   "followups": [
+    "How would you return every rule that is broken?"
+   ],
+   "related": []
+  },
+  {
+   "id": "fee-with-steps",
+   "type": "code",
+   "title": "A fee with steps",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your broker charges less for each share if you trade more. For one order:\n\n- the first 100 shares cost 5 cents each,\n- the next 400 cost 3 cents each,\n- every share after that costs 1 cent.\n\nWrite `stepped_fee(shares)`. Return the fee in cents.",
+   "examples": [
+    {
+     "input": "shares = 150",
+     "output": "650",
+     "note": "100 times 5, and 50 times 3."
+    }
+   ],
+   "constraints": [
+    "`shares` is 0 or more"
+   ],
+   "starter": "def stepped_fee(shares: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "stepped_fee"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args": [
+      150
+     ],
+     "expected": 650,
+     "sample": true
+    },
+    {
+     "name": "one step",
+     "args": [
+      40
+     ],
+     "expected": 200,
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "exactly 100",
+     "args": [
+      100
+     ],
+     "expected": 500,
+     "sample": false
+    },
+    {
+     "name": "one more",
+     "args": [
+      101
+     ],
+     "expected": 503,
+     "sample": false
+    },
+    {
+     "name": "exactly 500",
+     "args": [
+      500
+     ],
+     "expected": 1700,
+     "sample": false
+    },
+    {
+     "name": "all three steps",
+     "args": [
+      700
+     ],
+     "expected": 1900,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For 150 shares, how many belong to the first step, and how many to the second?",
+    "Fill in the shares on each step for 40, 101 and 700.",
+    "How many shares can a step hold at most? And what if fewer than that are left?"
+   ],
+   "followups": [
+    "How would you write it so that the steps come in as a list?"
+   ],
+   "related": []
+  },
+  {
+   "id": "desk-fee",
+   "type": "code",
+   "title": "The exchange takes its share",
+   "minutes": 15,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "An **exchange**, the marketplace where your desk trades, takes a small fee for every trade: **1 cent for every 200 dollars** of value. A part of 200 dollars counts as a full one.\n\nWrite `trade_fee(shares, price)`. The value is the number of shares times the price. Prices are in cents, so 200 dollars are 20000. Return the fee in whole cents.\n\nOnce it passes, your function can charge the fees on your Desk.",
+   "examples": [
+    {
+     "input": "shares = 5, price = 5000",
+     "output": "2",
+     "note": "The value is 25000 cents. That is one full 200 dollars, and a part of another."
+    }
+   ],
+   "constraints": [
+    "Both are whole numbers, 0 or more",
+    "A value of 0 costs nothing"
+   ],
+   "starter": "def trade_fee(shares: int, price: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "trade_fee"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one and a part",
+     "args": [
+      5,
+      5000
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "a small trade",
+     "args": [
+      1,
+      2500
+     ],
+     "expected": 1,
+     "sample": true
+    },
+    {
+     "name": "exactly 200 dollars",
+     "args": [
+      2,
+      10000
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "one cent more",
+     "args": [
+      1,
+      20001
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "no shares",
+     "args": [
+      0,
+      5000
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "six dear ones",
+     "args": [
+      6,
+      10000
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "nearly 400 dollars",
+     "args": [
+      1,
+      39999
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the fee for a value of 20000? And for 20001?",
+    "Write down how many full 200 dollars there are in 19999, 20000 and 25000, and what is left over.",
+    "You know how many full ones there are. When do you have to add one more?"
+   ],
+   "followups": [
+    "Can you do it without an `if`?"
+   ],
+   "related": [],
+   "stage": "production",
+   "desk": "fees"
+  }
+ ],
+ "variations": [
+  {
+   "id": "spend-it-all",
+   "type": "code",
+   "title": "Spend as much as you can",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "You have some cash, and want to buy as many whole shares as possible.\n\nWrite `spend(cash, price)`. Return a tuple with the number of shares you can buy, and the cash that's left.",
+   "examples": [
+    {
+     "input": "cash = 1000, price = 300",
+     "output": "(3, 100)",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`cash` is 0 or more, and `price` is at least 1"
+   ],
+   "starter": "def spend(cash: int, price: int) -> tuple[int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spend"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "some left over",
+     "args_py": "[1000, 300]",
+     "expected_py": "(3, 100)",
+     "sample": true
+    },
+    {
+     "name": "not even one",
+     "args_py": "[50, 300]",
+     "expected_py": "(0, 50)",
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args_py": "[900, 300]",
+     "expected_py": "(3, 0)",
+     "sample": false
+    },
+    {
+     "name": "no cash",
+     "args_py": "[0, 5]",
+     "expected_py": "(0, 0)",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many times does 300 fit into 1000?",
+    "Work out both numbers for cash of 50 and a price of 300.",
+    "Once you know the number of shares, what have you spent?"
+   ],
+   "followups": [
+    "Python has one function that gives you both numbers. Do you know it?"
+   ],
+   "related": [],
+   "of": "trade-cost",
+   "stage": "interview"
+  },
+  {
+   "id": "market-status",
+   "type": "code",
+   "title": "Is the market open?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A **market** is where people trade, and this one has fixed hours. Write `market_status(day, minute)`. `day` is 0 for Monday up to 6 for Sunday, and `minute` counts from midnight.\n\n- On Saturday and Sunday, return `\"closed\"`.\n- From 9:30 up to 10:00, return `\"getting ready\"`.\n- From 10:00 up to 16:00, return `\"open\"`.\n- At any other time, return `\"closed\"`.\n\nEach stretch includes its first minute, but not its last. At 16:00 the market is closed.",
+   "examples": [
+    {
+     "input": "day = 0, minute = 600",
+     "output": "\"open\"",
+     "note": "600 minutes are exactly 10:00."
+    }
+   ],
+   "constraints": [
+    "`day` is from 0 to 6, and `minute` from 0 to 1439"
+   ],
+   "starter": "def market_status(day: int, minute: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "market_status"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten sharp",
+     "args": [
+      0,
+      600
+     ],
+     "expected": "open",
+     "sample": true
+    },
+    {
+     "name": "Saturday",
+     "args": [
+      5,
+      700
+     ],
+     "expected": "closed",
+     "sample": true
+    },
+    {
+     "name": "half past nine",
+     "args": [
+      2,
+      570
+     ],
+     "expected": "getting ready",
+     "sample": false
+    },
+    {
+     "name": "just before",
+     "args": [
+      2,
+      569
+     ],
+     "expected": "closed",
+     "sample": false
+    },
+    {
+     "name": "the last minute",
+     "args": [
+      4,
+      959
+     ],
+     "expected": "open",
+     "sample": false
+    },
+    {
+     "name": "four o'clock",
+     "args": [
+      4,
+      960
+     ],
+     "expected": "closed",
+     "sample": false
+    },
+    {
+     "name": "one minute to ten",
+     "args": [
+      1,
+      599
+     ],
+     "expected": "getting ready",
+     "sample": false
+    },
+    {
+     "name": "Sunday",
+     "args": [
+      6,
+      580
+     ],
+     "expected": "closed",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which minute of the day is 9:30?",
+    "What should you return at 599, 600, 959 and 960?",
+    "Which check should come first, so that the others needn't think about weekends?"
+   ],
+   "followups": [
+    "How would you say how many minutes are left until it opens?"
+   ],
+   "related": [],
+   "of": "refuse-an-order",
+   "stage": "interview"
+  },
+  {
+   "id": "tax-on-profit",
+   "type": "code",
+   "title": "Tax on the year's profit",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Tax works in steps as well, and here the steps are given to you.\n\nWrite `tax(profit, steps)`. `steps` is a list of tuples `(limit, percent)`, from the lowest limit to the highest. The part of the profit up to the first limit is taxed at the first percent, the part between the first and the second limit at the second, and so on. Whatever is above the last limit is taxed at the **last** percent too.\n\nAdd up the tax in cents, and round **down** to a whole cent once, at the end. On a loss there is no tax.",
+   "examples": [
+    {
+     "input": "profit = 1500, steps = [(1000, 10), (5000, 20)]",
+     "output": "200",
+     "note": "10% of 1000 is 100, and 20% of 500 is 100."
+    }
+   ],
+   "constraints": [
+    "There is at least one step",
+    "Everything is in whole numbers, and only `profit` can be below 0"
+   ],
+   "starter": "def tax(profit: int, steps: list[tuple[int, int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tax"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two steps",
+     "args_py": "[1500, [(1000, 10), (5000, 20)]]",
+     "expected_py": "200",
+     "sample": true
+    },
+    {
+     "name": "a loss",
+     "args_py": "[-300, [(1000, 10)]]",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "above the last limit",
+     "args_py": "[6000, [(1000, 10), (5000, 20)]]",
+     "expected_py": "1100",
+     "sample": false
+    },
+    {
+     "name": "exactly a limit",
+     "args_py": "[1000, [(1000, 10), (5000, 20)]]",
+     "expected_py": "100",
+     "sample": false
+    },
+    {
+     "name": "the first part is free",
+     "args_py": "[1200, [(1000, 0), (2000, 50)]]",
+     "expected_py": "100",
+     "sample": false
+    },
+    {
+     "name": "round only once",
+     "args_py": "[25, [(15, 10), (100, 10)]]",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "no profit",
+     "args_py": "[0, [(10, 10)]]",
+     "expected_py": "0",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how much of the 1500 belongs to the second step?",
+    "Trace a profit of 6000 with the same steps. How much is on each step, and how much is above both?",
+    "For each step, you need to know where it begins. Where can you get that from?"
+   ],
+   "followups": [
+    "Why should you round only at the end?"
+   ],
+   "related": [],
+   "of": "fee-with-steps",
+   "stage": "interview"
+  },
+  {
+   "id": "to-tick",
+   "type": "code",
+   "title": "Round to the nearest tick",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On most exchanges, a price can't be just any number. It has to be a multiple of the **tick**, the smallest step allowed. With a tick of 5, 2550 and 2555 are fine, but 2552 is not.\n\nWrite `to_tick(price, tick)`. Return the allowed price that is **closest** to `price`. If two are equally close, return the **higher** one.",
+   "examples": [
+    {
+     "input": "price = 2552, tick = 5",
+     "output": "2550",
+     "note": null
+    },
+    {
+     "input": "price = 25, tick = 10",
+     "output": "30",
+     "note": "20 and 30 are equally close."
+    }
+   ],
+   "constraints": [
+    "Both are whole numbers. `price` is 0 or more, and `tick` is at least 1"
+   ],
+   "starter": "def to_tick(price: int, tick: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "to_tick"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "down",
+     "args": [
+      2552,
+      5
+     ],
+     "expected": 2550,
+     "sample": true
+    },
+    {
+     "name": "halfway goes up",
+     "args": [
+      25,
+      10
+     ],
+     "expected": 30,
+     "sample": true
+    },
+    {
+     "name": "up",
+     "args": [
+      2553,
+      5
+     ],
+     "expected": 2555,
+     "sample": false
+    },
+    {
+     "name": "already allowed",
+     "args": [
+      40,
+      10
+     ],
+     "expected": 40,
+     "sample": false
+    },
+    {
+     "name": "a tick of 1",
+     "args": [
+      7,
+      1
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "below the first tick",
+     "args": [
+      2,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "halfway to an odd one",
+     "args": [
+      5,
+      10
+     ],
+     "expected": 10,
+     "sample": false
+    },
+    {
+     "name": "just under halfway",
+     "args": [
+      1024,
+      50
+     ],
+     "expected": 1000,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two allowed prices is 2552 between?",
+    "For a tick of 10, write down the answers for 24, 25 and 26. What is left over in each case?",
+    "How far above the lower price are you? When is that far enough to go up?"
+   ],
+   "followups": [
+    "Why does `round(price / tick) * tick` go wrong for 5 and 10?"
+   ],
+   "related": [],
+   "of": "desk-fee",
+   "stage": "interview"
+  },
+  {
+   "id": "turn-the-number-round",
+   "type": "code",
+   "title": "Turn the number round",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Return the number with its digits in the opposite order. A minus stays in front, and zeros that end up in front disappear.\n\nDo it with numbers only, without turning it into text.",
+   "examples": [
+    {
+     "input": "number = 123",
+     "output": "321",
+     "note": null
+    },
+    {
+     "input": "number = -450",
+     "output": "-54",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def turn_round(number: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "turn_round"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three digits",
+     "args": [
+      123
+     ],
+     "expected": 321,
+     "sample": true
+    },
+    {
+     "name": "negative",
+     "args": [
+      -450
+     ],
+     "expected": -54,
+     "sample": true
+    },
+    {
+     "name": "zero",
+     "args": [
+      0
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one digit",
+     "args": [
+      7
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "zeros inside",
+     "args": [
+      1002
+     ],
+     "expected": 2001,
+     "sample": false
+    },
+    {
+     "name": "long",
+     "args": [
+      9876543210
+     ],
+     "expected": 123456789,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do `123 % 10` and `123 // 10` give?",
+    "You have 32, and the next digit is a 1. How do you get to 321?",
+    "What does Python give for `-123 % 10`? How could you avoid that?"
+   ],
+   "followups": [
+    "How do you find out whether a number reads the same from both sides?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 7: Reverse Integer",
+     "url": "https://leetcode.com/problems/reverse-integer/"
+    }
+   ],
+   "of": "fee-with-steps",
+   "stage": "interview"
+  }
+ ]
+}

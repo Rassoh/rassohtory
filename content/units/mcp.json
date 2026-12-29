@@ -1,0 +1,1505 @@
+{
+ "id": "mcp",
+ "title": "MCP: tools for every agent",
+ "goal": "Speak the common language between agents and tools.",
+ "proof": [
+  "which-answer-is-this",
+  "tell-the-model",
+  "still-fresh"
+ ],
+ "steps": [
+  {
+   "id": "watch-mcp",
+   "type": "resources",
+   "title": "Watch and read: a common language for tools",
+   "minutes": 17,
+   "items": [
+    {
+     "kind": "video",
+     "title": "MCP Explained in 7 Minutes (Model Context Protocol)",
+     "by": "CodeWithMasood",
+     "url": "https://www.youtube.com/watch?v=84B0dPlcvE0",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "What MCP is for, and who talks to whom."
+    },
+    {
+     "kind": "article",
+     "title": "Tools",
+     "by": "Model Context Protocol",
+     "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+     "section": "Protocol Messages",
+     "minutes": 8,
+     "optional": false,
+     "why": "The official description. It's easier to read than most of its kind."
+    },
+    {
+     "kind": "article",
+     "title": "Key Changes",
+     "by": "Model Context Protocol",
+     "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+     "section": null,
+     "minutes": 6,
+     "optional": true,
+     "why": "What's new since July 2026. Good to know, because many older articles and videos show the old way."
+    }
+   ]
+  },
+  {
+   "id": "one-language",
+   "type": "lesson",
+   "title": "One language for all tools",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "Your tools are Python functions in your own program. Now a colleague would like to use them in their assistant, and somebody else in their code editor. Would you write them again for each one?\n\n**MCP**, the Model Context Protocol, solves that. It's a common language between programs that have tools and programs that use them. You can compare it with USB: a mouse works on every computer, because both sides agree on the plug.\n\n### Who's who\n\n| Word | Meaning |\n|---|---|\n| **Server** | offers tools, for example \"look up a price\" |\n| **Client** | sits in the assistant, and talks to the server |\n\nA server can also offer **resources**, which are texts and files to read, and **prompts**, which are ready-made instructions.\n\n### What the messages look like\n\nThey're small JSON texts, in a format called **JSON-RPC**. The client asks:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": 2,\n \"method\": \"tools/call\",\n \"params\": {\n   \"name\": \"price_of\",\n   \"arguments\": {\"stock\": \"AXQ\"}}}\n```\n\nThe server answers with the same `id`:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": 2,\n \"result\": {\n   \"resultType\": \"complete\",\n   \"content\": [\n     {\"type\": \"text\", \"text\": \"52\"}],\n   \"isError\": false}}\n```\n\nThe three methods you need to know are `server/discover` (what can you do?), `tools/list` (which tools do you have?) and `tools/call` (please run this one)."
+    }
+   ]
+  },
+  {
+   "id": "no-memory-between-calls",
+   "type": "lesson",
+   "title": "Every request stands alone",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Follow a client that meets a server for the first time."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What goes back and forth",
+      "values": [
+       "list",
+       "tools",
+       "call",
+       "result"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "\"Which tools do you have?\"",
+        "vars": {
+         "method": "tools/list"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The server sends names, descriptions and schemas. The client passes them on to the model.",
+        "vars": {
+         "tools": "price_of, news"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The model would like to know a price. The client sends the call.",
+        "vars": {
+         "method": "tools/call"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The result goes to the model, as in your own agent loop.",
+        "vars": {
+         "text": "52"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### What changed in 2026\n\nUntil July 2026, every connection began with a handshake called `initialize`, and the server remembered who it was talking to. Many articles still show that. Since the version of **28 July 2026**, there's no handshake any more. Every request carries everything the server needs to know, such as the version, in an extra entry called `_meta`. This topic leaves `_meta` out, to keep the messages short.\n\nWhy? If the server doesn't have to remember anything, any of a hundred computers can answer the next request.\n\n### And if something has to be remembered?\n\nSay that a tool puts orders into a basket. Then the first call returns a **number** for the basket, and the model sends this number along with every further call. You'll build that at the end.\n\n### Two kinds of errors\n\n- **The request is wrong**, for example because there's no such tool. That's an `error`\n- **The tool has failed**, for example because the exchange is closed. That's a normal `result` with `isError: true`, because the model should read it, and try something else\n\n### Be careful with other people's servers\n\nA server that you connect to can see what your model sends it, and what it returns goes straight to your model. So treat it like a program from the internet: only install what you trust. More about that in the topic on safe agents."
+    }
+   ]
+  },
+  {
+   "id": "quiz-mcp",
+   "type": "quiz",
+   "title": "Quick check: MCP",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does MCP save you?",
+     "code": null,
+     "options": [
+      "Paying for a model",
+      "Writing the same tool again for every assistant"
+     ],
+     "answer": 1,
+     "explain": "One server works with every client that speaks the language."
+    },
+    {
+     "id": "q2",
+     "prompt": "A message has a `method`, but no `id`. What does the server send back?",
+     "code": null,
+     "options": [
+      "Nothing",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "It's a notification: just for your information."
+    },
+    {
+     "id": "q3",
+     "prompt": "The exchange is closed, so `send_order` fails. What does the server send?",
+     "code": null,
+     "options": [
+      "An `error`",
+      "A `result` with `isError: true`"
+     ],
+     "answer": 1,
+     "explain": "The request was fine. The model should read why it didn't work."
+    },
+    {
+     "id": "q4",
+     "prompt": "An article from 2025 begins with `initialize`. What do you make of it?",
+     "code": null,
+     "options": [
+      "It shows the older version",
+      "It's wrong in every way"
+     ],
+     "answer": 0,
+     "explain": "The handshake was removed in July 2026. Many servers still understand both."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "message = {'jsonrpc': '2.0', 'method': 'notifications/progress'}\nprint(message.get('id'))",
+     "options": [
+      "2",
+      "None",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "A notification has no `id`."
+    }
+   ]
+  },
+  {
+   "id": "what-kind-of-message",
+   "type": "code",
+   "title": "What kind of message?",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "All messages in MCP follow the rules of JSON-RPC. Say what kind of message it is:\n\n- `'invalid'` if `jsonrpc` isn't exactly `\"2.0\"`\n- `'request'` if there's a `method` and an `id`: somebody expects an answer\n- `'notification'` if there's a `method`, but no `id`: just for information\n- `'result'` if there's no `method`, but an `id` and a `result`\n- `'error'` if there's no `method`, but an `id` and an `error`\n- `'invalid'` in all other cases, also if there's a `result` **and** an `error`",
+   "examples": [
+    {
+     "input": "message = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}",
+     "output": "'request'",
+     "note": null
+    },
+    {
+     "input": "message = {'jsonrpc': '2.0', 'method': 'notifications/progress'}",
+     "output": "'notification'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def kind(message: dict) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "kind"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a request",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "tools/list"
+      }
+     ],
+     "expected": "request",
+     "sample": true
+    },
+    {
+     "name": "for information",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "method": "notifications/progress"
+      }
+     ],
+     "expected": "notification",
+     "sample": true
+    },
+    {
+     "name": "a result",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "id": "a",
+       "result": {}
+      }
+     ],
+     "expected": "result",
+     "sample": false
+    },
+    {
+     "name": "an error",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "error": {
+        "code": -32601,
+        "message": "Method not found"
+       }
+      }
+     ],
+     "expected": "error",
+     "sample": false
+    },
+    {
+     "name": "both",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "result": {},
+       "error": {}
+      }
+     ],
+     "expected": "invalid",
+     "sample": false
+    },
+    {
+     "name": "an old version",
+     "args": [
+      {
+       "id": 1,
+       "method": "x"
+      }
+     ],
+     "expected": "invalid",
+     "sample": false
+    },
+    {
+     "name": "the number 0",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "id": 0,
+       "method": "x"
+      }
+     ],
+     "expected": "request",
+     "sample": false
+    },
+    {
+     "name": "no id",
+     "args": [
+      {
+       "jsonrpc": "2.0",
+       "result": {}
+      }
+     ],
+     "expected": "invalid",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which entries does the message in the example have?",
+    "Which entry divides the questions from the answers?",
+    "An `id` can be 0. What does that mean for your check?"
+   ],
+   "followups": [
+    "Why is it useful that a notification never gets an answer?"
+   ],
+   "related": []
+  },
+  {
+   "id": "here-are-my-tools",
+   "type": "code",
+   "title": "Here are my tools",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Answer a request for `tools/list`. A server can have hundreds of tools, so it sends them in pages, sorted by `name`.\n\nThe request may have `params` with a `cursor`. In your server, that's the place at which the page begins, written as a text. Without one, begin at `\"0\"`.\n\nReturn this answer, with the `id` of the request:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": 1,\n \"result\": {\n   \"resultType\": \"complete\",\n   \"tools\": [...],\n   \"ttlMs\": 60000,\n   \"cacheScope\": \"public\",\n   \"nextCursor\": \"2\"}}\n```\n\n`nextCursor` is only there if more tools follow. `ttlMs` says how long the client may use the list, in thousandths of a second.",
+   "examples": [
+    {
+     "input": "tools = [{'name': 'send_order', 'description': 'Buys or sells.'}, {'name': 'news', 'description': 'The latest news.'}, {'name': 'price_of', 'description': 'The last price.'}], request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}, per_page = 2",
+     "output": "{'jsonrpc': '2.0', 'id': 1, 'result': {'resultType': 'complete', 'tools': [{'name': 'news', 'description': 'The latest news.'}, {'name': 'price_of', 'description': 'The last price.'}], 'ttlMs': 60000, 'cacheScope': 'public', 'nextCursor': '2'}}",
+     "note": null
+    },
+    {
+     "input": "tools = [{'name': 'send_order', 'description': 'Buys or sells.'}, {'name': 'news', 'description': 'The latest news.'}, {'name': 'price_of', 'description': 'The last price.'}], request = {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list', 'params': {'cursor': '2'}}, per_page = 2",
+     "output": "{'jsonrpc': '2.0', 'id': 2, 'result': {'resultType': 'complete', 'tools': [{'name': 'send_order', 'description': 'Buys or sells.'}], 'ttlMs': 60000, 'cacheScope': 'public'}}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The cursor always comes from your own server"
+   ],
+   "starter": "def list_tools(tools: list[dict], request: dict, per_page: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "list_tools"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the first page",
+     "args": [
+      [
+       {
+        "name": "send_order",
+        "description": "Buys or sells."
+       },
+       {
+        "name": "news",
+        "description": "The latest news."
+       },
+       {
+        "name": "price_of",
+        "description": "The last price."
+       }
+      ],
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "tools/list"
+      },
+      2
+     ],
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+       "resultType": "complete",
+       "tools": [
+        {
+         "name": "news",
+         "description": "The latest news."
+        },
+        {
+         "name": "price_of",
+         "description": "The last price."
+        }
+       ],
+       "ttlMs": 60000,
+       "cacheScope": "public",
+       "nextCursor": "2"
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "the last page",
+     "args": [
+      [
+       {
+        "name": "send_order",
+        "description": "Buys or sells."
+       },
+       {
+        "name": "news",
+        "description": "The latest news."
+       },
+       {
+        "name": "price_of",
+        "description": "The last price."
+       }
+      ],
+      {
+       "jsonrpc": "2.0",
+       "id": 2,
+       "method": "tools/list",
+       "params": {
+        "cursor": "2"
+       }
+      },
+      2
+     ],
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+       "resultType": "complete",
+       "tools": [
+        {
+         "name": "send_order",
+         "description": "Buys or sells."
+        }
+       ],
+       "ttlMs": 60000,
+       "cacheScope": "public"
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "no tools",
+     "args": [
+      [],
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "tools/list"
+      },
+      5
+     ],
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+       "resultType": "complete",
+       "tools": [],
+       "ttlMs": 60000,
+       "cacheScope": "public"
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      [
+       {
+        "name": "send_order",
+        "description": "Buys or sells."
+       },
+       {
+        "name": "news",
+        "description": "The latest news."
+       },
+       {
+        "name": "price_of",
+        "description": "The last price."
+       }
+      ],
+      {
+       "jsonrpc": "2.0",
+       "id": "x",
+       "method": "tools/list"
+      },
+      3
+     ],
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": "x",
+      "result": {
+       "resultType": "complete",
+       "tools": [
+        {
+         "name": "news",
+         "description": "The latest news."
+        },
+        {
+         "name": "price_of",
+         "description": "The last price."
+        },
+        {
+         "name": "send_order",
+         "description": "Buys or sells."
+        }
+       ],
+       "ttlMs": 60000,
+       "cacheScope": "public"
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two tools are on the first page of the example?",
+    "What does the client have to send to get the next page?",
+    "How do you know whether more tools follow?"
+   ],
+   "followups": [
+    "Between two pages, a new tool is added. What could go wrong with this kind of cursor?"
+   ],
+   "related": []
+  },
+  {
+   "id": "two-kinds-of-errors",
+   "type": "code",
+   "title": "Two kinds of errors",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Answer a request for `tools/call`. Its `params` hold the `name` of the tool, and perhaps the `arguments`, a dictionary with the named inputs.\n\nIf there's no such tool, the request is wrong:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": 1,\n \"error\": {\"code\": -32602,\n   \"message\": \"Unknown tool: x\"}}\n```\n\nOtherwise, run it:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": 1,\n \"result\": {\n   \"resultType\": \"complete\",\n   \"content\": [\n     {\"type\": \"text\", \"text\": \"52\"}],\n   \"isError\": False}}\n```\n\n`text` is the result as a text. If the tool raises an error, it's the text of the error, and `isError` is `True`.",
+   "examples": [
+    {
+     "input": "tools = price_of, is_open, send\nrequest: id 1, price_of(stock='AXQ')",
+     "output": "{'jsonrpc': '2.0', 'id': 1, 'result': {'resultType': 'complete', 'content': [{'type': 'text', 'text': '52'}], 'isError': False}}",
+     "note": null
+    },
+    {
+     "input": "request: id 2, weather()",
+     "output": "{'jsonrpc': '2.0', 'id': 2, 'error': {'code': -32602, 'message': 'Unknown tool: weather'}}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def call_tool(tools: dict, request: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "call_tool"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a price",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'price_of', 'arguments': {'stock': 'AXQ'}}}]",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+       "resultType": "complete",
+       "content": [
+        {
+         "type": "text",
+         "text": "52"
+        }
+       ],
+       "isError": false
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "no such tool",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {'name': 'weather', 'arguments': {}}}]",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "error": {
+       "code": -32602,
+       "message": "Unknown tool: weather"
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "the tool fails",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, {'jsonrpc': '2.0', 'id': 'k', 'method': 'tools/call', 'params': {'name': 'send', 'arguments': {}}}]",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": "k",
+      "result": {
+       "resultType": "complete",
+       "content": [
+        {
+         "type": "text",
+         "text": "The exchange is closed."
+        }
+       ],
+       "isError": true
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "no inputs",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, {'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call', 'params': {'name': 'is_open'}}]",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+       "resultType": "complete",
+       "content": [
+        {
+         "type": "text",
+         "text": "True"
+        }
+       ],
+       "isError": false
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the answer look like if everything works?",
+    "The exchange is closed. Who should get to know about that, and why?",
+    "What do you do if the request has no `arguments`?"
+   ],
+   "followups": [
+    "Which errors would you hide from the model, because they say too much about your server?"
+   ],
+   "related": []
+  },
+  {
+   "id": "several-servers",
+   "type": "code",
+   "title": "Several servers",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Your assistant is connected to several servers, and two of them have a tool called `search`. The model needs names that are clear.\n\n`servers` holds the names of the tools for each server. Give every tool a name for the model:\n\n- If only one server has a tool with this name, it stays as it is\n- Otherwise, **all** of them get the name of their server and a point in front, such as `files.search`\n\nReturn a dictionary that leads from each of these names to `[server, name on the server]`. Keep the order.",
+   "examples": [
+    {
+     "input": "servers = {'files': ['search', 'open'], 'web': ['search']}",
+     "output": "{'files.search': ['files', 'search'], 'open': ['files', 'open'], 'web.search': ['web', 'search']}",
+     "note": null
+    },
+    {
+     "input": "servers = {'a': ['x'], 'b': ['y']}",
+     "output": "{'x': ['a', 'x'], 'y': ['b', 'y']}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "On one server, every name comes up only once"
+   ],
+   "starter": "def toolbox(servers: dict[str, list[str]]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "toolbox"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two searches",
+     "args": [
+      {
+       "files": [
+        "search",
+        "open"
+       ],
+       "web": [
+        "search"
+       ]
+      }
+     ],
+     "expected": {
+      "files.search": [
+       "files",
+       "search"
+      ],
+      "open": [
+       "files",
+       "open"
+      ],
+      "web.search": [
+       "web",
+       "search"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "no problem",
+     "args": [
+      {
+       "a": [
+        "x"
+       ],
+       "b": [
+        "y"
+       ]
+      }
+     ],
+     "expected": {
+      "x": [
+       "a",
+       "x"
+      ],
+      "y": [
+       "b",
+       "y"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "no servers",
+     "args": [
+      {}
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "three times",
+     "args": [
+      {
+       "a": [
+        "s",
+        "t"
+       ],
+       "b": [
+        "s"
+       ],
+       "c": [
+        "s",
+        "u"
+       ]
+      }
+     ],
+     "expected": {
+      "a.s": [
+       "a",
+       "s"
+      ],
+      "t": [
+       "a",
+       "t"
+      ],
+      "b.s": [
+       "b",
+       "s"
+      ],
+      "c.s": [
+       "c",
+       "s"
+      ],
+      "u": [
+       "c",
+       "u"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "an empty server",
+     "args": [
+      {
+       "a": [],
+       "b": [
+        "x"
+       ]
+      }
+     ],
+     "expected": {
+      "x": [
+       "b",
+       "x"
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which names does the model see in the example?",
+    "When you come across the first `search`, can you already tell what it should be called?",
+    "What do you need the server's own name of the tool for?"
+   ],
+   "followups": [
+    "A new server is added while the agent is working, and it has a `search` too. What happens to the names?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-whole-server",
+   "type": "code",
+   "title": "A whole server",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Put it all together. Your server gets one line of text, and returns its answer. Check in this order:\n\n1. The line isn't JSON: an error with the code `-32700` and the message `Parse error`\n2. It isn't a dictionary with `\"jsonrpc\": \"2.0\"` and a `method`: `-32600`, `Invalid Request`\n3. There's no `id`: it's a notification. Return `None`.\n4. `tools/list`: the result has `tools`, a list with `{\"name\": ...}` for each tool, sorted by name\n5. `tools/call`: if there's no such tool, `-32602` and `Unknown tool: x`. Otherwise, run it. The result has `content` with one part, `{\"type\": \"text\", \"text\": ...}`, and `isError`. If the tool fails, the text is that of the error.\n6. Any other method: `-32601`, `Method not found`\n\nAn error looks like this. In the first two cases, the `id` is `None`:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": None,\n \"error\": {\"code\": -32700,\n   \"message\": \"Parse error\"}}\n```\n\nEvery `result` also has `\"resultType\": \"complete\"`. `params` and `arguments` may be missing.",
+   "examples": [
+    {
+     "input": "tools = price_of, is_open, send\nline = tools/call, id 1,\n  price_of(stock='AXQ')",
+     "output": "{'jsonrpc': '2.0', 'id': 1, 'result': {'resultType': 'complete', 'content': [{'type': 'text', 'text': '52'}], 'isError': False}}",
+     "note": null
+    },
+    {
+     "input": "line = 'hello'",
+     "output": "{'jsonrpc': '2.0', 'id': None, 'error': {'code': -32700, 'message': 'Parse error'}}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def serve(tools: dict, line: str) -> dict | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "serve"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a call",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"price_of\", \"arguments\": {\"stock\": \"AXQ\"}}}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+       "resultType": "complete",
+       "content": [
+        {
+         "type": "text",
+         "text": "52"
+        }
+       ],
+       "isError": false
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "not JSON",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, 'hello']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+       "code": -32700,
+       "message": "Parse error"
+      }
+     },
+     "sample": true
+    },
+    {
+     "name": "the list",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"id\": \"a\", \"method\": \"tools/list\"}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": "a",
+      "result": {
+       "resultType": "complete",
+       "tools": [
+        {
+         "name": "is_open"
+        },
+        {
+         "name": "price_of"
+        },
+        {
+         "name": "send"
+        }
+       ]
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "no such tool",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"x\"}}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "error": {
+       "code": -32602,
+       "message": "Unknown tool: x"
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "the tool fails",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"id\": 4, \"method\": \"tools/call\", \"params\": {\"name\": \"send\"}}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+       "resultType": "complete",
+       "content": [
+        {
+         "type": "text",
+         "text": "The exchange is closed."
+        }
+       ],
+       "isError": true
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "unknown method",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"id\": 5, \"method\": \"initialize\"}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "error": {
+       "code": -32601,
+       "message": "Method not found"
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "a notification",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"method\": \"what/ever\"}']",
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "a list",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '[1, 2]']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+       "code": -32600,
+       "message": "Invalid Request"
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "an old version",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"id\": 1, \"method\": \"tools/list\"}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+       "code": -32600,
+       "message": "Invalid Request"
+      }
+     },
+     "sample": false
+    },
+    {
+     "name": "no name",
+     "args_py": "[{'price_of': lambda stock: {'AXQ': 52}[stock], 'is_open': lambda: True, 'send': scripted(ValueError('The exchange is closed.'), name='send')}, '{\"jsonrpc\": \"2.0\", \"id\": 6, \"method\": \"tools/call\"}']",
+     "expected": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "error": {
+       "code": -32602,
+       "message": "Unknown tool: None"
+      }
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the six cases is the first example?",
+    "Why do you have to check things in a certain order?",
+    "The same form of an error comes up again and again. How could you avoid writing it four times?"
+   ],
+   "followups": [
+    "Two requests come in at the same time, and one takes a minute. What would you change?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "which-answer-is-this",
+   "type": "code",
+   "title": "Which answer is this?",
+   "minutes": 16,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Answers don't always come in the order of the requests. The `id` says what belongs together.\n\n`messages` holds everything that went back and forth. A message with a `method` and an `id` is a request. With a `method`, but without an `id`, it's a notification, and you can ignore it. Everything else is an answer, with a `result` or an `error`.\n\nReturn a dictionary with three lists:\n\n- `pairs`: for each answer to an open request, `[method of the request, True or False]`. `True` means that it has a `result`. Keep the order of the answers.\n- `waiting`: the `id`s of the requests without an answer, in their order\n- `strange`: the `id`s of answers that nobody is waiting for",
+   "examples": [
+    {
+     "input": "messages = [{'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}, {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call'}, {'jsonrpc': '2.0', 'id': 2, 'result': {}}, {'jsonrpc': '2.0', 'id': 1, 'error': {}}]",
+     "output": "{'pairs': [['tools/call', True], ['tools/list', False]], 'waiting': [], 'strange': []}",
+     "note": null
+    },
+    {
+     "input": "messages = [{'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}, {'jsonrpc': '2.0', 'method': 'notifications/progress'}, {'jsonrpc': '2.0', 'id': 9, 'result': {}}]",
+     "output": "{'pairs': [], 'waiting': [1], 'strange': [9]}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "No two requests have the same `id`"
+   ],
+   "starter": "def paired(messages: list[dict]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "paired"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the other way round",
+     "args": [
+      [
+       {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list"
+       },
+       {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call"
+       },
+       {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {}
+       },
+       {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {}
+       }
+      ]
+     ],
+     "expected": {
+      "pairs": [
+       [
+        "tools/call",
+        true
+       ],
+       [
+        "tools/list",
+        false
+       ]
+      ],
+      "waiting": [],
+      "strange": []
+     },
+     "sample": true
+    },
+    {
+     "name": "still waiting",
+     "args": [
+      [
+       {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list"
+       },
+       {
+        "jsonrpc": "2.0",
+        "method": "notifications/progress"
+       },
+       {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {}
+       }
+      ]
+     ],
+     "expected": {
+      "pairs": [],
+      "waiting": [
+       1
+      ],
+      "strange": [
+       9
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": {
+      "pairs": [],
+      "waiting": [],
+      "strange": []
+     },
+     "sample": false
+    },
+    {
+     "name": "answered twice",
+     "args": [
+      [
+       {
+        "jsonrpc": "2.0",
+        "id": "a",
+        "method": "x"
+       },
+       {
+        "jsonrpc": "2.0",
+        "id": "a",
+        "result": {}
+       },
+       {
+        "jsonrpc": "2.0",
+        "id": "a",
+        "result": {}
+       }
+      ]
+     ],
+     "expected": {
+      "pairs": [
+       [
+        "x",
+        true
+       ]
+      ],
+      "waiting": [],
+      "strange": [
+       "a"
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which answer belongs to which request in the example?",
+    "What do you have to remember until an answer comes?",
+    "What happens to it when the answer is there?"
+   ],
+   "followups": [
+    "How long would you wait for an answer, and what would you do then?"
+   ],
+   "related": [],
+   "of": "what-kind-of-message",
+   "stage": "interview"
+  },
+  {
+   "id": "all-the-pages",
+   "type": "code",
+   "title": "All the pages",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now you're on the other side. `send(request)` sends a request to a server, and returns its answer.\n\nGet the names of **all** tools. Begin with this request:\n\n```\n{\"jsonrpc\": \"2.0\", \"id\": 1,\n \"method\": \"tools/list\", \"params\": {}}\n```\n\nThe tools are in the answer under `result` and `tools`, each with a `name`. If the `result` has a `nextCursor`, there's another page. Send a new request with `{\"cursor\": ...}` as `params`, and an `id` that's one higher.",
+   "examples": [
+    {
+     "input": "send: 1. news, price_of, nextCursor 'xyz'\n      2. send_order",
+     "output": "['news', 'price_of', 'send_order']",
+     "note": null
+    },
+    {
+     "input": "send: 1. a",
+     "output": "['a']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def all_tools(send) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "all_tools"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two pages",
+     "args_py": "[scripted({'jsonrpc': '2.0', 'id': 1, 'result': {'tools': [{'name': 'news'}, {'name': 'price_of'}], 'nextCursor': 'xyz'}}, {'jsonrpc': '2.0', 'id': 2, 'result': {'tools': [{'name': 'send_order'}]}}, name='send')]",
+     "expected": [
+      "news",
+      "price_of",
+      "send_order"
+     ],
+     "sample": true
+    },
+    {
+     "name": "one page",
+     "args_py": "[scripted({'jsonrpc': '2.0', 'id': 1, 'result': {'tools': [{'name': 'a'}]}}, name='send')]",
+     "expected": [
+      "a"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no tools",
+     "args_py": "[scripted({'jsonrpc': '2.0', 'id': 1, 'result': {'tools': []}}, name='send')]",
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "what the server gets",
+     "args_py": "[(lambda f: (setattr(f,'__name__','send'), setattr(f,'__qualname__','send'), f)[2])(lambda request: {'result': {'tools': [{'name': str(request['id']) + str(request['params'])}], **({'nextCursor': 'p' + str(request['id'])} if request['id'] < 3 else {})}})]",
+     "expected": [
+      "1{}",
+      "2{'cursor': 'p1'}",
+      "3{'cursor': 'p2'}"
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty page in between",
+     "args_py": "[scripted({'jsonrpc': '2.0', 'id': 1, 'result': {'tools': [{'name': 'a'}], 'nextCursor': '1'}}, {'jsonrpc': '2.0', 'id': 2, 'result': {'tools': [], 'nextCursor': '2'}}, {'jsonrpc': '2.0', 'id': 3, 'result': {'tools': [{'name': 'b'}]}}, name='send')]",
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do you send for the second page of the example?",
+    "How do you know that you're finished?",
+    "Does an empty page mean that nothing follows?"
+   ],
+   "followups": [
+    "A broken server always sends a new cursor. How would you protect yourself?"
+   ],
+   "related": [],
+   "of": "here-are-my-tools",
+   "stage": "interview"
+  },
+  {
+   "id": "tell-the-model",
+   "type": "code",
+   "title": "Tell the model",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The answer of a server isn't yet in the form that your agent uses. Turn it into a message:\n\n```\n{\"role\": \"tool\", \"id\": \"c1\",\n \"text\": \"52\", \"error\": False}\n```\n\n- If the answer has an `error`, `text` is its `message`, and `error` is `True`\n- Otherwise, look at the `content` of the `result`. It's a list of parts. Take the `text` of those with the type `text`, and for all the others, write their type in square brackets, such as `[image]`. Join them with `\\n`.\n- `error` is then the value of `isError`, or `False` if it's missing",
+   "examples": [
+    {
+     "input": "call_id = 'c1', answer = {'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': 'AXQ rose.'}, {'type': 'image', 'data': '...'}], 'isError': False}}",
+     "output": "{'role': 'tool', 'id': 'c1', 'text': 'AXQ rose.\\n[image]', 'error': False}",
+     "note": null
+    },
+    {
+     "input": "call_id = 'c2', answer = {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32602, 'message': 'Unknown tool: x'}}",
+     "output": "{'role': 'tool', 'id': 'c2', 'text': 'Unknown tool: x', 'error': True}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def for_the_model(call_id: str, answer: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "for_the_model"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two parts",
+     "args": [
+      "c1",
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "result": {
+        "content": [
+         {
+          "type": "text",
+          "text": "AXQ rose."
+         },
+         {
+          "type": "image",
+          "data": "..."
+         }
+        ],
+        "isError": false
+       }
+      }
+     ],
+     "expected": {
+      "role": "tool",
+      "id": "c1",
+      "text": "AXQ rose.\n[image]",
+      "error": false
+     },
+     "sample": true
+    },
+    {
+     "name": "no such tool",
+     "args": [
+      "c2",
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "error": {
+        "code": -32602,
+        "message": "Unknown tool: x"
+       }
+      }
+     ],
+     "expected": {
+      "role": "tool",
+      "id": "c2",
+      "text": "Unknown tool: x",
+      "error": true
+     },
+     "sample": true
+    },
+    {
+     "name": "the tool has failed",
+     "args": [
+      "c3",
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "result": {
+        "content": [
+         {
+          "type": "text",
+          "text": "Closed."
+         }
+        ],
+        "isError": true
+       }
+      }
+     ],
+     "expected": {
+      "role": "tool",
+      "id": "c3",
+      "text": "Closed.",
+      "error": true
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing in it",
+     "args": [
+      "c4",
+      {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "result": {
+        "content": []
+       }
+      }
+     ],
+     "expected": {
+      "role": "tool",
+      "id": "c4",
+      "text": "",
+      "error": false
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What should the model read in the example?",
+    "Where is the text if the request itself was wrong?",
+    "What if `isError` isn't there?"
+   ],
+   "followups": [
+    "A server returns 200 pages of text. Where would you shorten it?"
+   ],
+   "related": [],
+   "of": "two-kinds-of-errors",
+   "stage": "interview"
+  },
+  {
+   "id": "still-fresh",
+   "type": "code",
+   "title": "Still fresh?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Asking the server for its tools before every question would be slow. But if you never ask again, you miss changes.\n\nThe server says how long its list is good. `fetch()` gets it, and returns `{\"tools\": [...], \"ttlMs\": 5000}`. This list may be used for 5,000 thousandths of a second. After exactly that time, it's too old.\n\n- `get(now)` returns the tools. `now` is the current time in thousandths of a second. Only call `fetch` if you have no list, or if it's too old.\n- `forget()` is called when the server says that something has changed. The next `get` has to ask again.",
+   "examples": [
+    {
+     "input": "fetch: 1. ['a'], good for 5000\n       2. ['a', 'b'], good for 5000\nget(1000)\nget(5999)\nget(6000)",
+     "output": "['a'], ['a'], ['a', 'b']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class ToolList:\n    def __init__(self, fetch):\n        raise NotImplementedError\n\n    def get(self, now: int) -> list[str]:\n        raise NotImplementedError\n\n    def forget(self) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "ToolList"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one second later",
+     "init_py": "[scripted({'tools': ['a'], 'ttlMs': 5000}, {'tools': ['a', 'b'], 'ttlMs': 5000}, name='fetch')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('get', [1000]), ('get', [5999]), ('get', [6000])], [(['a'],), (['a'],), (['a', 'b'],)])]",
+     "sample": true
+    },
+    {
+     "name": "something has changed",
+     "init_py": "[scripted({'tools': ['a'], 'ttlMs': 5000}, {'tools': ['b'], 'ttlMs': 5000}, name='fetch')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('get', [0]), ('forget', []), ('get', [1]), ('get', [2])], [(['a'],), (None,), (['b'],), (['b'],)])]",
+     "sample": true
+    },
+    {
+     "name": "good for no time at all",
+     "init_py": "[scripted({'tools': ['a'], 'ttlMs': 0}, {'tools': ['b'], 'ttlMs': 0}, name='fetch')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('get', [7]), ('get', [7])], [(['a'],), (['b'],)])]",
+     "sample": false
+    },
+    {
+     "name": "an empty list",
+     "init_py": "[scripted({'tools': [], 'ttlMs': 100}, name='fetch')]",
+     "calls_py": "[(*c, *r) for c, r in zip([('get', [0]), ('get', [99])], [([],), ([],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often is the server asked in the example, and when?",
+    "What do you have to keep besides the list?",
+    "An empty list is a list too. How do you tell it from having none?"
+   ],
+   "followups": [
+    "Ten questions come in at the same moment, and the list is too old. How often is the server asked?"
+   ],
+   "related": [],
+   "of": "several-servers",
+   "stage": "interview"
+  },
+  {
+   "id": "a-basket-with-a-number",
+   "type": "code",
+   "title": "A basket with a number",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "MCP servers don't remember who they're talking to. If a tool needs to collect orders over several calls, it hands out a number for each basket, and the model sends it along every time.\n\n- `create(now)` opens an empty basket, and returns its name: `'b1'` for the first one, then `'b2'`, and so on\n- `add(name, order, now)` puts an order into it, and returns how many are in there\n- `send(name, now)` returns all the orders, in their order. After that, the basket is gone.\n\nA basket disappears if it hasn't been used for **more than** `lifetime` seconds. Creating it and adding something count as using it.\n\nIf there's no such basket, or no longer, raise a `ValueError` with this text:\n\n```\nThere is no basket b7. Create a new one.\n```",
+   "examples": [
+    {
+     "input": "lifetime = 60\ncreate(0)\nadd('b1', 'buy AXQ', 10)\nadd('b1', 'sell BRZ', 70)\nsend('b1', 80)",
+     "output": "'b1', 1, 2, ['buy AXQ', 'sell BRZ']",
+     "note": "Between second 10 and 70, exactly 60 seconds have passed. That's still fine."
+    }
+   ],
+   "constraints": [],
+   "starter": "class Baskets:\n    def __init__(self, lifetime: int):\n        raise NotImplementedError\n\n    def create(self, now: int) -> str:\n        raise NotImplementedError\n\n    def add(self, name: str, order: str, now: int) -> int:\n        raise NotImplementedError\n\n    def send(self, name: str, now: int) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Baskets"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two orders",
+     "init_py": "[60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('create', [0]), ('add', ['b1', 'buy AXQ', 10]), ('add', ['b1', 'sell BRZ', 70]), ('send', ['b1', 80])], [('b1',), (1,), (2,), (['buy AXQ', 'sell BRZ'],)])]",
+     "sample": true
+    },
+    {
+     "name": "sent already",
+     "init_py": "[60]",
+     "calls_py": "[(*c, *r) for c, r in zip([('create', [0]), ('send', ['b1', 1]), ('add', ['b1', 'x', 2]), ('create', [3])], [('b1',), ([],), (None, 'ValueError'), ('b2',)])]",
+     "sample": true
+    },
+    {
+     "name": "too late",
+     "init_py": "[10]",
+     "calls_py": "[(*c, *r) for c, r in zip([('create', [0]), ('add', ['b1', 'x', 11]), ('add', ['b1', 'x', 12])], [('b1',), (None, 'ValueError'), (None, 'ValueError')])]",
+     "sample": false
+    },
+    {
+     "name": "two baskets",
+     "init_py": "[100]",
+     "calls_py": "[(*c, *r) for c, r in zip([('create', [0]), ('create', [0]), ('add', ['b2', 'x', 1]), ('add', ['b1', 'y', 2]), ('send', ['b2', 3]), ('send', ['b1', 4])], [('b1',), ('b2',), (1,), (1,), (['x'],), (['y'],)])]",
+     "sample": false
+    },
+    {
+     "name": "never existed",
+     "init_py": "[5]",
+     "calls_py": "[(*c, *r) for c, r in zip([('send', ['b9', 0])], [(None, 'ValueError')])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When was the basket of the example last used, before it's sent?",
+    "Which two things do you keep for each basket?",
+    "When do you have to check whether a basket is too old?"
+   ],
+   "followups": [
+    "Anybody who guesses `b2` can send somebody else's orders. What would you change?"
+   ],
+   "related": [],
+   "of": "a-whole-server",
+   "stage": "interview"
+  }
+ ]
+}

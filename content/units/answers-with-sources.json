@@ -1,0 +1,1874 @@
+{
+ "id": "answers-with-sources",
+ "title": "Answers with sources",
+ "goal": "Answer from documents, and prove where every sentence comes from.",
+ "proof": [
+  "count-from-one",
+  "who-may-read-it",
+  "two-sources-disagree"
+ ],
+ "steps": [
+  {
+   "id": "watch-sources",
+   "type": "resources",
+   "title": "Watch: from the search to the answer",
+   "minutes": 12,
+   "items": [
+    {
+     "kind": "video",
+     "title": "RAG Explained: Why LLM Guesses Without Retrieval",
+     "by": "AI Mechanics",
+     "url": "https://www.youtube.com/watch?v=qxN9X9nMPmE",
+     "section": null,
+     "minutes": 12,
+     "optional": false,
+     "why": "What the model does with the texts that the search has found, and without them."
+    },
+    {
+     "kind": "article",
+     "title": "Effective context engineering for AI agents",
+     "by": "Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "section": null,
+     "minutes": 12,
+     "optional": true,
+     "why": "Why more text isn't always better."
+    }
+   ]
+  },
+  {
+   "id": "answers-you-can-check",
+   "type": "lesson",
+   "title": "Answers that you can check",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Your search has found five pieces of text. Now the model should answer from them. The question looks something like this:\n\n```\n[1] AXQ report 2024: Revenue was\n    $5.2m, up from $4.6m.\n[2] AXQ report 2023: ...\n\nQuestion: How much did AXQ earn\n          in 2024?\n```\n\nAnd in the instructions: \"Use only these sources. Put the number of the source after each sentence. If the answer isn't there, say so.\"\n\nA good answer is then: \"Revenue was $5.2m in 2024 [1].\"\n\n### Why the numbers matter\n\nA model always sounds sure, whether it's right or not. A number such as `[1]` turns a claim into something that anybody can check in ten seconds. For banks, doctors and lawyers, that's often the difference between a nice demo and a real product.\n\n### What your code can check\n\n- Is there a source with this number at all?\n- Is the quote really in the text?\n- Does every number in the sentence come up in its source?\n\nNone of this needs a second model. These checks are cheap, quick, and always give the same result. What they can't tell you is whether the source really answers the question. For that, you need a person, or a model as a judge."
+    }
+   ]
+  },
+  {
+   "id": "where-it-breaks",
+   "type": "lesson",
+   "title": "Where it breaks",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "If an answer is wrong, don't change the instructions right away. Find out first at which station it broke."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "The way to an answer",
+      "values": [
+       "question",
+       "search",
+       "sources",
+       "model",
+       "answer"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "\"And the year before?\" On its own, nobody can search for that. The question has to be completed first.",
+        "vars": {
+         "problem": "unclear question"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "The right piece isn't among the results. The model has no chance.",
+        "vars": {
+         "problem": "search"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "It was found, but it's number 38 of 40, or it was left out because of its length.",
+        "vars": {
+         "problem": "too much text"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The model had the right text, but mixed up two years.",
+        "vars": {
+         "problem": "reading"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "Everything was right, but the source is a report from 2019.",
+        "vars": {
+         "problem": "old text"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Sometimes the best answer is none\n\nIf the search finds nothing good, the model shouldn't have to answer. \"I can't find that in the documents\" is disappointing, but honest. A made-up answer is worse, because nobody notices it.\n\n### More text isn't better\n\nYou might think: just give it everything. But every token costs money, and models tend to overlook things in the **middle** of a very long text. A few good pieces are usually better than fifty mediocre ones.\n\n### Who may see what?\n\nIf a person isn't allowed to read a document, the model mustn't get it either. Whatever the model reads can end up in the answer. So check the rights **before** the search results go to the model."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sources",
+   "type": "quiz",
+   "title": "Quick check: sources",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The answer is wrong. The right text wasn't among the sources. What do you improve?",
+     "code": null,
+     "options": [
+      "The instructions for the model",
+      "The search",
+      "The model"
+     ],
+     "answer": 1,
+     "explain": "The model had no chance."
+    },
+    {
+     "id": "q2",
+     "prompt": "The answer cites `[7]`, but there were only five sources. What does that tell you?",
+     "code": null,
+     "options": [
+      "The model has made something up",
+      "The search was good"
+     ],
+     "answer": 0,
+     "explain": "Your code can notice that right away."
+    },
+    {
+     "id": "q3",
+     "prompt": "Some reports are secret. Where do you make sure that nobody gets to see them in an answer?",
+     "code": null,
+     "options": [
+      "In the instructions: \"Don't mention secret reports\"",
+      "Before the texts go to the model"
+     ],
+     "answer": 1,
+     "explain": "What the model doesn't know, it can't tell anybody."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "import re\nprint(re.findall(r'\\[(\\d+)\\]', 'It rose [1], then fell [3].'))",
+     "options": [
+      "['1', '3']",
+      "2",
+      "[1] [3]"
+     ],
+     "answer": 0,
+     "explain": "The brackets with the numbers are easy to find."
+    }
+   ]
+  },
+  {
+   "id": "put-it-together",
+   "type": "code",
+   "title": "Put it together",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Build the text for the model. Each source is `[title, text]`, and the best one comes first. Write one line for each:\n\n```\n[1] AXQ 2024: Revenue was $5.2m.\n```\n\nAll these lines together may have at most `most` letters, without counting the line breaks. Stop at the first source that doesn't fit any more, even if a shorter one follows.\n\nThe last line is always `Question: ` and then the question. Join the lines with `\\n`.",
+   "examples": [
+    {
+     "input": "question = 'How much?', sources = [['AXQ 2024', 'Revenue was $5.2m.'], ['AXQ 2023', 'Revenue was $4.6m.']], most = 100",
+     "output": "'[1] AXQ 2024: Revenue was $5.2m.\\n[2] AXQ 2023: Revenue was $4.6m.\\nQuestion: How much?'",
+     "note": null
+    },
+    {
+     "input": "question = 'How much?', sources = [['AXQ 2024', 'Revenue was $5.2m.'], ['AXQ 2023', 'Revenue was $4.6m.']], most = 50",
+     "output": "'[1] AXQ 2024: Revenue was $5.2m.\\nQuestion: How much?'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def prompt(question: str, sources: list[list[str]], most: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "prompt"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two sources",
+     "args": [
+      "How much?",
+      [
+       [
+        "AXQ 2024",
+        "Revenue was $5.2m."
+       ],
+       [
+        "AXQ 2023",
+        "Revenue was $4.6m."
+       ]
+      ],
+      100
+     ],
+     "expected": "[1] AXQ 2024: Revenue was $5.2m.\n[2] AXQ 2023: Revenue was $4.6m.\nQuestion: How much?",
+     "sample": true
+    },
+    {
+     "name": "only one fits",
+     "args": [
+      "How much?",
+      [
+       [
+        "AXQ 2024",
+        "Revenue was $5.2m."
+       ],
+       [
+        "AXQ 2023",
+        "Revenue was $4.6m."
+       ]
+      ],
+      50
+     ],
+     "expected": "[1] AXQ 2024: Revenue was $5.2m.\nQuestion: How much?",
+     "sample": true
+    },
+    {
+     "name": "no sources",
+     "args": [
+      "Hi?",
+      [],
+      10
+     ],
+     "expected": "Question: Hi?",
+     "sample": false
+    },
+    {
+     "name": "a short one after a long one",
+     "args": [
+      "Q",
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "long",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+       ],
+       [
+        "c",
+        "d"
+       ]
+      ],
+      30
+     ],
+     "expected": "[1] a: b\nQuestion: Q",
+     "sample": false
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      "Q",
+      [
+       [
+        "a",
+        "b"
+       ]
+      ],
+      8
+     ],
+     "expected": "[1] a: b\nQuestion: Q",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long is each line in the example?",
+    "What happens to the third source if the second one doesn't fit?",
+    "Which line is there in any case?"
+   ],
+   "followups": [
+    "Why not skip the long one, and take the shorter one after it? What speaks for it, and what against it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "which-sources",
+   "type": "code",
+   "title": "Which sources?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The model puts the numbers of its sources in square brackets: `[2]`, or several at once, `[1, 3]`. There were `count` sources, with the numbers 1 to `count`.\n\nReturn `{\"used\": [...], \"invented\": [...]}`: the numbers that exist, and those that don't. Each number comes up only once, in the order in which it's first mentioned. Brackets with anything else in them, such as `[see above]`, don't count.",
+   "examples": [
+    {
+     "input": "answer = 'It rose [2], then fell [1, 7].', count = 3",
+     "output": "{'used': [2, 1], 'invented': [7]}",
+     "note": null
+    },
+    {
+     "input": "answer = 'It rose.', count = 3",
+     "output": "{'used': [], 'invented': []}",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "In brackets that count, there are only digits, commas, and spaces around the commas"
+   ],
+   "starter": "def cited(answer: str, count: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cited"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is made up",
+     "args": [
+      "It rose [2], then fell [1, 7].",
+      3
+     ],
+     "expected": {
+      "used": [
+       2,
+       1
+      ],
+      "invented": [
+       7
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "no sources",
+     "args": [
+      "It rose.",
+      3
+     ],
+     "expected": {
+      "used": [],
+      "invented": []
+     },
+     "sample": true
+    },
+    {
+     "name": "several times",
+     "args": [
+      "A [1]. B [1]. C [2,1].",
+      2
+     ],
+     "expected": {
+      "used": [
+       1,
+       2
+      ],
+      "invented": []
+     },
+     "sample": false
+    },
+    {
+     "name": "other brackets",
+     "args": [
+      "A [see above] and [x1], but [3].",
+      3
+     ],
+     "expected": {
+      "used": [
+       3
+      ],
+      "invented": []
+     },
+     "sample": false
+    },
+    {
+     "name": "zero",
+     "args": [
+      "A [0].",
+      2
+     ],
+     "expected": {
+      "used": [],
+      "invented": [
+       0
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "spaces",
+     "args": [
+      "A [ 1 ] and [1 , 2].",
+      2
+     ],
+     "expected": {
+      "used": [
+       1,
+       2
+      ],
+      "invented": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers are mentioned in the example, and which of them exist?",
+    "How can you tell `[1, 7]` from `[see above]`?",
+    "What do you do with a number that comes up a second time?"
+   ],
+   "followups": [
+    "Which sources did the model get, but not use? What could you learn from that?"
+   ],
+   "related": []
+  },
+  {
+   "id": "is-the-quote-real",
+   "type": "code",
+   "title": "Is the quote real?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've asked the model to prove its claims with quotes. Now check whether they're real.\n\nA quote is everything between two `\"`. Return the quotes that are in **none** of the sources, in their order, just as they're written in the answer.\n\nWhen you compare, ignore capital letters, and treat several spaces and new lines like one space.",
+   "examples": [
+    {
+     "input": "answer = 'It says \"Revenue rose\" and \"profits doubled\".', sources = ['In 2024,  revenue\\nrose by 13%.', 'Costs fell.']",
+     "output": "['profits doubled']",
+     "note": null
+    },
+    {
+     "input": "answer = 'It rose.', sources = ['x']",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The number of `\"` in the answer is even"
+   ],
+   "starter": "def made_up(answer: str, sources: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "made_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is real",
+     "args": [
+      "It says \"Revenue rose\" and \"profits doubled\".",
+      [
+       "In 2024,  revenue\nrose by 13%.",
+       "Costs fell."
+      ]
+     ],
+     "expected": [
+      "profits doubled"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no quotes",
+     "args": [
+      "It rose.",
+      [
+       "x"
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no sources",
+     "args": [
+      "\"a\" and \"b\"",
+      []
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "across two sources",
+     "args": [
+      "\"one two\"",
+      [
+       "one",
+       "two"
+      ]
+     ],
+     "expected": [
+      "one two"
+     ],
+     "sample": false
+    },
+    {
+     "name": "all real",
+     "args": [
+      "\"Costs fell.\"",
+      [
+       "costs FELL."
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which two quotes are in the example, and where could they come from?",
+    "The source has a line break in the middle of the quote. How do you deal with that?",
+    "Is it enough if a quote is in any one of the sources?"
+   ],
+   "followups": [
+    "The model shortens a quote with \"...\". What would you do?"
+   ],
+   "related": []
+  },
+  {
+   "id": "better-say-nothing",
+   "type": "code",
+   "title": "Better say nothing",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each hit of the search is `[text, points]`. Use only those with at least `least` points.\n\nIf none is left, don't call the model at all. Return exactly this:\n\n```\nI can't find that in the documents.\n```\n\nOtherwise, send **one** message with the role `user`. Its text has one line for each text that's left, in their order, and then the line `Question: ` with the question. Return the text of the reply.\n\nA message is a dictionary with a `role` and a `text`. The reply is a dictionary with a `text`. In the tests, a small function stands in for the model.",
+   "examples": [
+    {
+     "input": "model repeats what it gets\nhits = [['Revenue was $5.2m.', 0.82],\n  ['It rained.', 0.31],\n  ['Costs fell.', 0.7]]\nleast = 0.7",
+     "output": "'Revenue was $5.2m.\\nCosts fell.\\nQuestion: How much?'",
+     "note": null
+    },
+    {
+     "input": "model must not be called\nthe same hits, least = 0.9",
+     "output": "\"I can't find that in the documents.\"",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def answer(model, question: str, hits: list[list], least: float) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "answer"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two are good enough",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': messages[-1]['text']}), 'How much?', [['Revenue was $5.2m.', 0.82], ['It rained.', 0.31], ['Costs fell.', 0.7]], 0.7]",
+     "expected": "Revenue was $5.2m.\nCosts fell.\nQuestion: How much?",
+     "sample": true
+    },
+    {
+     "name": "nothing good",
+     "args_py": "[scripted(), 'How much?', [['Revenue was $5.2m.', 0.82], ['It rained.', 0.31], ['Costs fell.', 0.7]], 0.9]",
+     "expected": "I can't find that in the documents.",
+     "sample": true
+    },
+    {
+     "name": "no hits",
+     "args_py": "[scripted(), 'How much?', [], 0]",
+     "expected": "I can't find that in the documents.",
+     "sample": false
+    },
+    {
+     "name": "one message",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': f\"{len(messages)} {messages[0]['role']}\"}), 'Q', [['Revenue was $5.2m.', 0.82], ['It rained.', 0.31], ['Costs fell.', 0.7]], 0]",
+     "expected": "1 user",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which texts are left in the example?",
+    "What does the message for the model look like?",
+    "Why don't you call the model if there's nothing left?"
+   ],
+   "followups": [
+    "How would you find a good value for `least`?"
+   ],
+   "related": []
+  },
+  {
+   "id": "who-is-to-blame",
+   "type": "code",
+   "title": "Who is to blame?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've tested your system with questions, and know for each one which text was `needed`, which ones the search has `found`, and whether the answer was `correct`.\n\nCount four kinds of cases:\n\n- `fine`: the text was found, and the answer is right\n- `model`: the text was found, but the answer is wrong\n- `search`: the text wasn't found, and the answer is wrong\n- `lucky`: the text wasn't found, but the answer is right anyway\n\nReturn a dictionary with all four numbers, in this order.",
+   "examples": [
+    {
+     "input": "cases = [{'needed': 'a', 'found': ['a', 'b'], 'correct': True}, {'needed': 'c', 'found': ['a', 'b'], 'correct': False}, {'needed': 'b', 'found': ['b'], 'correct': False}, {'needed': 'd', 'found': [], 'correct': True}, {'needed': 'x', 'found': ['x', 'y'], 'correct': True}]",
+     "output": "{'fine': 2, 'search': 1, 'model': 1, 'lucky': 1}",
+     "note": null
+    },
+    {
+     "input": "cases = []",
+     "output": "{'fine': 0, 'search': 0, 'model': 0, 'lucky': 0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def blame(cases: list[dict]) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "blame"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five questions",
+     "args": [
+      [
+       {
+        "needed": "a",
+        "found": [
+         "a",
+         "b"
+        ],
+        "correct": true
+       },
+       {
+        "needed": "c",
+        "found": [
+         "a",
+         "b"
+        ],
+        "correct": false
+       },
+       {
+        "needed": "b",
+        "found": [
+         "b"
+        ],
+        "correct": false
+       },
+       {
+        "needed": "d",
+        "found": [],
+        "correct": true
+       },
+       {
+        "needed": "x",
+        "found": [
+         "x",
+         "y"
+        ],
+        "correct": true
+       }
+      ]
+     ],
+     "expected": {
+      "fine": 2,
+      "search": 1,
+      "model": 1,
+      "lucky": 1
+     },
+     "sample": true
+    },
+    {
+     "name": "no questions",
+     "args": [
+      []
+     ],
+     "expected": {
+      "fine": 0,
+      "search": 0,
+      "model": 0,
+      "lucky": 0
+     },
+     "sample": true
+    },
+    {
+     "name": "all lucky",
+     "args": [
+      [
+       {
+        "needed": "a",
+        "found": [],
+        "correct": true
+       },
+       {
+        "needed": "a",
+        "found": [],
+        "correct": true
+       },
+       {
+        "needed": "a",
+        "found": [],
+        "correct": true
+       }
+      ]
+     ],
+     "expected": {
+      "fine": 0,
+      "search": 0,
+      "model": 0,
+      "lucky": 3
+     },
+     "sample": false
+    },
+    {
+     "name": "the model",
+     "args": [
+      [
+       {
+        "needed": "a",
+        "found": [
+         "b",
+         "a"
+        ],
+        "correct": false
+       }
+      ]
+     ],
+     "expected": {
+      "fine": 0,
+      "search": 0,
+      "model": 1,
+      "lucky": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which kind is each question of the example?",
+    "Which two things do you need to know about a question?",
+    "Which kinds should be in the result even if they never happen?"
+   ],
+   "followups": [
+    "Half of your cases are `lucky`. What does that say about your questions?"
+   ],
+   "related": []
+  },
+  {
+   "id": "every-sentence-counts",
+   "type": "code",
+   "title": "Every sentence counts",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Check a whole answer, sentence by sentence. A sentence ends with a point that's followed by a space, a new line or the end of the answer. Its sources stand in it as `[1]` or `[2]`, counting from 1.\n\nPut the texts of all the sources that it names together. A sentence is **supported** if all of this is true:\n\n1. It names at least one source that exists\n2. All its numbers, such as `12` or `5.2`, come up in these texts. The numbers in the brackets don't count.\n3. At least `share` of its different words with **four or more letters** come up there. Capital letters don't matter.\n\nReturn the sentences that aren't supported, as they stand in the answer. A word is a row of the letters `a` to `z`. Compare whole words and whole numbers.",
+   "examples": [
+    {
+     "input": "answer = 'Revenue was 5.2 million [1]. Costs fell by 9% [2].', sources = ['Revenue: 5.2 million dollars.', 'Costs fell by 8%.'], share = 0.5",
+     "output": "['Costs fell by 9% [2].']",
+     "note": null
+    },
+    {
+     "input": "answer = 'It rose. It fell [3].', sources = ['It rose and it fell.'], share = 0.1",
+     "output": "['It rose.', 'It fell [3].']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`share` is greater than 0 and at most 1"
+   ],
+   "starter": "def unsupported(answer: str, sources: list[str], share: float) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "unsupported"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a wrong number",
+     "args": [
+      "Revenue was 5.2 million [1]. Costs fell by 9% [2].",
+      [
+       "Revenue: 5.2 million dollars.",
+       "Costs fell by 8%."
+      ],
+      0.5
+     ],
+     "expected": [
+      "Costs fell by 9% [2]."
+     ],
+     "sample": true
+    },
+    {
+     "name": "no source",
+     "args": [
+      "It rose. It fell [3].",
+      [
+       "It rose and it fell."
+      ],
+      0.1
+     ],
+     "expected": [
+      "It rose.",
+      "It fell [3]."
+     ],
+     "sample": true
+    },
+    {
+     "name": "too few of the words",
+     "args": [
+      "The company opened offices in Japan [1].",
+      [
+       "The company grew."
+      ],
+      0.5
+     ],
+     "expected": [
+      "The company opened offices in Japan [1]."
+     ],
+     "sample": false
+    },
+    {
+     "name": "two sources together",
+     "args": [
+      "Revenue rose while costs fell [1][2].",
+      [
+       "Revenue rose.",
+       "While that, costs fell."
+      ],
+      1
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      "",
+      [
+       "a"
+      ],
+      0.5
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "part of a number",
+     "args": [
+      "It has 12 shops [1].",
+      [
+       "It has 125 shops."
+      ],
+      0.5
+     ],
+     "expected": [
+      "It has 12 shops [1]."
+     ],
+     "sample": false
+    },
+    {
+     "name": "only short words",
+     "args": [
+      "It is so [1].",
+      [
+       "x"
+      ],
+      1
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which source does each sentence of the example name, and does it fit?",
+    "A point can be the end of a sentence, or part of a number. How do you tell them apart?",
+    "Which words and numbers of a sentence do you compare, and with which text?"
+   ],
+   "followups": [
+    "\"Revenue didn't rise\" and \"Revenue did rise\" have nearly the same words. What does that say about this check?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "best-at-the-ends",
+   "type": "code",
+   "title": "Best at the ends",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Models tend to overlook things in the middle of a long text. So put the best sources at the beginning and at the end, and the worst ones in the middle.\n\n`sources` is sorted, with the best one first. The best goes to the very front, the second best to the very end, the third to the second place, the fourth to the second last place, and so on.",
+   "examples": [
+    {
+     "input": "sources = ['1', '2', '3', '4', '5']",
+     "output": "['1', '3', '5', '4', '2']",
+     "note": null
+    },
+    {
+     "input": "sources = ['1', '2', '3', '4']",
+     "output": "['1', '3', '4', '2']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def at_the_ends(sources: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "at_the_ends"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five sources",
+     "args": [
+      [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     ],
+     "expected": [
+      "1",
+      "3",
+      "5",
+      "4",
+      "2"
+     ],
+     "sample": true
+    },
+    {
+     "name": "four",
+     "args": [
+      [
+       "1",
+       "2",
+       "3",
+       "4"
+      ]
+     ],
+     "expected": [
+      "1",
+      "3",
+      "4",
+      "2"
+     ],
+     "sample": true
+    },
+    {
+     "name": "one",
+     "args": [
+      [
+       "1"
+      ]
+     ],
+     "expected": [
+      "1"
+     ],
+     "sample": false
+    },
+    {
+     "name": "none",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two",
+     "args": [
+      [
+       "1",
+       "2"
+      ]
+     ],
+     "expected": [
+      "1",
+      "2"
+     ],
+     "sample": false
+    },
+    {
+     "name": "eight",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g",
+       "h"
+      ]
+     ],
+     "expected": [
+      "a",
+      "c",
+      "e",
+      "g",
+      "h",
+      "f",
+      "d",
+      "b"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where do the first three sources of the example go?",
+    "Which ones end up at the front, and which ones at the back?",
+    "In which order do the ones at the back stand?"
+   ],
+   "followups": [
+    "How would you find out whether this helps with your model at all?"
+   ],
+   "related": [],
+   "of": "put-it-together",
+   "stage": "interview"
+  },
+  {
+   "id": "count-from-one",
+   "type": "code",
+   "title": "Count from one",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Of 40 sources, the answer uses only the numbers 17, 3 and 28. For the reader, they should be 1, 2 and 3, in the order in which they come up.\n\nReplace every `[n]` in the answer by its new number. Return a list with the new text, and the list of the old numbers in the order of the new ones.",
+   "examples": [
+    {
+     "input": "answer = 'Up [17]. Down [3]. Up again [17][28].'",
+     "output": "['Up [1]. Down [2]. Up again [1][3].', [17, 3, 28]]",
+     "note": null
+    },
+    {
+     "input": "answer = 'A [2] B [1] C [2]'",
+     "output": "['A [1] B [2] C [1]', [2, 1]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def renumbered(answer: str) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "renumbered"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three sources",
+     "args": [
+      "Up [17]. Down [3]. Up again [17][28]."
+     ],
+     "expected": [
+      "Up [1]. Down [2]. Up again [1][3].",
+      [
+       17,
+       3,
+       28
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the numbers cross over",
+     "args": [
+      "A [2] B [1] C [2]"
+     ],
+     "expected": [
+      "A [1] B [2] C [1]",
+      [
+       2,
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no sources",
+     "args": [
+      "Nothing here."
+     ],
+     "expected": [
+      "Nothing here.",
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "already fine",
+     "args": [
+      "A [1] B [2]"
+     ],
+     "expected": [
+      "A [1] B [2]",
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "other numbers stay",
+     "args": [
+      "In 2024 [2024] it rose by 3% [3]."
+     ],
+     "expected": [
+      "In 2024 [1] it rose by 3% [2].",
+      [
+       2024,
+       3
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which new number does each old one get in the example?",
+    "What goes wrong in the second example if you first replace all the 2s by 1s?",
+    "How do you know whether you've seen a number before?"
+   ],
+   "followups": [
+    "How would you write the list of sources under the answer?"
+   ],
+   "related": [],
+   "of": "which-sources",
+   "stage": "interview"
+  },
+  {
+   "id": "where-is-it",
+   "type": "code",
+   "title": "Where is it?",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A click on a source should take the reader to the right place, and mark it. So you need to know where the quote is in the **original** text.\n\nThe words are the same, but capital letters may differ. And where the quote has a space, the original may have several, or line breaks, and the other way round.\n\nReturn `[start, end]`, so that `text[start:end]` is the passage in the original, without spaces before or after it. Take the first one if there are several. If the quote isn't there, return `None`.",
+   "examples": [
+    {
+     "input": "text = 'In 2024,  Revenue\\n rose by 13%.', quote = 'revenue rose by'",
+     "output": "[10, 26]",
+     "note": null
+    },
+    {
+     "input": "text = 'Costs fell.', quote = 'costs rose'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The quote has at least one word"
+   ],
+   "starter": "def locate(text: str, quote: str) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "locate"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a line break",
+     "args": [
+      "In 2024,  Revenue\n rose by 13%.",
+      "revenue rose by"
+     ],
+     "expected": [
+      10,
+      26
+     ],
+     "sample": true
+    },
+    {
+     "name": "not there",
+     "args": [
+      "Costs fell.",
+      "costs rose"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "at the beginning",
+     "args": [
+      "Costs fell.",
+      "Costs"
+     ],
+     "expected": [
+      0,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "signs",
+     "args": [
+      "It is (about) 5.2% now",
+      "(about)  5.2%"
+     ],
+     "expected": [
+      6,
+      18
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first one",
+     "args": [
+      "a b a  b",
+      "a b"
+     ],
+     "expected": [
+      0,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "a whole text",
+     "args": [
+      "  one\ttwo  ",
+      "One two"
+     ],
+     "expected": [
+      2,
+      9
+     ],
+     "sample": false
+    },
+    {
+     "name": "a point is only a point",
+     "args": [
+      "5x2 and 5.2",
+      "5.2"
+     ],
+     "expected": [
+      8,
+      11
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At which place does the passage begin in the example, and where does it end?",
+    "If you simplify the text before you search, what do you lose?",
+    "What would you have to note for each letter to find your way back?"
+   ],
+   "followups": [
+    "The model has changed one word in the quote. How could you still find the place?"
+   ],
+   "related": [],
+   "of": "is-the-quote-real",
+   "stage": "interview"
+  },
+  {
+   "id": "who-may-read-it",
+   "type": "code",
+   "title": "Who may read it?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "`hits` are the names of the documents that the search has found, the best one first. `readers` says for each document which groups may read it. The group `everyone` stands for all people.\n\nA person is in the `groups`. Return the best `most` documents that this person may read, in their order. If a document isn't in `readers`, nobody may read it.",
+   "examples": [
+    {
+     "input": "hits = ['salaries', 'report', 'plans', 'menu'], readers = {'salaries': ['hr'], 'report': ['traders', 'trainees'], 'plans': ['boss'], 'menu': ['everyone']}, groups = ['trainees'], most = 2",
+     "output": "['report', 'menu']",
+     "note": null
+    },
+    {
+     "input": "hits = ['a', 'b'], readers = {'a': ['x']}, groups = ['y'], most = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def allowed(hits: list[str], readers: dict[str, list[str]], groups: list[str], most: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "allowed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a new trainee",
+     "args": [
+      [
+       "salaries",
+       "report",
+       "plans",
+       "menu"
+      ],
+      {
+       "salaries": [
+        "hr"
+       ],
+       "report": [
+        "traders",
+        "trainees"
+       ],
+       "plans": [
+        "boss"
+       ],
+       "menu": [
+        "everyone"
+       ]
+      },
+      [
+       "trainees"
+      ],
+      2
+     ],
+     "expected": [
+      "report",
+      "menu"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing allowed",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      {
+       "a": [
+        "x"
+       ]
+      },
+      [
+       "y"
+      ],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "in no group",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      {
+       "a": [
+        "everyone"
+       ],
+       "b": [
+        "x"
+       ]
+      },
+      [],
+      5
+     ],
+     "expected": [
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "only the best",
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      {
+       "a": [
+        "x"
+       ],
+       "b": [
+        "x"
+       ],
+       "c": [
+        "x"
+       ]
+      },
+      [
+       "x"
+      ],
+      2
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "none wanted",
+     "args": [
+      [
+       "a"
+      ],
+      {
+       "a": [
+        "x"
+       ]
+      },
+      [
+       "x"
+      ],
+      0
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which documents may the person in the example read?",
+    "What goes wrong if you take the best two first, and check the rights afterwards?",
+    "What about a document that nobody has thought of?"
+   ],
+   "followups": [
+    "The person leaves the team. How soon should your search know about it?"
+   ],
+   "related": [],
+   "of": "better-say-nothing",
+   "stage": "interview"
+  },
+  {
+   "id": "the-next-question",
+   "type": "code",
+   "title": "And the year before?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In a chat, people ask things like \"And the year before?\" A search can't do anything with that. So the model has to complete the question first.\n\n`chat` holds messages with a `role` and a `text`, and the last one is the new question. If it's the **only** message, return its text without calling the model.\n\nOtherwise, send the model one message with the role `user`. Its text begins with this line:\n\n```\nRewrite the last question so that it makes sense on its own.\n```\n\nAfter it comes one line for each message of the chat, such as `user: How much did AXQ earn?`.\n\nReturn the text of the reply without spaces around it. If nothing is left, return the original question.",
+   "examples": [
+    {
+     "input": "model: ' How much did AXQ earn in 2023? '\nchat = user: How much did AXQ earn in 2024?\n       assistant: $5.2m.\n       user: And the year before?",
+     "output": "'How much did AXQ earn in 2023?'",
+     "note": null
+    },
+    {
+     "input": "model must not be called\nchat = user: How much?",
+     "output": "'How much?'",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def standalone(model, chat: list[dict]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "standalone"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the year before",
+     "args_py": "[scripted({'text': ' How much did AXQ earn in 2023? '}), [{'role': 'user', 'text': 'How much did AXQ earn in 2024?'}, {'role': 'assistant', 'text': '$5.2m.'}, {'role': 'user', 'text': 'And the year before?'}]]",
+     "expected": "How much did AXQ earn in 2023?",
+     "sample": true
+    },
+    {
+     "name": "the first question",
+     "args_py": "[scripted(), [{'role': 'user', 'text': 'How much?'}]]",
+     "expected": "How much?",
+     "sample": true
+    },
+    {
+     "name": "what the model gets",
+     "args_py": "[(lambda f: (setattr(f,'__name__','model'), setattr(f,'__qualname__','model'), f)[2])(lambda messages: {'text': messages[-1]['text']}), [{'role': 'user', 'text': 'a'}, {'role': 'assistant', 'text': 'b'}, {'role': 'user', 'text': 'c'}]]",
+     "expected": "Rewrite the last question so that it makes sense on its own.\nuser: a\nassistant: b\nuser: c",
+     "sample": false
+    },
+    {
+     "name": "an empty reply",
+     "args_py": "[scripted({'text': '  '}), [{'role': 'user', 'text': 'a'}, {'role': 'assistant', 'text': 'b'}, {'role': 'user', 'text': 'c?'}]]",
+     "expected": "c?",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would the search have to look for in the example?",
+    "Which parts of the chat does the model need for that?",
+    "When can you do without the model?"
+   ],
+   "followups": [
+    "A chat has 200 messages. Would you send all of them?"
+   ],
+   "related": [],
+   "of": "better-say-nothing",
+   "stage": "interview"
+  },
+  {
+   "id": "what-would-it-bring",
+   "type": "code",
+   "title": "What would it bring?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Is it worth working on the search? Make an estimate. For each test question, you know which text was `needed`, which ones the search has `found`, and whether the answer was `correct`.\n\nReturn two numbers:\n\n- the share of right answers **now**\n- the share that you'd expect if the search always found the needed text. For this, look only at the questions where it was found, and take their share of right answers.\n\nIf there's nothing to divide by, the number is 0.",
+   "examples": [
+    {
+     "input": "cases = [{'needed': 'a', 'found': ['a', 'b'], 'correct': True}, {'needed': 'c', 'found': ['a', 'b'], 'correct': False}, {'needed': 'b', 'found': ['b'], 'correct': False}, {'needed': 'd', 'found': [], 'correct': True}, {'needed': 'x', 'found': ['x', 'y'], 'correct': True}]",
+     "output": "[0.6, 0.6667]",
+     "note": null
+    },
+    {
+     "input": "cases = [{'needed': 'a', 'found': ['a'], 'correct': True}, {'needed': 'b', 'found': [], 'correct': False}, {'needed': 'c', 'found': [], 'correct': False}]",
+     "output": "[0.3333, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def with_perfect_search(cases: list[dict]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "with_perfect_search"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "five questions",
+     "args": [
+      [
+       {
+        "needed": "a",
+        "found": [
+         "a",
+         "b"
+        ],
+        "correct": true
+       },
+       {
+        "needed": "c",
+        "found": [
+         "a",
+         "b"
+        ],
+        "correct": false
+       },
+       {
+        "needed": "b",
+        "found": [
+         "b"
+        ],
+        "correct": false
+       },
+       {
+        "needed": "d",
+        "found": [],
+        "correct": true
+       },
+       {
+        "needed": "x",
+        "found": [
+         "x",
+         "y"
+        ],
+        "correct": true
+       }
+      ]
+     ],
+     "expected": [
+      0.6,
+      0.6666666666666666
+     ],
+     "sample": true
+    },
+    {
+     "name": "the search is the problem",
+     "args": [
+      [
+       {
+        "needed": "a",
+        "found": [
+         "a"
+        ],
+        "correct": true
+       },
+       {
+        "needed": "b",
+        "found": [],
+        "correct": false
+       },
+       {
+        "needed": "c",
+        "found": [],
+        "correct": false
+       }
+      ]
+     ],
+     "expected": [
+      0.3333333333333333,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no questions",
+     "args": [
+      []
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "never found",
+     "args": [
+      [
+       {
+        "needed": "a",
+        "found": [],
+        "correct": true
+       }
+      ]
+     ],
+     "expected": [
+      1.0,
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many answers are right in the example, and how many of those had the needed text?",
+    "Which questions tell you how good the model is once it has the text?",
+    "When are the two numbers close together?"
+   ],
+   "followups": [
+    "Why could this estimate be too good?"
+   ],
+   "related": [],
+   "of": "who-is-to-blame",
+   "stage": "interview"
+  },
+  {
+   "id": "two-sources-disagree",
+   "type": "code",
+   "title": "Two sources disagree",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Two reports name different numbers for the same thing. The model shouldn't just pick one of them in silence.\n\nEach fact says what a source claims:\n\n```\n{\"about\": \"AXQ\", \"what\": \"revenue\",\n \"value\": \"5.2\", \"source\": \"r1\",\n \"date\": \"2025-02-01\"}\n```\n\nFacts belong together if `about` and `what` are the same. For each group with **different values**, return a dictionary with these entries:\n\n- `about` and `what`\n- `newest`: the value with the latest date\n- `others`: the sources that claim something else, sorted and each only once\n\nKeep the groups in the order in which they first come up.",
+   "examples": [
+    {
+     "input": "facts = [{'about': 'AXQ', 'what': 'revenue', 'value': '5.2', 'source': 'r1', 'date': '2025-02-01'}, {'about': 'BRZ', 'what': 'revenue', 'value': '3.0', 'source': 'r1', 'date': '2025-02-01'}, {'about': 'AXQ', 'what': 'revenue', 'value': '4.9', 'source': 'r2', 'date': '2024-11-15'}]",
+     "output": "[{'about': 'AXQ', 'what': 'revenue', 'newest': '5.2', 'others': ['r2']}]",
+     "note": null
+    },
+    {
+     "input": "facts = [{'about': 'A', 'what': 'x', 'value': '1', 'source': 's', 'date': '2025-01-01'}, {'about': 'A', 'what': 'x', 'value': '1', 'source': 't', 'date': '2025-01-02'}]",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Within a group, no two facts have the same date"
+   ],
+   "starter": "def conflicts(facts: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "conflicts"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two numbers",
+     "args": [
+      [
+       {
+        "about": "AXQ",
+        "what": "revenue",
+        "value": "5.2",
+        "source": "r1",
+        "date": "2025-02-01"
+       },
+       {
+        "about": "BRZ",
+        "what": "revenue",
+        "value": "3.0",
+        "source": "r1",
+        "date": "2025-02-01"
+       },
+       {
+        "about": "AXQ",
+        "what": "revenue",
+        "value": "4.9",
+        "source": "r2",
+        "date": "2024-11-15"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "about": "AXQ",
+       "what": "revenue",
+       "newest": "5.2",
+       "others": [
+        "r2"
+       ]
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "all agree",
+     "args": [
+      [
+       {
+        "about": "A",
+        "what": "x",
+        "value": "1",
+        "source": "s",
+        "date": "2025-01-01"
+       },
+       {
+        "about": "A",
+        "what": "x",
+        "value": "1",
+        "source": "t",
+        "date": "2025-01-02"
+       }
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several others",
+     "args": [
+      [
+       {
+        "about": "A",
+        "what": "x",
+        "value": "1",
+        "source": "z",
+        "date": "2025-01-01"
+       },
+       {
+        "about": "A",
+        "what": "x",
+        "value": "2",
+        "source": "b",
+        "date": "2025-03-01"
+       },
+       {
+        "about": "A",
+        "what": "x",
+        "value": "3",
+        "source": "c",
+        "date": "2025-02-01"
+       },
+       {
+        "about": "A",
+        "what": "x",
+        "value": "1",
+        "source": "z",
+        "date": "2025-01-05"
+       },
+       {
+        "about": "A",
+        "what": "y",
+        "value": "1",
+        "source": "q",
+        "date": "2025-01-01"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "about": "A",
+       "what": "x",
+       "newest": "2",
+       "others": [
+        "c",
+        "z"
+       ]
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "two groups",
+     "args": [
+      [
+       {
+        "about": "B",
+        "what": "x",
+        "value": "1",
+        "source": "a",
+        "date": "2025-01-01"
+       },
+       {
+        "about": "A",
+        "what": "x",
+        "value": "1",
+        "source": "a",
+        "date": "2025-01-01"
+       },
+       {
+        "about": "A",
+        "what": "x",
+        "value": "2",
+        "source": "b",
+        "date": "2025-01-02"
+       },
+       {
+        "about": "B",
+        "what": "x",
+        "value": "2",
+        "source": "b",
+        "date": "2025-01-02"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "about": "B",
+       "what": "x",
+       "newest": "2",
+       "others": [
+        "a"
+       ]
+      },
+      {
+       "about": "A",
+       "what": "x",
+       "newest": "2",
+       "others": [
+        "a"
+       ]
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which facts of the example belong together?",
+    "How do you notice that a group has different values?",
+    "How can you compare two dates that are written like this?"
+   ],
+   "followups": [
+    "One source is official, and the other one is a blog. How would you take that into account?"
+   ],
+   "related": [],
+   "of": "every-sentence-counts",
+   "stage": "interview"
+  }
+ ]
+}

@@ -1,0 +1,2233 @@
+{
+ "id": "volume-and-vwap",
+ "title": "Volume and VWAP",
+ "goal": "Judge every fill against the whole market, and spread a large order over the day.",
+ "proof": [
+  "the-better-broker",
+  "the-last-thousand-shares",
+  "never-more-than-a-tenth"
+ ],
+ "steps": [
+  {
+   "id": "watch-vwap",
+   "type": "resources",
+   "title": "Watch: volume and VWAP",
+   "minutes": 9,
+   "items": [
+    {
+     "kind": "video",
+     "title": "VWAP Explained For Beginners In Under 5 Minutes",
+     "by": "MHFIN",
+     "url": "https://www.youtube.com/watch?v=ZMp-nvV5Kw0",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "What the line is. Treat the strategy tips as opinion."
+    },
+    {
+     "kind": "article",
+     "title": "Volume-weighted average price",
+     "by": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Volume-weighted_average_price",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "The formula, and what it's used for."
+    }
+   ]
+  },
+  {
+   "id": "a-price-for-the-day",
+   "type": "lesson",
+   "title": "One price for the whole day",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "How many shares were traded today? That's the **volume**. It shows how busy the market was.\n\nAt which price? There are thousands of different ones. If you need a single number, you want the price that an **average share** changed hands at. It's called the **volume-weighted average price**, or **VWAP**. People say \"vee-wap\".\n\nLarge trades have to count more than small ones. It works like the average mark at a school where one class has 10 pupils and another has 30:\n\n| Class | Average mark | Pupils | Mark x pupils |\n|---|---|---|---|\n| A | 60 | 10 | 600 |\n| B | 80 | 30 | 2,400 |\n| **School** | **75** | **40** | **3,000** |\n\nIt isn't 70, because there are more pupils in class B.\n\n### What it's for\n\nYou bought 10,000 shares today, at $50.10 on average. Is that good? Nobody can say, without knowing what others paid. If the VWAP was $50.25, you did well. If it was $49.80, you didn't.\n\nA number to compare yourself with is called a **benchmark**. VWAP is the most common one for people who have to buy or sell a lot."
+    }
+   ]
+  },
+  {
+   "id": "hiding-a-big-order",
+   "type": "lesson",
+   "title": "Hiding a big order",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A pension fund wants to buy a million shares. If it sends one huge order, everybody sees it, and the price jumps. So it splits the order into many small pieces and spreads them over the day.\n\nHow large should each piece be? If you buy 10,000 shares in a minute in which only 12,000 are traded, you still stand out. In a busy minute, nobody notices.\n\nSo people buy **along with the volume**: much when much is traded, little when it's quiet. Then their average price ends up close to the VWAP.\n\n### Busy and quiet hours\n\nMany markets are busiest shortly after the opening and shortly before the close. Drawn over the day, the volume looks like the letter U."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Shares traded in each hour, in thousands",
+      "values": [
+       90,
+       50,
+       30,
+       20,
+       35,
+       75
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first hour is busy. Everybody reacts to the news from the night."
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "Around midday, little happens."
+       },
+       {
+        "active": [
+         5
+        ],
+        "caption": "Before the close, it gets busy again."
+       }
+      ]
+     }
+    },
+    {
+     "md": "### Plan or follow?\n\nYou can make a **plan** in the morning, from the volume of the last few weeks. Or you can **follow** along, and always buy a fixed part of what's really been traded. The plan surely finishes on time. Following fits today better, but on a quiet day, you may not finish.\n\n### A line that forgets\n\nOver a whole day, VWAP hardly moves any more in the afternoon, because so many trades are already in it. If you want to know what's happening **now**, only take the last few minutes. That's a **rolling** VWAP."
+    }
+   ]
+  },
+  {
+   "id": "quiz-vwap",
+   "type": "quiz",
+   "title": "Quick check: volume",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "1 share is traded at $10, and 99 shares at $20. Where's the VWAP?",
+     "code": null,
+     "options": [
+      "$15",
+      "Close to $20",
+      "Close to $10"
+     ],
+     "answer": 1,
+     "explain": "Nearly all the shares were traded at $20. It's $19.90."
+    },
+    {
+     "id": "q2",
+     "prompt": "You had to sell 5,000 shares. You got $30.20 on average, and the VWAP was $30.00. How did you do?",
+     "code": null,
+     "options": [
+      "Better than the market",
+      "Worse than the market"
+     ],
+     "answer": 0,
+     "explain": "A seller wants a high price. For a buyer, it would be the other way round."
+    },
+    {
+     "id": "q3",
+     "prompt": "In one minute, nothing was traded. What's the VWAP of this minute?",
+     "code": null,
+     "options": [
+      "0",
+      "The last price",
+      "There isn't one"
+     ],
+     "answer": 2,
+     "explain": "No shares, so there's nothing to divide by. Your program has to expect this case."
+    },
+    {
+     "id": "q4",
+     "prompt": "You want to buy a lot without being noticed. When do you buy the most?",
+     "code": null,
+     "options": [
+      "In the quietest minutes",
+      "In the busiest minutes",
+      "The same amount every minute"
+     ],
+     "answer": 1,
+     "explain": "Among many other trades, yours hardly stands out."
+    }
+   ]
+  },
+  {
+   "id": "how-much-changed-hands",
+   "type": "code",
+   "title": "How much changed hands?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Each trade is a pair `[price, shares]`, with the price in cents. Return how much money has changed hands altogether, in cents.",
+   "examples": [
+    {
+     "input": "trades = [[100, 5], [102, 10]]",
+     "output": "1520",
+     "note": "500 + 1020."
+    },
+    {
+     "input": "trades = []",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def value_traded(trades: list[list[int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "value_traded"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two trades",
+     "args": [
+      [
+       [
+        100,
+        5
+       ],
+       [
+        102,
+        10
+       ]
+      ]
+     ],
+     "expected": 1520,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one trade",
+     "args": [
+      [
+       [
+        7,
+        3
+       ]
+      ]
+     ],
+     "expected": 21,
+     "sample": false
+    },
+    {
+     "name": "large numbers",
+     "args": [
+      [
+       [
+        50000,
+        1000000
+       ],
+       [
+        50001,
+        2000000
+       ]
+      ]
+     ],
+     "expected": 150002000000,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        10,
+        1
+       ],
+       [
+        11,
+        2
+       ],
+       [
+        12,
+        3
+       ],
+       [
+        13,
+        4
+       ]
+      ]
+     ],
+     "expected": 120,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much does the buyer pay in the first trade?",
+    "Do that for both trades of the first example.",
+    "What do you remember while you go through the list?"
+   ],
+   "followups": [
+    "Two stocks both had a volume of 1,000 shares. Was the same amount of money traded?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-price-that-counts",
+   "type": "code",
+   "title": "The price that counts",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each trade is a pair `[price, shares]`. Return the **volume-weighted average price**: what a share has cost on average, over all the shares that were traded.\n\nSome data feeds also report trades with 0 shares. If no shares were traded at all, return `None`.",
+   "examples": [
+    {
+     "input": "trades = [[100, 900], [110, 100]]",
+     "output": "101.0",
+     "note": "101,000 for 1,000 shares."
+    },
+    {
+     "input": "trades = []",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def vwap(trades: list[list[int]]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "vwap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one large trade",
+     "args": [
+      [
+       [
+        100,
+        900
+       ],
+       [
+        110,
+        100
+       ]
+      ]
+     ],
+     "expected": 101.0,
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "zero shares",
+     "args": [
+      [
+       [
+        50,
+        0
+       ],
+       [
+        60,
+        0
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "one trade",
+     "args": [
+      [
+       [
+        42,
+        7
+       ]
+      ]
+     ],
+     "expected": 42.0,
+     "sample": false
+    },
+    {
+     "name": "one of them is empty",
+     "args": [
+      [
+       [
+        10,
+        5
+       ],
+       [
+        99,
+        0
+       ],
+       [
+        20,
+        5
+       ]
+      ]
+     ],
+     "expected": 15.0,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        1000,
+        3
+       ],
+       [
+        1002,
+        14
+       ],
+       [
+        999,
+        8
+       ],
+       [
+        1005,
+        1
+       ]
+      ]
+     ],
+     "expected": 1000.9615384615385,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Is 105 a good answer for the first example?",
+    "How much money was paid for all 1,000 shares?",
+    "What can go wrong when you divide?"
+   ],
+   "followups": [
+    "Can the VWAP be higher than every single price?"
+   ],
+   "related": []
+  },
+  {
+   "id": "did-we-beat-the-market",
+   "type": "code",
+   "title": "Did we beat the market?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You had to buy or sell a lot of shares today. `side` is `\"buy\"` or `\"sell\"`. `fills` holds your own trades, and `market` holds **all** the trades of the day, both as pairs `[price, shares]`.\n\nCompare yourself with the volume-weighted average price of the market. Return how much money you've saved compared with trading all your shares at that price. If you did worse than the market, the number is negative.",
+   "examples": [
+    {
+     "input": "side = 'buy', fills = [[99, 10]], market = [[99, 10], [101, 10]]",
+     "output": "10.0",
+     "note": "The average was 100, and you paid 1 less for 10 shares."
+    },
+    {
+     "input": "side = 'sell', fills = [[99, 10]], market = [[99, 10], [101, 10]]",
+     "output": "-10.0",
+     "note": "The same prices, but you wanted to sell."
+    }
+   ],
+   "constraints": [
+    "At least one share was traded in the market"
+   ],
+   "starter": "def saved(side: str, fills: list[list[int]], market: list[list[int]]) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "saved"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "bought cheaply",
+     "args": [
+      "buy",
+      [
+       [
+        99,
+        10
+       ]
+      ],
+      [
+       [
+        99,
+        10
+       ],
+       [
+        101,
+        10
+       ]
+      ]
+     ],
+     "expected": 10.0,
+     "sample": true
+    },
+    {
+     "name": "sold cheaply",
+     "args": [
+      "sell",
+      [
+       [
+        99,
+        10
+       ]
+      ],
+      [
+       [
+        99,
+        10
+       ],
+       [
+        101,
+        10
+       ]
+      ]
+     ],
+     "expected": -10.0,
+     "sample": true
+    },
+    {
+     "name": "just as good",
+     "args": [
+      "buy",
+      [
+       [
+        99,
+        5
+       ],
+       [
+        101,
+        5
+       ]
+      ],
+      [
+       [
+        100,
+        50
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "no fills",
+     "args": [
+      "sell",
+      [],
+      [
+       [
+        10,
+        1
+       ]
+      ]
+     ],
+     "expected": 0.0,
+     "sample": false
+    },
+    {
+     "name": "several fills",
+     "args": [
+      "buy",
+      [
+       [
+        1000,
+        20
+       ],
+       [
+        1010,
+        30
+       ]
+      ],
+      [
+       [
+        1000,
+        100
+       ],
+       [
+        1010,
+        50
+       ],
+       [
+        1020,
+        50
+       ]
+      ]
+     ],
+     "expected": 75.0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What did a share cost on average in the whole market in the first example?",
+    "How much better than that was each of your shares?",
+    "What's good for a buyer and bad for a seller?"
+   ],
+   "followups": [
+    "Your own trades are part of the market, too. What if you were half of the volume?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-line-on-the-chart",
+   "type": "code",
+   "title": "The line on the chart",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On many trading screens, there's a line that shows the volume-weighted average price of the day **so far**. It gets a new point after each trade.\n\nEach trade is a pair `[price, shares]`. Return the points of this line, one for each trade.",
+   "examples": [
+    {
+     "input": "trades = [[100, 10], [110, 10], [120, 20]]",
+     "output": "[100.0, 105.0, 112.5]",
+     "note": "1000 / 10, then 2100 / 20, then 4500 / 40."
+    },
+    {
+     "input": "trades = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every trade has at least 1 share"
+   ],
+   "starter": "def running_vwap(trades: list[list[int]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "running_vwap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three trades",
+     "args": [
+      [
+       [
+        100,
+        10
+       ],
+       [
+        110,
+        10
+       ],
+       [
+        120,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      100.0,
+      105.0,
+      112.5
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one trade",
+     "args": [
+      [
+       [
+        5,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      5.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "always the same price",
+     "args": [
+      [
+       [
+        7,
+        1
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        7,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      7.0,
+      7.0,
+      7.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a small trade hardly matters",
+     "args": [
+      [
+       [
+        100,
+        1000
+       ],
+       [
+        200,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      100.0,
+      100.0999000999001
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the first point of the line?",
+    "And the second and the third point of the first example?",
+    "What stays the same from one point to the next, and what's new?"
+   ],
+   "followups": [
+    "Why does the line hardly move in the afternoon?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Two hundred thousand trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[100, 1 + i % 9] for i in range(200_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm7K@9*f2m~-I2w2FWXPJK+Q^BwO^iI+_B}tMbNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=Tj^ge*5hI{')))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "only-the-last-minutes",
+   "type": "code",
+   "title": "Only the last few minutes",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The average over the whole day is slow. You want to see what's happening now, so only the trades from the last `seconds` seconds count.\n\nEach trade is `[time, price, shares]`, sorted by time. For each trade, return the volume-weighted average price of all the trades up to and including this one that are **less than** `seconds` seconds older than it.",
+   "examples": [
+    {
+     "input": "trades = [[0, 100, 10], [5, 110, 10], [10, 120, 10]], seconds = 10",
+     "output": "[100.0, 105.0, 115.0]",
+     "note": "At time 10, the first trade is exactly 10 seconds old, so it doesn't count any more."
+    },
+    {
+     "input": "trades = [], seconds = 5",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every trade has at least 1 share",
+    "`seconds` is at least 1"
+   ],
+   "starter": "def rolling_vwap(trades: list[list[int]], seconds: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rolling_vwap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten seconds",
+     "args": [
+      [
+       [
+        0,
+        100,
+        10
+       ],
+       [
+        5,
+        110,
+        10
+       ],
+       [
+        10,
+        120,
+        10
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      100.0,
+      105.0,
+      115.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all in the window",
+     "args": [
+      [
+       [
+        0,
+        10,
+        1
+       ],
+       [
+        1,
+        20,
+        1
+       ],
+       [
+        2,
+        30,
+        2
+       ]
+      ],
+      60
+     ],
+     "expected": [
+      10.0,
+      15.0,
+      22.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "each on its own",
+     "args": [
+      [
+       [
+        0,
+        10,
+        1
+       ],
+       [
+        100,
+        20,
+        5
+       ],
+       [
+        200,
+        30,
+        2
+       ]
+      ],
+      50
+     ],
+     "expected": [
+      10.0,
+      20.0,
+      30.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      [
+       [
+        7,
+        10,
+        1
+       ],
+       [
+        7,
+        20,
+        1
+       ],
+       [
+        7,
+        30,
+        1
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      10.0,
+      15.0,
+      20.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a long day",
+     "args": [
+      [
+       [
+        0,
+        50,
+        4
+       ],
+       [
+        3,
+        52,
+        1
+       ],
+       [
+        4,
+        51,
+        5
+       ],
+       [
+        8,
+        49,
+        2
+       ],
+       [
+        9,
+        50,
+        3
+       ],
+       [
+        15,
+        53,
+        1
+       ]
+      ],
+      6
+     ],
+     "expected": [
+      50.0,
+      50.4,
+      50.7,
+      50.625,
+      50.3,
+      53.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which trades count for the last point of the first example? Is the first one still recent enough?",
+    "From the second to the third trade, what arrives and what leaves?",
+    "Can a trade that has left ever come back?"
+   ],
+   "followups": [
+    "What does this line do when there's a minute without any trades?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i, 100, 1 + i % 9] for i in range(100_000)], 20_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm7K@9*f2m~-I2w2FWXPJK+vw(p1(>qD$lq5-#BuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs?B*4=1X_Z2')))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "split-the-big-order",
+   "type": "code",
+   "title": "Split the big order",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "You want to buy `shares` shares without being noticed. `volumes` says how many shares are usually traded in each minute. Spread your order so that each minute gets its **fair part**: if a minute usually has a tenth of the volume, it gets a tenth of your shares.\n\nYou can only buy whole shares. So first round each part **down**. Then hand out the shares that are missing, one each: first to the minute that lost the most by rounding, then to the next one, and so on. If two lost the same, the earlier minute comes first.\n\nReturn the shares for each minute. Together, they have to be exactly `shares`.",
+   "examples": [
+    {
+     "input": "shares = 10, volumes = [1, 1, 1]",
+     "output": "[4, 3, 3]",
+     "note": "Each minute would get 3.33 shares. The one that's missing goes to the first minute."
+    },
+    {
+     "input": "shares = 100, volumes = [50, 30, 20]",
+     "output": "[50, 30, 20]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one minute has volume"
+   ],
+   "starter": "def plan(shares: int, volumes: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "plan"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is left over",
+     "args": [
+      10,
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      4,
+      3,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "it fits exactly",
+     "args": [
+      100,
+      [
+       50,
+       30,
+       20
+      ]
+     ],
+     "expected": [
+      50,
+      30,
+      20
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to buy",
+     "args": [
+      0,
+      [
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "fewer shares than minutes",
+     "args": [
+      2,
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a minute without volume",
+     "args": [
+      7,
+      [
+       3,
+       0,
+       4,
+       4
+      ]
+     ],
+     "expected": [
+      2,
+      0,
+      3,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "a whole day",
+     "args": [
+      1001,
+      [
+       90,
+       50,
+       30,
+       20,
+       35,
+       75
+      ]
+     ],
+     "expected": [
+      300,
+      167,
+      100,
+      67,
+      117,
+      250
+     ],
+     "sample": false
+    },
+    {
+     "name": "huge numbers",
+     "args": [
+      100000000000000001,
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      50000000000000001,
+      50000000000000000
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the fair part of each minute in the first example?",
+    "How many shares are missing after you've rounded down?",
+    "How do you see exactly how much a minute has lost? Think of what's left over after a division."
+   ],
+   "followups": [
+    "In parliaments, seats are sometimes handed out in the same way. Where's the similarity?"
+   ],
+   "related": [],
+   "stage": "production",
+   "desk": "plan"
+  }
+ ],
+ "variations": [
+  {
+   "id": "the-busy-minutes",
+   "type": "code",
+   "title": "The busy minutes",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Each trade is a pair `[second, shares]`: how many seconds after the opening it happened, and how many shares were traded.\n\nReturn how many shares were traded in each **minute**. The first minute has the number 0 and goes from second 0 to second 59. Leave out the minutes without trades.",
+   "examples": [
+    {
+     "input": "trades = [[0, 5], [59, 10], [60, 20]]",
+     "output": "{0: 15, 1: 20}",
+     "note": "Second 60 already belongs to the next minute."
+    },
+    {
+     "input": "trades = []",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def by_minute(trades: list[list[int]]) -> dict[int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "by_minute"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two minutes",
+     "args_py": "[[[0, 5], [59, 10], [60, 20]]]",
+     "expected_py": "{0: 15, 1: 20}",
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "a quiet time in between",
+     "args_py": "[[[10, 1], [610, 2]]]",
+     "expected_py": "{0: 1, 10: 2}",
+     "sample": false
+    },
+    {
+     "name": "one minute",
+     "args_py": "[[[120, 3], [130, 4], [179, 5]]]",
+     "expected_py": "{2: 12}",
+     "sample": false
+    },
+    {
+     "name": "not sorted",
+     "args_py": "[[[70, 1], [5, 2], [65, 3]]]",
+     "expected_py": "{1: 4, 0: 2}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which minute does second 59 belong? And second 60?",
+    "How do you get from second 610 to minute 10?",
+    "Where do you collect the shares of each minute, and what if you see a minute for the first time?"
+   ],
+   "followups": [
+    "How would you draw a chart that also shows the empty minutes?"
+   ],
+   "related": [],
+   "of": "how-much-changed-hands",
+   "stage": "interview"
+  },
+  {
+   "id": "from-minutes-to-a-day",
+   "type": "code",
+   "title": "From minutes to a day",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You don't have the single trades any more, only a summary of each minute: `[vwap, volume]`. That's the volume-weighted average price in this minute, and the number of shares that were traded.\n\nReturn the volume-weighted average price of the whole day. In a minute without trades, `vwap` is `None` and `volume` is 0. If the whole day had no trades, return `None`.",
+   "examples": [
+    {
+     "input": "minutes = [[10.0, 300], [20.0, 100]]",
+     "output": "12.5",
+     "note": "3000 + 2000 for 400 shares."
+    },
+    {
+     "input": "minutes = [[10.0, 5], [None, 0], [12.0, 5]]",
+     "output": "11.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def day_vwap(minutes: list[list]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "day_vwap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a busy and a quiet minute",
+     "args": [
+      [
+       [
+        10.0,
+        300
+       ],
+       [
+        20.0,
+        100
+       ]
+      ]
+     ],
+     "expected": 12.5,
+     "sample": true
+    },
+    {
+     "name": "an empty minute",
+     "args": [
+      [
+       [
+        10.0,
+        5
+       ],
+       [
+        null,
+        0
+       ],
+       [
+        12.0,
+        5
+       ]
+      ]
+     ],
+     "expected": 11.0,
+     "sample": true
+    },
+    {
+     "name": "no minutes",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "only empty ones",
+     "args": [
+      [
+       [
+        null,
+        0
+       ],
+       [
+        null,
+        0
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        100.5,
+        20
+       ],
+       [
+        101.25,
+        40
+       ],
+       [
+        null,
+        0
+       ],
+       [
+        99.75,
+        80
+       ],
+       [
+        100.0,
+        60
+       ]
+      ]
+     ],
+     "expected": 100.2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Can you simply take the average of 10 and 20?",
+    "How much money was traded in each minute of the first example?",
+    "Which minutes need special care?"
+   ],
+   "followups": [
+    "Could you do the same with the **median** price of each minute?"
+   ],
+   "related": [],
+   "of": "the-price-that-counts",
+   "stage": "interview"
+  },
+  {
+   "id": "the-better-broker",
+   "type": "code",
+   "title": "The better broker",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You give your orders to several brokers, and want to know who does the best job. Each order is `[broker, side, shares, price, vwap]`:\n\n- `side` is `\"buy\"` or `\"sell\"`\n- `price` is the average price that the broker got for you\n- `vwap` is the volume-weighted average price of the whole market in the same time\n\nFor each broker, work out how much worse than the market they were, per **share**, over all of their orders. Return the name of the best one.",
+   "examples": [
+    {
+     "input": "orders = [['A', 'buy', 1000, 101, 100], ['A', 'buy', 10, 90, 100], ['B', 'buy', 10, 100.5, 100]]",
+     "output": "'B'",
+     "note": "A has lost 1000 - 100 cents over 1,010 shares, about 0.9 each. B has lost only 0.5 each."
+    },
+    {
+     "input": "orders = [['A', 'sell', 10, 99, 100], ['B', 'sell', 10, 101, 100]]",
+     "output": "'B'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At least one order",
+    "No two brokers are equally good"
+   ],
+   "starter": "def best_broker(orders: list[list]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_broker"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one large order counts more",
+     "args": [
+      [
+       [
+        "A",
+        "buy",
+        1000,
+        101,
+        100
+       ],
+       [
+        "A",
+        "buy",
+        10,
+        90,
+        100
+       ],
+       [
+        "B",
+        "buy",
+        10,
+        100.5,
+        100
+       ]
+      ]
+     ],
+     "expected": "B",
+     "sample": true
+    },
+    {
+     "name": "a seller",
+     "args": [
+      [
+       [
+        "A",
+        "sell",
+        10,
+        99,
+        100
+       ],
+       [
+        "B",
+        "sell",
+        10,
+        101,
+        100
+       ]
+      ]
+     ],
+     "expected": "B",
+     "sample": true
+    },
+    {
+     "name": "only one broker",
+     "args": [
+      [
+       [
+        "Z",
+        "buy",
+        1,
+        5,
+        1
+       ]
+      ]
+     ],
+     "expected": "Z",
+     "sample": false
+    },
+    {
+     "name": "buying and selling",
+     "args": [
+      [
+       [
+        "A",
+        "buy",
+        100,
+        102,
+        100
+       ],
+       [
+        "A",
+        "sell",
+        100,
+        103,
+        100
+       ],
+       [
+        "B",
+        "buy",
+        50,
+        100.2,
+        100
+       ]
+      ]
+     ],
+     "expected": "A",
+     "sample": false
+    },
+    {
+     "name": "all worse than the market",
+     "args": [
+      [
+       [
+        "A",
+        "buy",
+        5,
+        103,
+        100
+       ],
+       [
+        "B",
+        "sell",
+        5,
+        98,
+        100
+       ],
+       [
+        "C",
+        "buy",
+        5,
+        102.5,
+        100
+       ]
+      ]
+     ],
+     "expected": "B",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, broker A had one very good order. Is that enough?",
+    "How many cents has A lost altogether, and over how many shares?",
+    "For a sale, when is the price worse than the market?"
+   ],
+   "followups": [
+    "How many orders do you need before you trust the answer?"
+   ],
+   "related": [],
+   "of": "did-we-beat-the-market",
+   "stage": "interview"
+  },
+  {
+   "id": "a-new-day-begins",
+   "type": "code",
+   "title": "A new day begins",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The line for the volume-weighted average price begins again every morning. Yesterday's trades don't count any more.\n\nEach trade is `[day, price, shares]`, and they're sorted by time. Return the average after each trade, over all the trades of the **same day** so far.",
+   "examples": [
+    {
+     "input": "trades = [[0, 100, 10], [0, 110, 10], [1, 200, 5]]",
+     "output": "[100.0, 105.0, 200.0]",
+     "note": "The third trade belongs to a new day."
+    },
+    {
+     "input": "trades = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every trade has at least 1 share"
+   ],
+   "starter": "def session_vwap(trades: list[list[int]]) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "session_vwap"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two days",
+     "args": [
+      [
+       [
+        0,
+        100,
+        10
+       ],
+       [
+        0,
+        110,
+        10
+       ],
+       [
+        1,
+        200,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      100.0,
+      105.0,
+      200.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one day",
+     "args": [
+      [
+       [
+        3,
+        10,
+        1
+       ],
+       [
+        3,
+        20,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      10.0,
+      15.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a day without trades",
+     "args": [
+      [
+       [
+        0,
+        10,
+        1
+       ],
+       [
+        2,
+        30,
+        1
+       ],
+       [
+        2,
+        40,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      10.0,
+      30.0,
+      37.5
+     ],
+     "sample": false
+    },
+    {
+     "name": "each day has one",
+     "args": [
+      [
+       [
+        0,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        2
+       ],
+       [
+        2,
+        3,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which trades count for the last point of the first example?",
+    "How do you notice that a new day has begun?",
+    "What happens to the numbers that you remember, and exactly when?"
+   ],
+   "followups": [
+    "For a market that never closes, when should the line begin again?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "Two hundred thousand trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i // 50_000, 100 + i // 50_000, 1 + i % 9] for i in range(200_000)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm7K@9*P3<NMM2q0twIRyVUuyK#})7w?6=8z;wk|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<lBB>|k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzLfeugNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs<)Wkt9iyBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzq`=+>U{)HZ')))"
+     }
+    ]
+   },
+   "of": "the-line-on-the-chart",
+   "stage": "interview"
+  },
+  {
+   "id": "the-last-thousand-shares",
+   "type": "code",
+   "title": "The last thousand shares",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In a quiet hour, one minute has hardly any trades. In a busy one, it has thousands. So this time, the window isn't measured in minutes, but in **shares**.\n\nEach trade is a pair `[price, shares]`, in the order in which they happened. After each trade, return the average price of the **last** `size` shares that were traded. If only a part of a trade fits in, count only that part. While there aren't `size` shares yet, take all of them.",
+   "examples": [
+    {
+     "input": "trades = [[100, 60], [110, 60], [120, 50]], size = 100",
+     "output": "[100.0, 106.0, 115.0]",
+     "note": "After the second trade: 40 shares at 100 and 60 at 110. After the third: 50 at 110 and 50 at 120."
+    },
+    {
+     "input": "trades = [[10, 1], [20, 1]], size = 100",
+     "output": "[10.0, 15.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every trade has at least 1 share",
+    "`size` is at least 1"
+   ],
+   "starter": "def last_shares(trades: list[list[int]], size: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "last_shares"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is cut",
+     "args": [
+      [
+       [
+        100,
+        60
+       ],
+       [
+        110,
+        60
+       ],
+       [
+        120,
+        50
+       ]
+      ],
+      100
+     ],
+     "expected": [
+      100.0,
+      106.0,
+      115.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "not enough yet",
+     "args": [
+      [
+       [
+        10,
+        1
+       ],
+       [
+        20,
+        1
+       ]
+      ],
+      100
+     ],
+     "expected": [
+      10.0,
+      15.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no trades",
+     "args": [
+      [],
+      10
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "one large trade",
+     "args": [
+      [
+       [
+        10,
+        5
+       ],
+       [
+        20,
+        500
+       ]
+      ],
+      100
+     ],
+     "expected": [
+      10.0,
+      20.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly full",
+     "args": [
+      [
+       [
+        10,
+        50
+       ],
+       [
+        20,
+        50
+       ],
+       [
+        30,
+        100
+       ]
+      ],
+      100
+     ],
+     "expected": [
+      10.0,
+      15.0,
+      30.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "small steps",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        5,
+        1
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      1.0,
+      1.5,
+      2.5,
+      3.5,
+      4.5
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After the second trade of the first example, there are 120 shares. Which 20 don't count?",
+    "Which shares are left in the window after the third trade?",
+    "At which end do shares arrive, and at which end do they leave? Can a trade leave only in part?"
+   ],
+   "followups": [
+    "Why do some people use bars of 1,000 shares instead of bars of one minute?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "A hundred thousand trades",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[100, 1 + i % 9] for i in range(100_000)], 200_000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rm7K@9*f2m~-I2w2FWXPJK+vw(p1(>qD$lq5-#BuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs=T<k|arzBuSDaNs?B*4=1X_Z2')))"
+     }
+    ]
+   },
+   "of": "only-the-last-minutes",
+   "stage": "interview"
+  },
+  {
+   "id": "never-more-than-a-tenth",
+   "type": "code",
+   "title": "Never more than a tenth",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You want to buy `shares` shares, but never be more than `percent` percent of the volume, so that nobody notices you.\n\n`volumes` says how many shares are traded in each minute. At the end of each minute, look at **everything that's been traded so far**. You may have bought `percent` percent of it by then, rounded down. Buy exactly as many shares as you need to get there, until your order is complete.\n\nReturn how many shares you buy in each minute.",
+   "examples": [
+    {
+     "input": "shares = 25, percent = 10, volumes = [100, 55, 105, 400]",
+     "output": "[10, 5, 10, 0]",
+     "note": "After each minute, you may have 10, 15, 26 and 66 shares. But you only want 25."
+    },
+    {
+     "input": "shares = 5, percent = 10, volumes = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`percent` is from 1 to 100"
+   ],
+   "starter": "def follow(shares: int, percent: int, volumes: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "follow"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten percent",
+     "args": [
+      25,
+      10,
+      [
+       100,
+       55,
+       105,
+       400
+      ]
+     ],
+     "expected": [
+      10,
+      5,
+      10,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "no minutes",
+     "args": [
+      5,
+      10,
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "nothing to buy",
+     "args": [
+      0,
+      10,
+      [
+       100
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "small minutes add up",
+     "args": [
+      10,
+      10,
+      [
+       5,
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "not finished",
+     "args": [
+      1000,
+      20,
+      [
+       50,
+       50
+      ]
+     ],
+     "expected": [
+      10,
+      10
+     ],
+     "sample": false
+    },
+    {
+     "name": "a quiet minute",
+     "args": [
+      8,
+      50,
+      [
+       4,
+       0,
+       20
+      ]
+     ],
+     "expected": [
+      2,
+      0,
+      6
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, how many shares have been traded after each minute? And how many may you have by then?",
+    "10% of 55 is 5.5. What happens to the half share in the next minute?",
+    "How do you get from \"how many may I have\" to \"how many do I buy\"?"
+   ],
+   "followups": [
+    "The volume contains your own shares as well. What does that change?"
+   ],
+   "related": [],
+   "of": "split-the-big-order",
+   "stage": "interview"
+  },
+  {
+   "id": "that-trade-did-not-count",
+   "type": "code",
+   "title": "That trade didn't count",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Sometimes, a trade happens by mistake: somebody types a wrong price, and the exchange cancels the trade a few minutes later. Then it doesn't count for the average price of the day any more.\n\n- `add(number, price, shares)` reports a trade. Each one has its own number.\n- `cancel(number)` takes it out again. If there's no such trade, or if it's been cancelled already, nothing happens.\n- `average()` returns the average price of all the trades that count, weighted by their shares. If there are none, it returns `None`.",
+   "examples": [
+    {
+     "input": "add(1, 100, 10)\nadd(2, 900, 10)\naverage()\ncancel(2)\naverage()",
+     "output": "None, None, 500.0, None, 100.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class CorrectedAverage:\n    def __init__(self):\n        raise NotImplementedError\n\n    def add(self, number: int, price: int, shares: int) -> None:\n        raise NotImplementedError\n\n    def cancel(self, number: int) -> None:\n        raise NotImplementedError\n\n    def average(self) -> float | None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "CorrectedAverage"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a wrong price",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        100,
+        10
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2,
+        900,
+        10
+       ],
+       null
+      ],
+      [
+       "average",
+       [],
+       500.0
+      ],
+      [
+       "cancel",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "average",
+       [],
+       100.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init": [],
+     "calls": [
+      [
+       "average",
+       [],
+       null
+      ],
+      [
+       "cancel",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "average",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "cancelled twice",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        10,
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2,
+        20,
+        3
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "average",
+       [],
+       20.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "all cancelled",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        7,
+        5,
+        5
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        7
+       ],
+       null
+      ],
+      [
+       "average",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "goes on afterwards",
+     "init": [],
+     "calls": [
+      [
+       "add",
+       [
+        1,
+        10,
+        2
+       ],
+       null
+      ],
+      [
+       "cancel",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        3,
+        30,
+        2
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        4,
+        50,
+        6
+       ],
+       null
+      ],
+      [
+       "average",
+       [],
+       45.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the average of the example before and after the cancellation?",
+    "Which two totals do you need for this average?",
+    "The message only says which number was cancelled. What do you need to know about that trade?"
+   ],
+   "followups": [
+    "And if you also had to show the highest price of the day, and the highest trade is cancelled?"
+   ],
+   "related": [],
+   "of": "the-line-on-the-chart",
+   "stage": "interview"
+  }
+ ]
+}

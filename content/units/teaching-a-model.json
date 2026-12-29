@@ -1,0 +1,2090 @@
+{
+ "id": "teaching-a-model",
+ "title": "Teaching a finished model",
+ "goal": "Choose the right way to change a model, and train a small addition yourself.",
+ "proof": [
+  "too-much-of-one-kind",
+  "does-it-fit",
+  "what-did-it-forget"
+ ],
+ "steps": [
+  {
+   "id": "watch-teaching",
+   "type": "resources",
+   "title": "Watch and read: teaching a finished model",
+   "minutes": 33,
+   "items": [
+    {
+     "kind": "video",
+     "title": "LoRA & QLoRA Fine-tuning Explained In-Depth",
+     "by": "Mark Hennings",
+     "url": "https://www.youtube.com/watch?v=t1caDsMzWBk",
+     "section": null,
+     "minutes": 15,
+     "optional": false,
+     "why": "How a small addition can teach a huge model."
+    },
+    {
+     "kind": "article",
+     "title": "Fine Tuning vs Prompting, When to Use Each",
+     "by": "Pramodh Kumar M, KodeKloud",
+     "url": "https://kodekloud.com/blog/fine-tuning-vs-prompting-when-to-use-each/",
+     "section": null,
+     "minutes": 18,
+     "optional": false,
+     "why": "Which way to choose, and what it costs. Exactly what you'll be asked in an interview."
+    }
+   ]
+  },
+  {
+   "id": "do-you-need-it",
+   "type": "lesson",
+   "title": "Do you even need it?",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "\"Our assistant doesn't know our products. Let's train our own model!\" You'll hear this in your first weeks. Most of the time, it's the wrong answer.\n\nThere are three ways to change what a model does. Try them in this order:\n\n| Way | It changes | When? |\n|---|---|---|\n| Better instructions and examples | what you ask for | always first, it costs minutes |\n| Search and add the text | what the model **knows** | facts, prices, your own documents |\n| Train it further | how the model **behaves** | a tone, a format, a narrow task |\n\nThe last one is called **fine-tuning**. A model that has been taught last week's prices will still be wrong tomorrow. A price belongs in a search. But if 10,000 letters a day should be sorted into 40 groups in your company's own way, a small model that has learned exactly this can be better and much cheaper.\n\n### Before you begin\n\nCollect test cases, and measure how good the simple way is. Without this number, you'll never know if the training was worth it.\n\n### The examples are the work\n\nA few hundred good ones often beat many thousands of bad ones. Throw out doubles, empty answers and mistakes. If one kind of question makes up 90%, the model will hardly learn the rest. And remove personal data, because a model can repeat what it has learned word for word."
+    }
+   ]
+  },
+  {
+   "id": "small-additions",
+   "type": "lesson",
+   "title": "Small additions",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A model with 8 billion numbers doesn't fit into the memory of most computers for training. Two ideas change that.\n\n### LoRA: leave the model alone\n\nDon't change the large tables at all. Instead, put two narrow ones next to each of them, and only teach these. If you multiply the two, you get a table of the full size, which is added to the original."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A table with 1,000 rows and 1,000 columns",
+      "values": [
+       "original",
+       "A",
+       "B"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The original has 1,000,000 numbers. They stay as they are.",
+        "vars": {
+         "to train": 0
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A has 8 rows and 1,000 columns.",
+        "vars": {
+         "to train": 8000
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "B has 1,000 rows and 8 columns.",
+        "vars": {
+         "to train": 16000
+        }
+       },
+       {
+        "active": [
+         1,
+         2
+        ],
+        "caption": "So you only teach 16,000 numbers. That's 1.6%.",
+        "vars": {
+         "to train": "1.6%"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The 8 is called the **rank**. At first, B is full of zeros, so the model behaves just as before. And the small addition is only a few megabytes: you can keep one for each customer.\n\n### Fewer bits\n\nUsually, each number takes up 16 bits. Often, 8 or even 4 are enough: you find the largest number, divide the range into equal steps, and only store the number of the step. That's called **quantisation**. The model gets a little less precise, but fits into a quarter of the memory. LoRA on top of such a model is called **QLoRA**.\n\nThat's also why you can run small open models on your own Mac.\n\n### What you teach\n\nAn example is a conversation. The model should learn to write the **answers**, not the questions. So only the tokens of the answers count for the error. All the others get the label -100, which most libraries skip.\n\n### Don't forget to check what's forgotten\n\nA model that has learned something new often gets worse at something old. So always test the old tasks as well."
+    }
+   ]
+  },
+  {
+   "id": "quiz-teaching",
+   "type": "quiz",
+   "title": "Quick check: teaching",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The assistant should know today's prices. What do you do?",
+     "code": null,
+     "options": [
+      "Fine-tune it every night",
+      "Look them up, and add them to the question"
+     ],
+     "answer": 1,
+     "explain": "Facts that change belong in a search."
+    },
+    {
+     "id": "q2",
+     "prompt": "What's the first thing to try?",
+     "code": null,
+     "options": [
+      "Better instructions",
+      "LoRA"
+     ],
+     "answer": 0,
+     "explain": "It takes minutes and costs nothing."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does LoRA do with the original tables?",
+     "code": null,
+     "options": [
+      "It leaves them unchanged",
+      "It makes them smaller"
+     ],
+     "answer": 0,
+     "explain": "Only the two narrow tables beside them are taught."
+    },
+    {
+     "id": "q4",
+     "prompt": "A model has 7 billion numbers with 4 bits each. How much memory is that, roughly?",
+     "code": null,
+     "options": [
+      "3.5 GB",
+      "7 GB",
+      "28 GB"
+     ],
+     "answer": 0,
+     "explain": "Half a byte each."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "labels = [-100, 7, -100, 9]\nprint(sum(1 for n in labels if n != -100))",
+     "options": [
+      "3",
+      "2",
+      "0"
+     ],
+     "answer": 1,
+     "explain": "Only the labels that aren't -100 count."
+    }
+   ]
+  },
+  {
+   "id": "tidy-up-the-examples",
+   "type": "code",
+   "title": "Tidy up the examples",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Turn questions and answers into a file for training. Each example is `[question, answer]`. First remove spaces at the beginning and the end of both. Then leave out an example if\n\n- the question or the answer is empty\n- both together have more than `most` letters\n- you've already **kept** the same question. Capital letters and the number of spaces between words don't matter here.\n\nReturn one line for each remaining example, in order. A line is JSON, exactly as `json.dumps` writes it:\n\n`{\"messages\": [{\"role\": \"user\", \"text\": question}, {\"role\": \"assistant\", \"text\": answer}]}`",
+   "examples": [
+    {
+     "input": "examples = [['What is a bond?', 'A loan you can trade.'], ['what  is a BOND?', 'No idea.'], ['And a share?', '  ']], most = 50",
+     "output": "['{\"messages\": [{\"role\": \"user\", \"text\": \"What is a bond?\"}, {\"role\": \"assistant\", \"text\": \"A loan you can trade.\"}]}']",
+     "note": null
+    },
+    {
+     "input": "examples = [['aaaa', 'bbb'], ['aa', 'bb']], most = 6",
+     "output": "['{\"messages\": [{\"role\": \"user\", \"text\": \"aa\"}, {\"role\": \"assistant\", \"text\": \"bb\"}]}']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def prepare(examples: list[list[str]], most: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "prepare"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of three stays",
+     "args": [
+      [
+       [
+        "What is a bond?",
+        "A loan you can trade."
+       ],
+       [
+        "what  is a BOND?",
+        "No idea."
+       ],
+       [
+        "And a share?",
+        "  "
+       ]
+      ],
+      50
+     ],
+     "expected": [
+      "{\"messages\": [{\"role\": \"user\", \"text\": \"What is a bond?\"}, {\"role\": \"assistant\", \"text\": \"A loan you can trade.\"}]}"
+     ],
+     "sample": true
+    },
+    {
+     "name": "too long",
+     "args": [
+      [
+       [
+        "aaaa",
+        "bbb"
+       ],
+       [
+        "aa",
+        "bb"
+       ]
+      ],
+      6
+     ],
+     "expected": [
+      "{\"messages\": [{\"role\": \"user\", \"text\": \"aa\"}, {\"role\": \"assistant\", \"text\": \"bb\"}]}"
+     ],
+     "sample": true
+    },
+    {
+     "name": "the first one was dropped",
+     "args": [
+      [
+       [
+        "Hi",
+        ""
+       ],
+       [
+        "hi",
+        "Hello!"
+       ]
+      ],
+      50
+     ],
+     "expected": [
+      "{\"messages\": [{\"role\": \"user\", \"text\": \"hi\"}, {\"role\": \"assistant\", \"text\": \"Hello!\"}]}"
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly long enough",
+     "args": [
+      [
+       [
+        "ab",
+        "cd"
+       ]
+      ],
+      4
+     ],
+     "expected": [
+      "{\"messages\": [{\"role\": \"user\", \"text\": \"ab\"}, {\"role\": \"assistant\", \"text\": \"cd\"}]}"
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      10
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why are the second and third examples left out?",
+    "How can you make two questions equal if they only differ in capital letters and spaces?",
+    "Does an example that was dropped count as seen?"
+   ],
+   "followups": [
+    "Two examples ask the same, but in completely different words. How could you find them?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-the-answer-counts",
+   "type": "code",
+   "title": "Only the answer counts",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A conversation has been turned into tokens. Each part is `[who, tokens]`, and `who` is `\"user\"` or `\"assistant\"`. The model gets all tokens in a row.\n\nAt each place, it should guess the **next** token. So the label of a place is the token that comes after it. But only the tokens of the assistant count: if the next token belongs to the user, or if there's none, the label is `-100`.\n\nReturn one label for each token.",
+   "examples": [
+    {
+     "input": "parts = [['user', [5, 6]], ['assistant', [7, 8]]]",
+     "output": "[-100, 7, 8, -100]",
+     "note": null
+    },
+    {
+     "input": "parts = [['user', [1]], ['assistant', [2]], ['user', [3]], ['assistant', [4, 5]]]",
+     "output": "[2, -100, 4, 5, -100]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def labels(parts: list[list]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "labels"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a question and an answer",
+     "args": [
+      [
+       [
+        "user",
+        [
+         5,
+         6
+        ]
+       ],
+       [
+        "assistant",
+        [
+         7,
+         8
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      -100,
+      7,
+      8,
+      -100
+     ],
+     "sample": true
+    },
+    {
+     "name": "two rounds",
+     "args": [
+      [
+       [
+        "user",
+        [
+         1
+        ]
+       ],
+       [
+        "assistant",
+        [
+         2
+        ]
+       ],
+       [
+        "user",
+        [
+         3
+        ]
+       ],
+       [
+        "assistant",
+        [
+         4,
+         5
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      -100,
+      4,
+      5,
+      -100
+     ],
+     "sample": true
+    },
+    {
+     "name": "only a question",
+     "args": [
+      [
+       [
+        "user",
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      -100,
+      -100
+     ],
+     "sample": false
+    },
+    {
+     "name": "begins with an answer",
+     "args": [
+      [
+       [
+        "assistant",
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      2,
+      -100
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which token comes after 6 in the example, and whose is it?",
+    "What's the label at the last place?",
+    "For the label, does it matter who the token at this place belongs to?"
+   ],
+   "followups": [
+    "What would the model learn if the questions counted as well?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-small-addition",
+   "type": "code",
+   "title": "A small addition",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "How much smaller is the training with LoRA? `tables` holds the size of each table in the model, as `[rows, columns]`.\n\nNext to each table, there are two narrow ones: the first with `rank` rows and as many columns as the original, and the second with as many rows as the original and `rank` columns.\n\nReturn `[numbers in the original tables, numbers in the additions, how many percent that is]`.",
+   "examples": [
+    {
+     "input": "tables = [[1000, 1000]], rank = 8",
+     "output": "[1000000, 16000, 1.6]",
+     "note": null
+    },
+    {
+     "input": "tables = [[100, 50], [50, 100]], rank = 4",
+     "output": "[10000, 1200, 12.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one table"
+   ],
+   "starter": "def adapter_size(tables: list[list[int]], rank: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "adapter_size"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from the lesson",
+     "args": [
+      [
+       [
+        1000,
+        1000
+       ]
+      ],
+      8
+     ],
+     "expected": [
+      1000000,
+      16000,
+      1.6
+     ],
+     "sample": true
+    },
+    {
+     "name": "two tables",
+     "args": [
+      [
+       [
+        100,
+        50
+       ],
+       [
+        50,
+        100
+       ]
+      ],
+      4
+     ],
+     "expected": [
+      10000,
+      1200,
+      12.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "not worth it",
+     "args": [
+      [
+       [
+        4,
+        4
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      16,
+      16,
+      100.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "a large model",
+     "args": [
+      [
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ],
+       [
+        4096,
+        4096
+       ]
+      ],
+      16
+     ],
+     "expected": [
+      1073741824,
+      8388608,
+      0.78125
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many numbers do the two narrow tables in the example have?",
+    "What do you add up, over all tables?",
+    "When do you work out the percentage?"
+   ],
+   "followups": [
+    "With a higher rank, the addition can learn more. What speaks against it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "fewer-bits",
+   "type": "code",
+   "title": "Fewer bits",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Store numbers with fewer bits. With 4 bits, for example, you can count from -7 to 7. (A -8 would also fit, but isn't used.) In general, the largest whole number is `2 ** (bits - 1) - 1`.\n\n1. Take the largest of the numbers, without its sign. Divide it by the largest whole number. That's the size of one **step**.\n2. Divide each number by the step, and round it with `round`. These whole numbers are what you store.\n3. When you read them, each one is multiplied by the step again. How far off is the worst one?\n\nReturn `[step, whole numbers, largest difference]`. If all numbers are 0, the step is 0 as well, and so is everything else.",
+   "examples": [
+    {
+     "input": "numbers = [0.7, -0.32, 0.05], bits = 4",
+     "output": "[0.1, [7, -3, 1], 0.05]",
+     "note": null
+    },
+    {
+     "input": "numbers = [0, 0], bits = 8",
+     "output": "[0.0, [0, 0], 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`bits` is at least 2"
+   ],
+   "starter": "def squeeze(numbers: list[float], bits: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "squeeze"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four bits",
+     "args": [
+      [
+       0.7,
+       -0.32,
+       0.05
+      ],
+      4
+     ],
+     "expected": [
+      0.09999999999999999,
+      [
+       7,
+       -3,
+       1
+      ],
+      0.04999999999999999
+     ],
+     "sample": true
+    },
+    {
+     "name": "all zero",
+     "args": [
+      [
+       0,
+       0
+      ],
+      8
+     ],
+     "expected": [
+      0.0,
+      [
+       0,
+       0
+      ],
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "eight bits",
+     "args": [
+      [
+       1.27,
+       -0.5,
+       0.333
+      ],
+      8
+     ],
+     "expected": [
+      0.01,
+      [
+       127,
+       -50,
+       33
+      ],
+      0.0030000000000000027
+     ],
+     "sample": false
+    },
+    {
+     "name": "two bits",
+     "args": [
+      [
+       10,
+       4,
+       -6
+      ],
+      2
+     ],
+     "expected": [
+      10.0,
+      [
+       1,
+       0,
+       -1
+      ],
+      4.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      4
+     ],
+     "expected": [
+      0.0,
+      [],
+      0.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the size of a step in the example?",
+    "Which whole numbers do -0.32 and 0.05 become?",
+    "What do you get back when you read them?"
+   ],
+   "followups": [
+    "One single number in the list is 100 times larger than all others. What happens to the rest?"
+   ],
+   "related": []
+  },
+  {
+   "id": "train-the-addition",
+   "type": "code",
+   "title": "Train the addition",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Write the training for LoRA. The original `table` never changes. Beside it, there are two narrow tables, `a` with `rank` rows, and `b` with `rank` columns.\n\nFor an example `[x, y]`, the model says for each row of the table:\n\n- the row of `table` times `x`, number by number, added up\n- plus the same row of `b` times `middle`. Here, `middle` has one number for each row of `a`: this row times `x`, number by number, added up.\n\nThe error is the sum over all outputs of `(what it says - y)` squared. After each example, take one step downhill: change every number in `a` and `b` by `-rate` times its slope. Use the old `a` and `b` for both. What you need to know:\n\n- For each output, the slope is `2 * (what it says - y)`\n- In a sum, each part gets the slope of the sum. In a product, each part gets the slope of the product times the other part.\n- If a number takes part in several outputs, its slopes are added up\n\nGo through all examples `rounds` times, and return `[a, b]`. You may use NumPy.",
+   "examples": [
+    {
+     "input": "table = [[1, 0], [0, 1]], a = [[1, 1]], b = [[0], [0]], examples = [[[1, 2], [2, 2]]], rate = 0.1, rounds = 1",
+     "output": "[[[1.0, 1.0]], [[0.6], [0.0]]]",
+     "note": null
+    },
+    {
+     "input": "table = [[1, 0], [0, 1]], a = [[1, 1]], b = [[0], [0]], examples = [[[1, 2], [2, 2]]], rate = 0.1, rounds = 2",
+     "output": "[[[0.904, 0.808]], [[0.12], [0.0]]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def tune(table: list[list[float]], a: list[list[float]], b: list[list[float]], examples: list[list], rate: float, rounds: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tune"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one step",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ],
+      [
+       [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      ],
+      0.1,
+      1
+     ],
+     "expected": [
+      [
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      [
+       [
+        0.6000000000000001
+       ],
+       [
+        0.0
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two steps",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ],
+      [
+       [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      ],
+      0.1,
+      2
+     ],
+     "expected": [
+      [
+       [
+        0.9039999999999999,
+        0.8079999999999999
+       ]
+      ],
+      [
+       [
+        0.11999999999999988
+       ],
+       [
+        0.0
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to learn",
+     "args": [
+      [
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        0
+       ]
+      ],
+      [
+       [
+        [
+         1,
+         2
+        ],
+        [
+         1
+        ]
+       ]
+      ],
+      0.1,
+      3
+     ],
+     "expected": [
+      [
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      [
+       [
+        0.0
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "rank 2",
+     "args": [
+      [
+       [
+        1,
+        2,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        1,
+        0
+       ]
+      ],
+      [
+       [
+        0,
+        0
+       ]
+      ],
+      [
+       [
+        [
+         1,
+         0,
+         1
+        ],
+        [
+         3
+        ]
+       ],
+       [
+        [
+         0,
+         1,
+         1
+        ],
+        [
+         1
+        ]
+       ]
+      ],
+      0.05,
+      4
+     ],
+     "expected": [
+      [
+       [
+        1.13791964719423,
+        -0.2936193120418598,
+        0.8443003351523702
+       ],
+       [
+        -0.08943293167263172,
+        1.0989687589963177,
+        0.009535827323685998
+       ]
+      ],
+      [
+       [
+        0.6463851899753568,
+        -0.5184973134926525
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no rounds",
+     "args": [
+      [
+       [
+        1
+       ]
+      ],
+      [
+       [
+        2
+       ]
+      ],
+      [
+       [
+        3
+       ]
+      ],
+      [
+       [
+        [
+         1
+        ],
+        [
+         1
+        ]
+       ]
+      ],
+      0.1,
+      0
+     ],
+     "expected": [
+      [
+       [
+        2.0
+       ]
+      ],
+      [
+       [
+        3.0
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does `middle` hold in the example, and what does the model say at first?",
+    "Both numbers in `b` are 0. Which slopes are 0 because of that?",
+    "How does the mistake of an output get to the numbers in `a`?"
+   ],
+   "followups": [
+    "Why would nothing ever change if `a` and `b` were both full of zeros at the beginning?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "too-much-of-one-kind",
+   "type": "code",
+   "title": "Too much of one kind",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Of your examples, 900 are about passwords, and 30 about invoices. Then the model mostly learns about passwords.\n\nEach example is `[text, kind]`. Find the smallest group. No group may have more than `times` times as many examples as it. If a group is larger, only keep its first examples.\n\nReturn the examples that stay, in their old order.",
+   "examples": [
+    {
+     "input": "examples = [['a', 'login'], ['b', 'login'], ['c', 'bill'], ['d', 'login'], ['e', 'login']], times = 2",
+     "output": "[['a', 'login'], ['b', 'login'], ['c', 'bill']]",
+     "note": null
+    },
+    {
+     "input": "examples = [['a', 'x'], ['b', 'y']], times = 1",
+     "output": "[['a', 'x'], ['b', 'y']]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`times` is at least 1"
+   ],
+   "starter": "def even_out(examples: list[list[str]], times: int) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "even_out"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "at most twice as many",
+     "args": [
+      [
+       [
+        "a",
+        "login"
+       ],
+       [
+        "b",
+        "login"
+       ],
+       [
+        "c",
+        "bill"
+       ],
+       [
+        "d",
+        "login"
+       ],
+       [
+        "e",
+        "login"
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       "a",
+       "login"
+      ],
+      [
+       "b",
+       "login"
+      ],
+      [
+       "c",
+       "bill"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "already fine",
+     "args": [
+      [
+       [
+        "a",
+        "x"
+       ],
+       [
+        "b",
+        "y"
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "a",
+       "x"
+      ],
+      [
+       "b",
+       "y"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "three groups",
+     "args": [
+      [
+       [
+        "a",
+        "x"
+       ],
+       [
+        "b",
+        "x"
+       ],
+       [
+        "c",
+        "y"
+       ],
+       [
+        "d",
+        "z"
+       ],
+       [
+        "e",
+        "z"
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "a",
+       "x"
+      ],
+      [
+       "c",
+       "y"
+      ],
+      [
+       "d",
+       "z"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one group",
+     "args": [
+      [
+       [
+        "a",
+        "x"
+       ],
+       [
+        "b",
+        "x"
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       "a",
+       "x"
+      ],
+      [
+       "b",
+       "x"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How large is the smallest group in the example, and how many may the other one have?",
+    "What do you have to know before you can decide about the first example?",
+    "How do you keep track of how many you've already taken?"
+   ],
+   "followups": [
+    "You throw away good examples here. What else could you do?"
+   ],
+   "related": [],
+   "of": "tidy-up-the-examples",
+   "stage": "interview"
+  },
+  {
+   "id": "the-error-of-the-answer",
+   "type": "code",
+   "title": "The error of the answer",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How well does the model write the answers? For each place, `labels` holds the right next token, or `-100` if this place doesn't count. `chances` holds for each place a list of `[token, chance]`: that's how likely the model thought these tokens were. If the right one is missing, its chance is 0.\n\nFor each place that counts, the surprise is minus the natural logarithm of the chance of the right token. Use at least `1e-9` for the chance.\n\nReturn `[average surprise, exp(average surprise)]`. The second number is called **perplexity**: with a 4, the model is as unsure as if it had to choose between 4 equally likely tokens. If no place counts, return `None`.",
+   "examples": [
+    {
+     "input": "labels = [-100, 7, 8], chances = [[[1, 1.0]], [[7, 0.5], [9, 0.5]], [[8, 0.125], [7, 0.875]]]",
+     "output": "[1.3863, 4.0]",
+     "note": null
+    },
+    {
+     "input": "labels = [-100], chances = [[[1, 1.0]]]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def error(labels: list[int], chances: list[list[list]]) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "error"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two places count",
+     "args": [
+      [
+       -100,
+       7,
+       8
+      ],
+      [
+       [
+        [
+         1,
+         1.0
+        ]
+       ],
+       [
+        [
+         7,
+         0.5
+        ],
+        [
+         9,
+         0.5
+        ]
+       ],
+       [
+        [
+         8,
+         0.125
+        ],
+        [
+         7,
+         0.875
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      1.3862943611198906,
+      4.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing counts",
+     "args": [
+      [
+       -100
+      ],
+      [
+       [
+        [
+         1,
+         1.0
+        ]
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "perfect",
+     "args": [
+      [
+       3
+      ],
+      [
+       [
+        [
+         3,
+         1.0
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "never expected",
+     "args": [
+      [
+       3
+      ],
+      [
+       [
+        [
+         4,
+         1.0
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      20.72326583694641,
+      999999999.9999993
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      [],
+      []
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which chances did the right tokens of the example have?",
+    "By how many places do you divide?",
+    "What do you do if the right token isn't in the list?"
+   ],
+   "followups": [
+    "After the training, the perplexity on the training data is 1.01. Are you happy?"
+   ],
+   "related": [],
+   "of": "only-the-answer-counts",
+   "stage": "interview"
+  },
+  {
+   "id": "build-it-in",
+   "type": "code",
+   "title": "Build it in",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The training is finished, and you want to add the small addition to the original for good. Then the model is as fast as before.\n\n`table` has as many rows as `b`, and as many columns as `a`. The number of rows of `a` is the rank, and so is the number of columns of `b`.\n\nFor row `i` and column `j`, the new number is the old one, plus `strength` times this sum: for each `r`, multiply the number in row `i`, column `r` of `b` by the one in row `r`, column `j` of `a`.\n\nReturn the new table, and don't change the old one.",
+   "examples": [
+    {
+     "input": "table = [[1, 0], [0, 1]], a = [[1, 2]], b = [[3], [0]], strength = 0.5",
+     "output": "[[2.5, 3.0], [0.0, 1.0]]",
+     "note": null
+    },
+    {
+     "input": "table = [[1, 2]], a = [[5, 5]], b = [[0]], strength = 1",
+     "output": "[[1, 2]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def merge(table: list[list[float]], a: list[list[float]], b: list[list[float]], strength: float) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "rank 1",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        3
+       ],
+       [
+        0
+       ]
+      ],
+      0.5
+     ],
+     "expected": [
+      [
+       2.5,
+       3.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "full of zeros",
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        5,
+        5
+       ]
+      ],
+      [
+       [
+        0
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "rank 2",
+     "args": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0,
+        2
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        0
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      [
+       1,
+       1,
+       3
+      ],
+      [
+       2,
+       0,
+       4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "taken away again",
+     "args": [
+      [
+       [
+        2.5,
+        3
+       ]
+      ],
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        1
+       ]
+      ],
+      -1
+     ],
+     "expected": [
+      [
+       1.5,
+       1
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which numbers do you multiply for the top left place in the example?",
+    "How many rows and columns does the result have?",
+    "Over what does the innermost sum run?"
+   ],
+   "followups": [
+    "Why might you rather not build it in, if you have 50 customers?"
+   ],
+   "related": [],
+   "of": "a-small-addition",
+   "stage": "interview"
+  },
+  {
+   "id": "does-it-fit",
+   "type": "code",
+   "title": "Does it fit?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You'd like to run an open model on your own computer. It has `billions` billion numbers, and you have `memory` gigabytes free.\n\nWith 8 bits for each number, a billion numbers take up one gigabyte. With 4 bits, it's half as much. On top of that, count 20% for everything else that's needed.\n\n`choices` holds the numbers of bits in which you can get the model. Take the largest that fits. Return `[bits, gigabytes needed]`, or `None` if none fits.",
+   "examples": [
+    {
+     "input": "billions = 8, memory = 12, choices = [4, 8, 16]",
+     "output": "[8, 9.6]",
+     "note": null
+    },
+    {
+     "input": "billions = 70, memory = 16, choices = [4, 8]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`billions` is above 0"
+   ],
+   "starter": "def fits(billions: float, memory: float, choices: list[int]) -> list | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fits"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "eight billion, 12 GB",
+     "args": [
+      8,
+      12,
+      [
+       4,
+       8,
+       16
+      ]
+     ],
+     "expected": [
+      8,
+      9.6
+     ],
+     "sample": true
+    },
+    {
+     "name": "too large",
+     "args": [
+      70,
+      16,
+      [
+       4,
+       8
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "exactly",
+     "args": [
+      10,
+      6,
+      [
+       4,
+       8
+      ]
+     ],
+     "expected": [
+      4,
+      6.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing to choose from",
+     "args": [
+      1,
+      100,
+      []
+     ],
+     "expected": null,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How much does each of the three choices need in the example?",
+    "Which one do you want if several fit?",
+    "What does it mean for the numbers if you use half as many bits?"
+   ],
+   "followups": [
+    "Would you rather take a large model with 4 bits, or a small one with 16? How would you find out?"
+   ],
+   "related": [],
+   "of": "fewer-bits",
+   "stage": "interview"
+  },
+  {
+   "id": "what-did-it-forget",
+   "type": "code",
+   "title": "What did it forget?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "After fine-tuning, the model is better on average. But has it forgotten something?\n\nEach result is `[group, right before, right after]`, for example `[\"sums\", True, False]`. For each group, work out the share of right answers before and after, and take after minus before.\n\nA group got worse if it lost more than `allowed`. (Because of rounding, ignore differences below `1e-9`.)\n\nReturn `[dictionary with the change of each group, names of the groups that got worse in alphabetical order, whether you may use the new model]`. You may use it if no group got worse.",
+   "examples": [
+    {
+     "input": "results = [['mail', False, True], ['mail', False, True], ['mail', False, True], ['sums', True, False], ['sums', True, True]], allowed = 0.1",
+     "output": "[{'mail': 1.0, 'sums': -0.5}, ['sums'], False]",
+     "note": null
+    },
+    {
+     "input": "results = [['a', True, False], ['a', True, True]], allowed = 0.5",
+     "output": "[{'a': -0.5}, [], True]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def compare(results: list[list], allowed: float) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "better on average, but...",
+     "args": [
+      [
+       [
+        "mail",
+        false,
+        true
+       ],
+       [
+        "mail",
+        false,
+        true
+       ],
+       [
+        "mail",
+        false,
+        true
+       ],
+       [
+        "sums",
+        true,
+        false
+       ],
+       [
+        "sums",
+        true,
+        true
+       ]
+      ],
+      0.1
+     ],
+     "expected": [
+      {
+       "mail": 1.0,
+       "sums": -0.5
+      },
+      [
+       "sums"
+      ],
+      false
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly what's allowed",
+     "args": [
+      [
+       [
+        "a",
+        true,
+        false
+       ],
+       [
+        "a",
+        true,
+        true
+       ]
+      ],
+      0.5
+     ],
+     "expected": [
+      {
+       "a": -0.5
+      },
+      [],
+      true
+     ],
+     "sample": true
+    },
+    {
+     "name": "all better",
+     "args": [
+      [
+       [
+        "a",
+        false,
+        true
+       ]
+      ],
+      0
+     ],
+     "expected": [
+      {
+       "a": 1.0
+      },
+      [],
+      true
+     ],
+     "sample": false
+    },
+    {
+     "name": "no results",
+     "args": [
+      [],
+      0.1
+     ],
+     "expected": [
+      {},
+      [],
+      true
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the shares of the two groups in the example, before and after?",
+    "What do you have to count for each group?",
+    "Which of the three results follows from the second one?"
+   ],
+   "followups": [
+    "A group has only two questions. How seriously do you take its change?"
+   ],
+   "related": [],
+   "of": "train-the-addition",
+   "stage": "interview"
+  }
+ ]
+}

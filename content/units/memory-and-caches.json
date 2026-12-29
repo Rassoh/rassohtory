@@ -1,0 +1,2538 @@
+{
+ "id": "memory-and-caches",
+ "title": "Memory and caches",
+ "goal": "Know where your data is, why neighbours are quick to reach, and how to build a store that never grows.",
+ "proof": [
+  "rows-or-columns",
+  "lend-and-return",
+  "throw-out-the-oldest"
+ ],
+ "steps": [
+  {
+   "id": "watch-caches",
+   "type": "resources",
+   "title": "Watch: why memory is slow",
+   "minutes": 17,
+   "items": [
+    {
+     "kind": "video",
+     "title": "How CPU caches work - SIMPLY Explained",
+     "by": "ML Guy",
+     "url": "https://www.youtube.com/watch?v=bc2kjxFj2Ho",
+     "section": null,
+     "minutes": 7,
+     "optional": false,
+     "why": "What the small, fast memory next to the processor is good for."
+    },
+    {
+     "kind": "video",
+     "title": "Cache, Memory and Latency in 10 Minutes: Why Data Layout Wins",
+     "by": "TomJNET",
+     "url": "https://www.youtube.com/watch?v=fgVRR2KTx8U",
+     "section": null,
+     "minutes": 10,
+     "optional": false,
+     "why": "A C++ course for fast trading systems. You can follow it without knowing C++."
+    },
+    {
+     "kind": "video",
+     "title": "A Python list versus a NumPy array",
+     "by": "John Philip Jones",
+     "url": "https://www.youtube.com/watch?v=FQbbkCFWNjY",
+     "section": null,
+     "minutes": 16,
+     "optional": true,
+     "why": "How the two are stored, drawn slowly."
+    },
+    {
+     "kind": "docs",
+     "title": "Why are lists of lists tricky?",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/faq/programming.html#how-do-i-create-a-multidimensional-list",
+     "section": "How do I create a multidimensional list?",
+     "minutes": null,
+     "optional": true,
+     "why": "The official answer to a classic trap."
+    }
+   ]
+  },
+  {
+   "id": "names-and-things",
+   "type": "lesson",
+   "title": "A list holds arrows, not things",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A computer's memory is one long row of numbered places, called **bytes**. The number of a place is its **address**.\n\nA Python list doesn't hold your objects. It holds an **address** for each of them, and the objects are somewhere else. So two places in a list can point to the **same** object:\n\n```python\nrow = [0, 0]\ngrid = [row, row]\ngrid[0][1] = 7\nprint(grid)      # [[0, 7], [0, 7]]\n```\n\nThere's only one row, with two arrows to it."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What the grid really holds",
+      "values": [
+       "grid[0]",
+       "grid[1]",
+       "row"
+      ],
+      "frames": [
+       {
+        "active": [
+         2
+        ],
+        "caption": "Two arrows go to one and the same row.",
+        "pointers": {
+         "grid[0]": 2,
+         "grid[1]": 2
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "If you change the row through one arrow, you see it through the other one, too."
+       }
+      ]
+     }
+    },
+    {
+     "md": "This isn't a mistake in Python. Handing over an address is quick, however large the object is. But you have to know when you need a real copy.\n\n### Where the space goes\n\nIn Python, even a small number is a whole object, about 28 bytes. Together with its address in the list, that's 36 bytes. In a NumPy array, the plain numbers stand directly next to each other, with 8 bytes each:\n\n| | A list with a million numbers | A NumPy array |\n|---|---|---|\n| Size | about 36 MB | 8 MB |\n| Next number | follow an arrow | right next door |\n\nThe second row of this table matters more than you'd think. The next lesson says why."
+    }
+   ]
+  },
+  {
+   "id": "the-small-shelf",
+   "type": "lesson",
+   "title": "The shelf next to your desk",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "Say one step of the processor takes a second. Then getting something from main memory takes **a few minutes**. Your program would be waiting all day.\n\nThat's why there's a **cache** next to the processor: a small shelf with copies of what was used lately. Getting something from there takes only a few seconds.\n\n### Never just one thing\n\nIf something isn't on the shelf, the processor doesn't fetch a single number. It always fetches a whole **line**, usually 64 bytes. That's 8 numbers of 8 bytes. If you need the neighbours next, they're already there."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "8 numbers in memory, 4 to a line",
+      "values": [
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "You read the first number. It isn't in the cache, so the whole line comes.",
+        "vars": {
+         "fetched": 1
+        }
+       },
+       {
+        "active": [
+         1,
+         2,
+         3
+        ],
+        "caption": "The next three are already there.",
+        "vars": {
+         "fetched": 1
+        }
+       },
+       {
+        "active": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "caption": "Then you need the next line.",
+        "vars": {
+         "fetched": 2
+        }
+       },
+       {
+        "active": [
+         0,
+         4
+        ],
+        "caption": "If you jump by 4 each time instead, every single step fetches a new line.",
+        "vars": {
+         "fetched": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "So it matters in which **order** you go through your data. A big NumPy table is stored row by row. Going through it row by row is several times faster than column by column, although both do the same work.\n\n### Do you feel this in Python?\n\nWith lists, only a little, because the objects are scattered around anyway. With NumPy, pandas and C++, a lot. It's one of the most popular topics in interviews for fast systems.\n\nIn the exercises, you'll count the fetched lines yourself. That's a **simulation**. Real times differ from computer to computer, so the game couldn't judge them fairly.\n\n### Don't ask for memory twice\n\nGetting new memory takes time, and it may happen at the worst moment. Fast programs ask for all their memory **before** the market opens, and then use the same places again and again."
+    }
+   ]
+  },
+  {
+   "id": "quiz-memory",
+   "type": "quiz",
+   "title": "Quick check: same thing or a copy?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+     "options": [
+      "`[1, 2]`",
+      "`[1, 2, 3]`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "`b` is a second name for the same list."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "grid = [[0, 0]] * 2\ngrid[0][0] = 5\nprint(grid)",
+     "options": [
+      "`[[5, 0], [0, 0]]`",
+      "`[[5, 0], [5, 0]]`",
+      "`[[5, 5], [5, 5]]`"
+     ],
+     "answer": 1,
+     "explain": "`* 2` copies the arrow, not the row. There is only one row."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "a = [[1], [2]]\nb = a[:]\nb[0][0] = 9\nprint(a[0][0])",
+     "options": [
+      "`9`",
+      "`1`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "A slice copies the outer list, but both lists still point to the same inner one."
+    },
+    {
+     "id": "q4",
+     "prompt": "A line has 64 bytes, and each number 8. You read 80 numbers that stand next to each other. How many lines are fetched, if the first number begins a line?",
+     "code": null,
+     "options": [
+      "80",
+      "10",
+      "1"
+     ],
+     "answer": 1,
+     "explain": "8 numbers fit into a line, and 80 / 8 is 10."
+    }
+   ]
+  },
+  {
+   "id": "where-is-it",
+   "type": "code",
+   "title": "Where is it in memory?",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "A table is stored row by row in one long stretch of memory. `start` is the address of its very first number. Each row has `columns` numbers, and each number takes `size` bytes.\n\nWrite `address(start, columns, size, row, column)`. Return the address at which that number begins. Rows and columns are counted from 0.",
+   "examples": [
+    {
+     "input": "start = 1000, columns = 5, size = 8, row = 2, column = 1",
+     "output": "1088",
+     "note": "11 numbers stand in front of it, with 8 bytes each."
+    }
+   ],
+   "constraints": [
+    "`row` and `column` are inside the table"
+   ],
+   "starter": "def address(start: int, columns: int, size: int, row: int, column: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "address"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args": [
+      1000,
+      5,
+      8,
+      2,
+      1
+     ],
+     "expected": 1088,
+     "sample": true
+    },
+    {
+     "name": "the first one",
+     "args": [
+      400,
+      3,
+      8,
+      0,
+      0
+     ],
+     "expected": 400,
+     "sample": true
+    },
+    {
+     "name": "along the first row",
+     "args": [
+      0,
+      10,
+      4,
+      0,
+      3
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "one row down",
+     "args": [
+      0,
+      10,
+      4,
+      1,
+      0
+     ],
+     "expected": 40,
+     "sample": false
+    },
+    {
+     "name": "small numbers",
+     "args": [
+      7,
+      2,
+      1,
+      3,
+      1
+     ],
+     "expected": 14,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, how many numbers are there in the two rows above?",
+    "Draw a table with 5 columns, and number the places in the order in which they stand in memory.",
+    "How many numbers stand in front of the one you want?"
+   ],
+   "followups": [
+    "Why doesn't it take longer to find a number far down in the table?"
+   ],
+   "related": []
+  },
+  {
+   "id": "rows-of-their-own",
+   "type": "code",
+   "title": "A row of its own",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `fill_seats(rows, columns, taken)`. Make a grid with `rows` rows and `columns` columns, full of zeros. Then write a 1 at every position in `taken`, which is a list of `[row, column]`. Return the grid.",
+   "examples": [
+    {
+     "input": "rows = 2, columns = 3, taken = [[0, 1]]",
+     "output": "[[0, 1, 0], [0, 0, 0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`taken` may be empty, or have the same position twice"
+   ],
+   "starter": "def fill_seats(rows: int, columns: int, taken: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fill_seats"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one seat",
+     "args": [
+      2,
+      3,
+      [
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing taken",
+     "args": [
+      2,
+      2,
+      []
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "several",
+     "args": [
+      3,
+      2,
+      [
+       [
+        2,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a single row",
+     "args": [
+      1,
+      3,
+      [
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0,
+       1
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no columns",
+     "args": [
+      2,
+      0,
+      []
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you change the first row in the example, what should happen to the second one?",
+    "Make a grid of 2 rows, change one place, and print the whole grid. Did more change than you wanted?",
+    "How do you make sure that every row is a new list?"
+   ],
+   "followups": [
+    "Which other objects can you safely repeat with `*`, and why?"
+   ],
+   "related": []
+  },
+  {
+   "id": "count-the-fetches",
+   "type": "code",
+   "title": "How many lines are fetched?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Let's simulate the smallest possible cache: it holds exactly **one** line, the latest one.\n\nMemory is divided into lines of `line_size` bytes. The bytes from 0 to `line_size - 1` are the first line, and so on. If you read an address whose line isn't in the cache, that line is fetched and replaces the old one.\n\nWrite `fetches(addresses, line_size)`. Return how many lines are fetched when the addresses are read in this order. At the start, the cache is empty.",
+   "examples": [
+    {
+     "input": "addresses = [0, 8, 64, 72, 8], line_size = 64",
+     "output": "3",
+     "note": "The first line, then the second one, then the first one again."
+    }
+   ],
+   "constraints": [
+    "`addresses` may be empty"
+   ],
+   "starter": "def fetches(addresses: list[int], line_size: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fetches"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back to the first line",
+     "args": [
+      [
+       0,
+       8,
+       64,
+       72,
+       8
+      ],
+      64
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "nothing to read",
+     "args": [
+      [],
+      64
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "always the same place",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      8
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "neighbours, but not in the same line",
+     "args": [
+      [
+       63,
+       64
+      ],
+      64
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "args": [
+      [
+       0,
+       8,
+       16,
+       24,
+       32,
+       40,
+       48,
+       56,
+       64,
+       72,
+       80,
+       88,
+       96,
+       104,
+       112,
+       120,
+       128,
+       136,
+       144,
+       152,
+       160,
+       168,
+       176,
+       184,
+       192,
+       200,
+       208,
+       216,
+       224,
+       232,
+       240,
+       248
+      ],
+      64
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "jumping",
+     "args": [
+      [
+       0,
+       64,
+       0,
+       64
+      ],
+      64
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In which line is byte 72, if the first line has the bytes 0 to 63?",
+    "For each address in the example, write down the number of its line.",
+    "What do you have to remember from the address before?"
+   ],
+   "followups": [
+    "Go through 1,000 numbers of 8 bytes. How many lines are fetched, forwards and backwards?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-fields-you-need",
+   "type": "code",
+   "title": "Only the fields you need",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every trade has several fields, with different sizes in bytes. There are two ways of storing many trades:\n\n- **By trade**: all the fields of the first trade, then all the fields of the second one, and so on. If you go through all the trades, everything is fetched, because it's all mixed up.\n- **By field**: first one field of all the trades, then the next field of all the trades. Every field begins at the start of a new line. Then only the fields you need are fetched.\n\nWrite `lines_read(sizes, needed, trades, line_size)`. `sizes` has the size of each field, and `needed` has the positions of the fields you need. Return `[by_trade, by_field]`, the number of lines fetched for each way. A line that's only partly used is fetched as a whole.",
+   "examples": [
+    {
+     "input": "sizes = [8, 8, 32], needed = [0], trades = 100, line_size = 64",
+     "output": "[75, 13]",
+     "note": "100 trades of 48 bytes are 4,800 bytes. One field of 8 bytes is 800 bytes, and that fills 12 and a half lines."
+    }
+   ],
+   "constraints": [
+    "A trade is never longer than a line",
+    "At least one field is needed, and none is listed twice",
+    "`trades` is at least 1"
+   ],
+   "starter": "def lines_read(sizes: list[int], needed: list[int], trades: int, line_size: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "lines_read"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one of three",
+     "args": [
+      [
+       8,
+       8,
+       32
+      ],
+      [
+       0
+      ],
+      100,
+      64
+     ],
+     "expected": [
+      75,
+      13
+     ],
+     "sample": true
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       8,
+       8
+      ],
+      [
+       0,
+       1
+      ],
+      8,
+      64
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "two half lines",
+     "args": [
+      [
+       4,
+       4
+      ],
+      [
+       0,
+       1
+      ],
+      8,
+      64
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "a single trade",
+     "args": [
+      [
+       8,
+       8
+      ],
+      [
+       1
+      ],
+      1,
+      64
+     ],
+     "expected": [
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "rounded field by field",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      100,
+      64
+     ],
+     "expected": [
+      5,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "a million",
+     "args": [
+      [
+       8,
+       8,
+       8,
+       8
+      ],
+      [
+       2
+      ],
+      1000000,
+      64
+     ],
+     "expected": [
+      500000,
+      125000
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many bytes do all the trades take together in the example?",
+    "For the third test, work out how many lines each of the two fields needs. Can two fields share a line?",
+    "When do you have to round up: before or after adding up the fields?"
+   ],
+   "followups": [
+    "pandas stores by field. For which kind of question is storing by trade better?"
+   ],
+   "related": []
+  },
+  {
+   "id": "fixed-size-store",
+   "type": "code",
+   "title": "A store that never grows",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write a class `LastTrades`, made with a size. It remembers the latest trades in a list that's made **once** and never gets longer. When it's full, the newest trade goes into the place of the oldest one. This is called a **ring buffer**.\n\n- `add(price)` stores a price, and returns the price that had to make room for it, or `None`.\n- `latest(k)` returns the latest `k` prices, the newest first. If there are fewer, it returns all of them.\n- `slots()` returns a **copy** of the whole list, as it is. Places that haven't been used yet hold `None`. If you returned the list itself, others could change it, or see it change.",
+   "examples": [
+    {
+     "input": "LastTrades(3)\nadd(5)\nadd(6)\nslots()\nadd(7)\nadd(8)\nslots()\nlatest(2)",
+     "output": "None, None, [5, 6, None], None, 5, [8, 6, 7], [8, 7]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "The first price goes into place 0, the next one into place 1, and so on"
+   ],
+   "starter": "class LastTrades:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def add(self, price: int) -> int | None:\n        raise NotImplementedError\n\n    def latest(self, k: int) -> list[int]:\n        raise NotImplementedError\n\n    def slots(self) -> list[int | None]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "LastTrades"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "once around",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        5
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        6
+       ],
+       null
+      ],
+      [
+       "slots",
+       [],
+       [
+        5,
+        6,
+        null
+       ]
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        8
+       ],
+       5
+      ],
+      [
+       "slots",
+       [],
+       [
+        8,
+        6,
+        7
+       ]
+      ],
+      [
+       "latest",
+       [
+        2
+       ],
+       [
+        8,
+        7
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "still empty",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "slots",
+       [],
+       [
+        null,
+        null
+       ]
+      ],
+      [
+       "latest",
+       [
+        1
+       ],
+       []
+      ],
+      [
+       "latest",
+       [
+        0
+       ],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "size 1",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       3
+      ],
+      [
+       "latest",
+       [
+        5
+       ],
+       [
+        4
+       ]
+      ],
+      [
+       "slots",
+       [],
+       [
+        4
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice around",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       1
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       2
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       3
+      ],
+      [
+       "slots",
+       [],
+       [
+        5,
+        4
+       ]
+      ],
+      [
+       "latest",
+       [
+        2
+       ],
+       [
+        5,
+        4
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "over the edge",
+     "init": [
+      4
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        1
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        2
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        3
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        4
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        5
+       ],
+       1
+      ],
+      [
+       "latest",
+       [
+        3
+       ],
+       [
+        5,
+        4,
+        3
+       ]
+      ],
+      [
+       "latest",
+       [
+        9
+       ],
+       [
+        5,
+        4,
+        3,
+        2
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a price of 0 counts",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "add",
+       [
+        0
+       ],
+       null
+      ],
+      [
+       "add",
+       [
+        7
+       ],
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After 5, 6 and 7, all three places are taken. Into which place does the 8 go, and the one after that?",
+    "Write down the three places after each add in the example, and mark where the next one goes.",
+    "Where does the newest price stand, and which place do you go to from place 0 when you walk backwards?"
+   ],
+   "followups": [
+    "A `deque` with `maxlen` does almost the same. What do you gain by building it yourself?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-place-per-line",
+   "type": "code",
+   "title": "A cache with fixed places",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Real caches have to find a line very quickly. In the simplest kind, every line has exactly **one** place where it may go: line number `n` goes into place `n % places`. If another line is there, it's thrown out, even if the rest of the cache is empty.\n\nWrite `misses(lines, places)`. `lines` has the numbers of the lines that are read, in this order. Return how many of them aren't in the cache and have to be fetched. At the start, the cache is empty.",
+   "examples": [
+    {
+     "input": "lines = [0, 1, 0, 4, 0], places = 4",
+     "output": "4",
+     "note": "0 and 4 fight for the same place. Only the third read finds its line."
+    }
+   ],
+   "constraints": [
+    "`places` is at least 1",
+    "`lines` may be empty"
+   ],
+   "starter": "def misses(lines: list[int], places: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "misses"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two fight for one place",
+     "args": [
+      [
+       0,
+       1,
+       0,
+       4,
+       0
+      ],
+      4
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "nothing read",
+     "args": [
+      [],
+      2
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "no fight",
+     "args": [
+      [
+       0,
+       1,
+       2,
+       0,
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a cache with one place",
+     "args": [
+      [
+       1,
+       1,
+       2,
+       1
+      ],
+      1
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "a bad step",
+     "args": [
+      [
+       0,
+       8,
+       0,
+       8,
+       0,
+       8
+      ],
+      8
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "one place more",
+     "args": [
+      [
+       0,
+       8,
+       0,
+       8,
+       0,
+       8
+      ],
+      9
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "line 0 at the start",
+     "args": [
+      [
+       0
+      ],
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Into which places do the lines 0, 1 and 4 go in the example?",
+    "After each read in the example, write down what's in the four places.",
+    "What do you have to remember for each place?"
+   ],
+   "followups": [
+    "Why do programmers sometimes avoid tables whose width is a power of 2?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "what-is-there",
+   "type": "code",
+   "title": "What is at this address?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Now the other way round. Again, the table is stored row by row.\n\nWrite `what_is_at(start, rows, columns, size, address)`. Return `[row, column]` of the number that the byte at `address` belongs to. If the address lies outside the table, return `None`.",
+   "examples": [
+    {
+     "input": "start = 1000, rows = 4, columns = 5, size = 8, address = 1091",
+     "output": "[2, 1]",
+     "note": "This number takes the bytes 1088 to 1095."
+    }
+   ],
+   "constraints": [
+    "The address may be in the middle of a number"
+   ],
+   "starter": "def what_is_at(start: int, rows: int, columns: int, size: int, address: int) -> list[int] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "what_is_at"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle of a number",
+     "args": [
+      1000,
+      4,
+      5,
+      8,
+      1091
+     ],
+     "expected": [
+      2,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "before the table",
+     "args": [
+      1000,
+      4,
+      5,
+      8,
+      999
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "the first byte",
+     "args": [
+      1000,
+      4,
+      5,
+      8,
+      1000
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "the last byte",
+     "args": [
+      1000,
+      4,
+      5,
+      8,
+      1159
+     ],
+     "expected": [
+      3,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "just behind it",
+     "args": [
+      1000,
+      4,
+      5,
+      8,
+      1160
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "end of a row",
+     "args": [
+      0,
+      2,
+      3,
+      4,
+      11
+     ],
+     "expected": [
+      0,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many bytes is 1091 away from the start of the table?",
+    "From the number of bytes, work out how many whole numbers stand in front.",
+    "If you know that 11 numbers stand in front, how do you get the row and the column?"
+   ],
+   "followups": [
+    "In which language does a missing check for \"outside the table\" become a famous security hole?"
+   ],
+   "related": [],
+   "of": "where-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "what-if",
+   "type": "code",
+   "title": "What if?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You want to try something out **without** touching the original.\n\nWrite `what_if(grid, changes)`. `changes` is a list of `[row, column, value]`. Return a grid with all the changes made. The grid you were given must stay exactly as it was.",
+   "examples": [
+    {
+     "input": "grid = [[1, 2], [3, 4]], changes = [[0, 1, 9]]",
+     "output": "[[1, 9], [3, 4]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "If the same place is changed twice, the later change counts",
+    "The grid may be empty"
+   ],
+   "starter": "def what_if(grid: list[list[int]], changes: list[list[int]]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "what_if"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one change",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       [
+        0,
+        1,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       9
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no change",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      []
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same place twice",
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      [
+       [
+        0,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty grid",
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "rows of different lengths",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        1,
+        1,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2,
+       5
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you make a new outer list, which rows are in it?",
+    "After changing your copy, print the original as well.",
+    "How deep does your copy have to go?"
+   ],
+   "followups": [
+    "For a huge grid with few changes, copying everything is wasteful. What could you do instead?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "rows-of-their-own",
+   "stage": "interview"
+  },
+  {
+   "id": "rows-or-columns",
+   "type": "code",
+   "title": "Rows or columns?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A table is stored row by row, beginning at address 0. A line of memory holds `per_line` numbers. The cache is again as small as can be: it holds only the latest line.\n\nWrite `compare_walks(rows, columns, per_line)`. Return `[by_row, by_column]`: how many lines are fetched if you go through the whole table row by row, and how many if you go column by column.",
+   "examples": [
+    {
+     "input": "rows = 2, columns = 4, per_line = 4",
+     "output": "[2, 8]",
+     "note": "Every row is exactly one line. Down the columns, you jump to another line at every step."
+    }
+   ],
+   "constraints": [
+    "All three numbers are at least 1",
+    "Rows don't have to begin at the start of a line"
+   ],
+   "starter": "def compare_walks(rows: int, columns: int, per_line: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare_walks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two full lines",
+     "args": [
+      2,
+      4,
+      4
+     ],
+     "expected": [
+      2,
+      8
+     ],
+     "sample": true
+    },
+    {
+     "name": "all in one line",
+     "args": [
+      2,
+      2,
+      8
+     ],
+     "expected": [
+      1,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "one number per line",
+     "args": [
+      2,
+      3,
+      1
+     ],
+     "expected": [
+      6,
+      6
+     ],
+     "sample": false
+    },
+    {
+     "name": "rows cross lines",
+     "args": [
+      3,
+      3,
+      4
+     ],
+     "expected": [
+      3,
+      7
+     ],
+     "sample": false
+    },
+    {
+     "name": "a single column",
+     "args": [
+      8,
+      1,
+      4
+     ],
+     "expected": [
+      2,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "a big table",
+     "args": [
+      100,
+      64,
+      8
+     ],
+     "expected": [
+      800,
+      6400
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which number of the table does each line hold?",
+    "Write down the places in memory in the order in which you visit them column by column.",
+    "How do you find out for each visited place which line it's in?"
+   ],
+   "followups": [
+    "What changes if the cache can hold as many lines as there are rows?"
+   ],
+   "related": [],
+   "of": "count-the-fetches",
+   "stage": "interview"
+  },
+  {
+   "id": "gaps-in-a-record",
+   "type": "code",
+   "title": "Gaps in a record",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In C and C++, a field can't begin just anywhere. A field of 8 bytes must begin at an address that's a multiple of 8, and one of 4 bytes at a multiple of 4. If necessary, the computer leaves a **gap** in front. At the end, there may be another gap, so that the whole record is a multiple of its **largest** field.\n\nWrite `record_size(sizes)`. The fields come in this order, and the first one begins at 0. Return the size of the record with all its gaps.",
+   "examples": [
+    {
+     "input": "sizes = [1, 8, 1]",
+     "output": "24",
+     "note": "1 byte, a gap of 7, 8 bytes, 1 byte, and a gap of 7 at the end."
+    },
+    {
+     "input": "sizes = [8, 1, 1]",
+     "output": "16",
+     "note": "The same fields, but in a better order."
+    }
+   ],
+   "constraints": [
+    "Every size is 1, 2, 4 or 8",
+    "There is at least one field"
+   ],
+   "starter": "def record_size(sizes: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "record_size"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two gaps",
+     "args": [
+      [
+       1,
+       8,
+       1
+      ]
+     ],
+     "expected": 24,
+     "sample": true
+    },
+    {
+     "name": "a better order",
+     "args": [
+      [
+       8,
+       1,
+       1
+      ]
+     ],
+     "expected": 16,
+     "sample": true
+    },
+    {
+     "name": "no gap",
+     "args": [
+      [
+       4,
+       4
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "a single byte",
+     "args": [
+      [
+       1
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "small steps",
+     "args": [
+      [
+       1,
+       2,
+       4,
+       8
+      ]
+     ],
+     "expected": 16,
+     "sample": false
+    },
+    {
+     "name": "the end counts for the largest one",
+     "args": [
+      [
+       4,
+       8,
+       4
+      ]
+     ],
+     "expected": 24,
+     "sample": false
+    },
+    {
+     "name": "many small ones",
+     "args": [
+      [
+       1,
+       1,
+       1,
+       2,
+       1
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, where would the 8 bytes begin without a gap? What's the next place that's allowed?",
+    "For [1, 2, 4, 8], write down where each field begins and ends.",
+    "How do you find the next multiple of a number? It might already be one."
+   ],
+   "followups": [
+    "In which order would you put the fields to make the record as small as possible?"
+   ],
+   "related": [],
+   "of": "the-fields-you-need",
+   "stage": "interview"
+  },
+  {
+   "id": "lend-and-return",
+   "type": "code",
+   "title": "Lend the places out",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Fast programs make all their objects before the market opens, and then **lend** them out.\n\nWrite a class `Pool`, made with a size. It has the places `0` to `size - 1`, all of them free at the start.\n\n- `borrow()` returns the number of a free place, which is then taken. If several are free, return the one that was given back **last**. Its memory is most likely still in the cache. Places that have never been used come after all the ones given back, with the smallest number first. If nothing is free, return `None`.\n- `give_back(place)` makes it free again and returns `True`. If that place wasn't lent out, nothing changes, and it returns `False`.",
+   "examples": [
+    {
+     "input": "Pool(3)\nborrow()\nborrow()\ngive_back(0)\nborrow()\nborrow()\nborrow()",
+     "output": "0, 1, True, 0, 2, None",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`size` is at least 1",
+    "`give_back` may get any whole number, also one that is no place at all"
+   ],
+   "starter": "class Pool:\n    def __init__(self, size: int):\n        raise NotImplementedError\n\n    def borrow(self) -> int | None:\n        raise NotImplementedError\n\n    def give_back(self, place: int) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Pool"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "back and out again",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "borrow",
+       [],
+       1
+      ],
+      [
+       "give_back",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "borrow",
+       [],
+       2
+      ],
+      [
+       "borrow",
+       [],
+       null
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "not lent out",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "give_back",
+       [
+        0
+       ],
+       false
+      ],
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "give_back",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "give_back",
+       [
+        0
+       ],
+       false
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the last one back goes first",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "borrow",
+       [],
+       1
+      ],
+      [
+       "borrow",
+       [],
+       2
+      ],
+      [
+       "give_back",
+       [
+        1
+       ],
+       true
+      ],
+      [
+       "give_back",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "borrow",
+       [],
+       1
+      ],
+      [
+       "borrow",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no such place",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "give_back",
+       [
+        7
+       ],
+       false
+      ],
+      [
+       "give_back",
+       [
+        -1
+       ],
+       false
+      ],
+      [
+       "borrow",
+       [],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "given back twice",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "give_back",
+       [
+        0
+       ],
+       true
+      ],
+      [
+       "give_back",
+       [
+        0
+       ],
+       false
+      ],
+      [
+       "borrow",
+       [],
+       0
+      ],
+      [
+       "borrow",
+       [],
+       1
+      ],
+      [
+       "borrow",
+       [],
+       null
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the third test, 1 comes back first, and then 0. Which one goes out next?",
+    "After each call in the example, write down the free places in the order in which they'd be lent out.",
+    "At which end do places come and go? And how do you notice that one isn't lent out?"
+   ],
+   "followups": [
+    "What happens in a real program if somebody forgets to give a place back?"
+   ],
+   "related": [],
+   "of": "fixed-size-store",
+   "stage": "interview"
+  },
+  {
+   "id": "throw-out-the-oldest",
+   "type": "code",
+   "title": "Throw out what was used longest ago",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Another kind of cache: a line can go **anywhere**. If all `places` are taken, the line that was **used** the longest time ago is thrown out. Every read counts as using it.\n\nWrite `misses_oldest(lines, places)`. Return how many reads don't find their line in the cache.",
+   "examples": [
+    {
+     "input": "lines = [1, 2, 1, 3, 1, 2], places = 2",
+     "output": "4",
+     "note": "When 3 comes, 2 has to go, because 1 was used after it. So 2 has to be fetched again."
+    }
+   ],
+   "constraints": [
+    "`places` is at least 1",
+    "`lines` may be empty"
+   ],
+   "starter": "def misses_oldest(lines: list[int], places: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "misses_oldest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "2 has to go",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       3,
+       1,
+       2
+      ],
+      2
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "nothing read",
+     "args": [
+      [],
+      3
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "taking turns",
+     "args": [
+      [
+       1,
+       2,
+       1,
+       2
+      ],
+      1
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "one place too few",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       1,
+       2,
+       3
+      ],
+      2
+     ],
+     "expected": 6,
+     "sample": false
+    },
+    {
+     "name": "just enough",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       1,
+       2,
+       3
+      ],
+      3
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When 3 comes in the example, when was 1 last used, and when was 2?",
+    "After each read, write down the lines in the cache, in the order in which they were last used.",
+    "What has to change when a line is read that's already in the cache?"
+   ],
+   "followups": [
+    "\"one place too few\" finds nothing at all. Which rule for throwing lines out would do better there?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 146: LRU Cache",
+     "url": "https://leetcode.com/problems/lru-cache/"
+    }
+   ],
+   "speed": {
+    "title": "200,000 reads",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[i%5000 for i in range(200000)],4999]",
+      "expected_py": "200000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "one-place-per-line",
+   "stage": "interview"
+  },
+  {
+   "id": "throw-out-the-least-used",
+   "type": "code",
+   "title": "Throw out the least used",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "A cache has room for `room` entries. When it's full, it throws out the entry that was used **least often**. If several were used equally often, the one that was used longest ago has to go.\n\n- `get(name)` returns the value, or `None` if it isn't there\n- `put(name, value)` saves a value. If the name is already there, it gets the new value. Otherwise, something may have to go first.\n\nBoth count as a use of this name, if it's there afterwards. When a name is thrown out, its count is forgotten.",
+   "examples": [
+    {
+     "input": "room = 2\nput('a', 1)\nput('b', 2)\nget('a')\nput('c', 3)\nget('b')\nget('c')",
+     "output": "None, None, 1, None, None, 3",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class LeastUsed:\n    def __init__(self, room: int):\n        raise NotImplementedError\n\n    def get(self, name: str) -> int | None:\n        raise NotImplementedError\n\n    def put(self, name: str, value: int) -> None:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "LeastUsed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "b has to go",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       3
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "equally often",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       2
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no room",
+     "init": [
+      0
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a new value counts as a use",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "a",
+        9
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       9
+      ],
+      [
+       "get",
+       [
+        "b"
+       ],
+       null
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the count is forgotten",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "a",
+        3
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        4
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "one that was popular",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "put",
+       [
+        "a",
+        1
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "put",
+       [
+        "b",
+        2
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "c",
+        3
+       ],
+       null
+      ],
+      [
+       "put",
+       [
+        "d",
+        4
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "a"
+       ],
+       1
+      ],
+      [
+       "get",
+       [
+        "c"
+       ],
+       null
+      ],
+      [
+       "get",
+       [
+        "d"
+       ],
+       4
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How often was each name used in the example before `c` came?",
+    "What do you have to know about each name, so that you can decide who has to go?",
+    "When a name is used once more, how can the smallest count change?"
+   ],
+   "followups": [
+    "Something was popular last week, and nobody needs it now. How would you get rid of it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 460: LFU Cache",
+     "url": "https://leetcode.com/problems/lfu-cache/"
+    }
+   ],
+   "of": "one-place-per-line",
+   "stage": "interview"
+  }
+ ]
+}

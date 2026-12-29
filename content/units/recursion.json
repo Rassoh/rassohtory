@@ -1,0 +1,2296 @@
+{
+ "id": "recursion",
+ "title": "Recursion",
+ "goal": "Solve a problem by trusting the answer to a smaller one.",
+ "steps": [
+  {
+   "id": "watch-recursion",
+   "type": "resources",
+   "title": "Watch: a short way into recursion",
+   "minutes": 10,
+   "items": [
+    {
+     "kind": "video",
+     "title": "This is a Better Way to Understand Recursion",
+     "by": "Alex Hyett",
+     "url": "https://www.youtube.com/watch?v=Q83nN97LVOU",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "What it is, and what the computer keeps track of."
+    },
+    {
+     "kind": "video",
+     "title": "5 Simple Steps for Solving Any Recursive Problem",
+     "by": "Reducible",
+     "url": "https://www.youtube.com/watch?v=ngCos392W4w",
+     "section": "0:00 - 6:20",
+     "minutes": 6,
+     "optional": false,
+     "why": "A method you can reuse, worked through on one small example."
+    }
+   ]
+  },
+  {
+   "id": "calls-itself",
+   "type": "lesson",
+   "title": "A function that calls itself",
+   "minutes": 9,
+   "blocks": [
+    {
+     "md": "You are in a long queue and want to know your place. You could count everyone. Or you could ask the person in front \"what's your place?\" and add one. They do the same, and so on. The person at the front just says \"one\".\n\n**Recursion** is that idea in code. A function solves a problem by asking itself about a smaller one.\n\n```python\ndef cheer(n):\n    if n == 0:\n        return \"hooray!\"\n    return \"hip \" + cheer(n - 1)\n\ncheer(2)    # 'hip hip hooray!'\n```\n\nEvery recursive function has two parts:\n\n1. **A base case**, small enough to answer straight away. Here it is `n == 0`.\n2. **A smaller step** that moves towards the base case. Here it is `n - 1`.\n\nStep through what happens. Each call **waits** until the one it made has answered."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Inside cheer(2)",
+      "values": [
+       "cheer(2)",
+       "cheer(1)",
+       "cheer(0)"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "cheer(2) needs cheer(1), so it waits.",
+        "vars": {
+         "waiting": [
+          "cheer(2)"
+         ]
+        },
+        "enter": [
+         0
+        ]
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "cheer(1) needs cheer(0), so it waits too.",
+        "vars": {
+         "waiting": [
+          "cheer(2)",
+          "cheer(1)"
+         ]
+        },
+        "enter": [
+         1
+        ]
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "cheer(0) is the base case. It answers without asking anyone.",
+        "vars": {
+         "waiting": [
+          "cheer(2)",
+          "cheer(1)"
+         ],
+         "answer": "hooray!"
+        },
+        "enter": [
+         2
+        ]
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "cheer(1) can finish now.",
+        "vars": {
+         "waiting": [
+          "cheer(2)"
+         ],
+         "answer": "hip hooray!"
+        },
+        "leave": [
+         2
+        ]
+       },
+       {
+        "active": [
+         0
+        ],
+        "caption": "And cheer(2) finishes last.",
+        "vars": {
+         "waiting": [],
+         "answer": "hip hip hooray!"
+        },
+        "leave": [
+         1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "md": "The waiting calls form a pile, and the latest one finishes first. It is called the **call stack**.\n\n### Trust the smaller answer\n\nDon't try to follow every call in your head. Ask three questions instead:\n\n1. What is the smallest input, and what is its answer?\n2. If somebody gave me the right answer for a slightly smaller input, how would I finish the job?\n3. Does every call get closer to the smallest input?\n\n### What goes wrong\n\n- **No base case**, or steps that jump over it. Python gives up after about 1,000 waiting calls with a `RecursionError`.\n- **A forgotten `return`.** The function works out the answer, drops it and gives back `None`."
+    }
+   ]
+  },
+  {
+   "id": "quiz-recursion",
+   "type": "quiz",
+   "title": "Quick check: reading recursion",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end='')\n\nshow(3)",
+     "options": [
+      "`321`",
+      "`123`",
+      "`3`"
+     ],
+     "answer": 1,
+     "explain": "`show(n - 1)` runs before the print, so the smallest number comes out first."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "def triple(n):\n    if n == 0:\n        return 0\n    3 + triple(n - 1)\n\nprint(triple(1))",
+     "options": [
+      "`3`",
+      "`0`",
+      "`None`"
+     ],
+     "answer": 2,
+     "explain": "The last line of the function works out an answer but never returns it."
+    },
+    {
+     "id": "q3",
+     "prompt": "What happens?",
+     "code": "def down(n):\n    if n == 0:\n        return 0\n    return down(n - 2)\n\nprint(down(5))",
+     "options": [
+      "It prints `0`",
+      "A `RecursionError`",
+      "It runs for ever"
+     ],
+     "answer": 1,
+     "explain": "5, 3, 1, -1... The steps jump over 0, so the base case is never reached. Python stops it."
+    },
+    {
+     "id": "q4",
+     "prompt": "`cheer(500)` is running and has just reached the base case. About how many calls are waiting?",
+     "code": null,
+     "options": [
+      "500",
+      "1",
+      "0"
+     ],
+     "answer": 0,
+     "explain": "Every call from `cheer(500)` to `cheer(1)` is still waiting for its answer."
+    }
+   ]
+  },
+  {
+   "id": "countdown",
+   "type": "code",
+   "title": "Count down to the open",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The market opens in `n` seconds. Write `countdown(n)`. Return a list that counts down from `n` to 0.\n\nUse recursion here, with no loops. It is practice for the problems where loops get awkward.",
+   "examples": [
+    {
+     "input": "n = 3",
+     "output": "[3, 2, 1, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`n` is a whole number from 0 to 500"
+   ],
+   "starter": "def countdown(n: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "countdown"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from three",
+     "args": [
+      3
+     ],
+     "expected": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "from zero",
+     "args": [
+      0
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "from one",
+     "args": [
+      1
+     ],
+     "expected": [
+      1,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "from six",
+     "args": [
+      6
+     ],
+     "expected": [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the answer for 0?",
+    "If you already had the countdown from 2, what would you do to it to get the countdown from 3?",
+    "What does each call hand back? Is it the same type of thing every time?"
+   ],
+   "followups": [
+    "How would you count up instead, by changing as little as possible?"
+   ],
+   "related": []
+  },
+  {
+   "id": "add-up",
+   "type": "code",
+   "title": "Add up the bill",
+   "minutes": 8,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `add_up(prices)`. Return the total of a list of prices. An empty list adds up to 0.\n\nUse recursion here, with no loops. It is practice for the problems where loops get awkward. Don't use `sum`.",
+   "examples": [
+    {
+     "input": "prices = [5, 8, 2]",
+     "output": "15",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Up to 500 prices",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def add_up(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "add_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three prices",
+     "args": [
+      [
+       5,
+       8,
+       2
+      ]
+     ],
+     "expected": 15,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "a refund",
+     "args": [
+      [
+       10,
+       -4,
+       1
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which list can you add up without any work?",
+    "If someone told you that `[8, 2]` adds up to 10, how would you get the total for `[5, 8, 2]`?",
+    "What is a \"slightly smaller\" list, and how do you get one?"
+   ],
+   "followups": [
+    "A slice copies the list. Roughly how much copying does your version do for 500 prices? Could you pass a position instead?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "highest-price",
+   "type": "code",
+   "title": "The highest price",
+   "minutes": 10,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `highest(prices)`. Return the highest price in a list that has at least one.\n\nUse recursion here, with no loops. It is practice for the problems where loops get awkward. Don't use `max` or `sorted`.",
+   "examples": [
+    {
+     "input": "prices = [5, 8, 2]",
+     "output": "8",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "From 1 to 500 prices",
+    "Leave `prices` unchanged"
+   ],
+   "starter": "def highest(prices: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "highest"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in the middle",
+     "args": [
+      [
+       5,
+       8,
+       2
+      ]
+     ],
+     "expected": 8,
+     "sample": true
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "sample": true
+    },
+    {
+     "name": "at the front",
+     "args": [
+      [
+       9,
+       1,
+       1
+      ]
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "at the end",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "all below zero",
+     "args": [
+      [
+       -5,
+       -2,
+       -9
+      ]
+     ],
+     "expected": -2,
+     "sample": false
+    },
+    {
+     "name": "equal highs",
+     "args": [
+      [
+       4,
+       4
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why is an empty list a bad base case here? What is the smallest list that has an answer?",
+    "If the highest of `[8, 2]` is 8, what else do you need to know to answer for `[5, 8, 2]`?",
+    "How many times does your function call itself for each list? What happens if it does so twice?"
+   ],
+   "followups": [
+    "If a call asks for the same smaller answer twice, how many calls does a list of 30 make?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "things-inside-things",
+   "type": "lesson",
+   "title": "Things inside things",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A loop handles a flat list well. Recursion earns its place when things contain **more of the same kind of thing**: folders in folders, teams in teams, boxes in boxes.\n\nYou are packing for a move. A box holds items, and some of the items are boxes.\n\n```python\nbox = [\"lamp\", [\"ring\", \"watch\"], [\"hat\", [\"coin\"]]]\n```\n\nIs there a coin in there somewhere? You can't know in advance how deep it goes. But whatever is inside the box, it is one of two things:\n\n- an item, which is the coin or it isn't\n- another box, which is **the same question again**, only smaller"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Looking for the coin in the outer box",
+      "values": [
+       "lamp",
+       "[ring, watch]",
+       "[hat, [coin]]"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "An item, and not a coin.",
+        "vars": {
+         "found": "not yet"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A box. Ask the same question about it, and trust the answer: no.",
+        "vars": {
+         "found": "not yet"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "Another box. Same question. It has a box of its own to ask about, and its answer comes back: yes.",
+        "vars": {
+         "found": "yes"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "To tell the two apart in Python:\n\n```python\nisinstance(\"lamp\", list)            # False\nisinstance([\"ring\", \"watch\"], list) # True\n```\n\n### When the same question keeps coming back\n\nYou climb a staircase taking 1 or 2 steps at a time. How many ways are there to climb 5 steps? Your first move leaves 4 or 3 steps, so add those two answers.\n\nIt is correct, but slow. The answer for 3 gets worked out twice, for 2 three times, and it soon explodes. Forty steps take hundreds of millions of calls.\n\nPython can remember answers it has already worked out:\n\n```python\nfrom functools import cache\n\n@cache\ndef climb(steps):\n    if steps <= 1:\n        return 1\n    return climb(steps - 1) + climb(steps - 2)\n\nclimb(40)    # 165580141, at once\n```\n\n`@cache` needs inputs that can be dictionary keys, so pass tuples and numbers, not lists. Remembering answers like this is where dynamic programming begins, which is a topic of its own."
+    }
+   ]
+  },
+  {
+   "id": "quiz-nesting",
+   "type": "quiz",
+   "title": "Quick check: nesting and repeats",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "print(len([1, [2, 3], 4]))",
+     "options": [
+      "`2`",
+      "`3`",
+      "`4`"
+     ],
+     "answer": 1,
+     "explain": "`len` only counts the outer list. The inner list is one item."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "def first(x):\n    if not isinstance(x, list):\n        return x\n    return first(x[0])\n\nprint(first([[[4], 5], 6]))",
+     "options": [
+      "`[4]`",
+      "`6`",
+      "`4`"
+     ],
+     "answer": 2,
+     "explain": "It keeps opening the first item until that item is not a list."
+    },
+    {
+     "id": "q3",
+     "prompt": "What happens if you call a function with `@cache` on a list?",
+     "code": null,
+     "options": [
+      "A `TypeError`",
+      "It works, but slowly",
+      "It remembers only the first item"
+     ],
+     "answer": 0,
+     "explain": "The remembered answers live in a dictionary, and a list can not be a dictionary key."
+    }
+   ]
+  },
+  {
+   "id": "nested-fees",
+   "type": "code",
+   "title": "Add up nested fees",
+   "minutes": 15,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "A broker's bill lists fees in cents. Some lines are single fees. Others are groups, and a group can hold more groups.\n\nWrite `total_fees(fees)`. Return the total of every fee, however deep it is.",
+   "examples": [
+    {
+     "input": "fees = [5, [2, 3], [1, [4]]]",
+     "output": "15",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Every item is a whole number or a list",
+    "Groups can be empty",
+    "Leave `fees` unchanged"
+   ],
+   "starter": "def total_fees(fees: list) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "total_fees"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      [
+       5,
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        [
+         4
+        ]
+       ]
+      ]
+     ],
+     "expected": 15,
+     "sample": true
+    },
+    {
+     "name": "no groups",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no fees",
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "empty groups",
+     "args": [
+      [
+       [],
+       [
+        []
+       ]
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "very deep",
+     "args": [
+      [
+       [
+        [
+         [
+          [
+           7
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "a refund inside",
+     "args": [
+      [
+       10,
+       [
+        -4
+       ]
+      ]
+     ],
+     "expected": 6,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what are the three things in the outer list? Which of them can you add straight away?",
+    "Trace `[1, [4]]`. What do you do with the 1, and what do you do with the `[4]`?",
+    "When you meet a group, what question do you need answered about it? Do you already have a function for that?"
+   ],
+   "followups": [
+    "Could you do this without recursion, with a pile of things still to look at?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "fund-of-funds",
+   "type": "code",
+   "title": "What do you really own?",
+   "minutes": 30,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A **fund** is a ready-made mix of investments. Some funds hold shares in companies, and some hold other funds. Before you can judge your risk, you need to know which stocks you really own.\n\n`funds` is a dictionary. Each fund's name leads to a list of `(name, units)` tuples, and each name in there is either a stock or another fund. A name is a fund if it is a key in `funds`. One unit of a fund contains everything on its list.\n\nWrite `real_holdings(funds, name)`. Return a dictionary with how many of each **stock** there are in one unit of the fund called `name`.",
+   "examples": [
+    {
+     "input": "funds = {\"Mix\": [(\"AXQ\", 2), (\"Tech\", 3)],\n         \"Tech\": [(\"BRZ\", 1), (\"AXQ\", 4)]}\nname = \"Mix\"",
+     "output": "{\"AXQ\": 14, \"BRZ\": 3}",
+     "note": "2 AXQ directly, and 3 x 4 = 12 more through Tech."
+    }
+   ],
+   "constraints": [
+    "`name` is always a fund",
+    "No fund ever contains itself, even through other funds",
+    "Leave `funds` unchanged"
+   ],
+   "starter": "def real_holdings(funds: dict[str, list[tuple[str, int]]], name: str) -> dict[str, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "real_holdings"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args_py": "[{'Mix': [('AXQ', 2), ('Tech', 3)], 'Tech': [('BRZ', 1), ('AXQ', 4)]}, 'Mix']",
+     "expected": {
+      "AXQ": 14,
+      "BRZ": 3
+     },
+     "sample": true
+    },
+    {
+     "name": "only stocks",
+     "args_py": "[{'F': [('AXQ', 7)]}, 'F']",
+     "expected": {
+      "AXQ": 7
+     },
+     "sample": true
+    },
+    {
+     "name": "an empty fund",
+     "args_py": "[{'F': []}, 'F']",
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args_py": "[{'Top': [('Mid', 2)], 'Mid': [('Low', 5), ('AXQ', 1)], 'Low': [('AXQ', 3)]}, 'Top']",
+     "expected": {
+      "AXQ": 32
+     },
+     "sample": false
+    },
+    {
+     "name": "one fund by two routes",
+     "args_py": "[{'F': [('Left', 1), ('Right', 1)], 'Left': [('Core', 2)], 'Right': [('Core', 3)], 'Core': [('BRZ', 1)]}, 'F']",
+     "expected": {
+      "BRZ": 5
+     },
+     "sample": false
+    },
+    {
+     "name": "same stock listed twice",
+     "args_py": "[{'F': [('AXQ', 1), ('AXQ', 2)]}, 'F']",
+     "expected": {
+      "AXQ": 3
+     },
+     "sample": false
+    },
+    {
+     "name": "ask about an inner fund",
+     "args_py": "[{'Top': [('Low', 9)], 'Low': [('AXQ', 3)]}, 'Low']",
+     "expected": {
+      "AXQ": 3
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, what is in one unit of Tech? What is in three?",
+    "Trace the \"three deep\" idea on paper: Top holds 2 of Mid, and Mid holds 5 of Low. How many of Low are in Top?",
+    "If you were handed the real holdings of an inner fund, what would you still have to do before adding them to yours?"
+   ],
+   "followups": [
+    "What would happen if a fund did contain itself? How could you notice?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "growth-over-time",
+   "type": "code",
+   "title": "Growth over a very long time",
+   "minutes": 25,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Money that grows by 10% a year is multiplied by 1.1 each year. After `years` years it has been multiplied by 1.1 that many times.\n\nWrite `grow(factor, years)`. Return `factor` multiplied by itself `years` times. After 0 years, the answer is 1.\n\nDon't use `**`, `pow` or the `math` module. Multiplying once a year works for small numbers. The speed trial asks for a billion years.",
+   "examples": [
+    {
+     "input": "factor = 2, years = 10",
+     "output": "1024",
+     "note": null
+    },
+    {
+     "input": "factor = 1.1, years = 2",
+     "output": "1.21",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`years` is a whole number, 0 or more",
+    "`factor` is above 0"
+   ],
+   "starter": "def grow(factor: float, years: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "grow"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "ten doublings",
+     "args": [
+      2,
+      10
+     ],
+     "expected": 1024,
+     "sample": true
+    },
+    {
+     "name": "ten per cent, two years",
+     "args": [
+      1.1,
+      2
+     ],
+     "expected": 1.2100000000000002,
+     "sample": true
+    },
+    {
+     "name": "no years",
+     "args": [
+      5,
+      0
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "one year",
+     "args": [
+      1.5,
+      1
+     ],
+     "expected": 1.5,
+     "sample": false
+    },
+    {
+     "name": "halving",
+     "args": [
+      0.5,
+      3
+     ],
+     "expected": 0.125,
+     "sample": false
+    },
+    {
+     "name": "an odd number of years",
+     "args": [
+      3,
+      5
+     ],
+     "expected": 243,
+     "sample": false
+    },
+    {
+     "name": "seven",
+     "args": [
+      2,
+      7
+     ],
+     "expected": 128,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you know what 5 years of growth does, how can you get 10 years with a single multiplication?",
+    "Trace 7 years. Which smaller number of years would help you most, and what is left over?",
+    "How many times does one call need to ask for the smaller answer? What happens to the amount of work if it asks twice?"
+   ],
+   "followups": [
+    "How many multiplications did a billion years take?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 50: Pow(x, n)",
+     "url": "https://leetcode.com/problems/powx-n/"
+    }
+   ],
+   "speed": {
+    "title": "A billion years",
+    "time_limit_s": 1,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[1.0, 10**9]",
+      "expected_py": "1.0",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "ways-to-pay",
+   "type": "code",
+   "title": "All the ways to pay a price",
+   "minutes": 35,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You have as many of each coin as you like. How many different ways can you pay an exact price?\n\nWrite `ways_to_pay(price, coins)`. The order you hand the coins over doesn't matter, so 2 + 1 and 1 + 2 are the same way. There is exactly one way to pay a price of 0: hand over nothing.",
+   "examples": [
+    {
+     "input": "price = 5, coins = [1, 2, 5]",
+     "output": "4",
+     "note": "5, or 2 + 2 + 1, or 2 + 1 + 1 + 1, or five 1s."
+    }
+   ],
+   "constraints": [
+    "Coins are different whole numbers above 0, in any order",
+    "`price` is from 0 to 100",
+    "Leave `coins` unchanged"
+   ],
+   "starter": "def ways_to_pay(price: int, coins: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ways_to_pay"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the example",
+     "args": [
+      5,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     "expected": 4,
+     "sample": true
+    },
+    {
+     "name": "impossible",
+     "args": [
+      3,
+      [
+       2
+      ]
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "nothing to pay",
+     "args": [
+      0,
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "coins in another order",
+     "args": [
+      5,
+      [
+       5,
+       2,
+       1
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "two ways",
+     "args": [
+      6,
+      [
+       2,
+       3
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "three coins",
+     "args": [
+      4,
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "one coin fits exactly",
+     "args": [
+      10,
+      [
+       10
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "every coin is too big",
+     "args": [
+      2,
+      [
+       5,
+       9
+      ]
+     ],
+     "expected": 0,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For a price of 6 with coins 2 and 3, list every way. How many use at least one 3, and how many use none?",
+    "Trace a price of 3 with coins 1 and 2. Does your method count 1 + 2 and 2 + 1 separately?",
+    "Pick one coin. Every way to pay either uses it or doesn't. What smaller question does each of those leave you with?"
+   ],
+   "followups": [
+    "Which questions does your function answer more than once? How could it remember them?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 518: Coin Change II",
+     "url": "https://leetcode.com/problems/coin-change-ii/"
+    },
+    {
+     "title": "Video: 5 Simple Steps for Solving Any Recursive Problem, by Reducible (a similar problem, in the second half)",
+     "url": "https://www.youtube.com/watch?v=ngCos392W4w"
+    }
+   ],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "expand-the-script",
+   "type": "code",
+   "title": "Expand the order script",
+   "minutes": 45,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "A trader writes scripts in shorthand. `3[A]` means \"A three times\", so it becomes `AAA`. Shorthand can go inside shorthand.\n\nWrite `expand(script)`. Return the full script.",
+   "examples": [
+    {
+     "input": "script = \"2[A3[B]]\"",
+     "output": "\"ABBBABBB\"",
+     "note": "3[B] is BBB, so the inside is ABBB, and that comes twice."
+    },
+    {
+     "input": "script = \"A2[B]C\"",
+     "output": "\"ABBC\"",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The script has only letters, digits and square brackets",
+    "Every number is followed by brackets, and all brackets match",
+    "Numbers are at least 1 and can have more than one digit"
+   ],
+   "starter": "def expand(script: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "expand"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "inside each other",
+     "args": [
+      "2[A3[B]]"
+     ],
+     "expected": "ABBBABBB",
+     "sample": true
+    },
+    {
+     "name": "letters around it",
+     "args": [
+      "A2[B]C"
+     ],
+     "expected": "ABBC",
+     "sample": true
+    },
+    {
+     "name": "nothing to expand",
+     "args": [
+      "AB"
+     ],
+     "expected": "AB",
+     "sample": false
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "side by side",
+     "args": [
+      "3[A]2[B]"
+     ],
+     "expected": "AAABB",
+     "sample": false
+    },
+    {
+     "name": "a two-digit number",
+     "args": [
+      "10[A]"
+     ],
+     "expected": "AAAAAAAAAA",
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args": [
+      "2[2[2[A]]]"
+     ],
+     "expected": "AAAAAAAA",
+     "sample": false
+    },
+    {
+     "name": "letters after the inner part",
+     "args": [
+      "2[A2[B]C]"
+     ],
+     "expected": "ABBCABBC",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In `2[A3[B]]`, which closing bracket belongs to the 2?",
+    "Trace `10[A]`. What do you know after reading the 1? And after the 0?",
+    "When a bracket opens, you start a smaller version of the same job. When it finishes, what two things does the outer job need to know in order to carry on?"
+   ],
+   "followups": [
+    "You could also solve this with a pile you keep yourself. What would you put on it?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 394: Decode String",
+     "url": "https://leetcode.com/problems/decode-string/"
+    }
+   ]
+  }
+ ],
+ "variations": [
+  {
+   "id": "down-and-up",
+   "type": "code",
+   "title": "Down and up again",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `down_and_up(n)`. Return a list that counts down from `n` to 0, and then back up to `n`. The 0 is in there once.\n\nUse recursion here, with no loops.",
+   "examples": [
+    {
+     "input": "n = 2",
+     "output": "[2, 1, 0, 1, 2]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`n` is from 0 to 300"
+   ],
+   "starter": "def down_and_up(n: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "down_and_up"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "from 2",
+     "args": [
+      2
+     ],
+     "expected": [
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sample": true
+    },
+    {
+     "name": "from 0",
+     "args": [
+      0
+     ],
+     "expected": [
+      0
+     ],
+     "sample": true
+    },
+    {
+     "name": "from 1",
+     "args": [
+      1
+     ],
+     "expected": [
+      1,
+      0,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "from 4",
+     "args": [
+      4
+     ],
+     "expected": [
+      4,
+      3,
+      2,
+      1,
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the answer for 1 look like? And where do you find it inside the answer for 2?",
+    "Write the answers for 0, 1, 2 and 3 underneath each other. What is new in each line?",
+    "Which `n` needs no smaller answer?"
+   ],
+   "followups": [
+    "How many calls are waiting at the deepest point?"
+   ],
+   "related": [],
+   "of": "countdown",
+   "stage": "interview"
+  },
+  {
+   "id": "count-expensive",
+   "type": "code",
+   "title": "Count the expensive ones",
+   "minutes": 9,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `count_above(prices, limit)`. Return how many prices are **higher** than `limit`.\n\nUse recursion here, with no loops. Don't use `sum` or `len`.",
+   "examples": [
+    {
+     "input": "prices = [5, 9, 7, 2], limit = 6",
+     "output": "2",
+     "note": "9 and 7"
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty, with up to 200 prices"
+   ],
+   "starter": "def count_above(prices: list[int], limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "count_above"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two of four",
+     "args": [
+      [
+       5,
+       9,
+       7,
+       2
+      ],
+      6
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      [],
+      6
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "exactly the limit does not count",
+     "args": [
+      [
+       6,
+       6
+      ],
+      6
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args": [
+      [
+       7,
+       8,
+       9
+      ],
+      0
+     ],
+     "expected": 3,
+     "sample": false
+    },
+    {
+     "name": "only the last",
+     "args": [
+      [
+       1,
+       1,
+       5
+      ],
+      4
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you know the answer for everything after the first price, what is left to decide?",
+    "Trace [5, 9, 7] with a limit of 6, one call at a time.",
+    "What is the answer for an empty list? And how much can one single price add?"
+   ],
+   "followups": [
+    "How would you return the prices themselves instead?"
+   ],
+   "related": [],
+   "of": "add-up",
+   "stage": "interview"
+  },
+  {
+   "id": "always-rising",
+   "type": "code",
+   "title": "Is it always rising?",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Write `always_rising(prices)`. Return `True` if every price is higher than the one before it.\n\nUse recursion here, with no loops. Don't use `sorted`.",
+   "examples": [
+    {
+     "input": "prices = [3, 5, 8]",
+     "output": "True",
+     "note": null
+    },
+    {
+     "input": "prices = [3, 5, 5]",
+     "output": "False",
+     "note": "It stood still at the end."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty, with up to 200 prices. With no price or just one, the answer is `True`"
+   ],
+   "starter": "def always_rising(prices: list[int]) -> bool:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "always_rising"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "rising",
+     "args": [
+      [
+       3,
+       5,
+       8
+      ]
+     ],
+     "expected": true,
+     "sample": true
+    },
+    {
+     "name": "it stands still",
+     "args": [
+      [
+       3,
+       5,
+       5
+      ]
+     ],
+     "expected": false,
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args": [
+      []
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "one price",
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expected": true,
+     "sample": false
+    },
+    {
+     "name": "falls at the start",
+     "args": [
+      [
+       9,
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    },
+    {
+     "name": "falls at the end",
+     "args": [
+      [
+       1,
+       2,
+       3,
+       0
+      ]
+     ],
+     "expected": false,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For [3, 5, 8], what can you check with just the first two prices?",
+    "Trace [9, 1, 2, 3]. When do you know the answer for sure?",
+    "Two things have to be true: one about the first two prices, and one about the rest."
+   ],
+   "followups": [
+    "Does your version stop as soon as it knows the answer?"
+   ],
+   "related": [],
+   "of": "highest-price",
+   "stage": "interview"
+  },
+  {
+   "id": "how-deep",
+   "type": "code",
+   "title": "How deep does the bill go?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A broker's bill holds single fees and groups, and a group can hold more groups.\n\nWrite `levels(fees)`. Return how many levels the bill has. A bill with no groups in it has 1 level. A bill with groups has one more than its deepest group.",
+   "examples": [
+    {
+     "input": "fees = [5, [3, 4], 2]",
+     "output": "2",
+     "note": null
+    },
+    {
+     "input": "fees = [[[]], 7]",
+     "output": "3",
+     "note": "The empty group in the middle is a level too."
+    }
+   ],
+   "constraints": [
+    "Fees are whole numbers",
+    "Any group may be empty"
+   ],
+   "starter": "def levels(fees: list) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "levels"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one group",
+     "args": [
+      [
+       5,
+       [
+        3,
+        4
+       ],
+       2
+      ]
+     ],
+     "expected": 2,
+     "sample": true
+    },
+    {
+     "name": "empty groups count",
+     "args": [
+      [
+       [
+        []
+       ],
+       7
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no groups",
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "an empty bill",
+     "args": [
+      []
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "the deepest one decides",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2,
+        [
+         3,
+         [
+          4
+         ]
+        ]
+       ],
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": 4,
+     "sample": false
+    },
+    {
+     "name": "groups side by side",
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, how many levels does the group [3, 4] have on its own?",
+    "Work out the levels of [2, [3, [4]]] from the inside out.",
+    "If you know the levels of every group in the bill, how do you get the levels of the bill?"
+   ],
+   "followups": [
+    "How would you return the total of the fees on each level?"
+   ],
+   "related": [],
+   "of": "nested-fees",
+   "stage": "interview"
+  },
+  {
+   "id": "who-is-exposed",
+   "type": "code",
+   "title": "Which funds are exposed?",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Bad news about a company. Which funds hold its shares, directly or through other funds?\n\n`funds` is a dictionary from each fund's name to a list of the names it holds. A name is a fund if it's a key in `funds`, and a stock otherwise.\n\nWrite `exposed(funds, stock)`. Return the names of all the funds that hold `stock` at any depth, in alphabetical order.",
+   "examples": [
+    {
+     "input": "funds = {'Big': ['Tech', 'BRZ'], 'Tech': ['AXQ'], 'Safe': ['CDL']}, stock = 'AXQ'",
+     "output": "['Big', 'Tech']",
+     "note": "Big holds AXQ through Tech."
+    }
+   ],
+   "constraints": [
+    "No fund ever holds itself, not even through others",
+    "`stock` is never the name of a fund"
+   ],
+   "starter": "def exposed(funds: dict[str, list[str]], stock: str) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "exposed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "through another fund",
+     "args": [
+      {
+       "Big": [
+        "Tech",
+        "BRZ"
+       ],
+       "Tech": [
+        "AXQ"
+       ],
+       "Safe": [
+        "CDL"
+       ]
+      },
+      "AXQ"
+     ],
+     "expected": [
+      "Big",
+      "Tech"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody holds it",
+     "args": [
+      {
+       "Tech": [
+        "AXQ"
+       ]
+      },
+      "ZZZ"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no funds",
+     "args": [
+      {},
+      "AXQ"
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args": [
+      {
+       "A": [
+        "B"
+       ],
+       "B": [
+        "C"
+       ],
+       "C": [
+        "AXQ"
+       ]
+      },
+      "AXQ"
+     ],
+     "expected": [
+      "A",
+      "B",
+      "C"
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty fund",
+     "args": [
+      {
+       "A": [],
+       "B": [
+        "A",
+        "AXQ"
+       ]
+      },
+      "AXQ"
+     ],
+     "expected": [
+      "B"
+     ],
+     "sample": false
+    },
+    {
+     "name": "two ways to the same stock",
+     "args": [
+      {
+       "Top": [
+        "L",
+        "R"
+       ],
+       "L": [
+        "AXQ"
+       ],
+       "R": [
+        "AXQ"
+       ]
+      },
+      "AXQ"
+     ],
+     "expected": [
+      "L",
+      "R",
+      "Top"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How would you decide it for Tech? And how does that help with Big?",
+    "Trace the three funds A, B and C, where A holds B, B holds C, and C holds the stock.",
+    "For one name there are three cases: it's the stock, it's another stock, or it's a fund. What does each one tell you?"
+   ],
+   "followups": [
+    "The same fund can be asked about many times. How would you avoid working it out again?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "fund-of-funds",
+   "stage": "interview"
+  },
+  {
+   "id": "multiply-by-halving",
+   "type": "code",
+   "title": "Multiply without multiplying",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A very simple machine can only add, take away, and cut a number in half. You want it to multiply.\n\nWrite `multiply(a, b)`. Return `a` times `b`. Don't use `*`, or any function that multiplies for you. You may use `+`, `-`, `// 2` and `% 2`.\n\nAdding `a` again and again works for small numbers. The speed trial has a `b` of a billion.",
+   "examples": [
+    {
+     "input": "a = 7, b = 6",
+     "output": "42",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Both are whole numbers, 0 or more",
+    "In the correctness tests, `b` is at most 200"
+   ],
+   "starter": "def multiply(a: int, b: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "multiply"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "an even number",
+     "args": [
+      7,
+      6
+     ],
+     "expected": 42,
+     "sample": true
+    },
+    {
+     "name": "times 0",
+     "args": [
+      9,
+      0
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "times 1",
+     "args": [
+      9,
+      1
+     ],
+     "expected": 9,
+     "sample": false
+    },
+    {
+     "name": "0 times something",
+     "args": [
+      0,
+      5
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "an odd number",
+     "args": [
+      3,
+      13
+     ],
+     "expected": 39,
+     "sample": false
+    },
+    {
+     "name": "a larger one",
+     "args": [
+      12,
+      200
+     ],
+     "expected": 2400,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you already knew 7 times 3, how could you get 7 times 6 in one step?",
+    "Trace 3 times 13. What do you do when `b` can't be split in two equal parts?",
+    "How many times can you halve a billion before you reach 0?"
+   ],
+   "followups": [
+    "Where else have you seen this trick of halving?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "times a billion",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[7, 1000000000]",
+      "expected_py": "7000000000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "growth-over-time",
+   "stage": "interview"
+  },
+  {
+   "id": "split-an-order",
+   "type": "code",
+   "title": "Split an order into parts",
+   "minutes": 32,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "To hide a big order, you split it into smaller ones.\n\nWrite `ways_to_split(shares, parts)`. Return the number of ways to split `shares` into exactly `parts` orders. Each has at least 1 share, and the order of the parts doesn't matter, so 3 + 1 and 1 + 3 are the same way.",
+   "examples": [
+    {
+     "input": "shares = 6, parts = 3",
+     "output": "3",
+     "note": "4 + 1 + 1, 3 + 2 + 1 and 2 + 2 + 2"
+    }
+   ],
+   "constraints": [
+    "Both are at least 1",
+    "`shares` is at most 60"
+   ],
+   "starter": "def ways_to_split(shares: int, parts: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ways_to_split"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "six in three",
+     "args": [
+      6,
+      3
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "too many parts",
+     "args": [
+      2,
+      3
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "one part",
+     "args": [
+      9,
+      1
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "all ones",
+     "args": [
+      5,
+      5
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "five in two",
+     "args": [
+      5,
+      2
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "ten in four",
+     "args": [
+      10,
+      4
+     ],
+     "expected": 9,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How can you write each way down so that you never count it twice?",
+    "List the ways for 5 shares in 2 parts, with the largest part first. Which sizes can the first part have?",
+    "After you choose the first part, which smaller question is left? What does it need to know about your choice?"
+   ],
+   "followups": [
+    "Can you split them into those with a part of 1, and those without?"
+   ],
+   "related": [],
+   "of": "ways-to-pay",
+   "stage": "interview"
+  },
+  {
+   "id": "script-length",
+   "type": "code",
+   "title": "How long would it be?",
+   "minutes": 40,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "In a trader's shorthand, `3[A]` means `AAA`, and shorthand can go inside shorthand. Some scripts would grow to billions of letters, so you want to know the length first.\n\nWrite `script_length(script)`. Return how many letters the full script would have.\n\nThe correctness tests are small. In the speed trial, the full script wouldn't fit in your computer's memory.",
+   "examples": [
+    {
+     "input": "script = '2[AB3[C]]D'",
+     "output": "11",
+     "note": "ABCCCABCCCD"
+    }
+   ],
+   "constraints": [
+    "Letters are capitals from A to Z",
+    "A number is always followed by a bracket, may have several digits, and can be 0",
+    "`script` may be empty"
+   ],
+   "starter": "def script_length(script: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "script_length"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one inside another",
+     "args": [
+      "2[AB3[C]]D"
+     ],
+     "expected": 11,
+     "sample": true
+    },
+    {
+     "name": "no shorthand",
+     "args": [
+      "ABC"
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "two digits",
+     "args": [
+      "12[A]"
+     ],
+     "expected": 12,
+     "sample": false
+    },
+    {
+     "name": "zero times",
+     "args": [
+      "0[ABC]D"
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "side by side",
+     "args": [
+      "2[A]3[B]"
+     ],
+     "expected": 5,
+     "sample": false
+    },
+    {
+     "name": "three deep",
+     "args": [
+      "2[2[2[A]B]]"
+     ],
+     "expected": 12,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For '3[C]', what do you need to know about the part in the brackets?",
+    "Work out '2[AB3[C]]D' from the inside out, and only write down numbers.",
+    "When a bracket closes, which two numbers do you need from before it was opened?"
+   ],
+   "followups": [
+    "How would you find the letter at position one billion without writing out the script?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "a script with a trillion letters",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "['1000[1000[1000[1000[A]]]]']",
+      "expected_py": "1000000000000",
+      "sample": false
+     }
+    ]
+   },
+   "of": "expand-the-script",
+   "stage": "interview"
+  },
+  {
+   "id": "move-the-tower",
+   "type": "code",
+   "title": "Move the tower",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Three poles stand side by side. On the first one, there's a tower of discs, with the largest at the bottom and the smallest on top. You want to move the whole tower to another pole. There are two rules:\n\n- You can only move **one** disc at a time, the top one of a pole\n- A larger disc must never lie on a smaller one\n\nReturn the shortest list of moves. Each one is `[from, to]`, with the names of the poles.",
+   "examples": [
+    {
+     "input": "discs = 2, start = 'A', end = 'C', spare = 'B'",
+     "output": "[['A', 'B'], ['A', 'C'], ['B', 'C']]",
+     "note": "The small one steps aside, the large one moves, and the small one follows."
+    },
+    {
+     "input": "discs = 0, start = 'A', end = 'C', spare = 'B'",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "At most 10 discs"
+   ],
+   "starter": "def tower(discs: int, start: str, end: str, spare: str) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tower"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two discs",
+     "args": [
+      2,
+      "A",
+      "C",
+      "B"
+     ],
+     "expected": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "C"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args": [
+      0,
+      "A",
+      "C",
+      "B"
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one disc",
+     "args": [
+      1,
+      "A",
+      "B",
+      "C"
+     ],
+     "expected": [
+      [
+       "A",
+       "B"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three discs",
+     "args": [
+      3,
+      "A",
+      "C",
+      "B"
+     ],
+     "expected": [
+      [
+       "A",
+       "C"
+      ],
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C",
+       "B"
+      ],
+      [
+       "A",
+       "C"
+      ],
+      [
+       "B",
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ],
+      [
+       "A",
+       "C"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three moves do you need for two discs?",
+    "When can the largest disc move? Where do all the others have to be at that moment?",
+    "Suppose that somebody could already move a tower with one disc less. How would you use that?"
+   ],
+   "followups": [
+    "How many moves does a tower with 64 discs need? With one per second, how long is that?"
+   ],
+   "related": [],
+   "of": "countdown",
+   "stage": "interview"
+  },
+  {
+   "id": "the-sign-at-this-place",
+   "type": "code",
+   "title": "The sign at this place",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Line 0 consists of a single `0`. You get the next line by replacing each `0` with `01`, and each `1` with `10`:\n\n```\n0\n01\n0110\n01101001\n```\n\nSo every line is twice as long as the one before. Return the sign at `place` in this `line`, both counted from 0. The line can be so long that you can't write it down.",
+   "examples": [
+    {
+     "input": "line = 3, place = 5",
+     "output": "0",
+     "note": "Line 3 is 01101001, and place 5 holds a 0."
+    },
+    {
+     "input": "line = 0, place = 0",
+     "output": "0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def sign_at(line: int, place: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sign_at"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "in line 3",
+     "args": [
+      3,
+      5
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "the first line",
+     "args": [
+      0,
+      0
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "the end of a line",
+     "args": [
+      2,
+      3
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "a very long line",
+     "args": [
+      60,
+      1152921504606846975
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "somewhere far away",
+     "args": [
+      50,
+      123456789012345
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "From which sign in line 2 does place 5 in line 3 come?",
+    "If you know the sign above, how do you get the one below it?",
+    "How often do you have to go up?"
+   ],
+   "followups": [
+    "Does the number of the line matter for the answer at all?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 779: K-th Symbol in Grammar",
+     "url": "https://leetcode.com/problems/k-th-symbol-in-grammar/"
+    }
+   ],
+   "of": "growth-over-time",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "how-deep",
+  "split-an-order"
+ ]
+}

@@ -1,0 +1,1659 @@
+{
+ "id": "inside-a-language-model",
+ "title": "Inside a language model",
+ "goal": "Follow a word from its letters to the next word, and build attention yourself.",
+ "proof": [
+  "cut-with-the-rules",
+  "where-in-the-sentence",
+  "no-peeking"
+ ],
+ "steps": [
+  {
+   "id": "watch-inside",
+   "type": "resources",
+   "title": "Watch: inside a language model",
+   "minutes": 53,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+     "section": null,
+     "minutes": 27,
+     "optional": false,
+     "why": "What happens between your question and the next word."
+    },
+    {
+     "kind": "video",
+     "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+     "by": "3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+     "section": null,
+     "minutes": 26,
+     "optional": false,
+     "why": "The heart of it. Watch it twice if you like, everybody does."
+    },
+    {
+     "kind": "article",
+     "title": "Introduction to Large Language Models",
+     "by": "Google",
+     "url": "https://developers.google.com/machine-learning/crash-course/llm",
+     "section": null,
+     "minutes": 20,
+     "optional": true,
+     "why": "A short summary in text."
+    }
+   ]
+  },
+  {
+   "id": "numbers-for-words",
+   "type": "lesson",
+   "title": "Numbers for words",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A language model does one thing: it gets a text, and says how likely each possible next token is. Then one of them is chosen, added to the text, and it all begins again.\n\n### 1. Cut into tokens\n\nWords are cut into pieces that come up often. You know that already. But who decides which pieces there are? A simple counting rule: begin with single letters, and join again and again the two neighbours that come up together most often. That's called **byte pair encoding**.\n\n### 2. Look up the numbers\n\nEach token has its own list of a few thousand numbers, its **embedding**. You can think of it as a place on a map with many directions. Words that are used in a similar way lie close together. And directions can have a meaning: the way from \"Australia\" to \"Sydney\" is similar to the one from \"Japan\" to \"Tokyo\".\n\n### 3. Add the place\n\n\"The bank buys the fund\" and \"The fund buys the bank\" have the same words. So the model also needs to know where each word is. That's why numbers for the **position** are mixed in.\n\n### 4. Many layers\n\nNow the numbers go through dozens of layers that are all built in the same way: first **attention**, where the words look at each other, and then a small neural network for each word on its own. That's a **transformer**.\n\n### 5. Points for each token\n\nAt the end, each token of the vocabulary gets points, and softmax turns them into chances."
+    }
+   ]
+  },
+  {
+   "id": "who-looks-at-whom",
+   "type": "lesson",
+   "title": "Who looks at whom?",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "\"The fund sold the shares because **it** needed cash.\" Who needed cash? To understand \"it\", you have to look at \"fund\".\n\nThat's what attention does. From its numbers, each word makes three new lists:\n\n- a **query**: what am I looking for?\n- a **key**: what do I have to offer?\n- a **value**: what do I pass on if somebody looks at me?\n\nThe query of \"it\" is compared with the key of each word: multiply number by number, and add it all up. That gives points. Softmax turns them into shares, and with these shares, the values are mixed."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What \"it\" looks at",
+      "values": [
+       "The",
+       "fund",
+       "sold",
+       "the",
+       "shares",
+       "because",
+       "it"
+      ],
+      "frames": [
+       {
+        "active": [
+         6
+        ],
+        "caption": "The query of \"it\" meets the key of every word up to itself.",
+        "vars": {
+         "looks for": "who?"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "\"fund\" fits best, and gets the largest share.",
+        "vars": {
+         "fund": "70%"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "\"shares\" gets a little, too. The others get hardly anything.",
+        "vars": {
+         "shares": "20%"
+        }
+       },
+       {
+        "active": [
+         1,
+         4,
+         6
+        ],
+        "caption": "The values are mixed with these shares. Now \"it\" knows something about the fund.",
+        "vars": {
+         "it": "fund + a bit of shares"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### No looking ahead\n\nWhile it learns, the model sees whole sentences, but should guess each next word. So a word may only look at itself and the ones before it. Otherwise, it would simply copy the answer. This is called a **mask**.\n\n### Why is a long text expensive?\n\nEvery word looks at every earlier one. For twice as much text, that's four times as many pairs. And why do providers charge less if the beginning of your text stays the same? Because the keys and values of these words are already there. That's the **KV cache**.\n\n### What an interviewer might ask\n\n\"Explain attention to me\" comes up all the time. Your answer in one sentence: each word works out how much it cares about every earlier word, and takes over a mixture of what they say."
+    }
+   ]
+  },
+  {
+   "id": "quiz-inside",
+   "type": "quiz",
+   "title": "Quick check: inside a language model",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does a language model put out in each step?",
+     "code": null,
+     "options": [
+      "A finished sentence",
+      "A chance for each possible next token"
+     ],
+     "answer": 1,
+     "explain": "Everything else is built around it."
+    },
+    {
+     "id": "q2",
+     "prompt": "Why may a word not look at later words during training?",
+     "code": null,
+     "options": [
+      "It would see the answer",
+      "It would be too slow"
+     ],
+     "answer": 0,
+     "explain": "The next word is exactly what it should guess."
+    },
+    {
+     "id": "q3",
+     "prompt": "A text gets 3 times as long. How many times as many pairs of words are there, roughly?",
+     "code": null,
+     "options": [
+      "3",
+      "6",
+      "9"
+     ],
+     "answer": 2,
+     "explain": "3 times 3."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does the KV cache store?",
+     "code": null,
+     "options": [
+      "The keys and values of the words so far",
+      "The most common answers"
+     ],
+     "answer": 0,
+     "explain": "So they don't have to be worked out again for each new word."
+    },
+    {
+     "id": "q5",
+     "prompt": "What does this print?",
+     "code": "w = ['a', 'b', 'c']\nprint(list(zip(w, w[1:])))",
+     "options": [
+      "['b', 'c']",
+      "[('a', 'b'), ('b', 'c')]"
+     ],
+     "answer": 1,
+     "explain": "`zip` with the list from the second place on gives you all neighbours."
+    }
+   ]
+  },
+  {
+   "id": "guess-the-next",
+   "type": "code",
+   "title": "Guess the next word",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The simplest language model only looks at the last word. Find every place in `text` where `word` comes up with another word after it. How often is each word the next one?\n\nReturn a dictionary with the share of each follower. The words are separated by spaces. If nothing ever follows, return an empty dictionary.",
+   "examples": [
+    {
+     "input": "text = 'the bank buys the fund and the bank sells the shares', word = 'the'",
+     "output": "{'bank': 0.5, 'fund': 0.25, 'shares': 0.25}",
+     "note": null
+    },
+    {
+     "input": "text = 'the bank buys the fund and the bank sells the shares', word = 'buys'",
+     "output": "{'the': 1.0}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def next_words(text: str, word: str) -> dict[str, float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "next_words"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "after \"the\"",
+     "args": [
+      "the bank buys the fund and the bank sells the shares",
+      "the"
+     ],
+     "expected": {
+      "bank": 0.5,
+      "fund": 0.25,
+      "shares": 0.25
+     },
+     "sample": true
+    },
+    {
+     "name": "only one choice",
+     "args": [
+      "the bank buys the fund and the bank sells the shares",
+      "buys"
+     ],
+     "expected": {
+      "the": 1.0
+     },
+     "sample": true
+    },
+    {
+     "name": "at the end",
+     "args": [
+      "the bank buys the fund and the bank sells the shares",
+      "shares"
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "the same word again",
+     "args": [
+      "no no no yes",
+      "no"
+     ],
+     "expected": {
+      "no": 0.6666666666666666,
+      "yes": 0.3333333333333333
+     },
+     "sample": false
+    },
+    {
+     "name": "unknown",
+     "args": [
+      "a b",
+      "c"
+     ],
+     "expected": {},
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which words follow after `the` in the example?",
+    "How do you look at two neighbours at the same time?",
+    "By which number do you divide?"
+   ],
+   "followups": [
+    "What can't this model know, because it only looks at one word?"
+   ],
+   "related": []
+  },
+  {
+   "id": "learn-the-pieces",
+   "type": "code",
+   "title": "Learn the pieces",
+   "minutes": 28,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Find out into which pieces words should be cut. At first, each word is a list of single letters. Then repeat:\n\n1. Count all pairs of neighbouring pieces, in all words\n2. Take the most common pair. With a tie, take the pair that comes first in the alphabet: first compare the left piece, then the right one.\n3. Join this pair to one piece, everywhere. Go from left to right.\n\nReturn the new pieces in the order in which they were made. Stop after `rounds` rounds, or earlier, if no pair is left.",
+   "examples": [
+    {
+     "input": "words = ['low', 'low', 'lower', 'new'], rounds = 2",
+     "output": "['lo', 'low']",
+     "note": null
+    },
+    {
+     "input": "words = ['ab'], rounds = 5",
+     "output": "['ab']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def learn(words: list[str], rounds: int) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "learn"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rounds",
+     "args": [
+      [
+       "low",
+       "low",
+       "lower",
+       "new"
+      ],
+      2
+     ],
+     "expected": [
+      "lo",
+      "low"
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing left",
+     "args": [
+      [
+       "ab"
+      ],
+      5
+     ],
+     "expected": [
+      "ab"
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same letter three times",
+     "args": [
+      [
+       "aaa",
+       "aaa"
+      ],
+      2
+     ],
+     "expected": [
+      "aa",
+      "aaa"
+     ],
+     "sample": false
+    },
+    {
+     "name": "no words",
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "no rounds",
+     "args": [
+      [
+       "ab"
+      ],
+      0
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "longer",
+     "args": [
+      [
+       "trade",
+       "trader",
+       "trading",
+       "trust"
+      ],
+      4
+     ],
+     "expected": [
+      "tr",
+      "ad",
+      "trad",
+      "trade"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which pairs are there in the example, and how often?",
+    "What do the words look like after the first round?",
+    "What happens to `aaa` if `a` and `a` are joined, going from left to right?"
+   ],
+   "followups": [
+    "Language models cut rare words into many pieces. Which languages does that make more expensive?"
+   ],
+   "related": []
+  },
+  {
+   "id": "word-arithmetic",
+   "type": "code",
+   "title": "Word arithmetic",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Australia is to Sydney as Japan is to ...?\n\n`vectors` holds the numbers for each word. If you go from `a` to `b`, and then the same way from `c`, you get to a point. In each column, that's `b - a + c`.\n\nFind the word that fits this point best. To compare two lists of numbers, use the cosine: multiply them number by number, add it all up, and divide by both lengths. The length is the square root of the sum of all squares. If a length is 0, the cosine counts as 0.\n\nThe three words `a`, `b` and `c` themselves don't count. With a tie, take the first word in the alphabet.",
+   "examples": [
+    {
+     "input": "vectors = {'australia': [1, 0, 3], 'sydney': [1, 4, 3], 'japan': [5, 0, 1], 'tokyo': [5, 4, 1], 'apple': [0, 1, -3], 'kyoto': [5, 3, 2]}, a = 'australia', b = 'sydney', c = 'japan'",
+     "output": "'tokyo'",
+     "note": null
+    },
+    {
+     "input": "vectors = {'australia': [1, 0, 3], 'sydney': [1, 4, 3], 'japan': [5, 0, 1], 'tokyo': [5, 4, 1], 'apple': [0, 1, -3], 'kyoto': [5, 3, 2]}, a = 'tokyo', b = 'japan', c = 'sydney'",
+     "output": "'australia'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There are at least four words"
+   ],
+   "starter": "def fourth(vectors: dict[str, list[float]], a: str, b: str, c: str) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "fourth"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the city",
+     "args": [
+      {
+       "australia": [
+        1,
+        0,
+        3
+       ],
+       "sydney": [
+        1,
+        4,
+        3
+       ],
+       "japan": [
+        5,
+        0,
+        1
+       ],
+       "tokyo": [
+        5,
+        4,
+        1
+       ],
+       "apple": [
+        0,
+        1,
+        -3
+       ],
+       "kyoto": [
+        5,
+        3,
+        2
+       ]
+      },
+      "australia",
+      "sydney",
+      "japan"
+     ],
+     "expected": "tokyo",
+     "sample": true
+    },
+    {
+     "name": "back to the country",
+     "args": [
+      {
+       "australia": [
+        1,
+        0,
+        3
+       ],
+       "sydney": [
+        1,
+        4,
+        3
+       ],
+       "japan": [
+        5,
+        0,
+        1
+       ],
+       "tokyo": [
+        5,
+        4,
+        1
+       ],
+       "apple": [
+        0,
+        1,
+        -3
+       ],
+       "kyoto": [
+        5,
+        3,
+        2
+       ]
+      },
+      "tokyo",
+      "japan",
+      "sydney"
+     ],
+     "expected": "australia",
+     "sample": true
+    },
+    {
+     "name": "only one left",
+     "args": [
+      {
+       "a": [
+        1,
+        0
+       ],
+       "b": [
+        0,
+        1
+       ],
+       "c": [
+        1,
+        1
+       ],
+       "d": [
+        -1,
+        0
+       ]
+      },
+      "a",
+      "b",
+      "c"
+     ],
+     "expected": "d",
+     "sample": false
+    },
+    {
+     "name": "a word full of zeros",
+     "args": [
+      {
+       "a": [
+        1,
+        0
+       ],
+       "b": [
+        2,
+        0
+       ],
+       "c": [
+        1,
+        1
+       ],
+       "d": [
+        0,
+        0
+       ],
+       "e": [
+        -1,
+        -1
+       ]
+      },
+      "a",
+      "b",
+      "c"
+     ],
+     "expected": "d",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which three numbers does the point in the example have?",
+    "Which words are allowed as an answer?",
+    "What's the largest value that the cosine can have?"
+   ],
+   "followups": [
+    "Such lists of numbers also learn prejudices from texts. How would you check for that?"
+   ],
+   "related": []
+  },
+  {
+   "id": "pay-attention",
+   "type": "code",
+   "title": "Pay attention",
+   "minutes": 24,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Work out what one word takes over from the others.\n\n1. **Points**: compare `query` with each key. Multiply them number by number, and add it all up. Then divide by the square root of the length of `query`, so that the points don't get too large.\n2. **Shares**: use softmax. For each word, that's `exp(points)`, divided by the sum of all of them. If you take away the largest points from all points first, `exp` never gets too large, and the shares stay the same.\n3. **Mixture**: multiply each value by the share of its word, and add them up, column by column.\n\nReturn `[shares, mixture]`.",
+   "examples": [
+    {
+     "input": "query = [2, 0, 0, 0], keys = [[1, 0, 0, 0], [0, 1, 0, 0]], values = [[10, 0], [0, 10]]",
+     "output": "[[0.7311, 0.2689], [7.3106, 2.6894]]",
+     "note": null
+    },
+    {
+     "input": "query = [0, 0], keys = [[1, 2], [3, 4]], values = [[1], [3]]",
+     "output": "[[0.5, 0.5], [2.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one word"
+   ],
+   "starter": "def attend(query: list[float], keys: list[list[float]], values: list[list[float]]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "attend"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the first one fits",
+     "args": [
+      [
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       [
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0
+       ]
+      ],
+      [
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.7310585786300049,
+       0.2689414213699951
+      ],
+      [
+       7.310585786300049,
+       2.6894142136999513
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fit equally",
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       [
+        1
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.5,
+       0.5
+      ],
+      [
+       2.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one word",
+     "args": [
+      [
+       1
+      ],
+      [
+       [
+        5
+       ]
+      ],
+      [
+       [
+        7,
+        8
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0
+      ],
+      [
+       7.0,
+       8.0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "very large points",
+     "args": [
+      [
+       1000
+      ],
+      [
+       [
+        1000
+       ],
+       [
+        999
+       ]
+      ],
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many points do the two words of the example get?",
+    "What do all shares have to add up to?",
+    "Which list do you need at the very end only?"
+   ],
+   "followups": [
+    "A real model does this with many sets of queries, keys and values at the same time, called heads. What for?"
+   ],
+   "related": []
+  },
+  {
+   "id": "a-whole-attention-layer",
+   "type": "code",
+   "title": "A whole attention layer",
+   "minutes": 32,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now put everything together. `words` holds the numbers of each word. The model has learned three tables of weights.\n\nEach word makes three new lists. For example, its **query** has one number for each column of `ask`: multiply each number of the word by the number in the same row of this column, and add it all up. In the same way, it gets its **key** from `offer`, and its **value** from `give`.\n\nThen, for each word, look at itself and all words **before** it:\n\n1. The points are query times key, number by number, added up, and divided by the square root of the length of the query\n2. Softmax turns the points into shares\n3. The result is the mixture of the values with these shares\n\nReturn the result for each word, as plain lists. You may use NumPy.",
+   "examples": [
+    {
+     "input": "words = [[1, 0], [0, 1]], ask = [[1, 0], [0, 1]], offer = [[1, 0], [0, 1]], give = [[10, 0], [0, 10]]",
+     "output": "[[10.0, 0.0], [3.3024, 6.6976]]",
+     "note": null
+    },
+    {
+     "input": "words = [[2, 1]], ask = [[1, 0], [0, 1]], offer = [[1, 0], [0, 1]], give = [[1, 0], [0, 1]]",
+     "output": "[[2.0, 1.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "There's at least one word"
+   ],
+   "starter": "def layer(words: list[list[float]], ask: list[list[float]], offer: list[list[float]], give: list[list[float]]) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "layer"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two words",
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        10,
+        0
+       ],
+       [
+        0,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       10.0,
+       0.0
+      ],
+      [
+       3.302384506733431,
+       6.697615493266569
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one word",
+     "args": [
+      [
+       [
+        2,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       2.0,
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "three words",
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        3,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       5.0
+      ],
+      [
+       4.413289047520871
+      ],
+      [
+       4.931280096589694
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "large numbers",
+     "args": [
+      [
+       [
+        100,
+        0
+       ],
+       [
+        100,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       100.0,
+       0.0
+      ],
+      [
+       100.0,
+       0.6697615493266833
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "other sizes",
+     "args": [
+      [
+       [
+        1,
+        0,
+        2
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        1
+       ],
+       [
+        0
+       ],
+       [
+        1
+       ]
+      ],
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       11.0,
+       14.0
+      ],
+      [
+       9.5,
+       12.0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What are the query, the key and the value of both words in the example?",
+    "What does the first word get, without any calculation?",
+    "Which of the smaller problems have you already solved?"
+   ],
+   "followups": [
+    "Write it with NumPy if you haven't. How many loops are left?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200 words",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[(i * j) % 7 / 7 for j in range(1, 17)] for i in range(200)], [[((i + 2 * j) % 5 - 2) / 5 for j in range(8)] for i in range(16)], [[((3 * i + j) % 5 - 2) / 5 for j in range(8)] for i in range(16)], [[((i + j) % 3 - 1) for j in range(8)] for i in range(16)]]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-q~aX_6f`4ur3w186$96FiH<Kj;2em@iob>$TM5C0fM@wI$1Py#o6cmqaEAqW<_JyoK-I{`QYQzkk!6y_Q@;O~LBmcmMwFKjAI+9(zbFlr%;fO$Ir{o*Vb&l1IsXHgdrF`kt|vg;s0KG15Y8^WI)c$f;L8=yBB9Y8^Eteo{@P>Jwc%VXg1U<q%tvdCH*=i<YmuTPcGc2t1p$9@T7XG3IV*6l<-fG4DHK?p+#EZl&`5dkE34J6ou6v>X|!-fNnDl0vc^d#$1Mp3BuIPaCiK$&<C3nKL0+Z#mC<%g9!2)X1Q;kYiS>jEC{SF~u5sYBs0X5%cv`bE{DgRb%QU=X%}TV=2bODKRs#=JPY_2cK6PLC+lKEIVSZZ`$7Y{x<Rm{O&2)fB&<FAotnS{Le4AYjsOW3_DAx_0f%aaDB0=6;<g{zH}aQ?G@&1ilLX53lrcPmLuklg}t*(m<EZ4VodYiT1V<uYcX!DeNJk+lvQV?g&1mS@j|obt=ISDW2R*7&0?jI>zQh<ZS>F>=Q>KXYw;D`7MLp~Tf9*Bfc5&Gn6W}e6z232uhpX`X3iD^q>{zy9k^u7BL<{4M(~=@2dwwPH7<hqIccV(wRBqRxFBwBxnGM6^ryXwd(yOzV=cVLt-lPwjQ9V{DfPj{qb+#nGJ|5S8lqNNoeL;vCIu!t6U*8hvVw!fl?F=%><`!SJz%}QC!>&!rvkbXROPz2GEZ2gI9BVit)GN1OCk5tnM$Qh=s98SAk}%whD+r-bNk{a%$-W35Gm$=y(Sy~%^94g2|3>jWu7+n&K#vxJbS^-YZ<OvYtNl0O}$&GcCmw&dQ1%h6=}Cz-SND&PtG_7;MPEpG(y>H4+w@-8BO=z*4pJpwZed8yBy9L^N&HQd;}BuBbfOJWFE2B7wvCQ`UC~QTk&i;ZG0$Uy#9(8wRm?e;C2o+;2jH*0V9~xIJFkn!!fZsLxK>%>{<XNF`F9qpr2BzOKhDmcg~KQD}7XBVZvaVFTfUa?qi7S*u}Xk0?Gs)A>WSXgt>#%XvmU)l4Br3D3=7SA(hx{Fo&f4t|e>`2JX*NeT4~sLCq0+2df0j0xUY>18nenk$i*a9SA5(PBiERmO=swN59s_0qgZW(M%?8%TqEcz4}}kQSIg=Mw8?EQ3Y&)qc=Xt`J(J+?7s@9;--#64pKQ<4i_c<`Qp(Q?#^Wv$>T~uZ_r@=#L6Jyw%3^Px1gD14HBGc^v-$O+5wB{Q!ES?rWF{^!i<1Sgm~eP@yO*GMhy(Tz+EBP727&v?u#o1Fj*`tLL9;h@bK5p1nM;yn#?Z5L24An3U~pr(-qJ-V(z_az%R;%C#yV7^x#QBl~n`|5Z%oehXEoH<1SBgb;}8J?^TH6$UKiQc#^g`S&(5MOexSG#;Y&Lfmk%CC9Y%z4bPbW8-DdO;@BwvoFaYFT;J5*TF($(fPv|be|rIo_U@nSr~Q2KXbZb@15c6_piv~%K?6-Tcwm@rVD4OyGa9OhCCnHtMtZ{9mlplcEg4CZ0}NszMnF(Xo{cagNWz<n=FnU>>Bx)DKW@CCYAEmvs0~0bxp(6tuDC+p;A4w&AdXnKqqi>3w%qs$^X&k50;UKKq+_@yiGno9vz}qOz~EXIe4g4w5Rh?E&J*U|tE@ZlIHMc*EG}<RXfRf};lY#bc$1=s2sua(V19MW3G=Ta1(7<i$QoIX4A%wV@2|DLR&u|(0q<BGLSr7)jw<JYd=QElIrIju+n1QjfyW<>b!no$SKpj4_m!3L!$4bSA%+<UovW}z6qw-|EWvXxZj@tf3|GZw>b6tnzOv9bVc>2P|LMs$dl;gIm_$7=jXdIvmSdm-T8Oo9&A21x-m6Ru*cP0pPqT#>ut$+e9vU+rz(gB?vFiGvSFb#8?OobTGAs|%j2XkH3UF2`&niil9c;4cheQJw7lc1={V$N}pUb#M%r6xfSXsD`R$;M7of{}FkDa8_K6lTCn9_7p#|0$Bo^w*|*V4(e6R#&?DMe%f0A|pIg%A%L-<!i3Qza2tGG8*KMR-V)dk>BcQ6Wn0<~Ggb=9{|@Tl*?t83CTb@HoJYt0tr8y971lx?MW~iU<quVS0$veEp;&=DSA?!HIA-Wfeg3*3D>8(_`fsq?nT1Bv~0hsn&%IPaAJk;eQwim>f6f?o1iMKUhTIP-vUN0G++C+Im`>EeEW>Ol%3guk9TcBeSIY=>2r@XbT&lc&rxCMd)eJzdBBoL@(6N^FgSplWrg%2W6v=657I<GY#yO#VTYX1?0Z5Bo|;v*&$K5!1V<;xLAISxQWse`dS{(n{T+v9RkAo<OxMo)=KPfe%w6IG#HfYhc)mR!cy~$7Y9e2GYxppM&&wX$z(;(d<%WlkrZar#$Q=64W!gyEkvX%D|rF=33KmSU|9j6QZ2(i%Z880Ivx0#%JUZAiG%!O&~b(k+N)#E*nf;)`BMt)5$nIvZ#a|gh%^88EAQPn6qBjn7<;STX=d-mnANO*Fw4V~2_gy~&B{x0vh%$4UM76NI4h~Aq_u@pM$F1GphZMd*vh{(?Vl*jga2C)a>RaPP*c!z26R($jnR}j5!GUWU@ZVipusTi?21V*{CM2jJ5^e(b7w&Nz)%-bffG2g1`H^j>(c#+m504(E&8~vPB~(~(FghpJ*bGEh9q`}g?MX<MokG?JWkDz7}pjsZlW&uIMcwF33Y4#97I)yL<=7KeRoak;9vtAw1SchnNdoEEDK!`%#qo`HP%JE{F~Bi=3c5Y=g>f_Z;se+;DQe}eb9N9%?1Y00{m$|J+1jwBxZ2TtXk&N`dLTJH*A?yjAA7W#TYJPY7xUh>a4&NGLb=P8Y;MBSTpW<>y27DfV&|L`Tge7pjBP6q-=2y0yD|APtmo%?m^%q<{PsLbUKxYR_!@#z)*&Q1o>cACkLFGl~Id;$O|-&n175`>2m?=hs^a|#~V`ug%Gv7lX&nKw7|(R^VgqOOyT{t@86D@d%rRt#QB-*i1D-s!L&?KS|jW4t7G!qnAT<xJrP#C`cMOVaX}}lwnR)*X$=GnJQysZgyb9lzzr=!>5w{bAP-p|F!!}pkOonQSCWBa)g!qL_iT~rC3k#zNandIJsE~k(n7`~=6;A^^inQHGo-s6G#HV<jU6})V=R@1N5RuHB~c;JuVVmb>^EqoqT@nA8zi;ZPCm&R9Hk$zFntu6TLDIiS~tk(qM(Nw_$nK9i7`RG#?AnRx)QD5U9-OybidYqBNr;WmW*_eSKF|mT;&RI<lM{3W5YS3K=9ldzp@gTp10nJrG&|$tSFK5J3_3;XGLIYXneLQDz6c24Qc5P{fPZWEfF%Dv3AiE>~`SL4w-OHr{AuQsl$}L6q#XhDZVr28@2SsmE3Qr#<1=ck_7EZikLTZ(18rWkt6H1jqa#(!hVBRfaNIq-cXgzw{?qR;G)C>rt4Xk5VVBi&>@=S%I<ON{{vR_AL_b~;pPeJOB6yFIz*<_tSr7)Nj7_c<~w*DR=VX67p3XWHL&pt{4#}^<dK{E4DBYtZ|DUj_$;NAEx<IYMsRGJbijN=R<f-0NFJiaO&&l&sfwiB1n2d=Bs{e7D~CK5;5=@<!78_;xV7P&X9M$I5jQX|fQD_!BG4vg9s4qcKztATgt>#2Bo4?ykN30^yNbdJLE;w>$u2*WE{nc}dj%h`-d#F)(5kdO#SOa$56aZN%37`PN{5;xrKw{J%|qZP%zv-6g7Fq1kdodE0~5W!AjP|1%hkO9Ri){UHE=@}9bUo=&Y&tbziC4XBDc^aA{N*T{2+{&`JT<O=79Oesu}Q{2gvbl9+v?wxL$R1O{-zSP0+b`@PqE?4mStP_u5hxy)yYytoRIPH^M%}n&pw>3h*k+fXmwG3gt$eGYxFa(jIJ5;8R5qe3vK<hDIUBICdb4&dG*vfl0LWvkqAAezlk@D5A|ce2J$`D#cQwLBY|Kee)#hEND`Q#Kz)BXYBtK!z!O6NuM>pG8d2zK=h2zWNpd5;)XIxw6WCsisk-%?PLQRxmqpr2(6CId9J@{3mLjrmE<>8*UVhXnZ1}xbdvP6^_DKUVpDyKZhAQ11%q6S+NH{3_mt+=H9Ap+T;k$LN6h!)!u2Xu4Em$9s_SMQoyV16&(k^LC|OG-JzyHCu29JV^9@%C{!pdV!!Q@+N_R=BCIfLWTfqnM3Dj_o^Qg!IoX4$qkK#yls+vDpn7#y?&iX<p!C{@e+xvV05eep%xqq@c<xB%#C()|(j*C{jPJ2&IlwYn{`RgpHU);crRsrc~Ns)!L_iGKI6J}19y!Gmutf{5qINCpVym{Js!xdAg*QqU<`5C$yyh)KY5UmbRPQcw+u1zPae4pot`CeQ?kAT{>j<E31EX&g>^JS<ZyTZ6-rr5JSA|Q<fcEmZ;fOoA<071LDPNVQNTSvfrnvVYOpksj|cN;d99MHG4-4Xk{bG5Im6t^+YB|C0FdjLb6oYv{aonSpFSGTW2qesktH<s1k<}=PpAaL*ef*H<^-&It}3YGs-lMP1K2?GT%%sfN5@l@L4=-N**PuMKVJqlweD834A95LT`G)sqd@f2*L@5M7y65X3Lr=732gw)YZ@@gKqJz#!2d!>v8RZjvE{N^~i((-5IrHln8DIwZwG$kS>2b1T`Hxki;4oJ?>arWia=Z*%AjxILl;n2zjRUORCZ^!9F4cx>Oc}0KI+jP1|wKZZ*+skpNN{!cC7*{xyPg`^?e8T?ABzvlSpjDkh?ICzB=T8@pwr~Si1|MwZ*xsA5Bk26sETlHB$db;s)PQoUWA5NP@H}n3Q7bFh9ra|Y`R2I6;{Y#nN7<9mbXXmBV{Mi*S(TU0*uTV7ROln;(BTIAyoiEEMW<$UvT4<cf#|ehs$f#I?XY7a&)aY4s*1{J8MZ#kT8b(ImgcTqi?*g)1{`Oy2Ggi6jrqLw9sg4TWQap?+3L~4mVvikqQV%(^ZHbr$W#F{gcP0s95DZ_au)0@W#|p}2NSa`uUMgSWC$M|2O?*I%@5bk+22qVQX1B?swmk$;H_M}R#gnOD#d8^%=~|5KU^sdS8Zn+xVPAqIgC&1RppdidezY7zLhQ=UAgISTvXk%kk>ajV}1ixABaQ5n36I)QpAK&=?B;^nrj7`c+RX-h5V(IoiFvg`9>>cK(Z`Vf<}_iA>-QdoTrh8XURyLvzV2QT5JK%0rPu<6-Nd}L=~w>aR-V7a7AhR&GxB;U~N_hlla*D^Mw7^NocQP#Zj@v=I0V#FSYSE>FB@Ieq)vbFSRt>LnvWKir^AD@1`={C3sj|^?~8^3VOGdCUeGq1C~xQLeES!NP;5<NS9G<aGktz_yC-y><k5$Y*h|8Vg0(zF1XdQ%QwAYX@V6x>pxO<yh%C`3vefuFuC{1pElocB}`TVMo?hWQ}kir%$`C2<6k@^nphaz$B@k8-V1O}*x!If*AGN+rj=$pMx=w}Ma8vZ4O`TyoSIG@D7A0{&H?-1Zzs^Q9Ea*wR?YBN$Y}lk?U?h!wR842W)+1!lv|*~Fk6=;7Nc^Yb+R~lbu-qgPRT;lJt}&}eq)w`^G#B**G(N*uTixt8Mib%a3&ONDg-o?3bRn>aqAni%v9`8RY3YIvU$Nqn48{n=g`xo+6+C_pnZ_BLFajM@6xu)d#i?S%A4eNRd3LN9qlLjc`qT04xvCi%Bt#c#{N#Z)%LJXYH15@Q*xEEL;8lH3WdWlr>lewNU~m3am4y}JA>2TP%|p2n`cFnchPQB5)Z08;Y?iC{c!D+`3+V{#k9rJE$mV{Lx*KjM^C8klJ|;Eo#du`lGrxZJZ`>s*hi~Lc|st_2s=AFO*y0^TQNI7Qh7Kl^5ogE=6UNo*&4SD-+_>U4-OSU`LBUVqSwl-*b{BV`8F38Y>j@r<9YK9R902mgb!nlVfVhuJ*nOjBNc4ni~`F#Hl;+kt9H&2^Bbk23cEJ>kZR_|4e$_3%r&KOwVfoT<L0VhC-+x&ZvT-6KBor9XSCq>cS^8pRt!}o3sL9fUx8x0{$4oq!?jc9H%!S17rg;MvBC`$5DNK@Jo@lJ`RH95s5P_h$x)A6-<j4ZnXZ~Erb)4nkf>ln&U$Zwt@;F6yJgCY3KDE_XG<Tje>oPyS4SzB>eKoLonD}mBrK$dS6RFHLMOa6cxNs3eX`?m^9@xn86^!h<&UMlDJ>#wzM)3NZdM9%Dl;q36#cwTs-7|5ST*TujKLJw8XG8zPQParF3h8Bq{%v)JZ9BmS8*rozs&K#rULr`N1`ez3vJ$A)4tfj1~y=2O>M=8RN{4?(i>&&bXb7fdOjykCL+yLg%kJUDG4X+Z`2Ap5vwlG`;49(nqKavl4v11=%~=X^`QbZ&3B;=m~Y5Zofeg(S6!>-)viowrFxeMkXTlcb0tm$RoXRe>c{2AkJxX}QXO@@Yef`ozpOx9QhBaLxkHP_GjegrUaP@n+~d|aV(B#ts<Eu1Gds@BqpOUhY8vNT#EH12np7;*cT1l)|J{OC_7(wVy+cFwl<_35c)`lMe|a&DcNY~XKi9wwSxSAJC${9OH)1IMt$oD8z-8wiA*%eO-eFLDbMJup2CR;6PF2-9q%HiQURG{IMifDe`X0xb-OV%euSd&|*x#5{XSVo|XZFy6sl-cDeJ4@gl}5!((@C?e{KL`w0PXYU8?c!4FfYAvqolk+qeFmun(u}1Q!`0#x~VEbV{3={g!NtBLT^*l4oHk~&lOdPPPk_kUAL{}RH{m^hf%E>uTJr_^>1~axxVQ@!>oFv7nP)UNRi+*LFMZEdhO=V*Us7BK&5(}O~ummFq_-x%>~yPslGO#vd+$T1cj=Ttdb>%>^D?3c{X&Jl)^6El=Vgxg>O__(o-g+)3PcMw%%7!f)nO9PO;k3OoG*M5(hQCZvmj5A=&H){Hp4@fZu7TP>LhX3HyyzDnrLC=U%<Z;yzTKqY8=6&4Z0MdM|P4dZAVAuIY~0--so-KBJ(i&N4p>HX_fT7_O>hnT<MC$4vvhG|XAjnFfBVlu>)@I{e<X5SdQ)dP46mE3B~HLY~)anqLPSxUnnG<XoM7d)cE^`nk@_DXl0v_N36X6QU$#&-i@a`o=A0QJ0q+_EHN$wNO+vr)rmRCr&_ynhtTdV2(RaTi*qlqUnX{Dk;$8&U^@AR3#s2u9sEqUCI19iw-+lZ;U?Jz{V{gF9vPb_1y3Jh}y7`m#OdvTU*fyU97#Zz)FZ7H9uf}gO(~FD+><cwh>N2N2MGqr=!)K^V#(B5WOkZ;rxL0*D1z;H>qQ$p(WqQ{ovx!7H-7SSrb0dyXx*&E^2?N>YxOaXX`qZB-M+1Rfc32e>q`)R}Ij10?I6QE4JlMPV)p;R;A@###W`^l!mHYn(Dh!hZ=Y(C)ZmT%HOiK%Q(@1UQ95Qgb+M0LCKS&<yoF|0n#D+KmYt6srh5z')))"
+     }
+    ]
+   }
+  }
+ ],
+ "variations": [
+  {
+   "id": "make-up-a-sentence",
+   "type": "code",
+   "title": "Make up a sentence",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Let your small model write! Begin with the word `start`. Then look which word most often follows the last one in `text`, and add it. With a tie, take the first one in the alphabet.\n\nStop when you have `most` words, or when nothing ever follows the last word. Return the words, separated by spaces.",
+   "examples": [
+    {
+     "input": "text = 'the bank buys the fund and the bank sells the shares', start = 'the', most = 6",
+     "output": "'the bank buys the bank buys'",
+     "note": null
+    },
+    {
+     "input": "text = 'a b c', start = 'a', most = 10",
+     "output": "'a b c'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`most` is at least 1"
+   ],
+   "starter": "def write(text: str, start: str, most: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "write"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "it repeats itself",
+     "args": [
+      "the bank buys the fund and the bank sells the shares",
+      "the",
+      6
+     ],
+     "expected": "the bank buys the bank buys",
+     "sample": true
+    },
+    {
+     "name": "nothing follows",
+     "args": [
+      "a b c",
+      "a",
+      10
+     ],
+     "expected": "a b c",
+     "sample": true
+    },
+    {
+     "name": "only one word",
+     "args": [
+      "the bank buys the fund and the bank sells the shares",
+      "the",
+      1
+     ],
+     "expected": "the",
+     "sample": false
+    },
+    {
+     "name": "unknown",
+     "args": [
+      "a b",
+      "x",
+      5
+     ],
+     "expected": "x",
+     "sample": false
+    },
+    {
+     "name": "a tie",
+     "args": [
+      "a c a b",
+      "a",
+      2
+     ],
+     "expected": "a b",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which word comes most often after `the`, and which one after that?",
+    "What do you want to look up in each step, and what could you prepare for it?",
+    "What are the two reasons to stop?"
+   ],
+   "followups": [
+    "Your sentence goes round in circles. What do real language models do against that?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "a long text",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[\" \".join(f\"w{i * i % 997}\" for i in range(20000)), \"w1\", 20000]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-rmHyMcfp5Cy<i%q~?xfy!wA_FWT~OoGFH<>x%t8Q0m@dA{qk_d314qwZgYS7o33uA@a`q%5^N#i?#@v?|uyNOR_;V~l83>}{2OXVrb__@bHEOm?Mir(>tL%|fdU@6Lu*$IkHCGIC~GHGOxlBkl96*m^6wd+PF=t#0kfQ=a_Dovu6UqnX%BcBiiAN#pM!D{Fcle-jZA5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fKp)5fS~1etrSdr2yO')))"
+     }
+    ]
+   },
+   "of": "guess-the-next",
+   "stage": "interview"
+  },
+  {
+   "id": "cut-with-the-rules",
+   "type": "code",
+   "title": "Cut with the rules",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The pieces have been learned, and now a new word comes along. Begin with its single letters. Then apply the rules, one after the other, in the order in which they were learned.\n\nA rule `[\"l\", \"o\"]` says: wherever `l` and `o` are neighbours, join them to `lo`. Go from left to right.\n\nReturn the pieces of the word.",
+   "examples": [
+    {
+     "input": "word = 'slower', rules = [['l', 'o'], ['lo', 'w']]",
+     "output": "['s', 'low', 'e', 'r']",
+     "note": null
+    },
+    {
+     "input": "word = 'low', rules = [['lo', 'w'], ['l', 'o']]",
+     "output": "['lo', 'w']",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def cut(word: str, rules: list[list[str]]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "cut"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rules",
+     "args": [
+      "slower",
+      [
+       [
+        "l",
+        "o"
+       ],
+       [
+        "lo",
+        "w"
+       ]
+      ]
+     ],
+     "expected": [
+      "s",
+      "low",
+      "e",
+      "r"
+     ],
+     "sample": true
+    },
+    {
+     "name": "the order matters",
+     "args": [
+      "low",
+      [
+       [
+        "lo",
+        "w"
+       ],
+       [
+        "l",
+        "o"
+       ]
+      ]
+     ],
+     "expected": [
+      "lo",
+      "w"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rules",
+     "args": [
+      "ab",
+      []
+     ],
+     "expected": [
+      "a",
+      "b"
+     ],
+     "sample": false
+    },
+    {
+     "name": "several places",
+     "args": [
+      "papaya",
+      [
+       [
+        "p",
+        "a"
+       ],
+       [
+        "pa",
+        "pa"
+       ]
+      ]
+     ],
+     "expected": [
+      "papa",
+      "y",
+      "a"
+     ],
+     "sample": false
+    },
+    {
+     "name": "an odd number",
+     "args": [
+      "aaa",
+      [
+       [
+        "a",
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      "aa",
+      "a"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the example look like after the first rule?",
+    "What must have happened before the second rule can be used?",
+    "Where do you go on after you've joined two pieces?"
+   ],
+   "followups": [
+    "Why do models find it hard to count the letters in a word?"
+   ],
+   "related": [],
+   "of": "learn-the-pieces",
+   "stage": "interview"
+  },
+  {
+   "id": "where-in-the-sentence",
+   "type": "code",
+   "title": "Where in the sentence?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The model has to know at which place a word is. One famous recipe works like a clock: the first numbers turn quickly, like the hand for the seconds, and later ones very slowly, like the one for the hours. Together, they make every place different.\n\nReturn `size` numbers for `place`. Number `i` (from 0) is:\n\n```\nturn = place / 10000 ** (pair / size)\n\ni even: sin(turn), with pair = i\ni odd:  cos(turn), with pair = i - 1\n```\n\nThe sine and the cosine come from the module `math`.",
+   "examples": [
+    {
+     "input": "place = 1, size = 4",
+     "output": "[0.8415, 0.5403, 0.01, 1.0]",
+     "note": null
+    },
+    {
+     "input": "place = 0, size = 4",
+     "output": "[0.0, 1.0, 0.0, 1.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def position(place: int, size: int) -> list[float]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "position"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "place 1",
+     "args": [
+      1,
+      4
+     ],
+     "expected": [
+      0.8414709848078965,
+      0.5403023058681398,
+      0.009999833334166664,
+      0.9999500004166653
+     ],
+     "sample": true
+    },
+    {
+     "name": "place 0",
+     "args": [
+      0,
+      4
+     ],
+     "expected": [
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "far away",
+     "args": [
+      500,
+      6
+     ],
+     "expected": [
+      -0.46777180532247614,
+      -0.883849273431478,
+      -0.9379933559089149,
+      -0.34665323346354593,
+      0.8806428497839698,
+      0.47378072050724934
+     ],
+     "sample": false
+    },
+    {
+     "name": "two numbers",
+     "args": [
+      3,
+      2
+     ],
+     "expected": [
+      0.1411200080598672,
+      -0.9899924966004454
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which `pair` belongs to the numbers 0, 1, 2 and 3?",
+    "By what do you divide for the first two numbers in the example?",
+    "What do you get for place 0?"
+   ],
+   "followups": [
+    "Newer models turn the queries and keys instead of adding numbers. It's called RoPE. What could be the advantage?"
+   ],
+   "related": [],
+   "of": "word-arithmetic",
+   "stage": "interview"
+  },
+  {
+   "id": "no-peeking",
+   "type": "code",
+   "title": "No peeking",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "`points[i][j]` says how well word `j` fits what word `i` is looking for. Turn them into shares. But each word may only look at itself, and at the words before it.\n\nFor row `i`, only use the places from 0 to `i`. The share of each one is `exp(its points)`, divided by the sum over all these places. As before, you can take away the largest points first. All later places get 0.\n\nReturn the table with the shares.",
+   "examples": [
+    {
+     "input": "points = [[1, 9, 9], [0, 0, 9], [1, 1, 1]]",
+     "output": "[[1.0, 0.0, 0.0], [0.5, 0.5, 0.0], [0.3333, 0.3333, 0.3333]]",
+     "note": null
+    },
+    {
+     "input": "points = [[5]]",
+     "output": "[[1.0]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def look_back(points: list[list[float]]) -> list[list[float]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "look_back"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three words",
+     "args": [
+      [
+       [
+        1,
+        9,
+        9
+       ],
+       [
+        0,
+        0,
+        9
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.5,
+       0.5,
+       0.0
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       0.3333333333333333
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "one word",
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "large points",
+     "args": [
+      [
+       [
+        1000,
+        0
+       ],
+       [
+        1000,
+        1001
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       0.2689414213699951,
+       0.7310585786300049
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no words",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first word look at?",
+    "Which numbers of the second row count, and what are their shares?",
+    "Why isn't it enough to simply put zeros into the finished shares?"
+   ],
+   "followups": [
+    "When a model only sorts texts into groups, it may look ahead. Why is this fine there?"
+   ],
+   "related": [],
+   "of": "pay-attention",
+   "stage": "interview"
+  },
+  {
+   "id": "only-the-new-word",
+   "type": "code",
+   "title": "Only the new word",
+   "minutes": 30,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "When a model writes, one word after the other is added. It would be a waste to work everything out again each time. So build a layer that remembers.\n\n- `Reader(ask, offer, give)` gets the three tables of weights\n- `add(word)` gets the numbers of the next word, and returns its result\n- `size()` says how many numbers you've stored in keys and values altogether\n\nAs before, a word gets its query, key and value from the three tables: for each column, multiply the word's numbers by the ones in the column, and add it all up. Then it looks at itself and all earlier words: the points are query times key, added up, and divided by the square root of the length of the query. Softmax turns them into shares, and the result is the mixture of the values.\n\nNever work out the keys and values of an earlier word again.",
+   "examples": [
+    {
+     "input": "ask = offer = [[1, 0], [0, 1]]\ngive = [[10, 0], [0, 10]]\nadd([1, 0])\nadd([0, 1])\nsize()",
+     "output": "[10.0, 0.0], [3.302..., 6.697...], 8",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Reader:\n    def __init__(self, ask: list[list[float]], offer: list[list[float]], give: list[list[float]]):\n        raise NotImplementedError\n\n    def add(self, word: list[float]) -> list[float]:\n        raise NotImplementedError\n\n    def size(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Reader"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two words",
+     "init_py": "[[[1,0],[0,1]], [[1,0],[0,1]], [[10,0],[0,10]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('add', [[1, 0]]), ('add', [[0, 1]]), ('size', [])], [([10.0, 0.0],), ([3.302384506733431, 6.697615493266569],), (8,)])]",
+     "sample": true
+    },
+    {
+     "name": "nothing yet",
+     "init_py": "[[[1]], [[1]], [[1]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('size', []), ('add', [[3]]), ('size', [])], [(0,), ([3.0],), (2,)])]",
+     "sample": true
+    },
+    {
+     "name": "other sizes",
+     "init_py": "[[[1],[0],[1]], [[0],[1],[1]], [[1,2],[3,4],[5,6]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('add', [[1,0,2]]), ('add', [[0,1,1]]), ('add', [[1,1,1]]), ('size', [])], [([11.0, 14.0],), ([9.5, 12.0],), ([9.333333333333332, 12.0],), (9,)])]",
+     "sample": false
+    },
+    {
+     "name": "large numbers",
+     "init_py": "[[[100,0],[0,100]], [[100,0],[0,100]], [[1,0],[0,1]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('add', [[1, 0]]), ('add', [[1, 1]])], [([1.0, 0.0],), ([1.0, 1.0],)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the first word get, and why is it so simple?",
+    "What will later words need from the first one, and what won't they need?",
+    "Which of the three lists of a word can you throw away right after `add`?"
+   ],
+   "followups": [
+    "A model with 80 layers has read 100,000 words. Why does this storage become a problem?"
+   ],
+   "related": [],
+   "of": "a-whole-attention-layer",
+   "stage": "interview"
+  }
+ ]
+}

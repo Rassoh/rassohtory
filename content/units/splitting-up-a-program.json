@@ -1,0 +1,610 @@
+{
+ "id": "splitting-up-a-program",
+ "title": "Splitting a program into parts",
+ "goal": "Give every part one job, and let the parts work together without knowing each other.",
+ "proof": [
+  "first-objection",
+  "engine-for-any-strategy"
+ ],
+ "steps": [
+  {
+   "id": "watch-modules",
+   "type": "resources",
+   "title": "Watch or skip: modules",
+   "minutes": 22,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Import Modules and Exploring The Standard Library",
+     "by": "Corey Schafer",
+     "url": "https://www.youtube.com/watch?v=CqvZ3vGoGs0",
+     "section": null,
+     "minutes": 22,
+     "optional": false,
+     "why": "Putting code in files of its own, and importing it."
+    },
+    {
+     "kind": "docs",
+     "title": "Modules",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/tutorial/modules.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "How import finds a file, and what __name__ is for."
+    }
+   ]
+  },
+  {
+   "id": "one-job-each",
+   "type": "lesson",
+   "title": "One job each",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "A program that does everything in one long function is hard to read, hard to test and hard to change. Split it, so that every part has **one job** you can say in a short sentence.\n\n### Files are modules\n\nEvery Python file is a **module**, and others can import from it:\n\n```python\n# kitchen.py\ndef boil(minutes): ...\n\n# dinner.py\nfrom kitchen import boil\nboil(9)\n```\n\nAn import runs the whole file once. Put anything that should only happen when you start the file yourself below this line:\n\n```python\nif __name__ == \"__main__\":\n    main()\n```\n\n### What belongs together?\n\nPut things together that change for the same reason. A good split for many programs: one part **gets** the data, one **works on** it, and one **shows** the result. The middle one knows nothing about files or screens. That makes it easy to test.\n\n### Functions are values\n\nYou can hand a function to another function, just like a number. Leave out the brackets, because with them you'd call it:\n\n```python\ndef loud(text):\n    return text.upper() + \"!\"\n\ndef greet(names, style):\n    return [style(name) for name in names]\n\ngreet([\"Ivy\", \"Kai\"], loud)          # ['IVY!', 'KAI!']\ngreet([\"Ivy\", \"Kai\"], str.lower)     # ['ivy', 'kai']\n```\n\n`greet` doesn't know what a style does. A new style needs no change to `greet`. You've used this before: `sorted(words, key=len)` hands over the function `len`."
+    }
+   ]
+  },
+  {
+   "id": "quiz-parts",
+   "type": "quiz",
+   "title": "Quick check: parts",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "f = len\nprint(f(\"hello\"))",
+     "options": [
+      "`5`",
+      "`3`",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "`f` is another name for `len`."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does this print?",
+     "code": "def twice(f, x):\n    return f(f(x))\n\nprint(twice(lambda n: n * 3, 1))",
+     "options": [
+      "`6`",
+      "`9`",
+      "An error"
+     ],
+     "answer": 1,
+     "explain": "`twice` calls the function on the result of the first call: 1 becomes 3, and 3 becomes 9."
+    },
+    {
+     "id": "q3",
+     "prompt": "A function reads a file, works out the average and prints it. You want to test the average. What is the best split?",
+     "code": null,
+     "options": [
+      "One function for each line",
+      "A function that takes a list of numbers and returns the average",
+      "A copy without the print"
+     ],
+     "answer": 1,
+     "explain": "It needs no file and no screen, so a test is one line."
+    }
+   ]
+  },
+  {
+   "id": "swap-the-rule",
+   "type": "code",
+   "title": "Swap the pricing rule",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Every venue, a place to trade, has its own rule for its **fee**, the price it takes for an order. You want one function that works with all of them.\n\nWrite `total_fees(orders, rule)`. `orders` is a list with the number of shares in each order. `rule` is a **function** that takes a number of shares and returns the fee. Return the total of all the fees.",
+   "examples": [
+    {
+     "input": "orders = [10, 5]\nrule = lambda shares: 2 * shares",
+     "output": "30",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`orders` may be empty"
+   ],
+   "starter": "def total_fees(orders: list[int], rule) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "total_fees"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "2 for each share",
+     "args_py": "[[10, 5], type('F',(),dict(__call__=lambda s,n: n*2,__repr__=lambda s:'2 cents for each share'))()]",
+     "expected_py": "30",
+     "sample": true
+    },
+    {
+     "name": "always the same",
+     "args_py": "[[1, 2, 3], type('F',(),dict(__call__=lambda s,n: 500,__repr__=lambda s:'always 500'))()]",
+     "expected_py": "1500",
+     "sample": true
+    },
+    {
+     "name": "no orders",
+     "args_py": "[[], type('F',(),dict(__call__=lambda s,n: 500,__repr__=lambda s:'always 500'))()]",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "at most 100",
+     "args_py": "[[10, 500], type('F',(),dict(__call__=lambda s,n: min(n,100),__repr__=lambda s:'1 for each share, at most 100'))()]",
+     "expected_py": "110",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How do you find out the fee for the first order?",
+    "Follow the example. What do you hand to `rule`, and what comes back?",
+    "Does your function need to know how the rule works?"
+   ],
+   "followups": [
+    "How would you find the cheapest of several rules for a list of orders?"
+   ],
+   "related": []
+  },
+  {
+   "id": "assembly-line",
+   "type": "code",
+   "title": "An assembly line",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Data often passes through several small steps, one after the other: clean it, convert it, round it.\n\nWrite `run_steps(value, steps)`. `steps` is a list of functions that each take one value and return a new one. Give `value` to the first, its result to the second, and so on. Return the last result.",
+   "examples": [
+    {
+     "input": "value = ' 25 '\nsteps = [str.strip, int, lambda x: 2 * x]",
+     "output": "50",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "With no steps, return `value` as it is"
+   ],
+   "starter": "def run_steps(value, steps: list):\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_steps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three steps",
+     "args_py": "[' 25 ', [str.strip, int, type('F',(),dict(__call__=lambda s,x: x*2,__repr__=lambda s:'double'))()]]",
+     "expected_py": "50",
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args_py": "[7, []]",
+     "expected_py": "7",
+     "sample": true
+    },
+    {
+     "name": "the order matters",
+     "args_py": "[3, [type('F',(),dict(__call__=lambda s,x: x+1,__repr__=lambda s:'add 1'))(),type('F',(),dict(__call__=lambda s,x: x*2,__repr__=lambda s:'double'))()]]",
+     "expected_py": "8",
+     "sample": false
+    },
+    {
+     "name": "another type at the end",
+     "args_py": "[[3, 1, 2], [sorted, len, str]]",
+     "expected_py": "'3'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the second step get: `value`, or something else?",
+    "Follow ' 25 ' through all three steps.",
+    "One name is enough to hold what you have so far. What happens to it at each step?"
+   ],
+   "followups": [
+    "How would you find out which step an error came from?"
+   ],
+   "related": []
+  },
+  {
+   "id": "untangle",
+   "type": "code",
+   "title": "Untangle a long function",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Somebody wrote this in a hurry. It works, but nobody dares to touch it:\n\n```python\ndef report(lines):\n    d = {}\n    for l in lines:\n        p = l.split()\n        if len(p) == 3:\n            if p[1].isdigit() and p[2].isdigit():\n                if p[0] in d:\n                    d[p[0]] = d[p[0]] + int(p[1]) * int(p[2])\n                else:\n                    d[p[0]] = int(p[1]) * int(p[2])\n    r = []\n    for k in sorted(d):\n        r.append(k + \": \" + str(d[k] // 100) + \".\" + str(d[k] % 100).zfill(2))\n    return r\n```\n\nWrite your own `report(lines)` that returns exactly the same, but is made of **small functions with one job each** and names that explain themselves. The tests can only check the result, so be honest with yourself about the rest. When you've passed, compare it with the solutions.",
+   "examples": [
+    {
+     "input": "lines = ['BRZ 2 150', 'AXQ 1 2550', 'oops', 'BRZ 1 5']",
+     "output": "['AXQ: 25.50', 'BRZ: 3.05']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Each good line has a stock, a number of shares and a price in cents",
+    "`lines` may be empty"
+   ],
+   "starter": "def report(lines: list[str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "report"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two stocks",
+     "args": [
+      [
+       "BRZ 2 150",
+       "AXQ 1 2550",
+       "oops",
+       "BRZ 1 5"
+      ]
+     ],
+     "expected": [
+      "AXQ: 25.50",
+      "BRZ: 3.05"
+     ],
+     "sample": true
+    },
+    {
+     "name": "no lines",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "damaged lines",
+     "args": [
+      [
+       "AXQ x 5",
+       "AXQ 5",
+       "AXQ 1 2 3",
+       "AXQ 1 -5"
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "less than a dollar",
+     "args": [
+      [
+       "A 1 7"
+      ]
+     ],
+     "expected": [
+      "A: 0.07"
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing traded",
+     "args": [
+      [
+       "A 0 7"
+      ]
+     ],
+     "expected": [
+      "A: 0.00"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Read the code from top to bottom. How many different jobs do you find?",
+    "Follow 'BRZ 2 150' through the code. Where does it change its form?",
+    "If each job were a function, what would each one take, and what would it return?"
+   ],
+   "followups": [
+    "Which of your functions could you use again in another program?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "first-objection",
+   "type": "code",
+   "title": "Who objects first?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before an order goes out, several checks look at it. More will be added later, so your code mustn't know them.\n\nWrite `first_objection(order, checks)`. `order` is a number of shares. `checks` is a list of functions. Each takes the order, and returns a text if it objects, or `None` if all is fine. Return the first text, or `None` if nobody objects. Once somebody has objected, **don't ask the others** any more.",
+   "examples": [
+    {
+     "input": "order = 101\nchecks = [\n    lambda n: 'too big' if n > 100 else None,\n    lambda n: 'odd size' if n % 2 else None,\n]",
+     "output": "'too big'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`checks` may be empty"
+   ],
+   "starter": "def first_objection(order: int, checks: list) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_objection"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two would object",
+     "args_py": "[101, [type('F',(),dict(__call__=lambda s,o: 'too big' if o>100 else None,__repr__=lambda s:'too big above 100'))(),type('F',(),dict(__call__=lambda s,o: 'odd size' if o%2 else None,__repr__=lambda s:'no odd sizes'))()]]",
+     "expected_py": "'too big'",
+     "sample": true
+    },
+    {
+     "name": "nobody objects",
+     "args_py": "[50, [type('F',(),dict(__call__=lambda s,o: 'too big' if o>100 else None,__repr__=lambda s:'too big above 100'))(),type('F',(),dict(__call__=lambda s,o: 'odd size' if o%2 else None,__repr__=lambda s:'no odd sizes'))(),type('F',(),dict(__call__=lambda s,o: 'too small' if o<1 else None,__repr__=lambda s:'at least 1'))()]]",
+     "expected_py": "None",
+     "sample": true
+    },
+    {
+     "name": "no checks",
+     "args_py": "[5, []]",
+     "expected_py": "None",
+     "sample": false
+    },
+    {
+     "name": "the last one",
+     "args_py": "[0, [type('F',(),dict(__call__=lambda s,o: 'too big' if o>100 else None,__repr__=lambda s:'too big above 100'))(),type('F',(),dict(__call__=lambda s,o: 'odd size' if o%2 else None,__repr__=lambda s:'no odd sizes'))(),type('F',(),dict(__call__=lambda s,o: 'too small' if o<1 else None,__repr__=lambda s:'at least 1'))()]]",
+     "expected_py": "'too small'",
+     "sample": false
+    },
+    {
+     "name": "don't ask the others",
+     "args_py": "[200, [type('F',(),dict(__call__=lambda s,o: 'too big' if o>100 else None,__repr__=lambda s:'too big above 100'))(),type('F',(),dict(__call__=lambda s,o: 1/0,__repr__=lambda s:'must not be asked'))()]]",
+     "expected_py": "'too big'",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which check do you ask first in the example, and what does it say?",
+    "Follow an order of 0 through 'too big', 'odd size' and 'too small'.",
+    "What tells you that a check is happy? And what do you do at the first one that isn't?"
+   ],
+   "followups": [
+    "How would you return every objection?"
+   ],
+   "related": [],
+   "of": "swap-the-rule",
+   "stage": "interview"
+  },
+  {
+   "id": "tell-everyone",
+   "type": "code",
+   "title": "Tell everyone who asked",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "In a trading system, many parts want to know about the same news: a new price, a finished trade. The part that sends the news shouldn't have to know who is listening.\n\nWrite a class `News`, made without arguments.\n\n- `listen(topic, function)` signs a function up for a topic. It returns nothing.\n- `tell(topic, message)` calls every function that is signed up for that topic with the message, in the order they signed up. Return a list of what they returned. If nobody listens, return an empty list.\n- `leave(topic, function)` removes the function from the topic. It returns `True` if it was signed up, and `False` if not.",
+   "examples": [
+    {
+     "input": "listen(\"price\", lambda x: 2 * x)\nlisten(\"price\", lambda x: x + 1)\ntell(\"price\", 5)\ntell(\"trade\", 5)",
+     "output": "None, None, [10, 6], []",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "A function signs up at most once for each topic"
+   ],
+   "starter": "class News:\n    def __init__(self):\n        raise NotImplementedError\n\n    def listen(self, topic: str, function) -> None:\n        raise NotImplementedError\n\n    def tell(self, topic: str, message) -> list:\n        raise NotImplementedError\n\n    def leave(self, topic: str, function) -> bool:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "News"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two listeners",
+     "init": [],
+     "calls_py": "(lambda d, i: [['listen',['price',d],None],['listen',['price',i],None],['tell',['price',5],[10,6]],['tell',['trade',5],[]]])(type('F',(),dict(__call__=lambda s,x: x*2,__repr__=lambda s:'double'))(),type('F',(),dict(__call__=lambda s,x: x+1,__repr__=lambda s:'add 1'))())",
+     "sample": true
+    },
+    {
+     "name": "one leaves",
+     "init": [],
+     "calls_py": "(lambda d, i: [['listen',['price',d],None],['listen',['price',i],None],['leave',['price',d],True],['tell',['price',1],[2]],['leave',['price',d],False],['leave',['trade',i],False]])(type('F',(),dict(__call__=lambda s,x: x*2,__repr__=lambda s:'double'))(),type('F',(),dict(__call__=lambda s,x: x+1,__repr__=lambda s:'add 1'))())",
+     "sample": true
+    },
+    {
+     "name": "several topics",
+     "init": [],
+     "calls_py": "(lambda d, i: [['listen',['a',d],None],['listen',['b',i],None],['listen',['b',d],None],['tell',['b',3],[4,6]],['tell',['a',3],[6]]])(type('F',(),dict(__call__=lambda s,x: x*2,__repr__=lambda s:'double'))(),type('F',(),dict(__call__=lambda s,x: x+1,__repr__=lambda s:'add 1'))())",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After two sign-ups for 'price', what do you have to remember?",
+    "Follow the example. Which functions are called for 'price', and which for 'trade'?",
+    "For each topic there's a list of functions. What fits that, and what if a topic is new?"
+   ],
+   "followups": [
+    "What should happen if one of the listeners raises an error?"
+   ],
+   "related": [],
+   "of": "assembly-line",
+   "stage": "interview"
+  },
+  {
+   "id": "engine-for-any-strategy",
+   "type": "code",
+   "title": "An engine for any strategy",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write the part of a trading program that carries out what a strategy wants, without knowing how the strategy thinks.\n\nWrite `run(prices, decide)`. Go through the prices in order. At each one, call `decide(price, holding)`, where `holding` is the number of shares you own right now. It returns how many you **want** to own. Buy or sell the difference at the current price. You begin with no shares and a cash of 0, and cash may go below 0.\n\nAfter the last price, sell everything you still own at that price. Return the cash at the end, which is your profit.",
+   "examples": [
+    {
+     "input": "prices = [10, 12, 9]\ndecide = lambda price, holding: 1 if price < 11 else 0",
+     "output": "2",
+     "note": "Buy at 10, sell at 12, buy at 9, and sell again at 9 when the day ends."
+    }
+   ],
+   "constraints": [
+    "`prices` may be empty",
+    "`decide` can also want to own a number below 0, which means that you owe shares"
+   ],
+   "starter": "def run(prices: list[int], decide) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "buy low",
+     "args_py": "[[10, 12, 9], type('F',(),dict(__call__=lambda s,p,h: 1 if p<11 else 0,__repr__=lambda s:'1 share below 11, else 0'))()]",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "no prices",
+     "args_py": "[[], type('F',(),dict(__call__=lambda s,p,h: 1,__repr__=lambda s:'always 1'))()]",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "hold it all day",
+     "args_py": "[[10, 50, 25], type('F',(),dict(__call__=lambda s,p,h: 2,__repr__=lambda s:'always 2'))()]",
+     "expected_py": "30",
+     "sample": false
+    },
+    {
+     "name": "one more every time",
+     "args_py": "[[1, 2, 3], type('F',(),dict(__call__=lambda s,p,h: h+1,__repr__=lambda s:'one more than now'))()]",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "owing shares",
+     "args_py": "[[10, 4], type('F',(),dict(__call__=lambda s,p,h: -1,__repr__=lambda s:'always -1'))()]",
+     "expected_py": "6",
+     "sample": false
+    },
+    {
+     "name": "do nothing",
+     "args_py": "[[5, 6], type('F',(),dict(__call__=lambda s,p,h: 0,__repr__=lambda s:'always 0'))()]",
+     "expected_py": "0",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "At a price of 12 in the example, how many shares do you own, and how many do you want?",
+    "Follow [10, 12, 9], and write down cash and shares after each price.",
+    "If you know how many you have and how many you want, what do you trade? And what does that do to the cash?"
+   ],
+   "followups": [
+    "Where would you add a fee for every trade?"
+   ],
+   "related": [],
+   "of": "untangle",
+   "stage": "interview"
+  },
+  {
+   "id": "a-recipe-from-a-file",
+   "type": "code",
+   "title": "A recipe from a file",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You'd like to change what your program does without touching the code. So the steps are written in a settings file, as names and numbers:\n\n```\n[[\"add\", 5], [\"times\", 2]]\n```\n\n`tools` is a dictionary that holds a function for each name. Each one takes the value and the number of the step, and returns the new value.\n\nBegin with `value`, and run the steps in order. If a name isn't in `tools`, skip the step. Return `[result, unknown]`, where `unknown` holds the names that were skipped, in order.",
+   "examples": [
+    {
+     "input": "value = 1, steps = [[\"add\", 5], [\"times\", 2]],\ntools with \"add\" and \"times\"",
+     "output": "[12, []]",
+     "note": null
+    },
+    {
+     "input": "value = 1, steps = [[\"add\", 5], [\"fly\", 2]],\ntools with \"add\"",
+     "output": "[6, ['fly']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def run_recipe(value, steps: list[list], tools: dict) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "run_recipe"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "add and multiply",
+     "args_py": "[1, [[\"add\", 5], [\"times\", 2]], {\"add\": lambda value, n: value + n, \"times\": lambda value, n: value * n}]",
+     "expected": [
+      12,
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "an unknown tool",
+     "args_py": "[1, [[\"add\", 5], [\"fly\", 2]], {\"add\": lambda value, n: value + n}]",
+     "expected": [
+      6,
+      [
+       "fly"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no steps",
+     "args_py": "[7, [], {}]",
+     "expected": [
+      7,
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "another order",
+     "args_py": "[1, [[\"times\", 2], [\"add\", 5]], {\"add\": lambda value, n: value + n, \"times\": lambda value, n: value * n}]",
+     "expected": [
+      7,
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "with lists",
+     "args_py": "[[3, 9, 5], [[\"above\", 4], [\"first\", 1]], {\"above\": lambda value, n: [x for x in value if x > n], \"first\": lambda value, n: value[:n]}]",
+     "expected": [
+      [
+       9
+      ],
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What's the value after each step in the example?",
+    "How do you get from the text `'add'` to the function?",
+    "What do you have to change in your function if somebody adds a new tool?"
+   ],
+   "followups": [
+    "Is it better to skip an unknown step, or to stop? When would you want which?"
+   ],
+   "related": [],
+   "of": "assembly-line",
+   "stage": "interview"
+  }
+ ]
+}

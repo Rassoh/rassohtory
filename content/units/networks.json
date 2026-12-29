@@ -1,0 +1,2423 @@
+{
+ "id": "networks",
+ "title": "TCP and UDP",
+ "goal": "Know what can go wrong on the way, notice what is missing, and put everything back in order.",
+ "proof": [
+  "waiting-for",
+  "rebuild-the-text",
+  "who-went-quiet"
+ ],
+ "steps": [
+  {
+   "id": "watch-networks",
+   "type": "resources",
+   "title": "Watch: TCP and UDP",
+   "minutes": 5,
+   "items": [
+    {
+     "kind": "video",
+     "title": "TCP vs UDP Comparison",
+     "by": "PowerCert Animated Videos",
+     "url": "https://www.youtube.com/watch?v=uwoD5YsGACg",
+     "section": null,
+     "minutes": 5,
+     "optional": false,
+     "why": "Short and animated. This is what every interviewer expects you to know."
+    },
+    {
+     "kind": "video",
+     "title": "TCP vs UDP Explained: Handshake, Lost Packets & Live Video",
+     "by": "kodblok",
+     "url": "https://www.youtube.com/watch?v=ZVDZ-ds8JTw",
+     "section": null,
+     "minutes": 11,
+     "optional": true,
+     "why": "More detail: what the promises of TCP cost."
+    }
+   ]
+  },
+  {
+   "id": "envelopes",
+   "type": "lesson",
+   "title": "Everything travels in envelopes",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "If your computer sends something to an exchange, it cuts it into small **packets**, usually of up to about 1,500 bytes. Each one finds its own way, like a letter. On the way, a packet can\n\n- get **lost**,\n- arrive **later** than one that was sent after it,\n- arrive **twice**.\n\nAn address such as `192.0.2.7` says which computer it's for. The **port**, a number such as 443, says which program on that computer.\n\n### Two ways to live with it\n\n**TCP** pretends that there's a perfect pipe between the two sides. It numbers everything, puts it in order, and asks again for what's missing. Your program only ever sees the right bytes in the right order. The price is time: if one packet is lost, everything behind it has to wait.\n\n**UDP** does nothing of the kind. You throw a packet over the fence. It arrives or it doesn't.\n\n| | TCP | UDP |\n|---|---|---|\n| Is anything lost? | no | yes, sometimes |\n| In order? | yes | not always |\n| Sets up a connection first? | yes | no |\n| To many at once? | no | yes |\n| For example | websites, sending orders | live video, market prices |\n\n### A pipe has no messages\n\nTCP hands you **bytes**, not messages. If you send twice, the other side may receive it in one go, or in five pieces. That's why you need the length or an end mark that you know from the last topic."
+    }
+   ]
+  },
+  {
+   "id": "number-them",
+   "type": "lesson",
+   "title": "Number your messages",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Many exchanges send their prices by UDP, because a single packet can go to all their customers at once. But what if one gets lost? Every message has a **sequence number**, which goes up by 1 each time:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What arrives at your computer",
+      "values": [
+       41,
+       42,
+       44,
+       45,
+       43
+      ],
+      "frames": [
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "41 and 42 are in order.",
+        "vars": {
+         "next": 43
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "44 comes. You were waiting for 43, so there is a gap.",
+        "vars": {
+         "next": 43
+        }
+       },
+       {
+        "active": [
+         2,
+         3
+        ],
+        "caption": "45 has to wait, too.",
+        "vars": {
+         "next": 43
+        }
+       },
+       {
+        "active": [
+         2,
+         3,
+         4
+        ],
+        "caption": "43 was only late. Now 43, 44 and 45 can go on.",
+        "vars": {
+         "next": 46
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "Will the missing message still come, or is it lost? You can't know. You wait for a moment, and then ask for it again, or go on without it.\n\n### Everything twice\n\nBeing without prices is expensive. So many exchanges send every message **twice**, over two separate lines, called A and B. You take whichever comes first and drop the other one. Both have to lose the same message before you miss it.\n\n### How far away is it?\n\nLight needs about 5 microseconds for one kilometre of glass fibre. From New York to London and back, that's more than 50 milliseconds. No code in the world can change that. That's why trading firms put their computers into the **same building** as the exchange."
+    }
+   ]
+  },
+  {
+   "id": "quiz-networks",
+   "type": "quiz",
+   "title": "Quick check: what arrives?",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You send `\"buy\"` and then `\"sell\"` over TCP. What can the other side read in one go?",
+     "code": null,
+     "options": [
+      "Only `\"buy\"` or `\"sell\"`",
+      "`\"buys\"`",
+      "`\"sellbuy\"`"
+     ],
+     "answer": 1,
+     "explain": "The order is certain, but not where it's cut."
+    },
+    {
+     "id": "q2",
+     "prompt": "Prices by UDP: message 7 is lost, and 8 arrives. What does UDP do?",
+     "code": null,
+     "options": [
+      "It asks for 7 again",
+      "It holds 8 back until 7 arrives",
+      "It hands you 8 and says nothing about 7"
+     ],
+     "answer": 2,
+     "explain": "You have to notice it yourself, by the numbers."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why does one lost packet slow down TCP so much?",
+     "code": null,
+     "options": [
+      "The connection has to be set up again",
+      "Everything behind it waits until it has been sent again",
+      "All the packets are sent again"
+     ],
+     "answer": 1,
+     "explain": "TCP promises the right order, so nothing may overtake. This is called head-of-line blocking."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which one would you choose for sending an order to the exchange?",
+     "code": null,
+     "options": [
+      "TCP",
+      "UDP",
+      "It makes no difference"
+     ],
+     "answer": 0,
+     "explain": "An order must not get lost or arrive twice."
+    }
+   ]
+  },
+  {
+   "id": "spot-the-gap",
+   "type": "code",
+   "title": "Spot the gap",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "At the end of the day, you have the sequence numbers of all the messages you received. They're in order, and none is there twice.\n\nWrite `gaps(numbers)`. Return every stretch that's missing between two of them, as `[first, last]`.",
+   "examples": [
+    {
+     "input": "numbers = [3, 4, 7, 9]",
+     "output": "[[5, 6], [8, 8]]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`numbers` may be empty",
+    "What came before the first or after the last number isn't a gap"
+   ],
+   "starter": "def gaps(numbers: list[int]) -> list[list[int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "gaps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two gaps",
+     "args": [
+      [
+       3,
+       4,
+       7,
+       9
+      ]
+     ],
+     "expected": [
+      [
+       5,
+       6
+      ],
+      [
+       8,
+       8
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing missing",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "no numbers",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a single number",
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "a huge gap",
+     "args": [
+      [
+       1,
+       1000000
+      ]
+     ],
+     "expected": [
+      [
+       2,
+       999999
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a gap at once",
+     "args": [
+      [
+       10,
+       12
+      ]
+     ],
+     "expected": [
+      [
+       11,
+       11
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Between which two neighbours in the example is something missing?",
+    "For the neighbours 4 and 7, write down the first and the last missing number.",
+    "How can you tell from two neighbours that nothing is missing between them?"
+   ],
+   "followups": [
+    "How would you count all the missing messages, without listing the stretches?"
+   ],
+   "related": []
+  },
+  {
+   "id": "two-lines-one-answer",
+   "type": "code",
+   "title": "Two lines, one answer",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The exchange sends every message over the lines A and B. For each line, you have a list of `[number, time]`: which message arrived, and when.\n\nWrite `first_arrivals(a, b)`. Return a dictionary from each number to the time at which it arrived **first**, on either line.",
+   "examples": [
+    {
+     "input": "a = [[1, 10], [2, 20]], b = [[1, 12], [2, 18], [3, 30]]",
+     "output": "{1: 10, 2: 18, 3: 30}",
+     "note": "3 was lost on line A."
+    }
+   ],
+   "constraints": [
+    "Within a line, every number comes at most once",
+    "The order of the dictionary doesn't matter"
+   ],
+   "starter": "def first_arrivals(a: list[list[int]], b: list[list[int]]) -> dict[int, int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_arrivals"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one lost on A",
+     "args_py": "[[[1, 10], [2, 20]], [[1, 12], [2, 18], [3, 30]]]",
+     "expected_py": "{1: 10, 2: 18, 3: 30}",
+     "sample": true
+    },
+    {
+     "name": "nothing arrived",
+     "args_py": "[[], []]",
+     "expected_py": "{}",
+     "sample": true
+    },
+    {
+     "name": "one line is down",
+     "args_py": "[[], [[5, 1]]]",
+     "expected_py": "{5: 1}",
+     "sample": false
+    },
+    {
+     "name": "at the same time",
+     "args_py": "[[[1, 7]], [[1, 7]]]",
+     "expected_py": "{1: 7}",
+     "sample": false
+    },
+    {
+     "name": "time 0 counts",
+     "args_py": "[[[1, 0]], [[1, 3]]]",
+     "expected_py": "{1: 0}",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For message 2, which line was quicker?",
+    "Write the dictionary after line A, and then go through line B message by message.",
+    "When does a message from line B change something?"
+   ],
+   "followups": [
+    "How would you find out which line is better on the whole?"
+   ],
+   "related": []
+  },
+  {
+   "id": "put-them-in-order",
+   "type": "code",
+   "title": "Put them in order",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Messages arrive as `[number, text]`, in any order. Your program should hand them on in the **right** order, but as early as possible.\n\nWrite `hand_on(messages)`. The first message has the number 1. For each message that arrives, return the list of texts that can be handed on now. Every message is handed on only once, even if it arrives twice.",
+   "examples": [
+    {
+     "input": "messages = [[1, \"a\"], [3, \"c\"], [2, \"b\"], [2, \"b\"]]",
+     "output": "[['a'], [], ['b', 'c'], []]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "All numbers are at least 1"
+   ],
+   "starter": "def hand_on(messages: list[list]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "hand_on"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one late, one twice",
+     "args": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        3,
+        "c"
+       ],
+       [
+        2,
+        "b"
+       ],
+       [
+        2,
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [],
+      [
+       "b",
+       "c"
+      ],
+      []
+     ],
+     "sample": true
+    },
+    {
+     "name": "no messages",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "in order",
+     "args": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "b"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "backwards",
+     "args": [
+      [
+       [
+        3,
+        "c"
+       ],
+       [
+        2,
+        "b"
+       ],
+       [
+        1,
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      [],
+      [],
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first never comes",
+     "args": [
+      [
+       [
+        2,
+        "b"
+       ],
+       [
+        3,
+        "c"
+       ]
+      ]
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice while waiting",
+     "args": [
+      [
+       [
+        2,
+        "b"
+       ],
+       [
+        2,
+        "b"
+       ],
+       [
+        1,
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      [],
+      [],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "an old one comes again",
+     "args": [
+      [
+       [
+        1,
+        "a"
+       ],
+       [
+        2,
+        "b"
+       ],
+       [
+        1,
+        "a"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "b"
+      ],
+      []
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "When 3 arrives in the example, why can't you hand on \"c\"? Where does it stay?",
+    "After each message of the example, write down which number is next, and which texts are waiting.",
+    "After you've handed on a message, what should you check at once?"
+   ],
+   "followups": [
+    "What if message 2 never comes? How long would you wait?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1656: Design an Ordered Stream",
+     "url": "https://leetcode.com/problems/design-an-ordered-stream/"
+    }
+   ],
+   "speed": {
+    "title": "100,000 messages, the first one last",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i,'x'] for i in range(100000,0,-1)]]",
+      "expected_py": "[[]]*99999+[['x']*100000]",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "how-many-envelopes",
+   "type": "code",
+   "title": "How many envelopes?",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Every packet carries a **header** with addresses and numbers, so it costs `header` bytes on top of the content. A packet can hold up to `room` bytes of content.\n\nYou send messages of different sizes, and each one begins a new packet. If a message is too large, it's cut into several packets.\n\nWrite `bytes_sent(sizes, room, header)`. Return the number of bytes that go through the cable altogether.",
+   "examples": [
+    {
+     "input": "sizes = [10, 250], room = 100, header = 40",
+     "output": "420",
+     "note": "4 packets: 1 for the first message and 3 for the second."
+    }
+   ],
+   "constraints": [
+    "Every message has at least 1 byte, and `room` is at least 1",
+    "`sizes` may be empty"
+   ],
+   "starter": "def bytes_sent(sizes: list[int], room: int, header: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bytes_sent"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four packets",
+     "args": [
+      [
+       10,
+       250
+      ],
+      100,
+      40
+     ],
+     "expected": 420,
+     "sample": true
+    },
+    {
+     "name": "nothing to send",
+     "args": [
+      [],
+      100,
+      40
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "exactly full",
+     "args": [
+      [
+       200
+      ],
+      100,
+      40
+     ],
+     "expected": 280,
+     "sample": false
+    },
+    {
+     "name": "one byte more",
+     "args": [
+      [
+       201
+      ],
+      100,
+      40
+     ],
+     "expected": 321,
+     "sample": false
+    },
+    {
+     "name": "tiny messages",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      1000,
+      40
+     ],
+     "expected": 123,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many packets does the message with 250 bytes need?",
+    "How many packets do 200 and 201 bytes need, with room for 100?",
+    "Which part of the answer depends on the number of packets, and which doesn't?"
+   ],
+   "followups": [
+    "For three messages of 1 byte, 120 of 123 bytes are headers. What could you do about that, and what would it cost?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-so-many-at-once",
+   "type": "code",
+   "title": "Only so many at once",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "TCP doesn't send everything at once. It only allows `window` packets to be on their way at the same time. For each one that arrives, an answer comes back. Only then may the next one go.\n\nSending takes 1 ms for each packet, and they go one after the other. The answer to a packet arrives `trip` ms after it has been **sent completely**.\n\nWrite `finished(packets, window, trip)`. The first packet begins at time 0. Return the time at which the last answer arrives.",
+   "examples": [
+    {
+     "input": "packets = 3, window = 2, trip = 10",
+     "output": "22",
+     "note": "Two packets are sent by the times 1 and 2. The first answer comes at 11, so the third is sent by 12, and its answer comes at 22."
+    },
+    {
+     "input": "packets = 3, window = 3, trip = 10",
+     "output": "13",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`packets` may be 0. Then the answer is 0",
+    "`window` and `trip` are at least 1"
+   ],
+   "starter": "def finished(packets: int, window: int, trip: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "finished"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one has to wait",
+     "args": [
+      3,
+      2,
+      10
+     ],
+     "expected": 22,
+     "sample": true
+    },
+    {
+     "name": "all at once",
+     "args": [
+      3,
+      3,
+      10
+     ],
+     "expected": 13,
+     "sample": true
+    },
+    {
+     "name": "nothing to send",
+     "args": [
+      0,
+      2,
+      10
+     ],
+     "expected": 0,
+     "sample": false
+    },
+    {
+     "name": "one at a time",
+     "args": [
+      4,
+      1,
+      10
+     ],
+     "expected": 44,
+     "sample": false
+    },
+    {
+     "name": "the answers are quicker than the window",
+     "args": [
+      5,
+      3,
+      2
+     ],
+     "expected": 7,
+     "sample": false
+    },
+    {
+     "name": "several rounds",
+     "args": [
+      6,
+      2,
+      10
+     ],
+     "expected": 34,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the first example, what is the sender doing between 2 and 11?",
+    "For each packet of the first example, write down when it's sent and when its answer arrives.",
+    "For packet number i, two things have to have happened before it can be sent. Which two?"
+   ],
+   "followups": [
+    "How large should the window be, so that the sender never has to wait?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "300,000 packets",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[300000,100,1000]",
+      "expected_py": "3003099",
+      "sample": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "build-a-feed-handler",
+   "type": "code",
+   "title": "Build a feed handler",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now put it all together. A **feed handler** receives messages from an exchange and passes them on in the right order. If a message seems to be lost, it doesn't wait forever.\n\nWrite a class `FeedHandler`, made with `patience`. The first message has the number 1.\n\n- `receive(number, price)` returns the list of prices that can be handed on now, in the right order. Messages that come twice, or too late, are dropped.\n- If a message has to wait and **more than** `patience` messages are waiting now, give up on the missing ones. Go on with the smallest number that's waiting, and hand on everything from there up to the next gap.\n- `lost()` returns the number of messages you've given up on so far.",
+   "examples": [
+    {
+     "input": "FeedHandler(1)\nreceive(1, 50)\nreceive(3, 52)\nreceive(4, 53)\nlost()\nreceive(2, 51)",
+     "output": "[50], [], [52, 53], 1, []",
+     "note": "With 3 and 4, two messages are waiting, and that is one too many."
+    }
+   ],
+   "constraints": [
+    "All numbers are at least 1",
+    "If a message comes twice, the price is the same",
+    "`patience` is at least 0"
+   ],
+   "starter": "class FeedHandler:\n    def __init__(self, patience: int):\n        raise NotImplementedError\n\n    def receive(self, number: int, price: int) -> list[int]:\n        raise NotImplementedError\n\n    def lost(self) -> int:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "FeedHandler"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "giving up on 2",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        1,
+        50
+       ],
+       [
+        50
+       ]
+      ],
+      [
+       "receive",
+       [
+        3,
+        52
+       ],
+       []
+      ],
+      [
+       "receive",
+       [
+        4,
+        53
+       ],
+       [
+        52,
+        53
+       ]
+      ],
+      [
+       "lost",
+       [],
+       1
+      ],
+      [
+       "receive",
+       [
+        2,
+        51
+       ],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all in order",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        1,
+        5
+       ],
+       [
+        5
+       ]
+      ],
+      [
+       "receive",
+       [
+        2,
+        6
+       ],
+       [
+        6
+       ]
+      ],
+      [
+       "lost",
+       [],
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "only late",
+     "init": [
+      2
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        2,
+        6
+       ],
+       []
+      ],
+      [
+       "receive",
+       [
+        3,
+        7
+       ],
+       []
+      ],
+      [
+       "receive",
+       [
+        1,
+        5
+       ],
+       [
+        5,
+        6,
+        7
+       ]
+      ],
+      [
+       "lost",
+       [],
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no patience",
+     "init": [
+      0
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        4,
+        9
+       ],
+       [
+        9
+       ]
+      ],
+      [
+       "lost",
+       [],
+       3
+      ],
+      [
+       "receive",
+       [
+        6,
+        8
+       ],
+       [
+        8
+       ]
+      ],
+      [
+       "lost",
+       [],
+       4
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice while waiting",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        2,
+        6
+       ],
+       []
+      ],
+      [
+       "receive",
+       [
+        2,
+        6
+       ],
+       []
+      ],
+      [
+       "lost",
+       [],
+       0
+      ],
+      [
+       "receive",
+       [
+        1,
+        5
+       ],
+       [
+        5,
+        6
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "another gap behind",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        3,
+        7
+       ],
+       []
+      ],
+      [
+       "receive",
+       [
+        5,
+        9
+       ],
+       [
+        7
+       ]
+      ],
+      [
+       "lost",
+       [],
+       2
+      ],
+      [
+       "receive",
+       [
+        4,
+        8
+       ],
+       [
+        8,
+        9
+       ]
+      ],
+      [
+       "lost",
+       [],
+       2
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "a very old one",
+     "init": [
+      3
+     ],
+     "calls": [
+      [
+       "receive",
+       [
+        1,
+        5
+       ],
+       [
+        5
+       ]
+      ],
+      [
+       "receive",
+       [
+        1,
+        5
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the second-to-last test, 3 and 5 are waiting. Why is only the 3 handed on, and not the 5?",
+    "After each message of the example, write down the next number, what's waiting, and how many are lost.",
+    "Handing on everything up to the next gap happens in two situations. How do you avoid writing it twice?"
+   ],
+   "followups": [
+    "In a real system, you'd also give up after a certain time. How would you add that?"
+   ],
+   "related": [],
+   "stage": "production"
+  }
+ ],
+ "variations": [
+  {
+   "id": "waiting-for",
+   "type": "code",
+   "title": "What are you waiting for?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Now the messages arrive one by one, in any order, and some of them twice. The first one of the day has the number 1.\n\nAfter each message, TCP tells the sender which number it's waiting for: the **smallest** one that hasn't arrived yet. Write `answers(numbers)`. Return that number after each message.",
+   "examples": [
+    {
+     "input": "numbers = [1, 3, 2, 2, 5]",
+     "output": "[2, 2, 4, 4, 4]",
+     "note": "3 has to wait for 2. Once 2 is there, only 4 is missing."
+    }
+   ],
+   "constraints": [
+    "All numbers are at least 1",
+    "`numbers` may be empty"
+   ],
+   "starter": "def answers(numbers: list[int]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "answers"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one late, one twice",
+     "args": [
+      [
+       1,
+       3,
+       2,
+       2,
+       5
+      ]
+     ],
+     "expected": [
+      2,
+      2,
+      4,
+      4,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no messages",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "all in order",
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      2,
+      3,
+      4
+     ],
+     "sample": false
+    },
+    {
+     "name": "backwards",
+     "args": [
+      [
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      1,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "the first is missing",
+     "args": [
+      [
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      2,
+      2,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After 1 and 3 have arrived, why is the answer still 2? And what makes it jump to 4?",
+    "For [4, 3, 2, 1], write down after each message what has arrived and what you're waiting for.",
+    "Can the number you're waiting for ever get smaller?"
+   ],
+   "followups": [
+    "If the sender gets the same answer three times in a row, what does it guess?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "200,000 messages, the first one last",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[list(range(200000,0,-1))]",
+      "expected_py": "[1]*199999+[200001]",
+      "sample": false
+     }
+    ]
+   },
+   "of": "spot-the-gap",
+   "stage": "interview"
+  },
+  {
+   "id": "which-line-is-better",
+   "type": "code",
+   "title": "Which line is better?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Again, `a` and `b` are lists of `[number, time]`. The numbers from 1 to `last` were sent.\n\nWrite `compare_lines(a, b, last)`. Return `[a_first, b_first, lost]`: how many messages arrived first on A, how many arrived first on B, and how many didn't arrive at all. If a message came at the same time on both, it counts for neither. A message that came on only one line counts for that line.",
+   "examples": [
+    {
+     "input": "a = [[1, 10], [2, 20]], b = [[1, 12], [2, 18], [3, 30]], last = 4",
+     "output": "[1, 2, 1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Within a line, every number comes at most once"
+   ],
+   "starter": "def compare_lines(a: list[list[int]], b: list[list[int]], last: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare_lines"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one lost on both",
+     "args": [
+      [
+       [
+        1,
+        10
+       ],
+       [
+        2,
+        20
+       ]
+      ],
+      [
+       [
+        1,
+        12
+       ],
+       [
+        2,
+        18
+       ],
+       [
+        3,
+        30
+       ]
+      ],
+      4
+     ],
+     "expected": [
+      1,
+      2,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "nothing arrived",
+     "args": [
+      [],
+      [],
+      3
+     ],
+     "expected": [
+      0,
+      0,
+      3
+     ],
+     "sample": true
+    },
+    {
+     "name": "at the same time",
+     "args": [
+      [
+       [
+        1,
+        5
+       ]
+      ],
+      [
+       [
+        1,
+        5
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "only on A",
+     "args": [
+      [
+       [
+        2,
+        5
+       ],
+       [
+        1,
+        9
+       ]
+      ],
+      [],
+      2
+     ],
+     "expected": [
+      2,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing was sent",
+     "args": [
+      [],
+      [],
+      0
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ],
+     "sample": false
+    },
+    {
+     "name": "time 0",
+     "args": [
+      [
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        1
+       ]
+      ],
+      1
+     ],
+     "expected": [
+      1,
+      0,
+      0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which four different things can happen to a message?",
+    "Go through the numbers 1 to 4 in the example, and write down both times next to each.",
+    "How can you look up quickly when a number arrived on a line, or whether it did at all?"
+   ],
+   "followups": [
+    "Line A is quicker on average, but often loses messages. How would you decide?"
+   ],
+   "related": [],
+   "of": "two-lines-one-answer",
+   "stage": "interview"
+  },
+  {
+   "id": "rebuild-the-text",
+   "type": "code",
+   "title": "Rebuild the text",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "TCP doesn't number messages, but **bytes**. Each packet is `[start, text]`: the text begins at place `start` of the whole text, counted from 0.\n\nPackets can arrive in any order, twice, or cut differently the second time. So they can **overlap**. Where they do, they always say the same.\n\nWrite `rebuild(packets)`. Return the text from place 0 up to the first place that's missing.",
+   "examples": [
+    {
+     "input": "packets = [[3, 'def'], [0, 'abcd'], [8, 'x']]",
+     "output": "'abcdef'",
+     "note": "Places 6 and 7 are missing."
+    }
+   ],
+   "constraints": [
+    "`packets` may be empty, and a text may be empty"
+   ],
+   "starter": "def rebuild(packets: list[list]) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "rebuild"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "overlap and a gap",
+     "args": [
+      [
+       [
+        3,
+        "def"
+       ],
+       [
+        0,
+        "abcd"
+       ],
+       [
+        8,
+        "x"
+       ]
+      ]
+     ],
+     "expected": "abcdef",
+     "sample": true
+    },
+    {
+     "name": "nothing arrived",
+     "args": [
+      []
+     ],
+     "expected": "",
+     "sample": true
+    },
+    {
+     "name": "the start is missing",
+     "args": [
+      [
+       [
+        1,
+        "bc"
+       ]
+      ]
+     ],
+     "expected": "",
+     "sample": false
+    },
+    {
+     "name": "one inside the other",
+     "args": [
+      [
+       [
+        0,
+        "abcdef"
+       ],
+       [
+        2,
+        "cd"
+       ]
+      ]
+     ],
+     "expected": "abcdef",
+     "sample": false
+    },
+    {
+     "name": "one after the other",
+     "args": [
+      [
+       [
+        2,
+        "cd"
+       ],
+       [
+        0,
+        "ab"
+       ],
+       [
+        4,
+        "e"
+       ]
+      ]
+     ],
+     "expected": "abcde",
+     "sample": false
+    },
+    {
+     "name": "twice",
+     "args": [
+      [
+       [
+        0,
+        "ab"
+       ],
+       [
+        0,
+        "ab"
+       ]
+      ]
+     ],
+     "expected": "ab",
+     "sample": false
+    },
+    {
+     "name": "longer the second time",
+     "args": [
+      [
+       [
+        0,
+        "ab"
+       ],
+       [
+        0,
+        "abcd"
+       ]
+      ]
+     ],
+     "expected": "abcd",
+     "sample": false
+    },
+    {
+     "name": "an empty one",
+     "args": [
+      [
+       [
+        0,
+        ""
+       ],
+       [
+        0,
+        "a"
+       ]
+      ]
+     ],
+     "expected": "a",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which part of 'def' is new if you already have 'abcd'?",
+    "Put the packets of the example in the order of their start, and write down the text after each one.",
+    "If the text so far is 4 long and a packet starts at 3, how much of it do you leave out? And when do you stop?"
+   ],
+   "followups": [
+    "How could you do this while packets are still arriving?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "100,000 packets",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[[i, 'aa'] for i in range(100000)]]",
+      "expected_py": "'a'*100001",
+      "sample": false
+     }
+    ]
+   },
+   "of": "put-them-in-order",
+   "stage": "interview"
+  },
+  {
+   "id": "share-an-envelope",
+   "type": "code",
+   "title": "Share an envelope",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Small messages are wasteful, so several of them can share a packet. The messages have to stay in order, and here a message is never cut. If the next one doesn't fit any more, the packet is sent, and a new one begins.\n\nBut nobody wants to wait forever. Each message is `[time, size]`. A packet is also sent if `wait` ms have passed since its **first** message. A message that comes exactly then, or later, goes into a new packet.\n\nWrite `packets_needed(messages, room, wait)`. Return the number of packets.",
+   "examples": [
+    {
+     "input": "messages = [[0, 40], [2, 40], [3, 40], [20, 10]], room = 100, wait = 10",
+     "output": "3",
+     "note": "The first two share one. The third doesn't fit any more. The fourth comes too late for the third."
+    }
+   ],
+   "constraints": [
+    "The messages are in the order of time",
+    "Every message fits into an empty packet",
+    "`wait` is at least 1"
+   ],
+   "starter": "def packets_needed(messages: list[list[int]], room: int, wait: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "packets_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three packets",
+     "args": [
+      [
+       [
+        0,
+        40
+       ],
+       [
+        2,
+        40
+       ],
+       [
+        3,
+        40
+       ],
+       [
+        20,
+        10
+       ]
+      ],
+      100,
+      10
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "no messages",
+     "args": [
+      [],
+      100,
+      10
+     ],
+     "expected": 0,
+     "sample": true
+    },
+    {
+     "name": "exactly full",
+     "args": [
+      [
+       [
+        0,
+        50
+       ],
+       [
+        0,
+        50
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      100,
+      5
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "exactly the waiting time",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        5,
+        1
+       ]
+      ],
+      100,
+      5
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "the first one counts, not the latest",
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        8,
+        1
+       ]
+      ],
+      100,
+      5
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "all in one",
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ]
+      ],
+      3,
+      9
+     ],
+     "expected": 1,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For what two reasons can a packet be closed?",
+    "For each packet in the example, write down when it began and how full it is.",
+    "When a message comes, what do you need to know about the packet that's open?"
+   ],
+   "followups": [
+    "TCP does something like this by itself, called Nagle's algorithm. Why do trading programs switch it off?"
+   ],
+   "related": [],
+   "of": "how-many-envelopes",
+   "stage": "interview"
+  },
+  {
+   "id": "through-many-hands",
+   "type": "code",
+   "title": "Through many hands",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A packet doesn't go straight to its target. It passes several computers, one after the other. Each one must receive the **whole** packet before it passes it on, and handles only one packet at a time, in the order in which they arrive.\n\n`links` says how many ms each step on the way takes for one packet. All `packets` are ready at time 0.\n\nWrite `last_arrival(packets, links)`. Return the time at which the last packet arrives at the end.",
+   "examples": [
+    {
+     "input": "packets = 2, links = [3, 5]",
+     "output": "13",
+     "note": "The first packet is through at 8. The second one is ready for step 2 at 6, but has to wait until 8."
+    }
+   ],
+   "constraints": [
+    "`packets` is at least 1",
+    "There is at least one step, and each takes at least 1 ms"
+   ],
+   "starter": "def last_arrival(packets: int, links: list[int]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "last_arrival"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "waiting at the second step",
+     "args": [
+      2,
+      [
+       3,
+       5
+      ]
+     ],
+     "expected": 13,
+     "sample": true
+    },
+    {
+     "name": "a single packet",
+     "args": [
+      1,
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "expected": 9,
+     "sample": true
+    },
+    {
+     "name": "the slow one first",
+     "args": [
+      2,
+      [
+       5,
+       3
+      ]
+     ],
+     "expected": 13,
+     "sample": false
+    },
+    {
+     "name": "one step",
+     "args": [
+      4,
+      [
+       2
+      ]
+     ],
+     "expected": 8,
+     "sample": false
+    },
+    {
+     "name": "slow in the middle",
+     "args": [
+      3,
+      [
+       1,
+       10,
+       1
+      ]
+     ],
+     "expected": 32,
+     "sample": false
+    },
+    {
+     "name": "all the same",
+     "args": [
+      3,
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": 10,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "For what two reasons may a packet have to wait before a step?",
+    "Make a table for the example: for each packet and each step, when is it done?",
+    "What do you need to know about the packet in front, and about this packet's step before?"
+   ],
+   "followups": [
+    "Look at your answers. Which single step decides how much each further packet adds?"
+   ],
+   "related": [],
+   "of": "only-so-many-at-once",
+   "stage": "interview"
+  },
+  {
+   "id": "who-went-quiet",
+   "type": "code",
+   "title": "Who went quiet?",
+   "minutes": 26,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A line that's broken sends nothing. A line on which nothing happens doesn't send anything either. To tell the two apart, each sender must report at least now and then, even if only with an \"I'm still here\". That's called a **heartbeat**.\n\nWrite a class `Watcher`, made with a `limit` in ms.\n\n- `heard(name, time)` notes that something came from this sender.\n- `quiet(time)` returns, in alphabetical order, the senders that you haven't heard from for **more than** `limit` ms. Each of them is reported only once, until it's heard from again.",
+   "examples": [
+    {
+     "input": "Watcher(10)\nheard(\"A\", 0)\nheard(\"B\", 5)\nquiet(11)\nquiet(16)\nheard(\"A\", 20)\nquiet(31)",
+     "output": "None, None, ['A'], ['B'], None, ['A']",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The times never go down",
+    "A sender that you've never heard from is unknown, so it can't be reported"
+   ],
+   "starter": "class Watcher:\n    def __init__(self, limit: int):\n        raise NotImplementedError\n\n    def heard(self, name: str, time: int) -> None:\n        raise NotImplementedError\n\n    def quiet(self, time: int) -> list[str]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Watcher"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two senders",
+     "init": [
+      10
+     ],
+     "calls": [
+      [
+       "heard",
+       [
+        "A",
+        0
+       ],
+       null
+      ],
+      [
+       "heard",
+       [
+        "B",
+        5
+       ],
+       null
+      ],
+      [
+       "quiet",
+       [
+        11
+       ],
+       [
+        "A"
+       ]
+      ],
+      [
+       "quiet",
+       [
+        16
+       ],
+       [
+        "B"
+       ]
+      ],
+      [
+       "heard",
+       [
+        "A",
+        20
+       ],
+       null
+      ],
+      [
+       "quiet",
+       [
+        31
+       ],
+       [
+        "A"
+       ]
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "nobody there",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "quiet",
+       [
+        100
+       ],
+       []
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "exactly the limit",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "heard",
+       [
+        "A",
+        1
+       ],
+       null
+      ],
+      [
+       "quiet",
+       [
+        6
+       ],
+       []
+      ],
+      [
+       "quiet",
+       [
+        7
+       ],
+       [
+        "A"
+       ]
+      ],
+      [
+       "quiet",
+       [
+        8
+       ],
+       []
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "several at once",
+     "init": [
+      1
+     ],
+     "calls": [
+      [
+       "heard",
+       [
+        "C",
+        0
+       ],
+       null
+      ],
+      [
+       "heard",
+       [
+        "A",
+        0
+       ],
+       null
+      ],
+      [
+       "heard",
+       [
+        "B",
+        5
+       ],
+       null
+      ],
+      [
+       "quiet",
+       [
+        6
+       ],
+       [
+        "A",
+        "C"
+       ]
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "heard again in time",
+     "init": [
+      5
+     ],
+     "calls": [
+      [
+       "heard",
+       [
+        "A",
+        0
+       ],
+       null
+      ],
+      [
+       "heard",
+       [
+        "A",
+        4
+       ],
+       null
+      ],
+      [
+       "quiet",
+       [
+        8
+       ],
+       []
+      ],
+      [
+       "quiet",
+       [
+        10
+       ],
+       [
+        "A"
+       ]
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why does quiet(16) return only B, and not A as well?",
+    "After each call in the example, write down for each sender when you last heard from it, and whether it's been reported.",
+    "What has to happen to a sender once it's been reported, and what brings it back?"
+   ],
+   "followups": [
+    "How would you choose the limit? What happens if it's too short?"
+   ],
+   "related": [],
+   "of": "build-a-feed-handler",
+   "stage": "interview"
+  },
+  {
+   "id": "the-longest-match",
+   "type": "code",
+   "title": "The longest match",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Every message on the internet has an address, such as `10.1.2.3`. That's a number with 32 bits, written in four pieces of 8 bits each. On its way, each machine looks at the address, and decides where to send it next.\n\nA rule is `[start, length, name]`. It fits if the first `length` **bits** of `start` and of the address are the same. If several rules fit, the one with the largest `length` counts.\n\nReturn the name of the rule that counts, or `None` if none fits. No two rules with the same length fit the same address.",
+   "examples": [
+    {
+     "input": "rules = [['10.0.0.0', 8, 'far'], ['10.1.0.0', 16, 'near']], address = '10.1.2.3'",
+     "output": "'near'",
+     "note": null
+    },
+    {
+     "input": "rules = [['10.0.0.0', 8, 'far']], address = '11.0.0.1'",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def next_stop(rules: list[list], address: str) -> str | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "next_stop"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two rules fit",
+     "args": [
+      [
+       [
+        "10.0.0.0",
+        8,
+        "far"
+       ],
+       [
+        "10.1.0.0",
+        16,
+        "near"
+       ]
+      ],
+      "10.1.2.3"
+     ],
+     "expected": "near",
+     "sample": true
+    },
+    {
+     "name": "none fits",
+     "args": [
+      [
+       [
+        "10.0.0.0",
+        8,
+        "far"
+       ]
+      ],
+      "11.0.0.1"
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "a rule for everything",
+     "args": [
+      [
+       [
+        "0.0.0.0",
+        0,
+        "out"
+       ],
+       [
+        "10.0.0.0",
+        8,
+        "far"
+       ]
+      ],
+      "8.8.8.8"
+     ],
+     "expected": "out",
+     "sample": false
+    },
+    {
+     "name": "in the middle of a piece",
+     "args": [
+      [
+       [
+        "192.168.4.0",
+        22,
+        "office"
+       ],
+       [
+        "192.168.0.0",
+        16,
+        "all"
+       ]
+      ],
+      "192.168.7.9"
+     ],
+     "expected": "office",
+     "sample": false
+    },
+    {
+     "name": "exactly one address",
+     "args": [
+      [
+       [
+        "1.2.3.4",
+        32,
+        "me"
+       ],
+       [
+        "1.2.3.0",
+        24,
+        "us"
+       ]
+      ],
+      "1.2.3.4"
+     ],
+     "expected": "me",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the example, which pieces of the address does each rule look at?",
+    "With a length of 22, you can't just compare pieces. How do you see the single bits?",
+    "How do you turn the four pieces into one number?"
+   ],
+   "followups": [
+    "A large machine has a million rules, and only a few billionths of a second. Which data structure would help?"
+   ],
+   "related": [],
+   "of": "put-them-in-order",
+   "stage": "interview"
+  },
+  {
+   "id": "faster-until-it-breaks",
+   "type": "code",
+   "title": "Faster until it breaks",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Nobody tells a computer how fast the network is. So it has to find out. This is roughly how TCP does it:\n\n- In the first round, it sends **1** message\n- If nothing was lost, and it sent less than `line`, it sends twice as many in the next round, but not more than `line`\n- If nothing was lost, and it was at `line` or above, it sends **1** more\n- If something was lost, it sends half as many, rounded down but at least 1. This number is also the new `line`\n\n`lost` says for each round whether something was lost. Return how many messages it sent in each round.",
+   "examples": [
+    {
+     "input": "line = 8, lost = [False, False, False, False, True, False]",
+     "output": "[1, 2, 4, 8, 9, 4]",
+     "note": "1, 2, 4 and 8. Then one more, 9, which is lost. So it goes on with 4."
+    },
+    {
+     "input": "line = 4, lost = []",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def sent_each_round(line: int, lost: list[bool]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "sent_each_round"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a loss on the way",
+     "args": [
+      8,
+      [
+       false,
+       false,
+       false,
+       false,
+       true,
+       false
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      4,
+      8,
+      9,
+      4
+     ],
+     "sample": true
+    },
+    {
+     "name": "no rounds",
+     "args": [
+      4,
+      []
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "always lost",
+     "args": [
+      8,
+      [
+       true,
+       true
+      ]
+     ],
+     "expected": [
+      1,
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "not over the line",
+     "args": [
+      5,
+      [
+       false,
+       false,
+       false,
+       false
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      4,
+      5
+     ],
+     "sample": false
+    },
+    {
+     "name": "twice",
+     "args": [
+      4,
+      [
+       false,
+       false,
+       false,
+       false,
+       true,
+       true,
+       false,
+       false
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      3,
+      1,
+      2
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many messages go out in each of the first four rounds of the example?",
+    "Which two numbers change from round to round?",
+    "Which value of `lost` decides about the next round: the one of this round or the one of the next?"
+   ],
+   "followups": [
+    "A radio link loses messages all the time, although it isn't busy. What does this rule do then?"
+   ],
+   "related": [],
+   "of": "only-so-many-at-once",
+   "stage": "interview"
+  }
+ ]
+}

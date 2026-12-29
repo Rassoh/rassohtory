@@ -1,0 +1,1720 @@
+{
+ "id": "quotes-and-spreads",
+ "title": "Bids, asks and the spread",
+ "goal": "Read a price quote, see what trading really costs, and find the best moments to trade.",
+ "steps": [
+  {
+   "id": "watch-bid-ask",
+   "type": "resources",
+   "title": "Watch: bid, ask and spread",
+   "minutes": 4,
+   "items": [
+    {
+     "kind": "video",
+     "title": "What Is the Bid-Ask Spread?",
+     "by": "Ryan O'Connell",
+     "url": "https://www.youtube.com/watch?v=1LNgRcjY_lo",
+     "section": "0:00 - 1:36",
+     "minutes": 2,
+     "optional": false,
+     "why": "The two prices of a stock and the gap between them."
+    },
+    {
+     "kind": "video",
+     "title": "What Does The Bid & Ask Mean?",
+     "by": "Whyze",
+     "url": "https://www.youtube.com/watch?v=C8javNC7pwQ",
+     "section": null,
+     "minutes": 4,
+     "optional": true,
+     "why": "Another explanation, if you want one."
+    }
+   ]
+  },
+  {
+   "id": "two-prices",
+   "type": "lesson",
+   "title": "A stock has two prices",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Ask \"what's the price of AXQ?\" and a trader will give you two numbers.\n\n- The **bid** is the most anyone will pay right now. If you sell immediately, you get the bid.\n- The **ask** is the least anyone will sell for right now. If you buy immediately, you pay the ask.\n\nIt works like a currency counter at the airport. They buy your dollars at one rate and sell them back at a worse one. The gap is how they get paid.\n\nThat gap is the **spread**: the ask minus the bid. The pair of prices is called a **quote**."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "Prices in cents, with one quote on them",
+      "values": [
+       98,
+       99,
+       100,
+       101,
+       102,
+       103,
+       104
+      ],
+      "frames": [
+       {
+        "active": [
+         2,
+         4
+        ],
+        "pointers": {
+         "bid": 2,
+         "ask": 4
+        },
+        "vars": {
+         "spread": 2
+        },
+        "caption": "The bid is 100 and the ask is 102. The spread is 2 cents."
+       },
+       {
+        "active": [
+         4
+        ],
+        "pointers": {
+         "bid": 2,
+         "ask": 4
+        },
+        "vars": {
+         "you pay": 102
+        },
+        "caption": "Buy right now and you pay the ask, 102."
+       },
+       {
+        "active": [
+         2
+        ],
+        "pointers": {
+         "bid": 2,
+         "ask": 4
+        },
+        "vars": {
+         "you get": 100
+        },
+        "caption": "Change your mind and sell straight away, and you get the bid, 100. Nothing moved, and you are down 2 cents."
+       },
+       {
+        "active": [
+         1,
+         5
+        ],
+        "pointers": {
+         "bid": 1,
+         "ask": 5
+        },
+        "vars": {
+         "spread": 4
+        },
+        "caption": "Now the bid is 99 and the ask is 103. The gap is wider, so the same round trip costs 4 cents."
+       }
+      ]
+     }
+    },
+    {
+     "md": "Two things to hold on to:\n\n1. **You always get the worse side.** Buy at the higher price, sell at the lower one.\n2. **A trade starts out behind.** The price has to move by at least the spread before you break even.\n\nThis is why BRZ is a tougher stock than AXQ on your desk. It jumps further, but its spread is several times wider.\n\n### Rows of quotes\n\nA list of quotes in Python is usually a list of tuples. You can unpack each one as you loop:\n\n```python\nreadings = [(12, 19), (14, 23)]     # (low, high) temperatures\nfor low, high in readings:\n    print(low, high)\n```"
+    }
+   ]
+  },
+  {
+   "id": "quiz-quotes",
+   "type": "quiz",
+   "title": "Quick check: reading a quote",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "AXQ is quoted at bid 10,000 and ask 10,003, in cents. You buy one share right now. What do you pay?",
+     "code": null,
+     "options": [
+      "10,000",
+      "10,001.5",
+      "10,003"
+     ],
+     "answer": 2,
+     "explain": "Buying right now means taking the ask, the lowest price anyone will sell for."
+    },
+    {
+     "id": "q2",
+     "prompt": "Bid 4,000, ask 4,008. You buy one share and sell it again at once. What happens?",
+     "code": null,
+     "options": [
+      "You make 8 cents",
+      "You lose 8 cents",
+      "You break even"
+     ],
+     "answer": 1,
+     "explain": "You pay 4,008 and get 4,000 back. The round trip costs you the spread."
+    },
+    {
+     "id": "q3",
+     "prompt": "Which stock is cheaper to get in and out of?",
+     "code": null,
+     "options": [
+      "Bid 100, ask 101",
+      "Bid 100, ask 106",
+      "They cost the same"
+     ],
+     "answer": 0,
+     "explain": "The spread is 1 cent instead of 6."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "total = 0\nfor a, b in [(1, 3), (4, 9)]:\n    total += b - a\nprint(total)",
+     "options": [
+      "`3`",
+      "`7`",
+      "`10`",
+      "`21`"
+     ],
+     "answer": 1,
+     "explain": "Each pair is unpacked into `a` and `b`. 3 - 1 is 2, 9 - 4 is 5, and 2 + 5 is 7."
+    }
+   ]
+  },
+  {
+   "id": "price-now",
+   "type": "code",
+   "title": "What would you pay?",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `price_now(bid, ask, side)`. Return the price of trading one share immediately.\n\n`side` is `\"buy\"` or `\"sell\"`. It is what **you** are doing.",
+   "examples": [
+    {
+     "input": "bid = 100, ask = 103, side = \"buy\"",
+     "output": "103",
+     "note": null
+    },
+    {
+     "input": "bid = 100, ask = 103, side = \"sell\"",
+     "output": "100",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices are whole cents",
+    "The bid is never above the ask"
+   ],
+   "starter": "def price_now(bid: int, ask: int, side: str) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "price_now"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "buying",
+     "args": [
+      100,
+      103,
+      "buy"
+     ],
+     "expected": 103,
+     "sample": true
+    },
+    {
+     "name": "selling",
+     "args": [
+      100,
+      103,
+      "sell"
+     ],
+     "expected": 100,
+     "sample": true
+    },
+    {
+     "name": "no spread",
+     "args": [
+      50,
+      50,
+      "sell"
+     ],
+     "expected": 50,
+     "sample": false
+    },
+    {
+     "name": "bigger prices, buying",
+     "args": [
+      10001,
+      10004,
+      "buy"
+     ],
+     "expected": 10004,
+     "sample": false
+    },
+    {
+     "name": "bigger prices, selling",
+     "args": [
+      10001,
+      10004,
+      "sell"
+     ],
+     "expected": 10001,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "You want one share right now, and the quote is 100 and 103. Someone is offering to sell to you. Which of the two numbers is their price?",
+    "Try both sides on bid 100, ask 103. Buy, then sell. Did you end up with more or less money than you started with? Which way round should it be?",
+    "Which of the three inputs decides which price you use?"
+   ],
+   "followups": [
+    "Why would anyone be happy to be on the other side of your trade?"
+   ],
+   "related": []
+  },
+  {
+   "id": "spreads",
+   "type": "code",
+   "title": "Spread of every quote",
+   "minutes": 5,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "Write `spreads(quotes)`. Each quote is a `(bid, ask)` tuple. Return a list with the spread of each one, in the same order.",
+   "examples": [
+    {
+     "input": "quotes = [(100, 103), (100, 101), (99, 99)]",
+     "output": "[3, 1, 0]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`quotes` may be empty",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def spreads(quotes: list[tuple[int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spreads"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three quotes",
+     "args_py": "[[(100, 103), (100, 101), (99, 99)]]",
+     "sample": true,
+     "expected": [
+      3,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "no quotes",
+     "args_py": "[[]]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "one quote",
+     "args_py": "[[(7, 12)]]",
+     "sample": false,
+     "expected": [
+      5
+     ]
+    },
+    {
+     "name": "same quote twice",
+     "args_py": "[[(5, 9), (5, 9)]]",
+     "sample": false,
+     "expected": [
+      4,
+      4
+     ]
+    }
+   ],
+   "hints": [
+    "For the quote `(100, 103)`, which number is the bid and which is the ask? What is the spread?",
+    "Work through `[(7, 12)]` by hand, then through `[]`. What should come back each time, and what type is it?",
+    "You need one answer per quote, in order. Where will you keep the answers while you go through the list?"
+   ],
+   "followups": [
+    "Could a spread ever be negative? What would that mean?"
+   ],
+   "related": []
+  },
+  {
+   "id": "round-trips",
+   "type": "lesson",
+   "title": "What a trade really costs",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Suppose a second-hand game shop **buys** a game from you for $20 and **sells** the same game for $26. You buy one at $26. A month later prices have gone up, and the shop now buys at $29 and sells at $35.\n\nYou sell yours for $29. You made $3, although the sticker went from $26 to $35. The first price you care about is on the shop's selling side, and the second is on its buying side.\n\nGoing in and coming back out is called a **round trip**. Most brokers and exchanges also charge a **fee** each time you trade, so a round trip pays it twice.\n\n### The middle\n\nThe **midprice** is halfway between the bid and the ask. Nobody has to trade at it. It is a fair single number to use when you want to draw a line or follow a trend, and it is what your desk feeds to your moving average.\n\nWith a bid of 20 and an ask of 23, the mid is 21.5 cents. Half cents turn up all the time.\n\n### Floats lose track of small amounts\n\n```python\n0.1 + 0.2                # 0.30000000000000004\n1e17 + 1.5 == 1e17 + 2   # True, the half is gone\n```\n\nPython's whole numbers have no such limit. They stay exact however big they get. Two tools go with them: `//` gives the whole part of a division and `%` gives what is left over.\n\n```python\nminutes = 135\nminutes // 60    # 2 hours\nminutes % 60     # 15 minutes left over\nf\"{7:02d}\"       # '07', padded with a zero to two digits\n```"
+    }
+   ]
+  },
+  {
+   "id": "watch-drivers",
+   "type": "resources",
+   "title": "Watch: why some spreads are wide",
+   "minutes": 3,
+   "items": [
+    {
+     "kind": "video",
+     "title": "What Is the Bid-Ask Spread?",
+     "by": "Ryan O'Connell",
+     "url": "https://www.youtube.com/watch?v=1LNgRcjY_lo",
+     "section": "2:53 - 5:41",
+     "minutes": 3,
+     "optional": false,
+     "why": "What makes a spread wide or narrow, and what it looks like on real stocks."
+    },
+    {
+     "kind": "docs",
+     "title": "Format string syntax",
+     "by": "Python documentation",
+     "url": "https://docs.python.org/3/library/string.html#formatspec",
+     "section": "Format specification mini-language",
+     "minutes": null,
+     "optional": true,
+     "why": "A reference for padding and decimal places. Look things up here, there is no need to read it all."
+    }
+   ]
+  },
+  {
+   "id": "quiz-costs",
+   "type": "quiz",
+   "title": "Quick check: costs and halves",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You buy when the quote is 100 / 102 and sell when it is 105 / 107. There are no fees. What do you make?",
+     "code": null,
+     "options": [
+      "7 cents",
+      "5 cents",
+      "3 cents"
+     ],
+     "answer": 2,
+     "explain": "Buy at the ask, 102. Sell at the bid, 105. That is 3 cents."
+    },
+    {
+     "id": "q2",
+     "prompt": "The same trade, with a 1 cent fee on each trade. What do you make?",
+     "code": null,
+     "options": [
+      "1 cent",
+      "2 cents",
+      "3 cents"
+     ],
+     "answer": 0,
+     "explain": "There are two trades, so two fees. 3 - 2 = 1."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "print(225 // 60, 225 % 60)",
+     "options": [
+      "`3 45`",
+      "`3.75 0`",
+      "`45 3`"
+     ],
+     "answer": 0,
+     "explain": "225 minutes is 3 whole hours with 45 minutes left over."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does this print?",
+     "code": "print(f'{5:03d}')",
+     "options": [
+      "`5`",
+      "`005`",
+      "`500`",
+      "`5.00`"
+     ],
+     "answer": 1,
+     "explain": "`03d` means a whole number, padded with zeros to 3 digits."
+    }
+   ]
+  },
+  {
+   "id": "round-trip",
+   "type": "code",
+   "title": "Profit from a round trip",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You buy some shares, wait, then sell them all.\n\nWrite `round_trip(entry, exit, shares, fee)`. Return your profit in cents. A loss is negative.\n\n- `entry` is the `(bid, ask)` quote when you buy.\n- `exit` is the `(bid, ask)` quote when you sell.\n- `fee` is the fee in cents for each share, charged when you buy and again when you sell.\n\nBoth trades happen immediately at the quoted prices.",
+   "examples": [
+    {
+     "input": "entry = (100, 104), exit = (110, 113), shares = 10, fee = 1",
+     "output": "40",
+     "note": "6 cents a share for 10 shares is 60, less 20 in fees."
+    }
+   ],
+   "constraints": [
+    "`shares` is at least 1",
+    "`fee` is 0 or more"
+   ],
+   "starter": "def round_trip(entry: tuple[int, int], exit: tuple[int, int], shares: int, fee: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "round_trip"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a winning trade",
+     "args_py": "[(100, 104), (110, 113), 10, 1]",
+     "sample": true,
+     "expected": 40
+    },
+    {
+     "name": "nothing moved",
+     "args_py": "[(100, 104), (100, 104), 1, 0]",
+     "sample": true,
+     "expected": -4
+    },
+    {
+     "name": "fees eat it all",
+     "args_py": "[(100, 102), (106, 108), 5, 2]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "price fell",
+     "args_py": "[(50, 51), (40, 42), 3, 0]",
+     "sample": false,
+     "expected": -33
+    },
+    {
+     "name": "no fee",
+     "args_py": "[(10, 12), (20, 21), 2, 0]",
+     "sample": false,
+     "expected": 16
+    },
+    {
+     "name": "one share, big fee",
+     "args_py": "[(10, 12), (20, 21), 1, 9]",
+     "sample": false,
+     "expected": -10
+    }
+   ],
+   "hints": [
+    "In the example you buy when the quote is (100, 104). How much leaves your account for one share, before fees?",
+    "Trace the case where nothing moves: entry (100, 104), exit (100, 104), one share, no fee. What did you pay, what did you get, and what is the difference?",
+    "Which amounts depend on how many shares you trade? How many times is the fee paid on each share?"
+   ],
+   "followups": [
+    "How far does the bid have to rise before a trade like this breaks even?"
+   ],
+   "related": []
+  },
+  {
+   "id": "widest-spread",
+   "type": "code",
+   "title": "The most expensive moment",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The desk wants to know when AXQ was most expensive to trade.\n\nWrite `widest_spread(quotes)`. Each quote is a `(bid, ask)` tuple. Return the index of the quote with the widest spread. If several are equally wide, return the earliest. If there are no quotes, return `-1`.",
+   "examples": [
+    {
+     "input": "quotes = [(100, 102), (99, 104), (101, 102)]",
+     "output": "1",
+     "note": "The spreads are 2, 5 and 1."
+    }
+   ],
+   "constraints": [
+    "`quotes` may be empty",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def widest_spread(quotes: list[tuple[int, int]]) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "widest_spread"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "widest in the middle",
+     "args_py": "[[(100, 102), (99, 104), (101, 102)]]",
+     "sample": true,
+     "expected": 1
+    },
+    {
+     "name": "a tie",
+     "args_py": "[[(10, 13), (20, 21), (30, 33)]]",
+     "sample": true,
+     "expected": 0
+    },
+    {
+     "name": "no quotes",
+     "args_py": "[[]]",
+     "sample": false,
+     "expected": -1
+    },
+    {
+     "name": "one quote",
+     "args_py": "[[(8, 9)]]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "widest is last",
+     "args_py": "[[(10, 11), (10, 12), (10, 19)]]",
+     "sample": false,
+     "expected": 2
+    },
+    {
+     "name": "no spread at all",
+     "args_py": "[[(5, 5), (6, 6)]]",
+     "sample": false,
+     "expected": 0
+    },
+    {
+     "name": "high prices, narrow spread",
+     "args_py": "[[(1, 4), (900, 901)]]",
+     "sample": false,
+     "expected": 0
+    }
+   ],
+   "hints": [
+    "For `[(10, 13), (20, 21), (30, 33)]`, what are the three spreads? Which index should come back?",
+    "Trace `[(5, 5), (6, 6)]` through your code. What does it believe the widest spread is before it looks at anything? Is that a safe thing to believe?",
+    "As you go along the list, what do you need to know about the quotes you've already passed? Is one number enough?"
+   ],
+   "followups": [
+    "How would you change it to return the latest instead of the earliest?"
+   ],
+   "related": []
+  },
+  {
+   "id": "mid-label",
+   "type": "code",
+   "title": "An exact midprice",
+   "minutes": 18,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "The desk screen shows the midprice in dollars, always with three decimal places, so that half cents show up.\n\nWrite `mid_label(bid, ask)`. The prices are whole cents. Return the midprice as text, such as `\"$100.015\"`.\n\nIt must be exact for any size of price.",
+   "examples": [
+    {
+     "input": "bid = 10001, ask = 10002",
+     "output": "\"$100.015\"",
+     "note": "The mid is 10001.5 cents."
+    },
+    {
+     "input": "bid = 10000, ask = 10002",
+     "output": "\"$100.010\"",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "Prices are 1 or more",
+    "No commas in the text"
+   ],
+   "starter": "def mid_label(bid: int, ask: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "mid_label"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a half cent",
+     "args": [
+      10001,
+      10002
+     ],
+     "expected": "$100.015",
+     "sample": true
+    },
+    {
+     "name": "a whole cent",
+     "args": [
+      10000,
+      10002
+     ],
+     "expected": "$100.010",
+     "sample": true
+    },
+    {
+     "name": "under a dollar",
+     "args": [
+      1,
+      2
+     ],
+     "expected": "$0.015",
+     "sample": false
+    },
+    {
+     "name": "no spread",
+     "args": [
+      5,
+      5
+     ],
+     "expected": "$0.050",
+     "sample": false
+    },
+    {
+     "name": "across a dollar",
+     "args": [
+      999,
+      1002
+     ],
+     "expected": "$10.005",
+     "sample": false
+    },
+    {
+     "name": "exactly a dollar",
+     "args": [
+      99,
+      101
+     ],
+     "expected": "$1.000",
+     "sample": false
+    },
+    {
+     "name": "a very large price",
+     "args": [
+      100000000000000001,
+      100000000000000002
+     ],
+     "expected": "$1000000000000000.015",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "With bid 10001 and ask 10002, the mid is 10001.5 cents. How many tenths of a cent is that? Is it a whole number?",
+    "Work out the label for bid 1, ask 2 by hand. Which zeros appear in the answer, and does your code produce all of them?",
+    "Which part of your code first creates a number with a decimal point? What happens to that number when the price is huge?"
+   ],
+   "followups": [
+    "Where else on a trading desk would a rounding error of half a cent matter?"
+   ],
+   "related": []
+  },
+  {
+   "id": "quotes-over-time",
+   "type": "lesson",
+   "title": "Quotes that last different times",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "Quotes don't arrive on a schedule. One might stand for a second and the next for a thousandth of a second. A quote stays in force until the next one replaces it.\n\nThat matters when you average. A room is 20 degrees for 3 hours, then 26 degrees for 1 hour. The plain average of 20 and 26 is 23, but the room was cool nearly the whole time.\n\n| Temperature | Hours | Temperature x hours |\n|---|---|---|\n| 20 | 3 | 60 |\n| 26 | 1 | 26 |\n| **Total** | **4** | **86** |\n\nThe **time-weighted average** is 86 / 4 = 21.5 degrees. Each value counts for as long as it lasted. You've met weights before, in your weighted moving average. Here the weights come from the clock."
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "A light switch, checked at irregular times",
+      "values": [
+       "off",
+       "on",
+       "on",
+       "off"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "vars": {
+         "time": "9:00"
+        },
+        "caption": "At 9:00 the light is off."
+       },
+       {
+        "active": [
+         1
+        ],
+        "vars": {
+         "time": "9:10"
+        },
+        "caption": "At 9:10 it is on. It was off for 10 minutes."
+       },
+       {
+        "active": [
+         2
+        ],
+        "vars": {
+         "time": "9:15"
+        },
+        "caption": "At 9:15 someone checks again, and it is still on. Nothing has changed."
+       },
+       {
+        "active": [
+         3
+        ],
+        "vars": {
+         "time": "9:40"
+        },
+        "caption": "At 9:40 it is off. The light was on from 9:10 to 9:40, which is one stretch of 30 minutes."
+       }
+      ]
+     }
+    },
+    {
+     "md": "Two traps come with data like this:\n\n1. The last reading has nothing after it, so you need to know when the day ends.\n2. A new reading does not always mean something changed."
+    }
+   ]
+  },
+  {
+   "id": "quiz-time",
+   "type": "quiz",
+   "title": "Quick check: time",
+   "minutes": 3,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "A spread is 2 cents for 90 ms, then 12 cents for 10 ms. What is the time-weighted average spread?",
+     "code": null,
+     "options": [
+      "7 cents",
+      "2 cents",
+      "3 cents",
+      "12 cents"
+     ],
+     "answer": 2,
+     "explain": "2 x 90 + 12 x 10 = 300, and 300 / 100 = 3. The plain average would be 7."
+    },
+    {
+     "id": "q2",
+     "prompt": "Quotes arrive at 0, 5 and 20 ms, and the session ends at 30 ms. How long does the third quote last?",
+     "code": null,
+     "options": [
+      "10 ms",
+      "20 ms",
+      "30 ms",
+      "It cannot be known"
+     ],
+     "answer": 0,
+     "explain": "It stands from 20 ms until the end at 30 ms."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does this print?",
+     "code": "xs = [1, 2, 3, 4]\nprint(list(zip(xs, xs[1:])))",
+     "options": [
+      "`[(1, 2), (3, 4)]`",
+      "`[(1, 2), (2, 3), (3, 4)]`",
+      "`[(1, 2), (2, 3), (3, 4), (4, None)]`"
+     ],
+     "answer": 1,
+     "explain": "`zip` pairs each item with the one after it, and stops when the shorter list runs out."
+    }
+   ]
+  },
+  {
+   "id": "average-spread",
+   "type": "code",
+   "title": "Average spread over time",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Write `average_spread(quotes, end)`. Return the time-weighted average spread, as a float.\n\n- Each quote is `(time, bid, ask)`, with the time in milliseconds.\n- A quote stays in force until the next one arrives. The last one stays in force until `end`.\n- The average covers the time from the first quote to `end`.",
+   "examples": [
+    {
+     "input": "quotes = [(0, 100, 104), (30, 100, 102)], end = 40",
+     "output": "3.5",
+     "note": "4 cents for 30 ms, then 2 cents for 10 ms."
+    }
+   ],
+   "constraints": [
+    "There is at least one quote",
+    "Quotes are in time order, with no two at the same time",
+    "`end` is later than the last quote",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def average_spread(quotes: list[tuple[int, int, int]], end: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "average_spread"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two quotes",
+     "args_py": "[[(0, 100, 104), (30, 100, 102)], 40]",
+     "sample": true,
+     "expected": 3.5
+    },
+    {
+     "name": "one quote",
+     "args_py": "[[(5, 10, 13)], 9]",
+     "sample": true,
+     "expected": 3.0
+    },
+    {
+     "name": "first quote is not at 0",
+     "args_py": "[[(100, 10, 11), (101, 10, 20), (110, 10, 12)], 120]",
+     "sample": false,
+     "expected": 5.55
+    },
+    {
+     "name": "no spread for a while",
+     "args_py": "[[(0, 5, 5), (8, 5, 7)], 10]",
+     "sample": false,
+     "expected": 0.4
+    },
+    {
+     "name": "same quote sent again",
+     "args_py": "[[(0, 10, 14), (3, 10, 14), (7, 10, 14)], 20]",
+     "sample": false,
+     "expected": 4.0
+    },
+    {
+     "name": "evenly spaced",
+     "args_py": "[[(0, 1, 2), (10, 1, 4), (20, 1, 6)], 30]",
+     "sample": false,
+     "expected": 3.0
+    }
+   ],
+   "hints": [
+    "In the example, the first quote arrives at 0 and the second at 30. How long did the first one last? How long did the second one last?",
+    "Trace `quotes = [(5, 10, 13)]` with `end = 9`. How many milliseconds does the answer cover? Is that the same as `end`?",
+    "To know how long a quote lasted, which other time do you need? Where does that time come from for the last quote?"
+   ],
+   "followups": [
+    "What if quotes arrived one at a time and you were asked for the average so far at any moment?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  },
+  {
+   "id": "calm-periods",
+   "type": "code",
+   "title": "Calm enough to trade",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": true,
+   "prompt": "Your strategy should trade only when the spread has settled down.\n\nWrite `calm_periods(quotes, end, limit, wait)`. Find every unbroken stretch when the spread was `limit` cents or less. Return those that lasted at least `wait` milliseconds, as a list of `(start, stop)` tuples in time order.\n\n- Each quote is `(time, bid, ask)`. It stays in force until the next one arrives, and the last one stays in force until `end`.\n- A stretch starts when a calm quote arrives and stops when a quote with a wider spread arrives, or at `end`.",
+   "examples": [
+    {
+     "input": "quotes = [(0, 100, 102), (10, 100, 103), (20, 100, 109), (30, 100, 101)]\nend = 50, limit = 3, wait = 15",
+     "output": "[(0, 20), (30, 50)]",
+     "note": "The spreads are 2, 3, 9 and 1."
+    }
+   ],
+   "constraints": [
+    "There is at least one quote",
+    "Quotes are in time order, with no two at the same time",
+    "`end` is later than the last quote",
+    "`wait` is at least 1",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def calm_periods(quotes: list[tuple[int, int, int]], end: int, limit: int, wait: int) -> list[tuple[int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "calm_periods"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two calm stretches",
+     "args_py": "[[(0, 100, 102), (10, 100, 103), (20, 100, 109), (30, 100, 101)], 50, 3, 15]",
+     "sample": true,
+     "expected_py": "[(0, 20), (30, 50)]"
+    },
+    {
+     "name": "neither is long enough",
+     "args_py": "[[(0, 100, 102), (10, 100, 103), (20, 100, 109), (30, 100, 101)], 50, 3, 21]",
+     "sample": true,
+     "expected": []
+    },
+    {
+     "name": "exactly long enough",
+     "args_py": "[[(0, 100, 102), (10, 100, 103), (20, 100, 109), (30, 100, 101)], 50, 3, 20]",
+     "sample": false,
+     "expected_py": "[(0, 20), (30, 50)]"
+    },
+    {
+     "name": "never calm",
+     "args_py": "[[(0, 10, 20)], 5, 2, 1]",
+     "sample": false,
+     "expected": []
+    },
+    {
+     "name": "calm all session",
+     "args_py": "[[(3, 10, 11), (5, 10, 12)], 9, 2, 6]",
+     "sample": false,
+     "expected_py": "[(3, 9)]"
+    },
+    {
+     "name": "one short, one long",
+     "args_py": "[[(0, 10, 11), (4, 10, 30), (6, 10, 11), (20, 10, 30)], 25, 5, 5]",
+     "sample": false,
+     "expected_py": "[(6, 20)]"
+    },
+    {
+     "name": "several wide quotes in a row",
+     "args_py": "[[(0, 10, 30), (2, 10, 40), (4, 10, 12), (9, 10, 50), (11, 10, 60)], 15, 2, 5]",
+     "sample": false,
+     "expected_py": "[(4, 9)]"
+    }
+   ],
+   "hints": [
+    "In the example, the quote at 10 ms is calm, and so was the one before it. When did that calm stretch begin?",
+    "Trace `[(0, 10, 30), (2, 10, 40), (4, 10, 12), (9, 10, 50), (11, 10, 60)]` with `end = 15`, `limit = 2`, `wait = 5`. At each quote, write down whether you are inside a calm stretch and, if so, when it began.",
+    "When a wide quote arrives, what do you need to remember to decide whether a stretch just finished? What should be true of that memory if the quote before was wide as well? What happens when the quotes run out?"
+   ],
+   "followups": [
+    "This is the same shape of problem as a feed that goes offline and comes back. What would play the part of \"calm\"?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true
+  }
+ ],
+ "variations": [
+  {
+   "id": "who-was-in-a-hurry",
+   "type": "code",
+   "title": "Who was in a hurry?",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay, and the **ask** the lowest one at which somebody sells. Whoever doesn't want to wait buys at the ask or sells at the bid.\n\nWrite `who_started(bid, ask, price)`. A trade happened at `price`. Return `\"buyer\"` if the price was the ask or higher, `\"seller\"` if it was the bid or lower, and `\"unclear\"` if it was in between.",
+   "examples": [
+    {
+     "input": "bid = 100, ask = 103, price = 103",
+     "output": "'buyer'",
+     "note": null
+    },
+    {
+     "input": "bid = 100, ask = 103, price = 101",
+     "output": "'unclear'",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "The bid is below the ask"
+   ],
+   "starter": "def who_started(bid: int, ask: int, price: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "who_started"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "at the ask",
+     "args": [
+      100,
+      103,
+      103
+     ],
+     "expected": "buyer",
+     "sample": true
+    },
+    {
+     "name": "in between",
+     "args": [
+      100,
+      103,
+      101
+     ],
+     "expected": "unclear",
+     "sample": true
+    },
+    {
+     "name": "at the bid",
+     "args": [
+      100,
+      103,
+      100
+     ],
+     "expected": "seller",
+     "sample": false
+    },
+    {
+     "name": "above the ask",
+     "args": [
+      100,
+      103,
+      110
+     ],
+     "expected": "buyer",
+     "sample": false
+    },
+    {
+     "name": "below the bid",
+     "args": [
+      100,
+      103,
+      90
+     ],
+     "expected": "seller",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "If you want to buy right now, which price do you pay?",
+    "Put 100, 103 and the price on a line. In which part of it is the trade?",
+    "How many cases are there, and which numbers separate them?"
+   ],
+   "followups": [
+    "What could a thousand trades in a row started by buyers tell you?"
+   ],
+   "related": [],
+   "of": "price-now",
+   "stage": "interview"
+  },
+  {
+   "id": "quotes-that-make-no-sense",
+   "type": "code",
+   "title": "Quotes that make no sense",
+   "minutes": 7,
+   "difficulty": "warmup",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay, and the **ask** the lowest one at which somebody sells. If the bid is **above** the ask, the quote is **crossed**: somebody wants to buy for more than others are asking. Within one exchange, that's usually a mistake in the data.\n\nWrite `crossed(quotes)`. Each quote is a `(bid, ask)` tuple. Return the positions of all the crossed quotes.",
+   "examples": [
+    {
+     "input": "quotes = [(100, 103), (105, 104), (99, 99)]",
+     "output": "[1]",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`quotes` may be empty",
+    "Equal prices are not crossed",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def crossed(quotes: list[tuple[int, int]]) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "crossed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one",
+     "args_py": "[[(100, 103), (105, 104), (99, 99)]]",
+     "expected_py": "[1]",
+     "sample": true
+    },
+    {
+     "name": "no quotes",
+     "args_py": "[[]]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args_py": "[[(1, 2), (3, 4)]]",
+     "expected_py": "[]",
+     "sample": false
+    },
+    {
+     "name": "all crossed",
+     "args_py": "[[(2, 1), (9, 3)]]",
+     "expected_py": "[0, 1]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would the spread of the second quote be?",
+    "Go through the example, and write down the position of each quote.",
+    "How do you get the position and the quote at the same time while you go through a list?"
+   ],
+   "followups": [
+    "What should a trading program do when it sees such a quote?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "spreads",
+   "stage": "interview"
+  },
+  {
+   "id": "how-high-must-it-go",
+   "type": "code",
+   "title": "How high does it have to go?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay, and the **ask** the lowest one at which somebody sells. You buy now at the ask and sell later at the bid. You also pay `fee` cents for each share, both when you buy and when you sell.\n\nWrite `bid_needed(ask, shares, fee, goal)`. You buy `shares` shares at `ask`. Return the **lowest bid**, in whole cents, at which selling them all gives you a profit of at least `goal` cents.",
+   "examples": [
+    {
+     "input": "ask = 104, shares = 10, fee = 1, goal = 25",
+     "output": "109",
+     "note": "At 109, you make (109 - 104 - 2) · 10 = 30. At 108, it would only be 20."
+    }
+   ],
+   "constraints": [
+    "`shares` is at least 1. `fee` and `goal` are 0 or more"
+   ],
+   "starter": "def bid_needed(ask: int, shares: int, fee: int, goal: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "bid_needed"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "rounded up",
+     "args": [
+      104,
+      10,
+      1,
+      25
+     ],
+     "expected": 109,
+     "sample": true
+    },
+    {
+     "name": "just get your money back",
+     "args": [
+      100,
+      5,
+      2,
+      0
+     ],
+     "expected": 104,
+     "sample": true
+    },
+    {
+     "name": "no fee",
+     "args": [
+      100,
+      1,
+      0,
+      7
+     ],
+     "expected": 107,
+     "sample": false
+    },
+    {
+     "name": "it comes out exactly",
+     "args": [
+      100,
+      10,
+      0,
+      50
+     ],
+     "expected": 105,
+     "sample": false
+    },
+    {
+     "name": "one cent more than that",
+     "args": [
+      100,
+      10,
+      0,
+      51
+     ],
+     "expected": 106,
+     "sample": false
+    },
+    {
+     "name": "many shares, a small goal",
+     "args": [
+      100,
+      1000,
+      0,
+      1
+     ],
+     "expected": 101,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Without any goal, how much do the fees alone add per share?",
+    "How much profit do you need **per share** in the example? Is that a whole number of cents?",
+    "A share can't be sold for half a cent more. In which direction do you have to round?"
+   ],
+   "followups": [
+    "How does a wider spread change the answer?"
+   ],
+   "related": [],
+   "of": "round-trip",
+   "stage": "interview"
+  },
+  {
+   "id": "a-tight-run",
+   "type": "code",
+   "title": "The longest cheap stretch",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay, and the **ask** the lowest one at which somebody sells. The difference between them is the **spread**, and a small one makes trading cheap.\n\nWrite `longest_tight(quotes, limit)`. Each quote is a `(bid, ask)` tuple. Return the length of the longest run of quotes in a row whose spread is **at most** `limit`.",
+   "examples": [
+    {
+     "input": "quotes = [(100, 101), (100, 105), (100, 102), (101, 103), (100, 109)], limit = 2",
+     "output": "2",
+     "note": null
+    }
+   ],
+   "constraints": [
+    "`quotes` may be empty",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def longest_tight(quotes: list[tuple[int, int]], limit: int) -> int:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "longest_tight"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two in a row",
+     "args_py": "[[(100, 101), (100, 105), (100, 102), (101, 103), (100, 109)], 2]",
+     "expected_py": "2",
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args_py": "[[(1, 9)], 3]",
+     "expected_py": "0",
+     "sample": true
+    },
+    {
+     "name": "no quotes",
+     "args_py": "[[], 3]",
+     "expected_py": "0",
+     "sample": false
+    },
+    {
+     "name": "all of them",
+     "args_py": "[[(1, 2), (1, 2), (1, 2)], 1]",
+     "expected_py": "3",
+     "sample": false
+    },
+    {
+     "name": "the longest is at the end",
+     "args_py": "[[(1, 2), (1, 9), (1, 2), (1, 2)], 1]",
+     "expected_py": "2",
+     "sample": false
+    },
+    {
+     "name": "equal prices",
+     "args_py": "[[(5, 5), (5, 6)], 0]",
+     "expected_py": "1",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Write down the spread of every quote in the example. Which ones are small enough?",
+    "Go through them, and write down how long the current run is after each one.",
+    "What happens to the current run when a spread is too large? And what must you not forget at that moment?"
+   ],
+   "followups": [
+    "How would you also return where it begins?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "widest-spread",
+   "stage": "interview"
+  },
+  {
+   "id": "spread-in-basis-points",
+   "type": "code",
+   "title": "The spread in basis points",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay, and the **ask** the lowest one at which somebody sells. A spread of 2 cents is a lot for a share at 50 cents, and nothing for one at 500 dollars. So desks compare it with the **midprice**, halfway between the two, and count in **basis points**: 1 basis point is a hundredth of a percent, or 1 in 10,000.\n\nWrite `spread_label(bid, ask)`. Return the spread as basis points of the midprice, as text with exactly one digit after the point, such as `\"4.0 bp\"`. Round to the nearest tenth, and exactly half a tenth up. It must be exact for any size of price.",
+   "examples": [
+    {
+     "input": "bid = 9998, ask = 10002",
+     "output": "'4.0 bp'",
+     "note": "4 of 10,000"
+    }
+   ],
+   "constraints": [
+    "Prices are whole cents, 1 or more, and the bid is never above the ask"
+   ],
+   "starter": "def spread_label(bid: int, ask: int) -> str:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spread_label"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "four",
+     "args": [
+      9998,
+      10002
+     ],
+     "expected": "4.0 bp",
+     "sample": true
+    },
+    {
+     "name": "no spread",
+     "args": [
+      500,
+      500
+     ],
+     "expected": "0.0 bp",
+     "sample": true
+    },
+    {
+     "name": "one third",
+     "args": [
+      1,
+      2
+     ],
+     "expected": "6666.7 bp",
+     "sample": false
+    },
+    {
+     "name": "a half",
+     "args": [
+      39999,
+      40001
+     ],
+     "expected": "0.5 bp",
+     "sample": false
+    },
+    {
+     "name": "exactly half a tenth goes up",
+     "args": [
+      79999,
+      80001
+     ],
+     "expected": "0.3 bp",
+     "sample": false
+    },
+    {
+     "name": "huge prices",
+     "args": [
+      100000000000000000000,
+      100010000000000000000
+     ],
+     "expected": "1.0 bp",
+     "sample": false
+    },
+    {
+     "name": "just under 1",
+     "args": [
+      100000,
+      100009
+     ],
+     "expected": "0.9 bp",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What is the spread of (1, 2) divided by its midprice, as a fraction?",
+    "The midprice may end in a half. How can you write the whole formula with whole numbers only?",
+    "If you count in **tenths** of a basis point, you only have to round to a whole number. How do you round `a / b` with whole numbers so that a half goes up?"
+   ],
+   "followups": [
+    "Why do floats go wrong for the huge prices?"
+   ],
+   "related": [],
+   "of": "mid-label",
+   "stage": "interview"
+  },
+  {
+   "id": "part-of-the-time",
+   "type": "code",
+   "title": "How much of the time was it cheap?",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The **bid** is the highest price somebody is willing to pay, and the **ask** the lowest one at which somebody sells. The difference is the **spread**.\n\nWrite `part_tight(quotes, end, limit)`. Return for what part of the time the spread was `limit` or less, as a fraction from 0 to 1.\n\n- Each quote is `(time, bid, ask)`. It stays in force until the next one arrives, and the last one stays in force until `end`.\n- The whole time goes from the first quote to `end`.",
+   "examples": [
+    {
+     "input": "quotes = [(0, 100, 101), (30, 100, 105), (40, 100, 102)], end = 50, limit = 2",
+     "output": "0.8",
+     "note": "30 + 10 of 50"
+    }
+   ],
+   "constraints": [
+    "There is at least one quote",
+    "Quotes are in time order, with no two at the same time",
+    "`end` is later than the last quote",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def part_tight(quotes: list[tuple[int, int, int]], end: int, limit: int) -> float:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "part_tight"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "most of the time",
+     "args_py": "[[(0, 100, 101), (30, 100, 105), (40, 100, 102)], 50, 2]",
+     "expected_py": "0.8",
+     "sample": true
+    },
+    {
+     "name": "never",
+     "args_py": "[[(5, 1, 9)], 10, 2]",
+     "expected_py": "0.0",
+     "sample": true
+    },
+    {
+     "name": "always",
+     "args_py": "[[(5, 1, 2), (6, 1, 3)], 10, 2]",
+     "expected_py": "1.0",
+     "sample": false
+    },
+    {
+     "name": "it does not start at 0",
+     "args_py": "[[(100, 1, 2), (150, 1, 9)], 200, 1]",
+     "expected_py": "0.5",
+     "sample": false
+    },
+    {
+     "name": "only the last one",
+     "args_py": "[[(0, 1, 9), (90, 1, 2)], 100, 1]",
+     "expected_py": "0.1",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long was each quote in the example in force?",
+    "For each quote, write down how long it lasted, and whether its spread was small enough.",
+    "Why would it be wrong to simply count the quotes?"
+   ],
+   "followups": [
+    "How would you do the same for every hour of the day?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "average-spread",
+   "stage": "interview"
+  },
+  {
+   "id": "quotes-that-flicker",
+   "type": "code",
+   "title": "Quotes that only flicker",
+   "minutes": 34,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Some quotes are gone again after a few milliseconds, and nobody could ever have traded with them. You want a list without them.\n\nWrite `steady_quotes(quotes, end, least)`. Each quote is `(time, bid, ask)`. It stays in force until the next one arrives, and the last one stays in force until `end`.\n\n1. Drop every quote that was in force for less than `least` milliseconds.\n2. If, after that, a quote has the same bid **and** ask as the one before it in the new list, drop it too, because nothing has changed.\n\nReturn what's left, with the original times.",
+   "examples": [
+    {
+     "input": "quotes = [(0, 100, 102), (50, 100, 109), (52, 100, 102), (90, 101, 102)], end = 120, least = 10",
+     "output": "[(0, 100, 102), (90, 101, 102)]",
+     "note": "The second one lasted 2 ms. Then the third is the same as the first."
+    }
+   ],
+   "constraints": [
+    "There is at least one quote",
+    "Quotes are in time order, with no two at the same time",
+    "`end` is later than the last quote, and `least` is at least 1",
+    "Leave `quotes` unchanged"
+   ],
+   "starter": "def steady_quotes(quotes: list[tuple[int, int, int]], end: int, least: int) -> list[tuple[int, int, int]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "steady_quotes"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one flicker",
+     "args_py": "[[(0, 100, 102), (50, 100, 109), (52, 100, 102), (90, 101, 102)], 120, 10]",
+     "expected_py": "[(0, 100, 102), (90, 101, 102)]",
+     "sample": true
+    },
+    {
+     "name": "all too short",
+     "args_py": "[[(0, 1, 2), (3, 1, 3)], 5, 10]",
+     "expected_py": "[]",
+     "sample": true
+    },
+    {
+     "name": "nothing to do",
+     "args_py": "[[(0, 1, 2), (20, 1, 3)], 40, 10]",
+     "expected_py": "[(0, 1, 2), (20, 1, 3)]",
+     "sample": false
+    },
+    {
+     "name": "exactly long enough",
+     "args_py": "[[(0, 1, 2), (10, 1, 3)], 20, 10]",
+     "expected_py": "[(0, 1, 2), (10, 1, 3)]",
+     "sample": false
+    },
+    {
+     "name": "the last one is too short",
+     "args_py": "[[(0, 1, 2), (50, 1, 3)], 55, 10]",
+     "expected_py": "[(0, 1, 2)]",
+     "sample": false
+    },
+    {
+     "name": "several flickers in a row",
+     "args_py": "[[(0, 1, 2), (20, 1, 5), (21, 1, 6), (22, 1, 2), (40, 1, 2)], 60, 10]",
+     "expected_py": "[(0, 1, 2)]",
+     "sample": false
+    },
+    {
+     "name": "only one price has changed",
+     "args_py": "[[(0, 1, 3), (20, 2, 3)], 40, 10]",
+     "expected_py": "[(0, 1, 3), (20, 2, 3)]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long was the second quote in the example in force? How do you find that out for the very last one?",
+    "Go through 'several flickers in a row'. With which quote do you compare the one at 22?",
+    "'The one before it' means the last one you've **kept**. Where do you find that while you're building the answer?"
+   ],
+   "followups": [
+    "Two short quotes with the same prices right after each other may be long enough together. How would you handle that?"
+   ],
+   "related": [],
+   "check_inputs_unchanged": true,
+   "of": "calm-periods",
+   "stage": "interview"
+  },
+  {
+   "id": "a-price-for-your-size",
+   "type": "code",
+   "title": "A price for your size",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The best price is often only good for a few shares. If you want more, the next ones cost more. So the difference between buying and selling is larger for a large order.\n\n`buyers` holds what others pay, as `[price, shares]`, with the highest price first. `sellers` holds what others ask for, with the lowest price first.\n\nYou buy `size` shares at once, and sell just as many at once. Return the average price you'd pay, minus the average price you'd get. If there aren't enough shares on one of the sides, return `None`.",
+   "examples": [
+    {
+     "input": "size = 150, buyers = [[100, 100], [99, 100]], sellers = [[101, 50], [102, 200]]",
+     "output": "2.0",
+     "note": "You buy 50 for 101 and 100 for 102. You sell 100 for 100 and 50 for 99."
+    },
+    {
+     "input": "size = 10, buyers = [[100, 100]], sellers = [[101, 50]]",
+     "output": "1.0",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def spread_for(size: int, buyers: list[list[int]], sellers: list[list[int]]) -> float | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "spread_for"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "150 shares",
+     "args": [
+      150,
+      [
+       [
+        100,
+        100
+       ],
+       [
+        99,
+        100
+       ]
+      ],
+      [
+       [
+        101,
+        50
+       ],
+       [
+        102,
+        200
+       ]
+      ]
+     ],
+     "expected": 2.0,
+     "sample": true
+    },
+    {
+     "name": "only the best price",
+     "args": [
+      10,
+      [
+       [
+        100,
+        100
+       ]
+      ],
+      [
+       [
+        101,
+        50
+       ]
+      ]
+     ],
+     "expected": 1.0,
+     "sample": true
+    },
+    {
+     "name": "not enough",
+     "args": [
+      200,
+      [
+       [
+        100,
+        100
+       ]
+      ],
+      [
+       [
+        101,
+        500
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "nobody there",
+     "args": [
+      1,
+      [],
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      150,
+      [
+       [
+        10,
+        50
+       ],
+       [
+        8,
+        100
+       ]
+      ],
+      [
+       [
+        11,
+        150
+       ]
+      ]
+     ],
+     "expected": 2.333333333333334,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which shares do you buy in the example, and at which prices?",
+    "If you need 150 and the first offer only has 50, how many do you take from the next one?",
+    "How do you notice that there aren't enough?"
+   ],
+   "followups": [
+    "How would you show this for every size from 1 to 1,000 without starting again each time?"
+   ],
+   "related": [],
+   "of": "round-trip",
+   "stage": "interview"
+  }
+ ],
+ "proof": [
+  "part-of-the-time",
+  "quotes-that-flicker"
+ ]
+}
