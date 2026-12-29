@@ -13,6 +13,9 @@ bold, inline code, fenced code, tables, no raw HTML).
      "tracks": [{"id": "python", "title": "Python fundamentals", "priority": 1,
                  "role": "Junior Developer",      shown as the reward for the whole tree
                  "requires": ["track-id"]}],      draws the map and never locks anything
+     "paths": [{"id": "ai-engineer", "title": "AI engineer",      may be absent
+                "about": "one sentence on where it leads",
+                "units": ["unit-id"]}],           in the recommended order, from any track
      "units": [{
        "id": "sliding-window",      also the unit's file name
        "track": "python",
@@ -32,6 +35,9 @@ A required unit only locks this one while the required unit is "ready" and unfin
 A topic that has been open once stays open, even if a new required unit arrives later.
 "planned" units have nothing to play yet, so they never lock anything.
 "practice" runs from warm-ups to the hardest problem.
+A new player starts on the first path and can switch to another at any time. The map
+opens on the path's next topic. If that one is still locked, it opens on the topic that
+unlocks it. Finished, known and "planned" topics are skipped.
 
 A unit marked "review" can offer a skip or test-out. Nothing in the tree is a claim
 that a player has mastered a topic.

@@ -312,6 +312,32 @@ def map_state(tree: dict, units: dict[str, dict], saved: dict) -> list[dict]:
     return result
 
 
+def path_state(tree: dict, entries: list[dict], saved: dict) -> dict | None:
+    """The path the player follows: topics from any tree in a recommended order, and which one is next."""
+    paths = tree.get("paths", [])
+    if not paths:
+        return None
+    path = next((item for item in paths if item["id"] == saved["path"]), paths[0])
+    by_id = {entry["id"]: entry for entry in entries}
+    settled = lambda entry: entry["known"] or entry["status"] == "complete"
+
+    def way_in(entry, seen=()):
+        """The topic itself if it's open. If not, the first open one of those that it waits for."""
+        if entry["status"] == "open":
+            return entry
+        before = [by_id[name] for name in entry["requires"] or [] if name not in seen and by_id[name]["title"] in entry["waiting_for"]]
+        return next(filter(None, (way_in(item, (*seen, entry["id"])) for item in before)), None)
+
+    topics = [by_id[name] for name in path["units"] if name in by_id]
+    left = [topic for topic in topics if not settled(topic) and topic["status"] != "planned"]
+    first, following = next(((topic, start) for topic in left if (start := way_in(topic))), (None, None))
+    return {"id": path["id"], "title": path["title"],
+            "done": sum(map(settled, topics)), "total": len(topics), "units": path["units"],
+            "next": following and following["id"], "opens": first["title"] if first is not following else None,
+            "after": [topic["id"] for topic in left if topic not in (first, following)][:3],
+            "all": [{name: item[name] for name in ("id", "title", "about")} for item in paths]}
+
+
 def upgrade_state(tree: dict, units: dict[str, dict], saved: dict, credits: int) -> list[dict]:
     """The shop: what is owned, what can be bought, and what is missing if not."""
     titles = {unit["id"]: unit["title"] for unit in tree["units"]}

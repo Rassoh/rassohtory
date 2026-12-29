@@ -1,6 +1,7 @@
 import { api, el, icon, ring, svg, plural, tag, toast } from "./ui.js";
 import { refreshStanding } from "./main.js";
 import { dueCard, proofCard, stageList } from "./mastery.js";
+import { pathCard } from "./path.js";
 
 const NODE = { width: 164, height: 78, across: 14, down: 42 };
 const STATUS = { complete: "Complete", open: "Open", locked: "Locked", planned: "Coming later" };
@@ -9,7 +10,8 @@ export async function showMap(page, selected) {
   const game = await api("/api/game");
   await refreshStanding(game);
   const byId = new Map(game.units.map((unit) => [unit.id, unit]));
-  const next = game.units.find((unit) => unit.status === "open" && !unit.known && (unit.started || unit.finished > 0))
+  const next = byId.get(game.path?.next)
+    || game.units.find((unit) => unit.status === "open" && !unit.known && (unit.started || unit.finished > 0))
     || game.units.find((unit) => unit.status === "open" && !unit.known && unit.start !== "review")
     || game.units.find((unit) => unit.status === "open" && !unit.known);
 
@@ -17,7 +19,8 @@ export async function showMap(page, selected) {
   const area = el("div", {});
   const detail = el("section", { class: "card detail" });
   const about = el("div", { class: "track-about" });
-  const trees = skillTrees(game.tracks, (id) => show(id));
+  const path = pathCard(game, (id) => { show(byId.get(id).track); choose(id); }, () => showMap(page));
+  const trees = skillTrees(game.tracks, (id) => show(id), tracksOnPath(game, byId));
   function show(trackId) {
     trees.querySelectorAll(".track").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.id === trackId)));
     about.replaceChildren(...aboutTrack(game.tracks.find((track) => track.id === trackId)));
@@ -31,9 +34,10 @@ export async function showMap(page, selected) {
     if (unit) drawDetail(detail, unit, game);
   };
 
+  const due = dueCard(game.reviews, game.today);
   page.className = "map-page";
   page.replaceChildren(
-    el("aside", { class: "side" }, dueCard(game.reviews, game.today), detail, progressCard(game)),
+    el("aside", { class: "side" }, path, ...(game.reviews.due.length ? [due, detail] : [detail, due]), progressCard(game)),
     el("section", {},
       game.broken.length > 0 && el("p", { class: "problem-note" }, `Some lesson files couldn't be read: ${game.broken.join(" ")}`),
       trees, about, area));
@@ -92,7 +96,10 @@ function drawDetail(detail, unit, game) {
 
 const TREE = { width: 178, height: 84, across: 30, down: 12 };
 
-function skillTrees(tracks, choose) {
+// The trees that the path leads through, in the order it reaches them.
+const tracksOnPath = ({ path }, byId) => [...new Set((path?.units || []).map((id) => byId.get(id)?.track))];
+
+function skillTrees(tracks, choose, onPath) {
   const byId = new Map(tracks.map((track) => [track.id, track]));
   const depthOf = (track, seen = []) => (seen.includes(track.id) ? 0
     : Math.max(0, ...(track.requires || []).filter((id) => byId.has(id)).map((id) => 1 + depthOf(byId.get(id), [...seen, track.id]))));
@@ -105,7 +112,8 @@ function skillTrees(tracks, choose) {
   columns.forEach((column, level) => {
     // Keep each tree level with the ones it follows, so the lines don't cross.
     const pull = (track) => Math.min(...(track.requires || []).map((id) => place.get(id)?.y ?? 0));
-    [...column].sort((a, b) => pull(a) - pull(b)).forEach((track, index) => place.set(track.id, {
+    const turn = (track) => (onPath.includes(track.id) ? onPath.indexOf(track.id) : onPath.length);
+    [...column].sort((a, b) => pull(a) - pull(b) || turn(a) - turn(b)).forEach((track, index) => place.set(track.id, {
       x: level * (TREE.width + TREE.across),
       y: (height - column.length * (TREE.height + TREE.down) + TREE.down) / 2 + index * (TREE.height + TREE.down),
     }));
@@ -122,7 +130,7 @@ function skillTrees(tracks, choose) {
   }
   const nodes = tracks.map((track) => {
     const { x, y } = place.get(track.id);
-    return el("button", { class: `track ${track.earned ? "earned" : ""} ${track.written ? "" : "planned"}`, "data-id": track.id, onclick: () => choose(track.id),
+    return el("button", { class: `track ${track.earned ? "earned" : ""} ${track.written ? "" : "planned"} ${onPath.includes(track.id) ? "on-path" : ""}`, "data-id": track.id, onclick: () => choose(track.id),
       style: `left:${x}px;top:${y}px;width:${TREE.width}px;height:${TREE.height}px` },
     el("b", {}, track.title), el("small", {}, track.role),
     el("span", { class: "bar" }, el("i", { style: `width:${Math.round((100 * track.done) / Math.max(1, track.topics))}%` })));

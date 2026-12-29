@@ -51,6 +51,10 @@ you wrote trades.
 Training is split into skill trees, each leading to a role. Pick a tree at the top of
 the map to see its topics.
 
+**Your path** is a recommended order through the trees, such as AI engineer. It shows
+what comes next, and Training opens there. **Change path** switches to another one
+without losing anything, and you can still open any topic on the map yourself.
+
 ### Mastery and reviews
 
 - The game records whether you solved a problem alone, with hints, or after peeking at

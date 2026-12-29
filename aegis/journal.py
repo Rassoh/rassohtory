@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "player" / "game"
 BLANK = {"done": {}, "quiz": {}, "resources": {}, "code": {}, "known": [], "days": [], "desk": {},
-         "hints": {}, "spent": [], "owned": {}, "bonuses": {}, "opened": []}
+         "hints": {}, "spent": [], "owned": {}, "bonuses": {}, "opened": [], "path": None}
 VERSION_FILE = re.compile(r"\d{4,}\.py")
 DAY_STARTS = timedelta(hours=4)   # so a session that runs past midnight is still one day
 

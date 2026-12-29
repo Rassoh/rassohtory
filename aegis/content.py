@@ -218,6 +218,13 @@ def problems(root: Path = CONTENT) -> list[str]:
         return [str(error)]
     ids = {unit["id"] for unit in tree["units"]}
     tracks = {track["id"] for track in tree["tracks"]}
+    for path in tree.get("paths", []):
+        missing = [name for name in ("id", "title", "about", "units") if not path.get(name)]
+        if missing:
+            found.append(f"tree.json path {path.get('id', '?')!r}: missing {', '.join(missing)}")
+        found += [f"tree.json path {path.get('id', '?')!r}: unknown unit {name!r}" for name in path.get("units", []) if name not in ids]
+        if len(set(path.get("units", []))) != len(path.get("units", [])):
+            found.append(f"tree.json path {path.get('id', '?')!r}: a unit is listed twice")
     for unit in tree["units"]:
         if unit["track"] not in tracks:
             found.append(f"tree.json {unit['id']}: unknown track {unit['track']!r}")

@@ -2,6 +2,7 @@ import { api, el, icon, ring, markdown, label, codeBlock, tag, toast, LEVELS } f
 import { refreshStanding } from "./main.js";
 import { codeStep } from "./code.js";
 import { levelName, proofCard, stageList } from "./mastery.js";
+import { onwardCard } from "./path.js";
 
 const KIND = { lesson: "Read", resources: "Watch and read", quiz: "Quiz", code: "Code" };
 
@@ -22,9 +23,11 @@ export async function showUnit(page, unitId, stepId) {
     refresh: async () => {
       const latest = await api(`/api/unit/${unit.id}`);
       const seen = page.querySelector(".steps ol")?.scrollTop;
-      page.querySelector(".steps")?.replaceWith(stepList(latest, step));
+      const list = stepList(latest, step);
+      page.querySelector(".steps")?.replaceWith(list);
       if (seen) page.querySelector(".steps ol").scrollTop = seen;
-      await refreshStanding();
+      const game = await refreshStanding();
+      if (latest.complete) offerNext(list, game, unit.id);
       return latest;
     },
   };
@@ -33,6 +36,8 @@ export async function showUnit(page, unitId, stepId) {
   const body = el("section", { class: "step" });
   page.replaceChildren(stepList(unit, step), body);
   showCurrent(page.querySelector(".steps ol"));
+  const list = page.querySelector(".steps");
+  if (unit.complete) api("/api/game").then((game) => offerNext(list, game, unit.id), () => {});
   if (step.type === "code") return codeStep(body, context);
   body.append(el("header", { class: "step-head" },
     el("h1", {}, step.title),
@@ -41,6 +46,13 @@ export async function showUnit(page, unitId, stepId) {
   else if (step.type === "resources") resourceStep(body, context);
   else quizStep(body, context);
   return null;
+}
+
+function offerNext(list, game, unitId) {
+  const card = onwardCard(game, unitId);
+  if (!card || list.querySelector(".onward")) return;
+  list.querySelector(".back").after(card);
+  showCurrent(list.querySelector("ol"));      // the card takes some of its room
 }
 
 function stepRow(unit, step, current) {

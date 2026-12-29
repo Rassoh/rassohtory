@@ -8,7 +8,8 @@ let leave = null;    // tidies up the page being left, for example saving the ed
 let visit = 0;
 
 export async function refreshStanding(game) {
-  const { rank, xp, streak, credits, spent, reviews, parts } = game || await api("/api/game");
+  const found = game || await api("/api/game");
+  const { rank, xp, streak, credits, spent, reviews, parts } = found;
   if (!reviews || !parts) throw new Error(REOPEN);
   const span = rank.next_at ? (xp - rank.floor) / (rank.next_at - rank.floor) : 1;
   $("#standing").replaceChildren(
@@ -19,6 +20,7 @@ export async function refreshStanding(game) {
       el("span", {}, el("b", {}, rank.title), `${xp} XP`),
       el("div", { class: "bar" }, el("i", { style: `width:${Math.round(span * 100)}%` }))),
   );
+  return found;
 }
 
 async function route() {

@@ -1,0 +1,2066 @@
+{
+ "id": "a-real-model",
+ "title": "Connect a real model",
+ "goal": "Let your agent talk to a real model, on your own computer or with a provider.",
+ "proof": [
+  "translate-the-tools",
+  "another-dialect",
+  "record-and-play-back"
+ ],
+ "steps": [
+  {
+   "id": "read-real",
+   "type": "resources",
+   "title": "Watch and read: a model on your own computer",
+   "minutes": 29,
+   "items": [
+    {
+     "kind": "video",
+     "title": "Run AI Models Locally With Ollama and Python",
+     "by": "Real Python",
+     "url": "https://www.youtube.com/watch?v=pL2GVrcKD30",
+     "section": null,
+     "minutes": 9,
+     "optional": false,
+     "why": "See a model run on an ordinary computer, and Python talk to it."
+    },
+    {
+     "kind": "docs",
+     "title": "Quickstart",
+     "by": "Ollama",
+     "url": "https://docs.ollama.com/quickstart",
+     "section": null,
+     "minutes": 6,
+     "optional": false,
+     "why": "How to install Ollama and run a first model on your own computer, for free."
+    },
+    {
+     "kind": "docs",
+     "title": "OpenAI compatibility",
+     "by": "Ollama",
+     "url": "https://docs.ollama.com/api/openai-compatibility",
+     "section": null,
+     "minutes": 8,
+     "optional": false,
+     "why": "The address and the format that your program needs. Look at the Python example and the list of supported fields."
+    },
+    {
+     "kind": "docs",
+     "title": "Tool calling",
+     "by": "Ollama",
+     "url": "https://docs.ollama.com/capabilities/tool-calling",
+     "section": null,
+     "minutes": 10,
+     "optional": true,
+     "why": "What a tool call looks like with a real model."
+    }
+   ]
+  },
+  {
+   "id": "the-same-phone-line",
+   "type": "lesson",
+   "title": "A phone line to a real model",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "So far, your agents talked to a stand-in: a function that plays back answers. That's perfect for tests. Now you'll connect them to a real model.\n\nA model runs on some computer, and you send it a web request. That can be a computer of a provider, who wants to be paid. Or it's your own: programs such as **Ollama** run smaller models for free, without an account.\n\nLuckily, many of them speak the same language. It's called **chat completions**. OpenAI invented it, and others have copied it. A request looks like this:\n\n```\nPOST http://localhost:11434/v1/chat/completions\n\n{\"model\": \"some-model\",\n \"messages\": [\n   {\"role\": \"user\",\n    \"content\": \"What is a dividend?\"}\n ]}\n```\n\n`localhost` is your own computer. For a provider, only three things change: the **address**, the **name** of the model, and the **key** that says who pays.\n\n### And back again"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "What happens to one question",
+      "values": [
+       "your messages",
+       "request",
+       "the model",
+       "reply",
+       "your message"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "Your agent has its own simple form for messages.",
+        "vars": {
+         "form": "yours"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "An adapter translates them, and adds the name of the model.",
+        "vars": {
+         "form": "theirs"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "The model writes an answer. This takes most of the time.",
+        "vars": {
+         "form": "theirs"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "The reply is a large dictionary. The text sits deep inside.",
+        "vars": {
+         "form": "theirs"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "The adapter takes out what you need. Your agent never sees the rest.",
+        "vars": {
+         "form": "yours"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "The text of the answer is in `reply[\"choices\"][0][\"message\"][\"content\"]`.\n\n### Why an adapter?\n\nAn **adapter** is one small class that knows how somebody else writes things. Next year, you might use another provider. Then you only change this class, and the agent stays as it is.\n\nAdapters for plugs do the same: your laptop doesn't know which country it's in."
+    }
+   ]
+  },
+  {
+   "id": "things-that-surprise",
+   "type": "lesson",
+   "title": "What surprises you the first time",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "A real model isn't as well-behaved as your stand-in. These things surprise nearly everyone:\n\n**The input of a tool is a text.** It isn't a dictionary, but JSON inside a text: `'{\"name\": \"AXQ\"}'`. The model wrote it itself, letter by letter. So it can be broken.\n\n**The text can be missing.** If the model only calls a tool, `content` is `None`. Code that wants to print it then crashes.\n\n**It can stop in the middle.** `finish_reason` says why it stopped:\n\n| Reason | What it means |\n|---|---|\n| `stop` | It was finished |\n| `length` | The space ran out, so the answer is cut off |\n| `tool_calls` | It wants to use a tool |\n\n**Every call needs a result.** If the model called two tools, both results have to be in the next request. With only one, many providers refuse the whole request.\n\n### Keep the key secret\n\nA key is like a bank card without a PIN. It belongs in a setting of your computer (an *environment variable*), and never in the code:\n\n```\nimport os\nkey = os.environ[\"MODEL_KEY\"]\n```\n\nIf it ever ends up in a public place, block it at once and get a new one. Deleting the file isn't enough, because Git remembers everything.\n\n### Which model on your own computer?\n\nSmaller models are faster and need less memory, but make more mistakes. Two numbers tell you how fast one feels:\n\n- **Time to first token**: how long you look at an empty screen\n- **Tokens per second**: how fast it writes after that\n\nThen let your own evals decide if it's good enough. Small models are often fine at sorting and summarising, and get lost in long tasks with many tools."
+    }
+   ]
+  },
+  {
+   "id": "quiz-real",
+   "type": "quiz",
+   "title": "Quick check: a real model",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "What does this print?",
+     "code": "call = {\"arguments\": '{\"name\": \"AXQ\"}'}\nprint(type(call[\"arguments\"]))",
+     "options": [
+      "<class 'dict'>",
+      "<class 'str'>"
+     ],
+     "answer": 1,
+     "explain": "The input arrives as a text. Only `json.loads` turns it into a dictionary."
+    },
+    {
+     "id": "q2",
+     "prompt": "`finish_reason` is `length`. What do you know?",
+     "code": null,
+     "options": [
+      "The answer is cut off",
+      "The answer is very good",
+      "A tool is needed"
+     ],
+     "answer": 0,
+     "explain": "The space for the answer ran out. Don't use half an answer as if it were a whole one."
+    },
+    {
+     "id": "q3",
+     "prompt": "You change to another provider. What should you have to rewrite?",
+     "code": null,
+     "options": [
+      "The whole agent",
+      "Only the adapter"
+     ],
+     "answer": 1,
+     "explain": "That's what it is for."
+    },
+    {
+     "id": "q4",
+     "prompt": "Where does the key belong?",
+     "code": null,
+     "options": [
+      "In the code, so that it's never lost",
+      "In a setting outside the code",
+      "In the README"
+     ],
+     "answer": 1,
+     "explain": "Everything in the code is sooner or later read by somebody else."
+    },
+    {
+     "id": "q5",
+     "prompt": "A model runs on your own computer. Who gets to see your questions?",
+     "code": null,
+     "options": [
+      "Nobody else, as long as the model itself is local",
+      "The company that trained it"
+     ],
+     "answer": 0,
+     "explain": "That's a good reason to use one with private data. Check that you haven't picked a cloud model by accident."
+    }
+   ]
+  },
+  {
+   "id": "tidy-the-history",
+   "type": "code",
+   "title": "Tidy the history",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Some providers are picky. They want the rules on their own, and after that, `user` and `assistant` have to take turns.\n\nEach message has a `role` and a `text`. Return `[rules, others]`:\n\n- `rules`: the texts of all messages with the role `system`, joined with a line break\n- `others`: all other messages. If several with the same role follow each other, make one out of them, and join their texts with a line break. Rules in between don't count.\n\nDon't change the messages you were given.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'system', 'text': 'Be brief.'}, {'role': 'user', 'text': 'Hi'}, {'role': 'user', 'text': 'What is a bond?'}, {'role': 'assistant', 'text': 'A loan.'}]",
+     "output": "['Be brief.', [{'role': 'user', 'text': 'Hi\\nWhat is a bond?'}, {'role': 'assistant', 'text': 'A loan.'}]]",
+     "note": null
+    },
+    {
+     "input": "messages = [{'role': 'user', 'text': 'a'}, {'role': 'system', 'text': 'Now be polite.'}, {'role': 'user', 'text': 'b'}]",
+     "output": "['Now be polite.', [{'role': 'user', 'text': 'a\\nb'}]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def tidy(messages: list[dict]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tidy"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two questions in a row",
+     "args": [
+      [
+       {
+        "role": "system",
+        "text": "Be brief."
+       },
+       {
+        "role": "user",
+        "text": "Hi"
+       },
+       {
+        "role": "user",
+        "text": "What is a bond?"
+       },
+       {
+        "role": "assistant",
+        "text": "A loan."
+       }
+      ]
+     ],
+     "expected": [
+      "Be brief.",
+      [
+       {
+        "role": "user",
+        "text": "Hi\nWhat is a bond?"
+       },
+       {
+        "role": "assistant",
+        "text": "A loan."
+       }
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "rules in the middle",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "a"
+       },
+       {
+        "role": "system",
+        "text": "Now be polite."
+       },
+       {
+        "role": "user",
+        "text": "b"
+       }
+      ]
+     ],
+     "expected": [
+      "Now be polite.",
+      [
+       {
+        "role": "user",
+        "text": "a\nb"
+       }
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two sets of rules",
+     "args": [
+      [
+       {
+        "role": "system",
+        "text": "x"
+       },
+       {
+        "role": "system",
+        "text": "y"
+       },
+       {
+        "role": "assistant",
+        "text": "Hello"
+       }
+      ]
+     ],
+     "expected": [
+      "x\ny",
+      [
+       {
+        "role": "assistant",
+        "text": "Hello"
+       }
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [
+      "",
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "already tidy",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "a"
+       },
+       {
+        "role": "assistant",
+        "text": "b"
+       },
+       {
+        "role": "user",
+        "text": "c"
+       }
+      ]
+     ],
+     "expected": [
+      "",
+      [
+       {
+        "role": "user",
+        "text": "a"
+       },
+       {
+        "role": "assistant",
+        "text": "b"
+       },
+       {
+        "role": "user",
+        "text": "c"
+       }
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three in a row",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "1"
+       },
+       {
+        "role": "assistant",
+        "text": "2"
+       },
+       {
+        "role": "assistant",
+        "text": "3"
+       }
+      ]
+     ],
+     "expected": [
+      "",
+      [
+       {
+        "role": "assistant",
+        "text": "1\n2\n3"
+       }
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which messages of the example belong together?",
+    "What do you compare each message with?",
+    "If you add a text to a message, whose message do you change?"
+   ],
+   "followups": [
+    "Why do some providers keep the rules apart from the conversation?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-fast-is-it",
+   "type": "code",
+   "title": "How fast is it?",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've tried a model on your own computer several times. Each run is `[start, first, end, tokens]`: when you asked (in seconds), when the first token arrived, when the last one arrived, and how many there were.\n\nReturn `[time to first token, tokens per second]`. For both, take the **median** of all runs: the middle value after sorting, or the average of the two in the middle.\n\nThe speed only looks at the writing: how many tokens came after the first one, divided by the time from the first to the last.\n\nIgnore runs with fewer than two tokens, or without any time between the first and the last. If no run is left, return `None`.",
+   "examples": [
+    {
+     "input": "runs = [[0, 2, 12, 101], [20, 20.5, 25.5, 101], [30, 30.5, 35.5, 51]]",
+     "output": "[0.5, 10.0]",
+     "note": null
+    },
+    {
+     "input": "runs = [[0, 1, 3, 5]]",
+     "output": "[1, 2.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def speed(runs: list[list[float]]) -> list[float] | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "speed"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three runs",
+     "args": [
+      [
+       [
+        0,
+        2,
+        12,
+        101
+       ],
+       [
+        20,
+        20.5,
+        25.5,
+        101
+       ],
+       [
+        30,
+        30.5,
+        35.5,
+        51
+       ]
+      ]
+     ],
+     "expected": [
+      0.5,
+      10.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "one run",
+     "args": [
+      [
+       [
+        0,
+        1,
+        3,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "too short",
+     "args": [
+      [
+       [
+        0,
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "two runs",
+     "args": [
+      [
+       [
+        0,
+        1,
+        2,
+        11
+       ],
+       [
+        0,
+        3,
+        4,
+        31
+       ]
+      ]
+     ],
+     "expected": [
+      2.0,
+      20.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing measured",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "one is ignored",
+     "args": [
+      [
+       [
+        0,
+        9,
+        9,
+        4
+       ],
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How long did you wait in each run of the example?",
+    "After the first token has arrived, how many are still to come?",
+    "The first run is often slow, because the model has to be loaded. What does that do to an average?"
+   ],
+   "followups": [
+    "Why is the first run in the example so much slower at the start?"
+   ],
+   "related": []
+  },
+  {
+   "id": "translate-the-messages",
+   "type": "code",
+   "title": "Translate the messages",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Turn the messages of your agent into the form that a real model wants.\n\nYours have a `role` and a `text`. An assistant can also have `calls`, each with `id`, `name` and `input` (a dictionary). A result of a tool has the `id` of its call.\n\nTheirs look like this:\n\n- All have a `role` and a `content`, which is the text.\n- A result of a tool also has the id, under `tool_call_id`.\n- An assistant with calls also has a list `tool_calls`. If its text is empty, `content` is `None`. Each call has this form, and `arguments` is the input as a JSON text, made by `json.dumps`:\n\n```\n{\"id\": \"c1\", \"type\": \"function\",\n \"function\": {\n   \"name\": \"price\",\n   \"arguments\": \"{\\\"name\\\": \\\"AXQ\\\"}\"}}\n```\n\nIf the list of calls is empty or missing, leave out `tool_calls`.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'user', 'text': 'Price of AXQ?'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price', 'input': {'name': 'AXQ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '41.5'}]",
+     "output": "[{'role': 'user', 'content': 'Price of AXQ?'}, {'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'c1', 'type': 'function', 'function': {'name': 'price', 'arguments': '{\"name\": \"AXQ\"}'}}]}, {'role': 'tool', 'content': '41.5', 'tool_call_id': 'c1'}]",
+     "note": null
+    },
+    {
+     "input": "messages = [{'role': 'system', 'text': 'Be brief.'}, {'role': 'user', 'text': 'Hi'}, {'role': 'assistant', 'text': 'Hello'}]",
+     "output": "[{'role': 'system', 'content': 'Be brief.'}, {'role': 'user', 'content': 'Hi'}, {'role': 'assistant', 'content': 'Hello'}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def to_api(messages: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "to_api"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a question with a tool",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Price of AXQ?"
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price",
+          "input": {
+           "name": "AXQ"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "41.5"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "role": "user",
+       "content": "Price of AXQ?"
+      },
+      {
+       "role": "assistant",
+       "content": null,
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "function",
+         "function": {
+          "name": "price",
+          "arguments": "{\"name\": \"AXQ\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "content": "41.5",
+       "tool_call_id": "c1"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "only texts",
+     "args": [
+      [
+       {
+        "role": "system",
+        "text": "Be brief."
+       },
+       {
+        "role": "user",
+        "text": "Hi"
+       },
+       {
+        "role": "assistant",
+        "text": "Hello"
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "role": "system",
+       "content": "Be brief."
+      },
+      {
+       "role": "user",
+       "content": "Hi"
+      },
+      {
+       "role": "assistant",
+       "content": "Hello"
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "text and call",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "I will look.",
+        "calls": [
+         {
+          "id": "c2",
+          "name": "add",
+          "input": {
+           "a": 1,
+           "b": 2
+          }
+         }
+        ]
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "role": "assistant",
+       "content": "I will look.",
+       "tool_calls": [
+        {
+         "id": "c2",
+         "type": "function",
+         "function": {
+          "name": "add",
+          "arguments": "{\"a\": 1, \"b\": 2}"
+         }
+        }
+       ]
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "an empty list of calls",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": []
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "role": "assistant",
+       "content": ""
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two calls",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "a",
+          "name": "f",
+          "input": {}
+         },
+         {
+          "id": "b",
+          "name": "g",
+          "input": {
+           "x": [
+            1,
+            null,
+            true
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "role": "assistant",
+       "content": null,
+       "tool_calls": [
+        {
+         "id": "a",
+         "type": "function",
+         "function": {
+          "name": "f",
+          "arguments": "{}"
+         }
+        },
+        {
+         "id": "b",
+         "type": "function",
+         "function": {
+          "name": "g",
+          "arguments": "{\"x\": [1, null, true]}"
+         }
+        }
+       ]
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which of the three messages in the example only need a new name for their text?",
+    "What type does `arguments` have?",
+    "What's the difference between an empty text and `None` here?"
+   ],
+   "followups": [
+    "Which other direction do you need now?"
+   ],
+   "related": []
+  },
+  {
+   "id": "read-the-reply",
+   "type": "code",
+   "title": "Read the reply",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A real model has answered. Turn its reply into the simple form of your agent. The answer is in the first entry of `choices`. It has a `message` and a `finish_reason`.\n\nReturn a dictionary with\n\n- `text`: the `content` of the message, or `\"\"` if it's `None` or missing\n- `calls`: a list of `{\"id\", \"name\", \"input\"}`. The message holds the calls in `tool_calls`, which can be missing or `None`. Each one has an `id` and a `function` with `name` and `arguments`.\n- `stop`: `\"done\"` for `stop`, `\"length\"` for `length`, `\"tool\"` for `tool_calls`, and `\"unknown\"` for everything else\n- `tokens`: `total_tokens` from `usage`, or 0 if it's missing\n\n`arguments` is a JSON text. If it's empty, the input is `{}`. If it's broken, or isn't a dictionary, the input is `None`. Then your agent can tell the model about it.",
+   "examples": [
+    {
+     "input": "reply = {'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'c1', 'type': 'function', 'function': {'name': 'price', 'arguments': '{\"name\": \"AXQ\"}'}}]}, 'finish_reason': 'tool_calls'}], 'usage': {'prompt_tokens': 20, 'completion_tokens': 5, 'total_tokens': 25}}",
+     "output": "{'text': '', 'calls': [{'id': 'c1', 'name': 'price', 'input': {'name': 'AXQ'}}], 'stop': 'tool', 'tokens': 25}",
+     "note": null
+    },
+    {
+     "input": "reply = {'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': 'Hello'}, 'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 20, 'completion_tokens': 5, 'total_tokens': 25}}",
+     "output": "{'text': 'Hello', 'calls': [], 'stop': 'done', 'tokens': 25}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_reply(reply: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_reply"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a tool is needed",
+     "args": [
+      {
+       "choices": [
+        {
+         "index": 0,
+         "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+           {
+            "id": "c1",
+            "type": "function",
+            "function": {
+             "name": "price",
+             "arguments": "{\"name\": \"AXQ\"}"
+            }
+           }
+          ]
+         },
+         "finish_reason": "tool_calls"
+        }
+       ],
+       "usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 5,
+        "total_tokens": 25
+       }
+      }
+     ],
+     "expected": {
+      "text": "",
+      "calls": [
+       {
+        "id": "c1",
+        "name": "price",
+        "input": {
+         "name": "AXQ"
+        }
+       }
+      ],
+      "stop": "tool",
+      "tokens": 25
+     },
+     "sample": true
+    },
+    {
+     "name": "a normal answer",
+     "args": [
+      {
+       "choices": [
+        {
+         "index": 0,
+         "message": {
+          "role": "assistant",
+          "content": "Hello"
+         },
+         "finish_reason": "stop"
+        }
+       ],
+       "usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 5,
+        "total_tokens": 25
+       }
+      }
+     ],
+     "expected": {
+      "text": "Hello",
+      "calls": [],
+      "stop": "done",
+      "tokens": 25
+     },
+     "sample": true
+    },
+    {
+     "name": "broken input",
+     "args": [
+      {
+       "choices": [
+        {
+         "index": 0,
+         "message": {
+          "role": "assistant",
+          "content": "Hm",
+          "tool_calls": [
+           {
+            "id": "c1",
+            "type": "function",
+            "function": {
+             "name": "price",
+             "arguments": "{\"name\": \"AX"
+            }
+           },
+           {
+            "id": "c2",
+            "type": "function",
+            "function": {
+             "name": "now",
+             "arguments": ""
+            }
+           }
+          ]
+         },
+         "finish_reason": "tool_calls"
+        }
+       ],
+       "usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 5,
+        "total_tokens": 25
+       }
+      }
+     ],
+     "expected": {
+      "text": "Hm",
+      "calls": [
+       {
+        "id": "c1",
+        "name": "price",
+        "input": null
+       },
+       {
+        "id": "c2",
+        "name": "now",
+        "input": {}
+       }
+      ],
+      "stop": "tool",
+      "tokens": 25
+     },
+     "sample": false
+    },
+    {
+     "name": "a list as input",
+     "args": [
+      {
+       "choices": [
+        {
+         "index": 0,
+         "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+           {
+            "id": "c1",
+            "type": "function",
+            "function": {
+             "name": "f",
+             "arguments": "[1, 2]"
+            }
+           }
+          ]
+         },
+         "finish_reason": "tool_calls"
+        }
+       ],
+       "usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 5,
+        "total_tokens": 25
+       }
+      }
+     ],
+     "expected": {
+      "text": "",
+      "calls": [
+       {
+        "id": "c1",
+        "name": "f",
+        "input": null
+       }
+      ],
+      "stop": "tool",
+      "tokens": 25
+     },
+     "sample": false
+    },
+    {
+     "name": "cut off, no usage",
+     "args": [
+      {
+       "choices": [
+        {
+         "index": 0,
+         "message": {
+          "role": "assistant",
+          "content": "Once upon a"
+         },
+         "finish_reason": "length"
+        }
+       ]
+      }
+     ],
+     "expected": {
+      "text": "Once upon a",
+      "calls": [],
+      "stop": "length",
+      "tokens": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "a new reason",
+     "args": [
+      {
+       "choices": [
+        {
+         "index": 0,
+         "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": []
+         },
+         "finish_reason": "content_filter"
+        }
+       ],
+       "usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 5,
+        "total_tokens": 25
+       }
+      }
+     ],
+     "expected": {
+      "text": "",
+      "calls": [],
+      "stop": "unknown",
+      "tokens": 25
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Where in the reply is the name of the tool?",
+    "Which parts of a reply can be missing, and which can be `None`?",
+    "What should happen to the second call if the first one is broken?"
+   ],
+   "followups": [
+    "What do you send back to the model if its input was broken?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-adapter",
+   "type": "code",
+   "title": "The adapter",
+   "minutes": 35,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Now put it all together. `Model` connects your agent to a real model.\n\n`ask(messages)` gets messages in your form: `role` and `text`, for an assistant perhaps `calls` (each with `id`, `name`, `input`), and for a result of a tool the `id`. It returns `{\"text\": ..., \"calls\": [...]}`, also in your form.\n\n`post(address, headers, body)` sends a request, and returns `(status, text)`. Call it like this:\n\n- the address is `url` plus `/chat/completions`. The `url` may or may not end with a `/`.\n- `headers` is `{\"Authorization\": \"Bearer <key>\", \"Content-Type\": \"application/json\"}`\n- `body` is a JSON text with the `model` (the name) and the `messages` in their form: `role` and `content`, with `tool_call_id` for a result. An assistant with calls has `tool_calls`, each with `id`, `type` (always `\"function\"`) and `function` (with `name` and `arguments` as a JSON text). Its `content` is `None` if the text is empty.\n\nWith status 200, the text is JSON. The answer is in `choices[0].message`, with `content` (can be `None`) and perhaps `tool_calls`.\n\nWith status 429, or 500 and higher, try again at once, at most 3 times in all. With any other status, or after the third time, raise a `RuntimeError`.",
+   "examples": [
+    {
+     "input": "model = Model(post, \"http://localhost:11434/v1\",\n              \"small\", \"secret\")\nmodel.ask([{\"role\": \"user\", \"text\": \"Price?\"}])",
+     "output": "{\"text\": \"\",\n \"calls\": [{\"id\": \"c1\", \"name\": \"price\",\n            \"input\": {\"name\": \"AXQ\"}}]}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Model:\n    def __init__(self, post, url: str, name: str, key: str):\n        raise NotImplementedError\n\n    def ask(self, messages: list[dict]) -> dict:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Model"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "a question, there and back",
+     "init_py": "[(lambda ns: (exec(\"class Post:\\n    def __init__(self, *codes):\\n        self.codes = list(codes)\\n    def __call__(self, url, headers, body):\\n        import json\\n        code = self.codes.pop(0) if self.codes else 200\\n        if code != 200:\\n            return code, 'busy'\\n        seen = [url, headers.get('Authorization'), headers.get('Content-Type'), json.loads(body)]\\n        return 200, json.dumps({'choices': [{'message': {'content': json.dumps(seen, sort_keys=True)}}]})\", ns), ns['Post'])[1])({})(), 'http://localhost:11434/v1', 'small', 'secret']",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]])], [({'text': '[\"http://localhost:11434/v1/chat/completions\", \"Bearer secret\", \"application/json\", {\"messages\": [{\"content\": \"Hi\", \"role\": \"user\"}], \"model\": \"small\"}]', 'calls': []},)])]",
+     "sample": true
+    },
+    {
+     "name": "a tool is needed",
+     "init_py": "[(lambda ns: (exec('def post(url, headers, body):\\n    import json\\n    call = {\\'id\\': \\'c1\\', \\'type\\': \\'function\\', \\'function\\': {\\'name\\': \\'price\\', \\'arguments\\': \\'{\"name\": \"AXQ\"}\\'}}\\n    return 200, json.dumps({\\'choices\\': [{\\'message\\': {\\'content\\': None, \\'tool_calls\\': [call]}}]})', ns), ns['post'])[1])({}), 'http://localhost:11434/v1', 'small', 'secret']",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Price?'}]])], [({'text': '', 'calls': [{'id': 'c1', 'name': 'price', 'input': {'name': 'AXQ'}}]},)])]",
+     "sample": true
+    },
+    {
+     "name": "the whole history",
+     "init_py": "[(lambda ns: (exec(\"class Post:\\n    def __init__(self, *codes):\\n        self.codes = list(codes)\\n    def __call__(self, url, headers, body):\\n        import json\\n        code = self.codes.pop(0) if self.codes else 200\\n        if code != 200:\\n            return code, 'busy'\\n        seen = [url, headers.get('Authorization'), headers.get('Content-Type'), json.loads(body)]\\n        return 200, json.dumps({'choices': [{'message': {'content': json.dumps(seen, sort_keys=True)}}]})\", ns), ns['Post'])[1])({})(), 'https://api.example.com/v1/', 'large', 'k2']",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'system', 'text': 'Brief.'}, {'role': 'user', 'text': 'Price?'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price', 'input': {'name': 'AXQ'}}]}, {'role': 'tool', 'id': 'c1', 'text': '41.5'}, {'role': 'assistant', 'text': 'It is 41.5.'}]])], [({'text': '[\"https://api.example.com/v1/chat/completions\", \"Bearer k2\", \"application/json\", {\"messages\": [{\"content\": \"Brief.\", \"role\": \"system\"}, {\"content\": \"Price?\", \"role\": \"user\"}, {\"content\": null, \"role\": \"assistant\", \"tool_calls\": [{\"function\": {\"arguments\": \"{\\\\\"name\\\\\": \\\\\"AXQ\\\\\"}\", \"name\": \"price\"}, \"id\": \"c1\", \"type\": \"function\"}]}, {\"content\": \"41.5\", \"role\": \"tool\", \"tool_call_id\": \"c1\"}, {\"content\": \"It is 41.5.\", \"role\": \"assistant\"}], \"model\": \"large\"}]', 'calls': []},)])]",
+     "sample": false
+    },
+    {
+     "name": "busy twice",
+     "init_py": "[(lambda ns: (exec(\"class Post:\\n    def __init__(self, *codes):\\n        self.codes = list(codes)\\n    def __call__(self, url, headers, body):\\n        import json\\n        code = self.codes.pop(0) if self.codes else 200\\n        if code != 200:\\n            return code, 'busy'\\n        seen = [url, headers.get('Authorization'), headers.get('Content-Type'), json.loads(body)]\\n        return 200, json.dumps({'choices': [{'message': {'content': json.dumps(seen, sort_keys=True)}}]})\", ns), ns['Post'])[1])({})(429, 503), 'http://localhost:11434/v1', 'small', 'secret']",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]])], [({'text': '[\"http://localhost:11434/v1/chat/completions\", \"Bearer secret\", \"application/json\", {\"messages\": [{\"content\": \"Hi\", \"role\": \"user\"}], \"model\": \"small\"}]', 'calls': []},)])]",
+     "sample": false
+    },
+    {
+     "name": "busy three times",
+     "init_py": "[(lambda ns: (exec(\"class Post:\\n    def __init__(self, *codes):\\n        self.codes = list(codes)\\n    def __call__(self, url, headers, body):\\n        import json\\n        code = self.codes.pop(0) if self.codes else 200\\n        if code != 200:\\n            return code, 'busy'\\n        seen = [url, headers.get('Authorization'), headers.get('Content-Type'), json.loads(body)]\\n        return 200, json.dumps({'choices': [{'message': {'content': json.dumps(seen, sort_keys=True)}}]})\", ns), ns['Post'])[1])({})(500, 500, 500), 'http://localhost:11434/v1', 'small', 'secret']",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('ask', [[{'role': 'user', 'text': 'Again'}]])], [(None, 'RuntimeError'), ({'text': '[\"http://localhost:11434/v1/chat/completions\", \"Bearer secret\", \"application/json\", {\"messages\": [{\"content\": \"Again\", \"role\": \"user\"}], \"model\": \"small\"}]', 'calls': []},)])]",
+     "sample": false
+    },
+    {
+     "name": "the wrong key",
+     "init_py": "[(lambda ns: (exec(\"class Post:\\n    def __init__(self, *codes):\\n        self.codes = list(codes)\\n    def __call__(self, url, headers, body):\\n        import json\\n        code = self.codes.pop(0) if self.codes else 200\\n        if code != 200:\\n            return code, 'busy'\\n        seen = [url, headers.get('Authorization'), headers.get('Content-Type'), json.loads(body)]\\n        return 200, json.dumps({'choices': [{'message': {'content': json.dumps(seen, sort_keys=True)}}]})\", ns), ns['Post'])[1])({})(401), 'http://localhost:11434/v1', 'small', 'secret']",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('ask', [[{'role': 'user', 'text': 'Again'}]])], [(None, 'RuntimeError'), ({'text': '[\"http://localhost:11434/v1/chat/completions\", \"Bearer secret\", \"application/json\", {\"messages\": [{\"content\": \"Again\", \"role\": \"user\"}], \"model\": \"small\"}]', 'calls': []},)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which steps does a question go through from your agent to the model, and back?",
+    "Which parts are the same for every question, so that you can prepare them once?",
+    "After which numbers does it make sense to try again?"
+   ],
+   "followups": [
+    "Real adapters wait before they try again. What do you change?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "will-they-take-it",
+   "type": "code",
+   "title": "Will they take it?",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "A provider refuses a history if the results of tools don't fit the calls. Find the problem before you send it.\n\nAn `assistant` message can have a list `calls`, each with an `id`. After such a message, there has to be one message with the role `tool` for each call, with the same `id`. Their order doesn't matter, but nothing else may come in between.\n\nReturn the place (counted from 0) of the first message that doesn't belong there:\n\n- a result that no open call is waiting for\n- any other message while a call is still open\n\nIf the history ends while a call is open, return its length. If everything is fine, return `None`.",
+   "examples": [
+    {
+     "input": "messages = [{'role': 'user', 'text': 'Compare them'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price', 'input': {'name': 'A'}}, {'id': 'c2', 'name': 'price', 'input': {'name': 'B'}}]}, {'role': 'tool', 'id': 'c1', 'text': '10'}, {'role': 'user', 'text': 'And?'}]",
+     "output": "3",
+     "note": null
+    },
+    {
+     "input": "messages = [{'role': 'user', 'text': '?'}, {'role': 'assistant', 'text': '', 'calls': [{'id': 'c1', 'name': 'price', 'input': {}}, {'id': 'c2', 'name': 'price', 'input': {}}]}, {'role': 'tool', 'id': 'c2', 'text': '4'}, {'role': 'tool', 'id': 'c1', 'text': '3'}, {'role': 'assistant', 'text': 'Done'}]",
+     "output": "None",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def first_problem(messages: list[dict]) -> int | None:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "first_problem"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one result is missing",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "Compare them"
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price",
+          "input": {
+           "name": "A"
+          }
+         },
+         {
+          "id": "c2",
+          "name": "price",
+          "input": {
+           "name": "B"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "10"
+       },
+       {
+        "role": "user",
+        "text": "And?"
+       }
+      ]
+     ],
+     "expected": 3,
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "?"
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price",
+          "input": {}
+         },
+         {
+          "id": "c2",
+          "name": "price",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "c2",
+        "text": "4"
+       },
+       {
+        "role": "tool",
+        "id": "c1",
+        "text": "3"
+       },
+       {
+        "role": "assistant",
+        "text": "Done"
+       }
+      ]
+     ],
+     "expected": null,
+     "sample": true
+    },
+    {
+     "name": "still waiting",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "?"
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "c1",
+          "name": "price",
+          "input": {}
+         }
+        ]
+       }
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "nobody asked",
+     "args": [
+      [
+       {
+        "role": "user",
+        "text": "?"
+       },
+       {
+        "role": "tool",
+        "id": "c9",
+        "text": "3"
+       }
+      ]
+     ],
+     "expected": 1,
+     "sample": false
+    },
+    {
+     "name": "the same result twice",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "a",
+          "name": "f",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "a",
+        "text": "1"
+       },
+       {
+        "role": "tool",
+        "id": "a",
+        "text": "1"
+       }
+      ]
+     ],
+     "expected": 2,
+     "sample": false
+    },
+    {
+     "name": "no messages",
+     "args": [
+      []
+     ],
+     "expected": null,
+     "sample": false
+    },
+    {
+     "name": "an old id",
+     "args": [
+      [
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "a",
+          "name": "f",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "a",
+        "text": "1"
+       },
+       {
+        "role": "assistant",
+        "text": "",
+        "calls": [
+         {
+          "id": "b",
+          "name": "f",
+          "input": {}
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "id": "a",
+        "text": "1"
+       }
+      ]
+     ],
+     "expected": 3,
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which calls are still open when the last message of the example arrives?",
+    "What do you have to remember while you go through the history?",
+    "When does an id no longer count as open?"
+   ],
+   "followups": [
+    "The program crashed between two results. How do you repair the history?"
+   ],
+   "related": [],
+   "of": "tidy-the-history",
+   "stage": "interview"
+  },
+  {
+   "id": "small-but-good-enough",
+   "type": "code",
+   "title": "Small, but good enough",
+   "minutes": 14,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Which model do you put on your computer? Each one is `[name, size, right, tokens]`: its size in gigabytes, its share of right answers in your evals, and its tokens per second.\n\nIt fits if its size is at most `memory`, its share at least `quality`, and its speed at least `pace`. Take the smallest one that fits. For equal sizes, take the name that comes first in the alphabet.\n\nReturn `[name, [0, 0, 0]]`. If none fits, return `[None, [a, b, c]]`, so that you know what to change: how many are too large, how many aren't good enough, and how many are too slow. A model can count more than once.",
+   "examples": [
+    {
+     "input": "models = [['tiny', 1.5, 0.62, 60], ['mid', 5, 0.85, 25], ['big', 20, 0.93, 4]], memory = 8, quality = 0.8, pace = 10",
+     "output": "['mid', [0, 0, 0]]",
+     "note": null
+    },
+    {
+     "input": "models = [['tiny', 1.5, 0.62, 60], ['big', 20, 0.93, 4]], memory = 8, quality = 0.8, pace = 10",
+     "output": "[None, [1, 1, 1]]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def choose(models: list[list], memory: float, quality: float, pace: float) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "choose"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the middle one",
+     "args": [
+      [
+       [
+        "tiny",
+        1.5,
+        0.62,
+        60
+       ],
+       [
+        "mid",
+        5,
+        0.85,
+        25
+       ],
+       [
+        "big",
+        20,
+        0.93,
+        4
+       ]
+      ],
+      8,
+      0.8,
+      10
+     ],
+     "expected": [
+      "mid",
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "none fits",
+     "args": [
+      [
+       [
+        "tiny",
+        1.5,
+        0.62,
+        60
+       ],
+       [
+        "big",
+        20,
+        0.93,
+        4
+       ]
+      ],
+      8,
+      0.8,
+      10
+     ],
+     "expected": [
+      null,
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "no models",
+     "args": [
+      [],
+      8,
+      0.5,
+      1
+     ],
+     "expected": [
+      null,
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "exactly enough",
+     "args": [
+      [
+       [
+        "a",
+        8,
+        0.8,
+        10
+       ]
+      ],
+      8,
+      0.8,
+      10
+     ],
+     "expected": [
+      "a",
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "equal sizes",
+     "args": [
+      [
+       [
+        "b",
+        2,
+        0.9,
+        9
+       ],
+       [
+        "a",
+        2,
+        0.8,
+        9
+       ]
+      ],
+      4,
+      0.5,
+      5
+     ],
+     "expected": [
+      "a",
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which conditions does each model of the example meet?",
+    "Among those that fit, which one do you take?",
+    "For which condition does each model fail if none fits?"
+   ],
+   "followups": [
+    "The large one is better. When is it worth paying a provider for it?"
+   ],
+   "related": [],
+   "of": "how-fast-is-it",
+   "stage": "interview"
+  },
+  {
+   "id": "translate-the-tools",
+   "type": "code",
+   "title": "Translate the tools",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The model also has to know which tools there are. You describe yours in a short form: a `name`, a `description`, and `inputs` with the type of each input. A type that ends with `?` is optional.\n\nReturn them in the form that a real model wants. The inputs are described with a **JSON schema**, a common way to say what a dictionary should look like:\n\n```\n{\"type\": \"function\",\n \"function\": {\n   \"name\": ...,\n   \"description\": ...,\n   \"parameters\": {\n     \"type\": \"object\",\n     \"properties\": {\n       \"day\": {\"type\": \"string\"}},\n     \"required\": [...]}}}\n```\n\n`properties` holds all inputs, without the `?`. `required` holds the names of those that aren't optional, in the given order.",
+   "examples": [
+    {
+     "input": "tools = [{'name': 'price', 'description': 'The latest price of a share', 'inputs': {'name': 'string', 'day': 'string?'}}]",
+     "output": "[{'type': 'function', 'function': {'name': 'price', 'description': 'The latest price of a share', 'parameters': {'type': 'object', 'properties': {'name': {'type': 'string'}, 'day': {'type': 'string'}}, 'required': ['name']}}}]",
+     "note": null
+    },
+    {
+     "input": "tools = [{'name': 'now', 'description': 'The time', 'inputs': {}}]",
+     "output": "[{'type': 'function', 'function': {'name': 'now', 'description': 'The time', 'parameters': {'type': 'object', 'properties': {}, 'required': []}}}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def tools_to_api(tools: list[dict]) -> list[dict]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "tools_to_api"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one optional input",
+     "args": [
+      [
+       {
+        "name": "price",
+        "description": "The latest price of a share",
+        "inputs": {
+         "name": "string",
+         "day": "string?"
+        }
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "type": "function",
+       "function": {
+        "name": "price",
+        "description": "The latest price of a share",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "day": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name"
+         ]
+        }
+       }
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "no inputs",
+     "args": [
+      [
+       {
+        "name": "now",
+        "description": "The time",
+        "inputs": {}
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "type": "function",
+       "function": {
+        "name": "now",
+        "description": "The time",
+        "parameters": {
+         "type": "object",
+         "properties": {},
+         "required": []
+        }
+       }
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "all are needed",
+     "args": [
+      [
+       {
+        "name": "buy",
+        "description": "Buys shares",
+        "inputs": {
+         "name": "string",
+         "count": "integer"
+        }
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "type": "function",
+       "function": {
+        "name": "buy",
+        "description": "Buys shares",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "count": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "name",
+          "count"
+         ]
+        }
+       }
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "no tools",
+     "args": [
+      []
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "two tools",
+     "args": [
+      [
+       {
+        "name": "a",
+        "description": "A",
+        "inputs": {
+         "x": "number?"
+        }
+       },
+       {
+        "name": "b",
+        "description": "B",
+        "inputs": {
+         "y": "boolean"
+        }
+       }
+      ]
+     ],
+     "expected": [
+      {
+       "type": "function",
+       "function": {
+        "name": "a",
+        "description": "A",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "x": {
+           "type": "number"
+          }
+         },
+         "required": []
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "b",
+        "description": "B",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "y": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "y"
+         ]
+        }
+       }
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which inputs of the example does the model have to fill in?",
+    "What do you do with the question mark?",
+    "Where does the name of an input appear in the result, and how often?"
+   ],
+   "followups": [
+    "The model leaves out an input that's required. Who notices?"
+   ],
+   "related": [],
+   "of": "translate-the-messages",
+   "stage": "interview"
+  },
+  {
+   "id": "another-dialect",
+   "type": "code",
+   "title": "Another dialect",
+   "minutes": 18,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Not everybody speaks the same dialect. Some providers send a list of **blocks** instead. `content` holds blocks of different types:\n\n- `{\"type\": \"text\", \"text\": ...}`\n- `{\"type\": \"tool_use\", \"id\": ..., \"name\": ..., \"input\": ...}`. Here, the input is already a dictionary.\n- other types. Ignore them.\n\n`stop_reason` says why it stopped, and `usage` holds `input_tokens` and `output_tokens`.\n\nReturn the same form as always: `text` (all texts joined, without anything in between), `calls` (each with `id`, `name` and `input`), `stop` (`\"done\"` for `end_turn`, `\"length\"` for `max_tokens`, `\"tool\"` for `tool_use`, otherwise `\"unknown\"`) and `tokens` (both numbers added up, or 0 for missing ones).",
+   "examples": [
+    {
+     "input": "reply = {'content': [{'type': 'text', 'text': 'I will look.'}, {'type': 'tool_use', 'id': 'c1', 'name': 'price', 'input': {'name': 'AXQ'}}], 'stop_reason': 'tool_use', 'usage': {'input_tokens': 30, 'output_tokens': 12}}",
+     "output": "{'text': 'I will look.', 'calls': [{'id': 'c1', 'name': 'price', 'input': {'name': 'AXQ'}}], 'stop': 'tool', 'tokens': 42}",
+     "note": null
+    },
+    {
+     "input": "reply = {'content': [{'type': 'text', 'text': 'A bond '}, {'type': 'text', 'text': 'is a loan.'}], 'stop_reason': 'end_turn', 'usage': {'input_tokens': 9, 'output_tokens': 6}}",
+     "output": "{'text': 'A bond is a loan.', 'calls': [], 'stop': 'done', 'tokens': 15}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def read_blocks(reply: dict) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "read_blocks"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "text and a call",
+     "args": [
+      {
+       "content": [
+        {
+         "type": "text",
+         "text": "I will look."
+        },
+        {
+         "type": "tool_use",
+         "id": "c1",
+         "name": "price",
+         "input": {
+          "name": "AXQ"
+         }
+        }
+       ],
+       "stop_reason": "tool_use",
+       "usage": {
+        "input_tokens": 30,
+        "output_tokens": 12
+       }
+      }
+     ],
+     "expected": {
+      "text": "I will look.",
+      "calls": [
+       {
+        "id": "c1",
+        "name": "price",
+        "input": {
+         "name": "AXQ"
+        }
+       }
+      ],
+      "stop": "tool",
+      "tokens": 42
+     },
+     "sample": true
+    },
+    {
+     "name": "two texts",
+     "args": [
+      {
+       "content": [
+        {
+         "type": "text",
+         "text": "A bond "
+        },
+        {
+         "type": "text",
+         "text": "is a loan."
+        }
+       ],
+       "stop_reason": "end_turn",
+       "usage": {
+        "input_tokens": 9,
+        "output_tokens": 6
+       }
+      }
+     ],
+     "expected": {
+      "text": "A bond is a loan.",
+      "calls": [],
+      "stop": "done",
+      "tokens": 15
+     },
+     "sample": true
+    },
+    {
+     "name": "an unknown block",
+     "args": [
+      {
+       "content": [
+        {
+         "type": "thinking",
+         "thinking": "Hm"
+        },
+        {
+         "type": "text",
+         "text": "4"
+        }
+       ],
+       "stop_reason": "end_turn"
+      }
+     ],
+     "expected": {
+      "text": "4",
+      "calls": [],
+      "stop": "done",
+      "tokens": 0
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing",
+     "args": [
+      {
+       "content": [],
+       "stop_reason": "refusal",
+       "usage": {
+        "output_tokens": 1
+       }
+      }
+     ],
+     "expected": {
+      "text": "",
+      "calls": [],
+      "stop": "unknown",
+      "tokens": 1
+     },
+     "sample": false
+    },
+    {
+     "name": "cut off",
+     "args": [
+      {
+       "content": [
+        {
+         "type": "text",
+         "text": "Once"
+        }
+       ],
+       "stop_reason": "max_tokens",
+       "usage": {}
+      }
+     ],
+     "expected": {
+      "text": "Once",
+      "calls": [],
+      "stop": "length",
+      "tokens": 0
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What do the two blocks of the example turn into?",
+    "What do you do with a block that you've never seen?",
+    "Which entries could be missing?"
+   ],
+   "followups": [
+    "Both functions return the same form. What does your agent notice of the change?"
+   ],
+   "related": [],
+   "of": "read-the-reply",
+   "stage": "interview"
+  },
+  {
+   "id": "record-and-play-back",
+   "type": "code",
+   "title": "Record and play back",
+   "minutes": 26,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Tests with a real model are slow, cost money, and give other answers each time. So record its answers once, and play them back in your tests.\n\n- `Recorder(model, saved)`: `model(messages)` asks the real model. `saved` holds earlier recordings, each one `[messages, answer]`.\n- `ask(messages)` returns the recorded answer if these messages were asked before. Otherwise, it asks the model, records the answer, and returns it. The order of the entries inside a message doesn't matter.\n- `tape()` returns all recordings as a list of `[messages, answer]`, first the saved ones, then the new ones in the order in which they were made.\n\nIn your tests, `model` is `None`. If there's no recording for a question then, raise a `LookupError`. That way, no test ever asks the real model by accident.",
+   "examples": [
+    {
+     "input": "model answers \"one\", then \"two\"\n\nr = Recorder(model, [])\nr.ask([{\"role\": \"user\", \"text\": \"Hi\"}])\nr.ask([{\"role\": \"user\", \"text\": \"Hi\"}])",
+     "output": "the text is \"one\" both times",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "class Recorder:\n    def __init__(self, model, saved: list[list]):\n        raise NotImplementedError\n\n    def ask(self, messages: list[dict]) -> dict:\n        raise NotImplementedError\n\n    def tape(self) -> list[list]:\n        raise NotImplementedError\n",
+   "entry": {
+    "kind": "class",
+    "name": "Recorder"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "asked twice",
+     "init_py": "[scripted('one', 'two'), []]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('tape', [])], [('one',), ('one',), ([[[{'role': 'user', 'text': 'Hi'}], 'one']],)])]",
+     "sample": true
+    },
+    {
+     "name": "play back",
+     "init_py": "[None, [[[{'role': 'user', 'text': 'Hi'}], {'text': 'saved', 'calls': []}]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('ask', [[{'role': 'user', 'text': 'Bye'}]])], [({'text': 'saved', 'calls': []},), (None, 'LookupError')])]",
+     "sample": true
+    },
+    {
+     "name": "another order",
+     "init_py": "[None, [[[{'role': 'user', 'text': 'Hi'}], {'text': 'saved'}]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'text': 'Hi', 'role': 'user'}]])], [({'text': 'saved'},)])]",
+     "sample": false
+    },
+    {
+     "name": "old and new",
+     "init_py": "[scripted('new'), [[[{'role': 'user', 'text': 'Hi'}], {'text': 'old'}]]]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Bye'}]]), ('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('tape', [])], [('new',), ({'text': 'old'},), ([[[{'role': 'user', 'text': 'Hi'}], {'text': 'old'}], [[{'role': 'user', 'text': 'Bye'}], 'new']],)])]",
+     "sample": false
+    },
+    {
+     "name": "a longer history",
+     "init_py": "[scripted('a', 'b'), []]",
+     "calls_py": "[(*c, *r) for c, r in zip([('ask', [[{'role': 'user', 'text': 'Hi'}]]), ('ask', [[{'role': 'user', 'text': 'Hi'}, {'role': 'assistant', 'text': 'a'}, {'role': 'user', 'text': 'Hi'}]])], [('a',), ('b',)])]",
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The same question is asked twice in the example. How often does the model hear it?",
+    "How do you find out quickly if exactly these messages were asked before?",
+    "Two dictionaries hold the same, in another order. How do you get the same text for both?"
+   ],
+   "followups": [
+    "You change one word in your instructions. What happens to the recordings, and is that good?"
+   ],
+   "related": [],
+   "of": "the-adapter",
+   "stage": "interview"
+  }
+ ]
+}

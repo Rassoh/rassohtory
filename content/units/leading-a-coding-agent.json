@@ -1,0 +1,1680 @@
+{
+ "id": "leading-a-coding-agent",
+ "title": "Leading a coding agent",
+ "goal": "Let an agent write code, and trust the result because it is proven.",
+ "proof": [
+  "no-proof-no-done",
+  "a-check-that-explains",
+  "what-do-more-agents-bring"
+ ],
+ "steps": [
+  {
+   "id": "watch-leading",
+   "type": "resources",
+   "title": "Watch: trust first, speed later",
+   "minutes": 30,
+   "items": [
+    {
+     "kind": "video",
+     "title": "All Code Is Slop (Except Mine)",
+     "by": "Lauren Tan, AI Engineer",
+     "url": "https://www.youtube.com/watch?v=O_zcc6Xl12g",
+     "section": null,
+     "minutes": 18,
+     "optional": false,
+     "why": "She is known online as Poteto, and explains how her team keeps the quality high while agents write most of the code."
+    },
+    {
+     "kind": "article",
+     "title": "Trust before parallel",
+     "by": "Redreamality",
+     "url": "https://redreamality.com/blog/lauren-tan-poteto-trust-before-parallel/",
+     "section": null,
+     "minutes": 8,
+     "optional": true,
+     "why": "A summary of her approach by somebody else, with links to her own posts."
+    },
+    {
+     "kind": "docs",
+     "title": "Guide to pstack",
+     "by": "Cursor",
+     "url": "https://github.com/cursor/plugins/blob/main/pstack/docs/guide/README.md",
+     "section": null,
+     "minutes": 15,
+     "optional": true,
+     "why": "Her collection of skills for coding agents. Skim it to see which steps she makes the agent go through."
+    }
+   ]
+  },
+  {
+   "id": "trust-first",
+   "type": "lesson",
+   "title": "Trust first, then more agents",
+   "minutes": 8,
+   "blocks": [
+    {
+     "md": "A coding agent reads your files, changes them, and runs your tests. You can start ten of them at once. But should you?\n\nLauren Tan, who writes as **Poteto**, says that more agents only help once you can **trust** one of them. If one agent makes a mess, ten of them make ten messes. This topic follows her approach. You practise each part with small programs.\n\n### 1. Let it say the goal back\n\nBefore it writes any code, ask the agent what it has understood. A misunderstanding costs a minute now, and an afternoon later.\n\n### 2. Ask for proof\n\n\"It's done\" isn't proof. A test that ran **after** the last change is. So is a picture of the running app. The agent should produce it by itself, without you having to ask.\n\n### 3. Never correct the same thing twice\n\nIf you explain something for the second time, the explanation belongs somewhere permanent. The question is where:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "From strong to weak",
+      "values": [
+       "Impossible",
+       "Checked",
+       "Tested",
+       "Written down",
+       "In your head"
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The best way: the mistake can't even be written. For example, the dangerous function isn't there any more.",
+        "vars": {
+         "the agent can ignore it": "no"
+        }
+       },
+       {
+        "active": [
+         1
+        ],
+        "caption": "A program reads the code, and refuses the mistake at once.",
+        "vars": {
+         "the agent can ignore it": "no"
+        }
+       },
+       {
+        "active": [
+         2
+        ],
+        "caption": "A test runs the code, and notices the wrong result.",
+        "vars": {
+         "the agent can ignore it": "no"
+        }
+       },
+       {
+        "active": [
+         3
+        ],
+        "caption": "A rule in a file for the agent. It helps, but gets forgotten in long tasks.",
+        "vars": {
+         "the agent can ignore it": "yes"
+        }
+       },
+       {
+        "active": [
+         4
+        ],
+        "caption": "You notice it when you read the code. That's fine for the first time only.",
+        "vars": {
+         "the agent can ignore it": "it doesn't know"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "### 4. Then add more\n\nIf nine of ten pieces of work are good without your help, start a second agent. If the quality drops, go back to one, and find out why.\n\nBy her own count, her team merged around 11,000 changes in a month this way, and had to take back about 1 in 200. That's one team's own number, so don't expect the same."
+    }
+   ]
+  },
+  {
+   "id": "make-it-easy-to-be-right",
+   "type": "lesson",
+   "title": "Make it easy to be right",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "An agent learns from what it sees, and mostly it sees **your code**. If a strange trick is in there three times, it will be there a fourth time soon. The agent takes it for the way things are done here.\n\nSo clean up old tricks, before they get copied. If there are too many to do at once, use a **ratchet**. That's the part of a tool that only turns one way: the number of old tricks may go down, but never up.\n\n### Errors that teach\n\nCompare these two messages:\n\n```\nError: not allowed\n\nline 12: time.sleep: wait for the event\ninstead, see wait_for() in clock.py\n```\n\nThe second one tells the agent what to do, exactly when it needs to know. It costs no space in its context before that. A long file of rules is read once, and then slowly forgotten.\n\n### Walls between the parts\n\nBig programs have parts that shouldn't know each other. The screen shouldn't write to the database, for example. If that's only written down, somebody will do it anyway. A small check of the imports is enough to stop it.\n\n### The slow part is checking\n\nIf agents write ten times as much, checking takes ten times as long. So put your time there: fast tests, a quick way to start the app, clear messages.\n\nAnd measure honestly. A thousand changes a month say nothing if a hundred of them are taken back.\n\n### For your applications\n\nMany companies now ask how you work with agents. \"I turn every mistake I see twice into a check\" is a good answer, especially if you can show the check."
+    }
+   ]
+  },
+  {
+   "id": "quiz-leading",
+   "type": "quiz",
+   "title": "Quick check: leading an agent",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "The agent's last test was green. After that, it changed one more line. Is the work proven?",
+     "code": null,
+     "options": [
+      "Yes, the test was green",
+      "No, the test has to run again"
+     ],
+     "answer": 1,
+     "explain": "Proof only counts for the code that it has seen."
+    },
+    {
+     "id": "q2",
+     "prompt": "You explain for the third time that prices are in cents. What now?",
+     "code": null,
+     "options": [
+      "Explain it more clearly",
+      "Turn it into a check or a test",
+      "Start a second agent"
+     ],
+     "answer": 1,
+     "explain": "A check never gets tired, and works for the next agent as well."
+    },
+    {
+     "id": "q3",
+     "prompt": "One agent gets 5 of 10 tasks right. You start four of them. What do you get?",
+     "code": null,
+     "options": [
+      "The same share of bad work, but four times as much",
+      "Better work, because they help each other"
+     ],
+     "answer": 0,
+     "explain": "More agents make more of what you already have."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which rule can an agent not ignore?",
+     "code": null,
+     "options": [
+      "One in a file with instructions",
+      "One that a program checks before the change goes in"
+     ],
+     "answer": 1,
+     "explain": "It can forget a text. It can't get past a check."
+    },
+    {
+     "id": "q5",
+     "prompt": "There were 7 old tricks. What does this print?",
+     "code": "before, after = 7, 8\nprint(after <= before)",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 1,
+     "explain": "8 is more than 7, so the ratchet says no."
+    }
+   ]
+  },
+  {
+   "id": "say-it-back",
+   "type": "code",
+   "title": "Say it back",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Before it starts, the agent says what it has understood. Compare that with what you asked for. Both dictionaries hold points such as `\"file\"` or `\"limit\"`, and what was said about each.\n\nReturn a dictionary with three lists of points, each in alphabetical order:\n\n- `missing`: you asked for it, but the agent didn't mention it\n- `added`: the agent came up with it\n- `different`: both mention it, but not in the same way",
+   "examples": [
+    {
+     "input": "asked = {'file': 'fees.py', 'limit': '10 lines', 'test': 'test_fees.py'}, understood = {'file': 'fees.py', 'limit': '100 lines', 'cleanup': 'all files'}",
+     "output": "{'missing': ['test'], 'added': ['cleanup'], 'different': ['limit']}",
+     "note": null
+    },
+    {
+     "input": "asked = {'goal': 'round to cents'}, understood = {'goal': 'round to cents'}",
+     "output": "{'missing': [], 'added': [], 'different': []}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def compare(asked: dict[str, str], understood: dict[str, str]) -> dict[str, list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "compare"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "nearly right",
+     "args": [
+      {
+       "file": "fees.py",
+       "limit": "10 lines",
+       "test": "test_fees.py"
+      },
+      {
+       "file": "fees.py",
+       "limit": "100 lines",
+       "cleanup": "all files"
+      }
+     ],
+     "expected": {
+      "missing": [
+       "test"
+      ],
+      "added": [
+       "cleanup"
+      ],
+      "different": [
+       "limit"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "exactly right",
+     "args": [
+      {
+       "goal": "round to cents"
+      },
+      {
+       "goal": "round to cents"
+      }
+     ],
+     "expected": {
+      "missing": [],
+      "added": [],
+      "different": []
+     },
+     "sample": true
+    },
+    {
+     "name": "nothing understood",
+     "args": [
+      {
+       "b": "1",
+       "a": "2"
+      },
+      {}
+     ],
+     "expected": {
+      "missing": [
+       "a",
+       "b"
+      ],
+      "added": [],
+      "different": []
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing asked",
+     "args": [
+      {},
+      {
+       "x": "1"
+      }
+     ],
+     "expected": {
+      "missing": [],
+      "added": [
+       "x"
+      ],
+      "different": []
+     },
+     "sample": false
+    },
+    {
+     "name": "both empty",
+     "args": [
+      {},
+      {}
+     ],
+     "expected": {
+      "missing": [],
+      "added": [],
+      "different": []
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What would you answer the agent in the example?",
+    "In which of the two dictionaries do you find a point that was added?",
+    "When can a point be different?"
+   ],
+   "followups": [
+    "The agent added something useful. Do you let it?"
+   ],
+   "related": []
+  },
+  {
+   "id": "twice-is-a-rule",
+   "type": "code",
+   "title": "Twice is a rule",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "You review the work of your agents, and write down each mistake as `[change, mistake]`. `rules` holds the mistakes for which there's already a written rule.\n\nWhat should happen next?\n\n- There's already a rule, and the mistake came up again: `\"make it a check\"`\n- There's no rule, and the mistake came up in at least two **different** changes: `\"write a rule\"`\n\nReturn a dictionary with these mistakes in alphabetical order. Leave out all others.",
+   "examples": [
+    {
+     "input": "reviews = [['c1', 'no test'], ['c2', 'no test'], ['c2', 'prices as floats'], ['c3', 'long comments']], rules = ['prices as floats']",
+     "output": "{'no test': 'write a rule', 'prices as floats': 'make it a check'}",
+     "note": null
+    },
+    {
+     "input": "reviews = [['c1', 'x'], ['c1', 'x']], rules = []",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def next_steps(reviews: list[list[str]], rules: list[str]) -> dict[str, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "next_steps"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "three mistakes",
+     "args": [
+      [
+       [
+        "c1",
+        "no test"
+       ],
+       [
+        "c2",
+        "no test"
+       ],
+       [
+        "c2",
+        "prices as floats"
+       ],
+       [
+        "c3",
+        "long comments"
+       ]
+      ],
+      [
+       "prices as floats"
+      ]
+     ],
+     "expected": {
+      "no test": "write a rule",
+      "prices as floats": "make it a check"
+     },
+     "sample": true
+    },
+    {
+     "name": "twice in one change",
+     "args": [
+      [
+       [
+        "c1",
+        "x"
+       ],
+       [
+        "c1",
+        "x"
+       ]
+      ],
+      []
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "no mistakes",
+     "args": [
+      [],
+      [
+       "x"
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "a rule that works",
+     "args": [
+      [
+       [
+        "c1",
+        "a"
+       ]
+      ],
+      [
+       "b"
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        "c1",
+        "b"
+       ],
+       [
+        "c2",
+        "b"
+       ],
+       [
+        "c1",
+        "a"
+       ],
+       [
+        "c3",
+        "a"
+       ],
+       [
+        "c1",
+        "a"
+       ]
+      ],
+      [
+       "a"
+      ]
+     ],
+     "expected": {
+      "a": "make it a check",
+      "b": "write a rule"
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In how many changes did each mistake of the example come up?",
+    "Why does it matter if the same mistake is in one change twice?",
+    "What does it tell you if a mistake comes up even though there's a rule?"
+   ],
+   "followups": [
+    "After a year, there are 200 rules. What do you do with them?"
+   ],
+   "related": []
+  },
+  {
+   "id": "only-downwards",
+   "type": "code",
+   "title": "Only downwards",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "There are 183 old tricks in your code. You can't remove them all today, but there should never be more.\n\nBoth dictionaries say how many there are in each file. A file that isn't in there has none.\n\nThe change is refused if **any** file has more than before, even if the total goes down. Return `[False, files, before]` then, with the files that got worse in alphabetical order.\n\nOtherwise, return `[True, [], new]`. `new` holds the counts from now on: `after`, without files that have none.",
+   "examples": [
+    {
+     "input": "before = {'a.py': 5, 'b.py': 2}, after = {'a.py': 1, 'b.py': 3}",
+     "output": "[False, ['b.py'], {'a.py': 5, 'b.py': 2}]",
+     "note": null
+    },
+    {
+     "input": "before = {'a.py': 5, 'b.py': 2}, after = {'a.py': 4, 'b.py': 0}",
+     "output": "[True, [], {'a.py': 4}]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def ratchet(before: dict[str, int], after: dict[str, int]) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "ratchet"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one file got worse",
+     "args": [
+      {
+       "a.py": 5,
+       "b.py": 2
+      },
+      {
+       "a.py": 1,
+       "b.py": 3
+      }
+     ],
+     "expected": [
+      false,
+      [
+       "b.py"
+      ],
+      {
+       "a.py": 5,
+       "b.py": 2
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "better everywhere",
+     "args": [
+      {
+       "a.py": 5,
+       "b.py": 2
+      },
+      {
+       "a.py": 4,
+       "b.py": 0
+      }
+     ],
+     "expected": [
+      true,
+      [],
+      {
+       "a.py": 4
+      }
+     ],
+     "sample": true
+    },
+    {
+     "name": "a new file with an old trick",
+     "args": [
+      {
+       "a.py": 1
+      },
+      {
+       "a.py": 1,
+       "c.py": 1
+      }
+     ],
+     "expected": [
+      false,
+      [
+       "c.py"
+      ],
+      {
+       "a.py": 1
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "a deleted file",
+     "args": [
+      {
+       "a.py": 3,
+       "b.py": 1
+      },
+      {
+       "b.py": 1
+      }
+     ],
+     "expected": [
+      true,
+      [],
+      {
+       "b.py": 1
+      }
+     ],
+     "sample": false
+    },
+    {
+     "name": "nothing at all",
+     "args": [
+      {},
+      {}
+     ],
+     "expected": [
+      true,
+      [],
+      {}
+     ],
+     "sample": false
+    },
+    {
+     "name": "the same",
+     "args": [
+      {
+       "x": 2
+      },
+      {
+       "x": 2
+      }
+     ],
+     "expected": [
+      true,
+      [],
+      {
+       "x": 2
+      }
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "The total went down in the example. Why is the change still refused?",
+    "What do you compare a new file with?",
+    "Which files don't have to be remembered any more?"
+   ],
+   "followups": [
+    "Somebody only moves a file. What does your ratchet say?"
+   ],
+   "related": []
+  },
+  {
+   "id": "one-before-many",
+   "type": "code",
+   "title": "One before many",
+   "minutes": 22,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Start with one agent. `results` says for each piece of work, in order, whether it was good without your help. Look at the last `window` results since the number of agents last changed. As long as there are fewer, wait.\n\nAfter each result:\n\n- If the share of good ones is at least `good`, and there are fewer than `most` agents, double their number, but never above `most`.\n- Otherwise, if the share is below `bad`, and there's more than one agent, go back to one.\n\nAfter each change, begin again with an empty window.\n\nReturn all numbers of agents that there were, beginning with 1.",
+   "examples": [
+    {
+     "input": "results = [True, True, True, True, False, False], window = 2, good = 1, bad = 0.5, most = 8",
+     "output": "[1, 2, 4, 1]",
+     "note": null
+    },
+    {
+     "input": "results = [True, False, True, False], window = 2, good = 0.9, bad = 0.5, most = 8",
+     "output": "[1]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def how_many(results: list[bool], window: int, good: float, bad: float, most: int) -> list[int]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "how_many"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "up, and back down",
+     "args": [
+      [
+       true,
+       true,
+       true,
+       true,
+       false,
+       false
+      ],
+      2,
+      1,
+      0.5,
+      8
+     ],
+     "expected": [
+      1,
+      2,
+      4,
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "never good enough",
+     "args": [
+      [
+       true,
+       false,
+       true,
+       false
+      ],
+      2,
+      0.9,
+      0.5,
+      8
+     ],
+     "expected": [
+      1
+     ],
+     "sample": true
+    },
+    {
+     "name": "up to the limit",
+     "args": [
+      [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ],
+      2,
+      0.9,
+      0.5,
+      3
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "sample": false
+    },
+    {
+     "name": "no results",
+     "args": [
+      [],
+      3,
+      0.9,
+      0.5,
+      4
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    },
+    {
+     "name": "the window moves on",
+     "args": [
+      [
+       false,
+       true,
+       true,
+       true
+      ],
+      3,
+      1,
+      0.5,
+      4
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "sample": false
+    },
+    {
+     "name": "bad with one agent",
+     "args": [
+      [
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      2,
+      0.9,
+      0.5,
+      4
+     ],
+     "expected": [
+      1
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "After which results does the number change in the example?",
+    "Which results do you no longer look at after a change?",
+    "The window is full, but nothing changes. Which result drops out when the next one arrives?"
+   ],
+   "followups": [
+    "Why go straight back to one, and not just halve the number?"
+   ],
+   "related": []
+  },
+  {
+   "id": "the-loop-you-can-trust",
+   "type": "code",
+   "title": "A loop you can trust",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Write a loop that doesn't believe the agent, but checks its work.\n\n`agent(task)` returns a piece of work as a text. Each check is `[name, function]`. The function gets the work, and returns `None` if it's fine, or a message. The cheap checks come first.\n\nIn each round, ask the agent, and run the checks in order until one fails. The first task is the `goal`. After a failed check, the next one consists of two lines, the goal and the problem:\n\n```\nFix the total\nThe check \"tests\" failed: expected 2\n```\n\nReturn a dictionary with\n\n- `state`: `\"done\"` if all checks pass. `\"ask a person\"` if the **same** check fails with the same message twice in a row. `\"gave up\"` after `most` rounds.\n- `work`: the last piece of work, or `None` if it gave up\n- `rounds`: how many there were\n- `log`: one text for each failed round, such as `\"tests: expected 2\"`\n\nIf the last round fails in the same way as the one before, that's `\"ask a person\"`.",
+   "examples": [
+    {
+     "input": "the agent hands in 'f(1', then 'f(1)', then 'f(2)'\nchecks: syntax wants a ')', tests want a '2'\ngoal = 'Fix the total'\nmost = 5",
+     "output": "{'state': 'done', 'work': 'f(2)', 'rounds': 3, 'log': ['syntax: a bracket is missing', 'tests: expected 2']}",
+     "note": null
+    },
+    {
+     "input": "the agent hands in 'f(1)', then 'f(3)'\nthe same checks\ngoal = 'Fix it'\nmost = 5",
+     "output": "{'state': 'ask a person', 'work': 'f(3)', 'rounds': 2, 'log': ['tests: expected 2', 'tests: expected 2']}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def drive(agent, checks: list[list], goal: str, most: int) -> dict:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "drive"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "right the third time",
+     "args_py": "[(lambda ns: (exec('class Agent:\\n    def __init__(self, *work):\\n        self.work = list(work)\\n    def __call__(self, task):\\n        return self.work.pop(0)', ns), ns['Agent'])[1])({})('f(1', 'f(1)', 'f(2)'), [['syntax', lambda w: None if ')' in w else 'a bracket is missing'], ['tests', lambda w: None if '2' in w else 'expected 2']], 'Fix the total', 5]",
+     "expected": {
+      "state": "done",
+      "work": "f(2)",
+      "rounds": 3,
+      "log": [
+       "syntax: a bracket is missing",
+       "tests: expected 2"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "stuck",
+     "args_py": "[(lambda ns: (exec('class Agent:\\n    def __init__(self, *work):\\n        self.work = list(work)\\n    def __call__(self, task):\\n        return self.work.pop(0)', ns), ns['Agent'])[1])({})('f(1)', 'f(3)', 'f(2)'), [['syntax', lambda w: None if ')' in w else 'a bracket is missing'], ['tests', lambda w: None if '2' in w else 'expected 2']], 'Fix it', 5]",
+     "expected": {
+      "state": "ask a person",
+      "work": "f(3)",
+      "rounds": 2,
+      "log": [
+       "tests: expected 2",
+       "tests: expected 2"
+      ]
+     },
+     "sample": true
+    },
+    {
+     "name": "no luck",
+     "args_py": "[(lambda ns: (exec('class Agent:\\n    def __init__(self, *work):\\n        self.work = list(work)\\n    def __call__(self, task):\\n        return self.work.pop(0)', ns), ns['Agent'])[1])({})('f(', 'f(1)', 'f('), [['syntax', lambda w: None if ')' in w else 'a bracket is missing'], ['tests', lambda w: None if '2' in w else 'expected 2']], 'Fix it', 3]",
+     "expected": {
+      "state": "gave up",
+      "work": null,
+      "rounds": 3,
+      "log": [
+       "syntax: a bracket is missing",
+       "tests: expected 2",
+       "syntax: a bracket is missing"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "no checks",
+     "args_py": "[(lambda ns: (exec('class Agent:\\n    def __init__(self, *work):\\n        self.work = list(work)\\n    def __call__(self, task):\\n        return self.work.pop(0)', ns), ns['Agent'])[1])({})('x'), [], 'Do it', 2]",
+     "expected": {
+      "state": "done",
+      "work": "x",
+      "rounds": 1,
+      "log": []
+     },
+     "sample": false
+    },
+    {
+     "name": "the agent reads the problem",
+     "args_py": "[(lambda ns: (exec('def agent(task):\\n    return task.splitlines()[-1]', ns), ns['agent'])[1])({}), [['words', lambda w: None if 'failed' in w else 'say more'], ['length', lambda w: None if len(w) > 60 else 'too short']], 'Write', 4]",
+     "expected": {
+      "state": "ask a person",
+      "work": "The check \"length\" failed: too short",
+      "rounds": 3,
+      "log": [
+       "words: say more",
+       "length: too short",
+       "length: too short"
+      ]
+     },
+     "sample": false
+    },
+    {
+     "name": "stuck in the last round",
+     "args_py": "[(lambda ns: (exec('class Agent:\\n    def __init__(self, *work):\\n        self.work = list(work)\\n    def __call__(self, task):\\n        return self.work.pop(0)', ns), ns['Agent'])[1])({})('f(', 'f('), [['syntax', lambda w: None if ')' in w else 'a bracket is missing'], ['tests', lambda w: None if '2' in w else 'expected 2']], 'Fix it', 2]",
+     "expected": {
+      "state": "ask a person",
+      "work": "f(",
+      "rounds": 2,
+      "log": [
+       "syntax: a bracket is missing",
+       "syntax: a bracket is missing"
+      ]
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "What does the agent get to read in the second round of the example?",
+    "Which checks do you no longer need if the first one fails?",
+    "How do you notice that the agent is stuck, and what do you have to remember for that?"
+   ],
+   "followups": [
+    "Who should be able to change the checks: the agent as well?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "no-proof-no-done",
+   "type": "code",
+   "title": "No proof, not done",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "The agent says that it's done. Believe it only if there's proof.\n\n`events` shows what it did, in order. Each entry is `[\"change\", file, None]` or `[\"check\", name, passed]`. `needed` holds the names of the checks that you want to see.\n\nFor each needed check, look at the **last** time it ran. Return a dictionary with all checks that aren't proven, in the order of `needed`, and why:\n\n- `\"never ran\"`\n- `\"too old\"`: something was changed after it. This comes first, even if the check failed.\n- `\"failed\"`",
+   "examples": [
+    {
+     "input": "needed = ['tests', 'types', 'screenshot'], events = [['change', 'a.py', None], ['check', 'tests', True], ['change', 'b.py', None], ['check', 'types', False]]",
+     "output": "{'tests': 'too old', 'types': 'failed', 'screenshot': 'never ran'}",
+     "note": null
+    },
+    {
+     "input": "needed = ['tests'], events = [['change', 'a.py', None], ['check', 'tests', False], ['check', 'tests', True]]",
+     "output": "{}",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def open_points(needed: list[str], events: list[list]) -> dict[str, str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "open_points"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one change too many",
+     "args": [
+      [
+       "tests",
+       "types",
+       "screenshot"
+      ],
+      [
+       [
+        "change",
+        "a.py",
+        null
+       ],
+       [
+        "check",
+        "tests",
+        true
+       ],
+       [
+        "change",
+        "b.py",
+        null
+       ],
+       [
+        "check",
+        "types",
+        false
+       ]
+      ]
+     ],
+     "expected": {
+      "tests": "too old",
+      "types": "failed",
+      "screenshot": "never ran"
+     },
+     "sample": true
+    },
+    {
+     "name": "all proven",
+     "args": [
+      [
+       "tests"
+      ],
+      [
+       [
+        "change",
+        "a.py",
+        null
+       ],
+       [
+        "check",
+        "tests",
+        false
+       ],
+       [
+        "check",
+        "tests",
+        true
+       ]
+      ]
+     ],
+     "expected": {},
+     "sample": true
+    },
+    {
+     "name": "first green, then red",
+     "args": [
+      [
+       "tests"
+      ],
+      [
+       [
+        "check",
+        "tests",
+        true
+       ],
+       [
+        "check",
+        "tests",
+        false
+       ]
+      ]
+     ],
+     "expected": {
+      "tests": "failed"
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing happened",
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      []
+     ],
+     "expected": {
+      "a": "never ran",
+      "b": "never ran"
+     },
+     "sample": false
+    },
+    {
+     "name": "nothing needed",
+     "args": [
+      [],
+      [
+       [
+        "change",
+        "x",
+        null
+       ]
+      ]
+     ],
+     "expected": {},
+     "sample": false
+    },
+    {
+     "name": "old and red",
+     "args": [
+      [
+       "t"
+      ],
+      [
+       [
+        "check",
+        "t",
+        false
+       ],
+       [
+        "change",
+        "x",
+        null
+       ]
+      ]
+     ],
+     "expected": {
+      "t": "too old"
+     },
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Which checks in the example ran after the last change?",
+    "If a check ran several times, which time counts?",
+    "What do you have to know about the changes: all of them, or only one?"
+   ],
+   "followups": [
+    "Only the README was changed after the test. Does the test have to run again?"
+   ],
+   "related": [],
+   "of": "say-it-back",
+   "stage": "interview"
+  },
+  {
+   "id": "a-check-that-explains",
+   "type": "code",
+   "title": "A check that explains",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Turn your rules into a check. `banned` holds the names of functions that nobody should call, each with advice on what to do instead.\n\nFind all calls of them in the code, without running it. Return one text for each, sorted by line, and by place inside the line:\n\n```\nline 3: time.sleep: wait for the event\n```\n\nA name can have dots. `time.sleep` only matches `time.sleep(...)`, and not `sleep(...)` or `my.time.sleep(...)`. Don't care about renamed imports.\n\n`ast.parse(code)` turns the code into a tree, and `ast.walk(tree)` goes through all its parts. An `ast.Call` has a `func`, a `lineno` and a `col_offset`. `func` is either an `ast.Name` with an `id`, or an `ast.Attribute` with an `attr` (the part after the last dot) and a `value` (everything before it).",
+   "examples": [
+    {
+     "input": "code = 'import time\\ndef wait():\\n    time.sleep(5)\\n    print(\"done\")\\n', banned = {'time.sleep': 'wait for the event', 'eval': 'never run a text'}",
+     "output": "['line 3: time.sleep: wait for the event']",
+     "note": null
+    },
+    {
+     "input": "code = '# eval(x)\\ns = \"eval(1)\"\\nf = eval\\n', banned = {'eval': 'no'}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def check(code: str, banned: dict[str, str]) -> list[str]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "check"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one bad call",
+     "args": [
+      "import time\ndef wait():\n    time.sleep(5)\n    print(\"done\")\n",
+      {
+       "time.sleep": "wait for the event",
+       "eval": "never run a text"
+      }
+     ],
+     "expected": [
+      "line 3: time.sleep: wait for the event"
+     ],
+     "sample": true
+    },
+    {
+     "name": "only mentioned",
+     "args": [
+      "# eval(x)\ns = \"eval(1)\"\nf = eval\n",
+      {
+       "eval": "no"
+      }
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "one inside the other",
+     "args": [
+      "x = eval(str(eval(a)))\n",
+      {
+       "eval": "no"
+      }
+     ],
+     "expected": [
+      "line 1: eval: no",
+      "line 1: eval: no"
+     ],
+     "sample": false
+    },
+    {
+     "name": "other names",
+     "args": [
+      "sleep(1)\nmy.time.sleep(2)\ntime.sleep.now()\nf().sleep(1)\n",
+      {
+       "time.sleep": "no"
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "nothing banned",
+     "args": [
+      "eval(\"1\")",
+      {}
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "three parts",
+     "args": [
+      "a.b.c(1)\na.b(2)",
+      {
+       "a.b.c": "use d"
+      }
+     ],
+     "expected": [
+      "line 1: a.b.c: use d"
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "Why isn't it enough to search the text for `time.sleep`?",
+    "Which parts does the name `time.sleep` have in the tree?",
+    "What's in front of the dot in `f().sleep(1)`, and does it have a name?"
+   ],
+   "followups": [
+    "How do you allow one exception, without opening the door for all?"
+   ],
+   "related": [],
+   "of": "twice-is-a-rule",
+   "stage": "interview"
+  },
+  {
+   "id": "who-may-use-whom",
+   "type": "code",
+   "title": "Who may use whom?",
+   "minutes": 14,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Build walls between the parts of a program. The part is the first folder in a path: `screen/chart.py` belongs to `screen`.\n\nEach import is `[file, file that it uses]`. `allowed` says which other parts a part may use. A part that isn't in there may use none. Inside a part, everything is allowed.\n\nReturn all forbidden imports, sorted.",
+   "examples": [
+    {
+     "input": "imports = [['screen/chart.py', 'logic/price.py'], ['screen/chart.py', 'data/db.py'], ['logic/price.py', 'data/db.py']], allowed = {'screen': ['logic'], 'logic': ['data']}",
+     "output": "[['screen/chart.py', 'data/db.py']]",
+     "note": null
+    },
+    {
+     "input": "imports = [['data/a.py', 'data/b/c.py']], allowed = {}",
+     "output": "[]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def forbidden(imports: list[list[str]], allowed: dict[str, list[str]]) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "forbidden"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "the screen reaches too far",
+     "args": [
+      [
+       [
+        "screen/chart.py",
+        "logic/price.py"
+       ],
+       [
+        "screen/chart.py",
+        "data/db.py"
+       ],
+       [
+        "logic/price.py",
+        "data/db.py"
+       ]
+      ],
+      {
+       "screen": [
+        "logic"
+       ],
+       "logic": [
+        "data"
+       ]
+      }
+     ],
+     "expected": [
+      [
+       "screen/chart.py",
+       "data/db.py"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "the same part",
+     "args": [
+      [
+       [
+        "data/a.py",
+        "data/b/c.py"
+       ]
+      ],
+      {}
+     ],
+     "expected": [],
+     "sample": true
+    },
+    {
+     "name": "the wrong way round",
+     "args": [
+      [
+       [
+        "data/db.py",
+        "logic/x.py"
+       ]
+      ],
+      {
+       "logic": [
+        "data"
+       ]
+      }
+     ],
+     "expected": [
+      [
+       "data/db.py",
+       "logic/x.py"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "no imports",
+     "args": [
+      [],
+      {
+       "a": [
+        "b"
+       ]
+      }
+     ],
+     "expected": [],
+     "sample": false
+    },
+    {
+     "name": "several",
+     "args": [
+      [
+       [
+        "b/x.py",
+        "a/y.py"
+       ],
+       [
+        "a/z.py",
+        "c/q.py"
+       ],
+       [
+        "a/b.py",
+        "c/q.py"
+       ]
+      ],
+      {
+       "a": [],
+       "b": [
+        "c"
+       ]
+      }
+     ],
+     "expected": [
+      [
+       "a/b.py",
+       "c/q.py"
+      ],
+      [
+       "a/z.py",
+       "c/q.py"
+      ],
+      [
+       "b/x.py",
+       "a/y.py"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "To which parts do the files of the example belong?",
+    "`screen` may use `logic`, and `logic` may use `data`. May `screen` use `data`?",
+    "What do you do with a part that has no entry?"
+   ],
+   "followups": [
+    "The agent copies the forbidden code instead of importing it. How would you notice?"
+   ],
+   "related": [],
+   "of": "only-downwards",
+   "stage": "interview"
+  },
+  {
+   "id": "what-do-more-agents-bring",
+   "type": "code",
+   "title": "What do more agents bring?",
+   "minutes": 20,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "How many agents are worth it, if you check everything yourself?\n\nEach agent makes `per_agent` changes a day. Checking one takes you `check` hours. A share `broken` of them (from 0 to 1) is bad, and each bad one costs you another `repair` hours. You have `hours` hours a day.\n\nSo on average, each change takes some of your time. More changes than you have time for don't get finished.\n\nTry 1 to `most` agents. Return `[agents, good changes per day]` for the number that gives the most good changes. If several give equally many, take the smallest. If there's never a good one, return `[0, 0.0]`.",
+   "examples": [
+    {
+     "input": "per_agent = 10, check = 0.5, broken = 0.2, repair = 1, hours = 7, most = 8",
+     "output": "[1, 8.0]",
+     "note": null
+    },
+    {
+     "input": "per_agent = 5, check = 0.1, broken = 1, repair = 1, hours = 8, most = 4",
+     "output": "[0, 0.0]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def best_number(per_agent: float, check: float, broken: float, repair: float, hours: float, most: int) -> list:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "best_number"
+   },
+   "compare": "close",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "two would already be too many",
+     "args": [
+      10,
+      0.5,
+      0.2,
+      1,
+      7,
+      8
+     ],
+     "expected": [
+      1,
+      8.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "all are broken",
+     "args": [
+      5,
+      0.1,
+      1,
+      1,
+      8,
+      4
+     ],
+     "expected": [
+      0,
+      0.0
+     ],
+     "sample": true
+    },
+    {
+     "name": "fast checks",
+     "args": [
+      4,
+      0.05,
+      0.05,
+      1,
+      8,
+      10
+     ],
+     "expected": [
+      10,
+      38.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "no time",
+     "args": [
+      4,
+      1,
+      0,
+      1,
+      0,
+      3
+     ],
+     "expected": [
+      0,
+      0.0
+     ],
+     "sample": false
+    },
+    {
+     "name": "checking costs nothing",
+     "args": [
+      4,
+      0,
+      0,
+      2,
+      1,
+      3
+     ],
+     "expected": [
+      3,
+      12
+     ],
+     "sample": false
+    },
+    {
+     "name": "one is enough",
+     "args": [
+      20,
+      1,
+      0.5,
+      2,
+      8,
+      5
+     ],
+     "expected": [
+      1,
+      2.0
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "How many hours does one change cost you on average in the example?",
+    "How many changes can you manage in a day at most, no matter how many agents there are?",
+    "When does another agent bring nothing more?"
+   ],
+   "followups": [
+    "What helps more in the example: better agents, or faster checks?"
+   ],
+   "related": [],
+   "of": "one-before-many",
+   "stage": "interview"
+  },
+  {
+   "id": "all-at-once-please",
+   "type": "code",
+   "title": "All at once, please",
+   "minutes": 28,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Your agents have finished many changes overnight. Put as many as possible into the program, in order.\n\n`passes(group)` says if all tests pass with a group of changes, given as a list in the original order. It takes several minutes. If a group fails, every larger group that contains it fails as well.\n\nGo through the changes in order. One goes in if the tests pass together with all that are already in. Otherwise, it stays out.\n\nReturn `[those that went in, those that stayed out]`, both in the original order. First write a version that's right. Most changes are fine, though, so with some thought you need far fewer test runs. The speed trial checks that.",
+   "examples": [
+    {
+     "input": "changes = ['a', 'b', 'c', 'd']\npasses: every group without 'c'",
+     "output": "[['a', 'b', 'd'], ['c']]",
+     "note": null
+    },
+    {
+     "input": "changes = ['a', 'b', 'c']\npasses: every group that doesn't hold both 'a' and 'b'",
+     "output": "[['a', 'c'], ['b']]",
+     "note": null
+    }
+   ],
+   "constraints": [],
+   "starter": "def merge(changes: list[str], passes) -> list[list[str]]:\n    raise NotImplementedError\n",
+   "entry": {
+    "kind": "function",
+    "name": "merge"
+   },
+   "compare": "exact",
+   "time_limit_s": 5,
+   "tests": [
+    {
+     "name": "one is broken",
+     "args_py": "[['a', 'b', 'c', 'd'], lambda group: not {'c'} & set(group)]",
+     "expected": [
+      [
+       "a",
+       "b",
+       "d"
+      ],
+      [
+       "c"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "two that don't get along",
+     "args_py": "[['a', 'b', 'c'], lambda group: not {'a', 'b'} <= set(group)]",
+     "expected": [
+      [
+       "a",
+       "c"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": true
+    },
+    {
+     "name": "all fine",
+     "args_py": "[['x', 'y', 'z'], lambda group: True]",
+     "expected": [
+      [
+       "x",
+       "y",
+       "z"
+      ],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "none",
+     "args_py": "[[], lambda group: True]",
+     "expected": [
+      [],
+      []
+     ],
+     "sample": false
+    },
+    {
+     "name": "all broken",
+     "args_py": "[['p', 'q'], lambda group: not group]",
+     "expected": [
+      [],
+      [
+       "p",
+       "q"
+      ]
+     ],
+     "sample": false
+    },
+    {
+     "name": "three broken",
+     "args_py": "[[str(i) for i in range(20)], lambda group: not {'3', '4', '17'} & set(group)]",
+     "expected": [
+      [
+       "0",
+       "1",
+       "2",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "18",
+       "19"
+      ],
+      [
+       "3",
+       "4",
+       "17"
+      ]
+     ],
+     "sample": false
+    }
+   ],
+   "hints": [
+    "In the second example, why does `b` stay out, and not `a`?",
+    "What do you learn if all changes pass together in one run?",
+    "A group of 8 fails. How do you find out where the problem is, without 8 runs?"
+   ],
+   "followups": [
+    "The tests sometimes fail for no reason. What does that do to your method?"
+   ],
+   "related": [],
+   "speed": {
+    "title": "3,000 changes, two broken",
+    "time_limit_s": 2,
+    "tests": [
+     {
+      "name": "big input",
+      "args_py": "[[str(i) for i in range(3000)], lambda group: sum(1 for _ in range(120000)) and not {'1234', '2500'} & set(group)]",
+      "sample": false,
+      "expected_py": "eval(__import__('zlib').decompress(__import__('base64').b85decode('c-lSOF}AG86$R0$wD%nuoB%RmEWLXE)6n{yxaB-cnUcDLs)EhUfB*e+{Q2KMfAaSafB&3+|6G6n+<*V9zkl}MKhNJk@An_>l5b7EMfq0cTb6HKzJ>W#=3AO?E#F%D-}kNMTg$hWZ!O<izO{U7`PQD_+Vfj`_J8cR_WahK-`ewAdwy%rZ|(W5y}q^AxAywhUj2Xit-Zdr*SGfi)?VM*>sxz&YwvIE{jI&fwRit9eQWP;?ftF2zqR+bc71Etw|0GN*SB_kYghjne{0vbc71Etw|0MP_qTR`YxlQye{1)*cK2V<w|0MP_qX=>);{0b=Ue-HYoBlJ^R0cpwNL-;erum^?fb2LzqRkT_Wjnr-`e+E`+jTRZ|&POY@=};t>b7ONBcM$$k9TMCUUfqqmdllWfJQyMrLJZW@m<GX{OfJ(%6Efc9-^+2A39>CYLssMweEXW|wxC)8M;H(@Wb+<4fyH^Go|n1567{6U^mx(_LC&nqk^u8e&>vnqt~w8e>{xZZE&?(je0!(<IX-(<sv_(=5|2(=fBVin~kOOyf-JO!G|pOan~|O%qKU&Gy5fyEN0Z(=^ny)HKz!)il<$)-=~Vex`Jn7MmuUHk(G9R-0y<cAJKqmYdg)CO@0{;na3%yR==}E^U{#OWURG(sqd-aowfu(spUPv|ZXRZI`x-pOb!2&L?Ge@w3toOFu3Bxb*YV56rep+okPt`hnYB+AeLEwoBWk?b3E>yR==}E|;I%-KFi)c4@n`UD_^fm$pmWrR{S2@!wtAE^U{#OWURG(spUPv|ZXR%WskH(spUPv|ZXRZI`x7+okQ&cG-Rzb(gkF+okQ&c4@n`UD_^fm$u8}cUpI8yR==}E^U{#OWURG(spUPynZ$M-PkY3wtKeSv+bU3_iVdo+dbRv*>=yid&aNW?$UP8wtKeSv+bU3_iVdo+dbRv*>+F-rtU6n_iVdo+dbRv*>=yid-`qf*S+8O^M&7C{L1$`-!FZ?_5Ip!yJy=y+wR$R&&%Hp-KFiGZTD=uXWKp7?%8(FwtKeSv+bU@KR>!l+dbRv*>=yid$!%P?VfG-Y`bUMJ(s^?x=Y(V+wR$R&$fHE-LvhUZTD=uXWKouKZd$X+dbRv*>=yid$!%P?VfG-Y`bUMJs*Elb(gk#w%xPso^AJRyJy=y+wR$R&$fHM{xtKqS$~|h-K*_hZTD)sSKGbX?$vg$wtKbREB?gmE^YT}yI0%2+V0hMueN)&-K*_hZTG@oiruB{UTybkyI0%2+V0hMueN)&-K*_hr$0EmOWVEL?$vg$wtKbR%ipa2X!TdCKU?Q_Yj^RNt3O@+?dp%$wtKbRtL<KG_iDS>?a$xt(sr-5d$rxG?Otv7YP(n4z1r^8cCY2H=<d>XueN)&-K*_hZTD)sSKGbX?$vg$?T_*9(sr-5d$rxG?Otv7YP(n4z1r^8cCW|Z^xdWHUTybkyI0%2+V0hMueN)&-K*_hueS!?8}#O&?cQzoZo7Bez1!~HcJH=(x81w#-tiWryR_ZA?cQzoZo7Bez1!~HcJH=(x7{1>RJu#sz1!~HcJH=(x81w#-fj18yLa2YPj7g-OWVEM?%j6pwtKhTyY1d>_inp)+r2OEo4QNez1!~HcJH=(d*|h?m-k-Ye0ldZw_n}G8!+#{yaj8!ciX+&?%j6pwtKhTdwCbvUE1#5cJH=(x81w#-fj18yLa2Y+wQ%+8SE}?_inp)+r8WF-FEM`d$--Y?cQzoe!QpbE^YU2yLa2Y+wR?V@3wol-Mj7HZTEh?HTB-KH>YiPwcXWrSKD1}ceUNsc30b7ZFj|6-0sqLSKD1}ceUNsc30b7ZFjZZ)pi%&DR-B)yV~w*yQ}T4w!7NyYP+lLuC}{QZ@9Zl+g)vUwcXWrSKD1}ceUNsc30b7m-p@6rR}b^yV~w*yQ}T4w!7NyYP+lLuG`!H?$UNw+g)vU`TW2K2tGmZ5rWSUe26el5xR@d5qyx)c30b7ZFjZZ)pl3gU2S)5A4YVSw!7NyYP+lLuC}|{?rOWM?XI@F9-nD+m$tjw?rOWM?XI@F+U{z*tL?6~yIvoS_-v#PN80XgySwe~w!7QzZo9kf?zX$z?v9UGx=Y*LZFjfb-FA1|-EDWb-Q9L~+uiu2rn|J=-FA1|-EDWb-Q9L~+udz<x7~gEz^A*k-Q9L~+udz<x82=#ciY`<cemYr`P`_xwB6lyciY`<cemZ$c6Zy|ZFjfbef#*SyR_Zic6Zy|ZFjfb-FA1|-EDWb-MxH@)m_@|ZoAv3U_J)(IhYT^d=loPFrS6Z!?5n+<FK~7+wN|=yY23_yW8$=ySwe~$7gEYrS0yvyW8$=ySwe~w!7QzZo9kf?$<|iKAY>qxwiYX-KXt7ZTD%rPuqRk?$dUkw)@0KeBGt(K5h4DyHDGF+V0bKpSJt7-KXt7_@uDAwB4ueK5h4DyHDGF+V0bKpSJt7-RJayV|Qu0PuqRk?$dUkw)?c*r|mv%_i4M&<#WsK(srM=`?TGs?LKYyX}eF`ecJBRcAwkFpWUVHK5h4DyHDGF+V0bKpSJt7-KXt7%crQ_rR_d#_i4LN+kM*Z({`V>`?TGs?LOOwvE8NZK0eF!VXjYeeVps_Tp#HAMAt{U^Gvt9wB4ueK5h4DyHDGF+V0bKpSJt7-RJeuu+N73aJcQhZTD@vZ`*y_?%Q_Xw)?i-x9z_15p#EGyKmcl+wR+T-?sa<-M8(&ZTD@vFFvX6E^YU1yKmcl+wR+T-?sa<-M8(&ZTCHW;N4x??%Q_Xw)?i-x9z@d_iejx+kM;ad->eFyR_Z6?Y?dIZM$#VecSHacHg%9w%zyk@q2e^yKmcl+wR+T-?sa<-M8(&ZTD@v@A4^rcWJwC+kM;a+jif!`?lS;?Y?dIZM*Ll1G-DwecSHacHg%9w%xbwzHRqyyKmclA5EdVC=!x{CLv0w60(FYAxtO}Lla{Y;>760@WlAU0L2K!5XBh9AcabCWU#~igo;C{IHZb0t2o4pL#;UEibJnB1dD^w6Zg|B4$<OJEe_e@&@B$(;!rLQ>Eh5Xj&nH1{p5>7zc>VpL%}#Cj6=gXM2thlIAo0D8sBk0CF77X4lUylGY&Q5kTVWF;}A3sMdP>!jNDJuI8=>8);M&HL)bW!jYHZvw2edDIMxW1`{^5pz;P%Xhs1Gc9EZqps2qpPap)Y!9@26@spHT(4zc4<I}W+y&^r#n<4`;f$>Vs&$lOo$IAo7Q_c(-)L-{zQk3;)7#E(P$INm|GQ8(Gm>tpzC{B8hm1aAm$3~vzcr+7ccbH9PSk-VY2vAn^&(Y)b2ua5z}5xpV3F}*>(QN3ZkalL`Pk-ee4vAw~)(Y@il@x1}Q5xyb5F}^{*QNCfmalV1Rk-nk6vA)5+(Z1on@xB4S5x*h7F~32-QNLloale7Tk-wq8vA@B;(ZAup@xKAU5x^n9F~C8<QNUrqalnDVk-(wAvB1H=(ZJ!r@xTGW5y2tBF~LE>QNdxsalwJXk-?$CvBAN?(ZS(CeJ}!H6v9Y^(Fh|FMkS0)7@aUeVU)s1g<;;M@cK{-BNs+5j9?hWFp^;y?;h~}iMRWWc@KJzdJlV#dk=hjeaMH=4<jH(L5y}7@i6LP<iqHP5fGywMna5+7!fflVr0bVh!GN_Bt}Y%mKZTHYGUNX=!p>&qbNpFjHVb-F{)x@#psF=7NaaiT8y?BaWU#*<i+TV5g4N|Mq-S{7?Ck5V`RqYj1d~6G)8KS))=udYGdTa=#3E^qc}!#jOG~8F{)!^$LNj`9-}-)dW`lM@iFRS<j3fb5g?;LMuLn684)rnWMs(bkU8fqBd-f7GFoKB$f%K#Bcn$~kc=W3Niv#bM9HX<ktL%`MwrYwZ-mS%A@fei@1+p;o7Y0-y^wh^WZn#!S3|r$M9Qd?ktw57MyQNZ8L2W_WyH#;m60o>S4OamVj0OYnq@@GsFsl}qgzI}jB*+2GTLRt%cz%;FQZ>Zz>I<!2{RgIM9ip|kujrVM#zkk87VVbX2i^>nUOQ2XGYMBq8Ujunr1}JsG5;AqiaUkjItSNGumdv&8VA^H=}Px;Eci<i8C5!M9!$3kvXGtM(B*v8L2Z`XT;82^B$hphu#^%Gm2*<&uE?zJ)?R?_KfZs;WNr-q|a!d5kI4TM*fWc838m3Xe7{Rpb<f%f<^|-HSbQ%%Tx3A)Vx0Rdw<IP<_)TOg=*fRnwO}&J|xj-q7g--ibfWVE*fDp%4np~XrmEFqmD)%jXoNIGzw`X(rBa+Nu!cRCXG%Sp)^Wqq|#`m5lf?%MlOwB8o@M*X(ZEVrV&k}nnpH_ZW`e<%4ww2Xr~cRqn<`SjeZ&dH417Z)M%&?QKO<pMvaadAvH>Bq||7s5mTe4Mox{M8bLLRYVLVc)$2o4jj9@1HM(kq)hMfxR->&(T#dRKc{TcK1lB05kyxX#Mr4i38ksdZYlPM)t&v)zwMJ}>+8VhvdTRvND6WxQqq#<O%{^}!&TEGAp5eS`IBy#MUNv;TdD(E@Hk{WDy*>okD6o-WqrpamjS3qXHacvC*eJ1)Vxz@IjEx!_IW~H11lcIEkz}LEMwE>z8(B8GY=qe;vyo<_%|@J!IvaU5`fLQ+D72AiqtQmBjY=DtHacyD+9<V=YNORgtc_Y5xi)%j1luUKk!+*cMzoD;8`(B%-sSfCP;MjLM!Su88}&BwZS>m+xKVH;;YP!ah#M6*GH!I-2)R*mBjrZRjhGuXH*#+D+z7f+bR+3T(~YPbRX4J3blnKMQFbHkM%#_J8+AAGZuH#<yis@~@n+5Yxbs5pypcPv<jy;}^HT2btz7q;_j2dOT(1wgH+pXb-zdJ3e53hB^o{Bp**Cgxgx@H?k$$87M*NNX8~Hc-Zv@~dz>$EX0Y?Om3LF_YI&g&GD8Z3}qXkC{jv5>}IC^jd;V8n9grf;Z6pkt!Svb0IgyAT|k%prUXV0{Q*M~eDeK-Pf6yiw4(TF1wM<tF-9Gy5qag^dn#nFl*7Dp|PTpYbPf^ih%NXF5OBN|6Fj%*y=IKpw1<4DKRjw2pNJ&t@F{Wt=06y!+A(U2n|M@5c|9344Aa+Ksq$<dM{CPz(<oE$wlf^zn}xjwJ1&%5jM^7_2JKCiFO`|H0K*xhelVfXqFm!mF6UXH#TfjJ6uB<5($5t*YhM`n)B9HBW%bEM{I%@LcUHb-ub-W<U>igP6AXwDIxqdG@+j_w@cIm&aS=V;FnpQAoUevbYe0Xomj19^RD&=H}dLPv&<4jmynN_3>?Xwea)qee%LjvgIBI*N28>1fgsrK3tmmX0nRVLHlmr0HnW5vQY0N1l#89f3LubtLL&)DfwpQb(qaP932-N_C{_Xw?y`qgF?*j$R$XI*N59>uA;yt)p5;wvKKc;X2B7r0Zzc5wD|ON50N8GafVKF;gBh<}q^~Gw3ms9y99koAq!%uMa6ZT6V<jsM(RTqi09Zj-nk&JDPSx?Wo$3wWDiC*p9LtX*=3>#O<itk+-97N8paa9f>;{cSP=}+<9kW&g(<yj?x{eJ6d<d?x@|7yQ6nU@Q&gg$vc{NMDM8Hk-ejPNBEBN9qBvTcf{|g-;uwge@6h10v-uG8hAwTsNj*oqk~5Xj}jg!JX(0f@TlRD!=r~s5RW1rNj#c(MDeKNk;S8nM;MPX9%($<c*OCj<B`Xsk4GSnLLP}c8hJ$WsN|8!qmxG{k5V3~JX(3g^1L$*HRDh-4>bc(GZ8f-Q8N=YLs2so^&5+txhMytW-@9<qh>a0hNEUWYR02xK57P}oRHGZ(aq7#(aq7#(aq7#(aq7#IcBERVJY1l-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-5lK<-JHw>;ctY{{bq=8rU++@aOMbSkZ>jmXOz(EBQtf)%p|&>*N1M7ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNq_ZjNrw%+=0d?M&9rXzk3_&T#Ea*UotD%-7C<?M&Fti0#bS&XDa)+0K~l%-PPM?M&LvsO@joc7|<#)3)w6^R_c^I}^7vayv7(Gj!|qF=MwgcRPc(GkH6sw=;V?!?!biJL9)Ae>(%XGl4rJxHE%0L%1`AJ7c&rhdYC~Gl@H+xHF48!?-hzJL9-Bk2?doGm$$ZxigbHL%B1RJ7c*smpg;GGnqT1xigzP!?`n^JL9=CpF0D(God>px-+9YL%K7iJ7c;tr#pkXGpReHx-+Xg!@4uAJL9@DuR8;~GqF1(yEC&pL%TDzJ7c>uw>yKoGr2pXyZSl$Ir=&JIr=&JIr=&JIr=&JIr=&JIr=&JIr=&JIr=&JIr=&JIr=&JIr=&0oZR8{p`W9lqo1Rnqn~rmRQimi&s_R%Fx~xTG<{~%XE=SP(`P*0>q9?BKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw`DKSw|3nzL=ZKJ;_+bM$lcbM$lcbM$lcbM$lcbM$lcbM$lcbFMkRVGeMZ6CCCUhu;|v?l-46%rOpgj>8<};Ps)Oqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rnqo1Rjqno3fqno3fqno3fqno3fqno3fqno3fqno3fqno3fqno3fqno3fqno3fbI++yUKhGKx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTz_ndGtN1V(VCv(WjoO1Fz=EVKxpp!Z2WR5!Vy3ozh&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$(Sb1s_Khi;B;j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_j&6=_&YH7;<}jc+4QP%7n)86>K%n1=K<+nZ0?na7ULU$Sx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;eTzx;cAJ4)pra&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&C$)#&DnEm)*PEP=Vr~pS#xsM9Gx|1XZ;S(a=$q~%j-ioM>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|M>j_|=b5uLy*_kvbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaQlbbaS3LUv3VVn-k{dh`BjqZVs87Q|9KFx!*Z+?&tNPo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>efo1>fa&grvWAG$fZIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4KzIl4LToWwXsG0s_xa~R{C#yH0@&UuV;Amg0K_&bvE{qx`d{`vRs1l-(#AAkP)@BdyfvpN')))"
+     }
+    ]
+   },
+   "of": "the-loop-you-can-trust",
+   "stage": "interview"
+  }
+ ]
+}

@@ -420,6 +420,52 @@ def builder(tmp_path, journal):
     return client
 
 
+@pytest.fixture
+def paths(tmp_path, journal):
+    """A client with two paths. Topic "second" is locked until "first" is done, and "later" isn't written."""
+    root = tmp_path / "content"
+    shutil.copytree(FIXTURES, root)
+    tree = json.loads((root / "tree.json").read_text())
+    tree["paths"] = [{"id": "far", "title": "Far", "about": "The long way.", "units": ["later", "second"]},
+                     {"id": "near", "title": "Near", "about": "The short way.", "units": ["first", "second"]}]
+    (root / "tree.json").write_text(json.dumps(tree))
+    assert content.problems(root) == []
+    return create_app(progress_path=tmp_path / "progress.json", journal=journal, content_root=root).test_client()
+
+
+def test_a_path_leads_to_the_topic_that_opens_the_next_one(paths, journal):
+    path = paths.get("/api/game").get_json()["path"]
+    assert (path["id"], path["next"], path["opens"], path["after"]) == ("far", "first", "Second topic", [])
+    assert (path["done"], path["total"]) == (0, 2) and [item["id"] for item in path["all"]] == ["far", "near"]
+    assert paths.post("/api/known", json={"unit": "first", "known": True}).get_json()["path"]["next"] == "second"
+    path = paths.post("/api/known", json={"unit": "second", "known": True}).get_json()["path"]
+    assert path["next"] is None and path["done"] == 1
+
+
+def test_the_player_can_change_path(paths, journal):
+    path = paths.post("/api/path", json={"path": "near"}).get_json()["path"]
+    assert (path["id"], path["next"], path["opens"], path["after"]) == ("near", "first", None, ["second"])
+    assert paths.get("/api/game").get_json()["path"]["id"] == "near" and journal.read()["days"] == []
+    for wrong in ("nowhere", None, ["near"]):
+        assert paths.post("/api/path", json={"path": wrong}).status_code == 400
+    journal.change(lambda saved: saved.update(path="gone"))      # an update took that path away
+    assert paths.get("/api/game").get_json()["path"]["id"] == "far"
+
+
+def test_a_game_without_paths_has_none(client):
+    assert client.get("/api/game").get_json()["path"] is None
+
+
+def test_mistakes_in_a_path_are_found(tmp_path):
+    root = tmp_path / "content"
+    shutil.copytree(FIXTURES, root)
+    tree = json.loads((root / "tree.json").read_text())
+    tree["paths"] = [{"id": "odd", "title": "Odd", "units": ["first", "nowhere", "first"]}]
+    (root / "tree.json").write_text(json.dumps(tree))
+    assert content.problems(root) == ["tree.json path 'odd': missing about", "tree.json path 'odd': unknown unit 'nowhere'",
+                                      "tree.json path 'odd': a unit is listed twice"]
+
+
 def install(client, part, code=None):
     reply = send(client, f"/api/code/first/part-{part}/submit", code=code or PARTS[part][2])
     assert reply["result"]["passed"]

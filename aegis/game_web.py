@@ -68,6 +68,7 @@ def create_blueprint(journal: Journal, content_root=content.CONTENT, on_ping=lam
                                                installed=bool(code.get("best_version")))
         today = journal.today().isoformat()
         return {"tracks": game.trees(tree, units, entries, saved), "units": entries,
+                "path": game.path_state(tree, entries, saved),
                 "today": today, "reviews": game.reviews(units, saved, today),
                 "xp": xp, "earned": earned, "spent": spent,
                 "counts": game.count_work(units, saved),
@@ -159,6 +160,14 @@ def create_blueprint(journal: Journal, content_root=content.CONTENT, on_ping=lam
             if not known:    # let the topics after it be judged afresh
                 saved["opened"] = [item for item in saved["opened"] if item not in after]
         journal.change(edit)
+        return jsonify(overview())
+
+    @pages.post("/api/path")
+    def choose_path():
+        chosen = body().get("path")
+        if chosen not in [path["id"] for path in content.load_tree(content_root).get("paths", [])]:
+            raise Refused("There is no such path.")
+        journal.change(lambda saved: saved.update(path=chosen), played=False)
         return jsonify(overview())
 
     @pages.get("/api/unit/<unit_id>")

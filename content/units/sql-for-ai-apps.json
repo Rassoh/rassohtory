@@ -1,0 +1,3343 @@
+{
+ "id": "sql-for-ai-apps",
+ "title": "SQL for AI apps",
+ "goal": "Ask the data of an agent what it costs, what broke, and what is slow.",
+ "proof": [
+  "only-the-last-try",
+  "running-in-circles",
+  "do-they-come-back"
+ ],
+ "steps": [
+  {
+   "id": "watch-sqlai",
+   "type": "resources",
+   "title": "Watch and read: a quick refresher",
+   "minutes": 19,
+   "items": [
+    {
+     "kind": "video",
+     "title": "SQL Window Functions Explained | OVER, PARTITION BY, RANK, LAG & LEAD",
+     "by": "Sam Whitby Coding",
+     "url": "https://www.youtube.com/watch?v=GmkQ4dUKBi0",
+     "section": null,
+     "minutes": 4,
+     "optional": false,
+     "why": "Four minutes on the part of SQL that people forget first."
+    },
+    {
+     "kind": "article",
+     "title": "SQLBolt",
+     "by": "SQLBolt",
+     "url": "https://sqlbolt.com/",
+     "section": null,
+     "minutes": 15,
+     "optional": false,
+     "why": "Short interactive lessons. If joins and groups come back to you quickly, skip the rest."
+    },
+    {
+     "kind": "docs",
+     "title": "Window Functions",
+     "by": "SQLite",
+     "url": "https://www.sqlite.org/windowfunctions.html",
+     "section": null,
+     "minutes": null,
+     "optional": true,
+     "why": "Every window function that works in the game."
+    }
+   ]
+  },
+  {
+   "id": "the-diary-of-an-agent",
+   "type": "lesson",
+   "title": "The diary of an agent",
+   "minutes": 7,
+   "blocks": [
+    {
+     "md": "An agent in use writes down everything: each call of the model, each tool, each answer. After a week, that's a million rows. Then somebody asks: \"Why has it become so expensive?\" You'll find the answer with **SQL**.\n\nThese are the tables in this topic:\n\n```\ncalls:     id, run, model, tokens, ms, time\nmodels:    name\nresults:   version, test, passed, time\nsteps:     run, tool, input, time\nquestions: person, day\n```\n\nA **run** is one task from start to finish, and usually consists of several calls. `ms` is how long a call took, in thousandths of a second. In `results`, `passed` is 1 or 0.\n\n### The three questions behind every query\n\n1. **What is one row of the answer?** One for each model? One for each run? That's your `GROUP BY`.\n2. **Which rows count at all?** Before grouping, that's `WHERE`. After it, `HAVING`.\n3. **What about those that have nothing?** A model without any calls isn't in `calls`. If you want to see it with a 0, start with the other table, and use a `LEFT JOIN`.\n\n### Zeros and ones are handy\n\n`passed` is 1 or 0. So its sum is the number of tests that passed, and its average is their share:\n\n```sql\nSELECT test, AVG(passed)\nFROM results\nGROUP BY test;\n```\n\nCareful when you divide yourself: with whole numbers, `1 / 2` is 0 in many databases. Write `1.0 / 2`.\n\n### Without losing the rows\n\n`GROUP BY` makes one row out of many. A **window function** adds something to each row and keeps them all. `OVER` says which rows it looks at:"
+    },
+    {
+     "visual": {
+      "kind": "array",
+      "title": "MAX(ms) OVER (ORDER BY time)",
+      "values": [
+       300,
+       120,
+       450,
+       200
+      ],
+      "frames": [
+       {
+        "active": [
+         0
+        ],
+        "caption": "The first call is the slowest so far.",
+        "vars": {
+         "slowest so far": 300
+        }
+       },
+       {
+        "active": [
+         0,
+         1
+        ],
+        "caption": "The second one is faster. Nothing changes.",
+        "vars": {
+         "slowest so far": 300
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2
+        ],
+        "caption": "The third one is slower than all before.",
+        "vars": {
+         "slowest so far": 450
+        }
+       },
+       {
+        "active": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "All four rows are still there, each with its own answer.",
+        "vars": {
+         "slowest so far": 450
+        }
+       }
+      ]
+     }
+    },
+    {
+     "md": "With `PARTITION BY run` inside the brackets, each run is looked at on its own."
+    }
+   ]
+  },
+  {
+   "id": "let-an-agent-ask",
+   "type": "lesson",
+   "title": "If an agent writes the query",
+   "minutes": 6,
+   "blocks": [
+    {
+     "md": "\"How many customers did we win in May?\" Many companies want an agent that turns this into SQL and answers it. It's a popular task in interviews. The first version takes an hour. These are the parts that make it safe:\n\n- **It may only read.** Give it a login that can't change anything. A text such as \"Never delete anything\" isn't a lock.\n- **It only sees what it needs.** Hide tables with personal data. What it can't read, it can't give away.\n- **It has limits.** A query that runs for ten seconds is stopped, and it returns 1,000 rows at most.\n- **It knows the tables.** Send the names of the columns along, with an example of each. Without this, the model guesses.\n- **It gets the error back.** \"No such column: tokns\" is enough for it to repair the query itself.\n- **It shows its work.** Show the query next to the answer, so that somebody can check it.\n\n### The dangerous mistakes aren't errors\n\nA query with a spelling mistake fails, and you notice it. It's worse if the query runs, but answers another question: it counts cancelled orders too, or counts one customer three times because of a join.\n\nSo test it like any other agent, with questions whose answers you know. Compare the **result** of the query, and not its text, because there are many right ways to write it."
+    }
+   ]
+  },
+  {
+   "id": "quiz-sqlai",
+   "type": "quiz",
+   "title": "Quick check: which rows?",
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "prompt": "You want every model with its number of calls, also those without any. Where do you start?",
+     "code": null,
+     "options": [
+      "FROM calls",
+      "FROM models, with a LEFT JOIN to calls",
+      "FROM models, with a JOIN to calls"
+     ],
+     "answer": 1,
+     "explain": "A normal join drops the models without calls."
+    },
+    {
+     "id": "q2",
+     "prompt": "`passed` holds 1, 1, 0 and 1. What is `AVG(passed)`?",
+     "code": null,
+     "options": [
+      "0.75",
+      "3",
+      "1"
+     ],
+     "answer": 0,
+     "explain": "The average of zeros and ones is the share of ones."
+    },
+    {
+     "id": "q3",
+     "prompt": "You only want versions with at least 100 results. Where does the condition belong?",
+     "code": null,
+     "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY"
+     ],
+     "answer": 1,
+     "explain": "The number of results is only known once the groups exist."
+    },
+    {
+     "id": "q4",
+     "prompt": "An agent writes queries for your database. What protects your data best?",
+     "code": null,
+     "options": [
+      "The sentence \"Only read, please\" in its instructions",
+      "A login that can only read"
+     ],
+     "answer": 1,
+     "explain": "A text can be forgotten or talked away. A missing right can't."
+    }
+   ]
+  },
+  {
+   "id": "what-each-model-uses",
+   "type": "code",
+   "language": "sql",
+   "title": "What each model uses",
+   "minutes": 7,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Which model uses up the tokens? Return for each model in `calls` its name, the number of its calls, and all its tokens added up.\n\nThe one with the most tokens comes first. If two have equally many, sort them by name.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "model",
+    "calls",
+    "tokens"
+   ],
+   "tables": {
+    "calls": {
+     "columns": [
+      "id INTEGER",
+      "run INTEGER",
+      "model TEXT",
+      "tokens INTEGER",
+      "ms INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       1,
+       "large",
+       900,
+       2100,
+       10
+      ],
+      [
+       2,
+       1,
+       "small",
+       150,
+       300,
+       20
+      ],
+      [
+       3,
+       2,
+       "large",
+       400,
+       1500,
+       30
+      ],
+      [
+       4,
+       2,
+       "small",
+       200,
+       250,
+       140
+      ],
+      [
+       5,
+       3,
+       "small",
+       120,
+       400,
+       150
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "two models",
+     "expected": [
+      [
+       "large",
+       2,
+       1300
+      ],
+      [
+       "small",
+       3,
+       470
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "large",
+         900,
+         2100,
+         10
+        ],
+        [
+         2,
+         1,
+         "small",
+         150,
+         300,
+         20
+        ],
+        [
+         3,
+         2,
+         "large",
+         400,
+         1500,
+         30
+        ],
+        [
+         4,
+         2,
+         "small",
+         200,
+         250,
+         140
+        ],
+        [
+         5,
+         3,
+         "small",
+         120,
+         400,
+         150
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "equal numbers",
+     "expected": [
+      [
+       "a",
+       2,
+       50
+      ],
+      [
+       "b",
+       1,
+       50
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "b",
+         50,
+         1,
+         1
+        ],
+        [
+         2,
+         1,
+         "a",
+         20,
+         1,
+         2
+        ],
+        [
+         3,
+         1,
+         "a",
+         30,
+         1,
+         3
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "one call",
+     "expected": [
+      [
+       "large",
+       1,
+       900
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "large",
+         900,
+         2100,
+         10
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "What is one row of the answer?",
+    "Which calls of the example belong together?",
+    "Which two things decide about the order?"
+   ],
+   "followups": [
+    "A token of the large model costs ten times as much. How does the query change?"
+   ],
+   "related": []
+  },
+  {
+   "id": "how-good-is-each-version",
+   "type": "code",
+   "language": "sql",
+   "title": "How good is each version?",
+   "minutes": 8,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You've tested several versions of your agent. Return for each version its name, the number of its results, and the share of them that passed, as a number from 0 to 1.\n\nA few results say little. So leave out versions with fewer than 3.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "version",
+    "results",
+    "share"
+   ],
+   "tables": {
+    "results": {
+     "columns": [
+      "version TEXT",
+      "test TEXT",
+      "passed INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       "v1",
+       "fees",
+       1,
+       1
+      ],
+      [
+       "v1",
+       "dates",
+       1,
+       2
+      ],
+      [
+       "v1",
+       "names",
+       0,
+       3
+      ],
+      [
+       "v2",
+       "fees",
+       1,
+       4
+      ],
+      [
+       "v2",
+       "dates",
+       0,
+       5
+      ],
+      [
+       "v2",
+       "names",
+       1,
+       6
+      ],
+      [
+       "v3",
+       "fees",
+       1,
+       7
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "three versions",
+     "expected": [
+      [
+       "v1",
+       3,
+       0.6666666666666666
+      ],
+      [
+       "v2",
+       3,
+       0.6666666666666666
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "dates",
+         1,
+         2
+        ],
+        [
+         "v1",
+         "names",
+         0,
+         3
+        ],
+        [
+         "v2",
+         "fees",
+         1,
+         4
+        ],
+        [
+         "v2",
+         "dates",
+         0,
+         5
+        ],
+        [
+         "v2",
+         "names",
+         1,
+         6
+        ],
+        [
+         "v3",
+         "fees",
+         1,
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "none has enough",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "dates",
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "all or nothing",
+     "expected": [
+      [
+       "a",
+       3,
+       1.0
+      ],
+      [
+       "b",
+       3,
+       0.0
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "a",
+         "x",
+         1,
+         1
+        ],
+        [
+         "a",
+         "y",
+         1,
+         2
+        ],
+        [
+         "a",
+         "z",
+         1,
+         3
+        ],
+        [
+         "b",
+         "x",
+         0,
+         4
+        ],
+        [
+         "b",
+         "y",
+         0,
+         5
+        ],
+        [
+         "b",
+         "z",
+         0,
+         6
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "How many results does each version of the example have?",
+    "What do you get if you add up the values in `passed`?",
+    "When do you know how many results a version has: before or after grouping?"
+   ],
+   "followups": [
+    "v2 is better by 2 percent. Is it really better?"
+   ],
+   "related": []
+  },
+  {
+   "id": "what-got-worse",
+   "type": "code",
+   "language": "sql",
+   "title": "What got worse?",
+   "minutes": 12,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "On average, version `v2` is just as good as `v1`. But did it break any tests that used to pass?\n\nReturn the names of all tests that passed with `v1` and failed with `v2`.",
+   "constraints": [
+    "Each version has at most one result for each test"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "test"
+   ],
+   "tables": {
+    "results": {
+     "columns": [
+      "version TEXT",
+      "test TEXT",
+      "passed INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       "v1",
+       "fees",
+       1,
+       1
+      ],
+      [
+       "v1",
+       "dates",
+       1,
+       2
+      ],
+      [
+       "v1",
+       "names",
+       0,
+       3
+      ],
+      [
+       "v2",
+       "fees",
+       1,
+       4
+      ],
+      [
+       "v2",
+       "dates",
+       0,
+       5
+      ],
+      [
+       "v2",
+       "names",
+       1,
+       6
+      ],
+      [
+       "v3",
+       "fees",
+       1,
+       7
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one got worse",
+     "expected": [
+      [
+       "dates"
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "dates",
+         1,
+         2
+        ],
+        [
+         "v1",
+         "names",
+         0,
+         3
+        ],
+        [
+         "v2",
+         "fees",
+         1,
+         4
+        ],
+        [
+         "v2",
+         "dates",
+         0,
+         5
+        ],
+        [
+         "v2",
+         "names",
+         1,
+         6
+        ],
+        [
+         "v3",
+         "fees",
+         1,
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "only tested once",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "a",
+         1,
+         1
+        ],
+        [
+         "v2",
+         "b",
+         0,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "several",
+     "expected": [
+      [
+       "a"
+      ],
+      [
+       "b"
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "a",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "b",
+         1,
+         2
+        ],
+        [
+         "v1",
+         "c",
+         1,
+         3
+        ],
+        [
+         "v2",
+         "a",
+         0,
+         4
+        ],
+        [
+         "v2",
+         "b",
+         0,
+         5
+        ],
+        [
+         "v2",
+         "c",
+         1,
+         6
+        ],
+        [
+         "v3",
+         "c",
+         0,
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "nothing",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which two rows do you need to decide about the test `dates`?",
+    "How do you get both of them into one row, or into one group?",
+    "What about a test that only one of the versions has seen?"
+   ],
+   "followups": [
+    "How do you also show the tests that got better, in the same query?"
+   ],
+   "related": []
+  },
+  {
+   "id": "when-was-the-budget-gone",
+   "type": "code",
+   "language": "sql",
+   "title": "When was the budget gone?",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Each run may use 1,000 tokens. Which call was the first to go over?\n\nReturn for each run that uses **more than** 1,000 tokens in all its number, and the `id` of the call with which its total first got above 1,000. The calls of a run come in the order of their `time`.",
+   "constraints": [
+    "No two calls have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "run",
+    "call"
+   ],
+   "tables": {
+    "calls": {
+     "columns": [
+      "id INTEGER",
+      "run INTEGER",
+      "model TEXT",
+      "tokens INTEGER",
+      "ms INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       1,
+       "large",
+       900,
+       2100,
+       10
+      ],
+      [
+       2,
+       1,
+       "small",
+       150,
+       300,
+       20
+      ],
+      [
+       3,
+       2,
+       "large",
+       400,
+       1500,
+       30
+      ],
+      [
+       4,
+       2,
+       "small",
+       200,
+       250,
+       140
+      ],
+      [
+       5,
+       3,
+       "small",
+       120,
+       400,
+       150
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one goes over",
+     "expected": [
+      [
+       1,
+       2
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "large",
+         900,
+         2100,
+         10
+        ],
+        [
+         2,
+         1,
+         "small",
+         150,
+         300,
+         20
+        ],
+        [
+         3,
+         2,
+         "large",
+         400,
+         1500,
+         30
+        ],
+        [
+         4,
+         2,
+         "small",
+         200,
+         250,
+         140
+        ],
+        [
+         5,
+         3,
+         "small",
+         120,
+         400,
+         150
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "exactly 1,000",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "a",
+         600,
+         1,
+         1
+        ],
+        [
+         2,
+         1,
+         "a",
+         400,
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "the ids are out of order",
+     "expected": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         9,
+         1,
+         "a",
+         700,
+         1,
+         1
+        ],
+        [
+         3,
+         1,
+         "a",
+         700,
+         1,
+         2
+        ],
+        [
+         1,
+         1,
+         "a",
+         700,
+         1,
+         3
+        ],
+        [
+         4,
+         2,
+         "a",
+         1001,
+         1,
+         4
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "nothing",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "What's the total of run 1 after each of its calls?",
+    "How do you get this total next to each call, without losing any rows?",
+    "Several calls of a run can be above the limit. Which one do you want?"
+   ],
+   "followups": [
+    "How would the agent itself have noticed this in time?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1204: Last Person to Fit in the Bus",
+     "url": "https://leetcode.com/problems/last-person-to-fit-in-the-bus/"
+    }
+   ]
+  },
+  {
+   "id": "the-slow-ones",
+   "type": "code",
+   "language": "sql",
+   "title": "The slow ones",
+   "minutes": 20,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "The average hides the slow answers. So look at **p95** instead: the smallest value in the table that's at least as large as 95 of 100 calls.\n\nReturn for each model its name and the p95 of `ms`. In other words: sort its calls by `ms`. Take the first one for which it and all before it make up at least 95 percent of the calls of this model.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "model",
+    "p95"
+   ],
+   "tables": {
+    "calls": {
+     "columns": [
+      "id INTEGER",
+      "run INTEGER",
+      "model TEXT",
+      "tokens INTEGER",
+      "ms INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       1,
+       "large",
+       900,
+       2100,
+       10
+      ],
+      [
+       2,
+       1,
+       "small",
+       150,
+       300,
+       20
+      ],
+      [
+       3,
+       2,
+       "large",
+       400,
+       1500,
+       30
+      ],
+      [
+       4,
+       2,
+       "small",
+       200,
+       250,
+       140
+      ],
+      [
+       5,
+       3,
+       "small",
+       120,
+       400,
+       150
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "a few calls",
+     "expected": [
+      [
+       "large",
+       2100
+      ],
+      [
+       "small",
+       400
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "large",
+         900,
+         2100,
+         10
+        ],
+        [
+         2,
+         1,
+         "small",
+         150,
+         300,
+         20
+        ],
+        [
+         3,
+         2,
+         "large",
+         400,
+         1500,
+         30
+        ],
+        [
+         4,
+         2,
+         "small",
+         200,
+         250,
+         140
+        ],
+        [
+         5,
+         3,
+         "small",
+         120,
+         400,
+         150
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "exactly 20 calls",
+     "expected": [
+      [
+       "a",
+       190
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "a",
+         1,
+         10,
+         1
+        ],
+        [
+         2,
+         1,
+         "a",
+         1,
+         20,
+         2
+        ],
+        [
+         3,
+         1,
+         "a",
+         1,
+         30,
+         3
+        ],
+        [
+         4,
+         1,
+         "a",
+         1,
+         40,
+         4
+        ],
+        [
+         5,
+         1,
+         "a",
+         1,
+         50,
+         5
+        ],
+        [
+         6,
+         1,
+         "a",
+         1,
+         60,
+         6
+        ],
+        [
+         7,
+         1,
+         "a",
+         1,
+         70,
+         7
+        ],
+        [
+         8,
+         1,
+         "a",
+         1,
+         80,
+         8
+        ],
+        [
+         9,
+         1,
+         "a",
+         1,
+         90,
+         9
+        ],
+        [
+         10,
+         1,
+         "a",
+         1,
+         100,
+         10
+        ],
+        [
+         11,
+         1,
+         "a",
+         1,
+         110,
+         11
+        ],
+        [
+         12,
+         1,
+         "a",
+         1,
+         120,
+         12
+        ],
+        [
+         13,
+         1,
+         "a",
+         1,
+         130,
+         13
+        ],
+        [
+         14,
+         1,
+         "a",
+         1,
+         140,
+         14
+        ],
+        [
+         15,
+         1,
+         "a",
+         1,
+         150,
+         15
+        ],
+        [
+         16,
+         1,
+         "a",
+         1,
+         160,
+         16
+        ],
+        [
+         17,
+         1,
+         "a",
+         1,
+         170,
+         17
+        ],
+        [
+         18,
+         1,
+         "a",
+         1,
+         180,
+         18
+        ],
+        [
+         19,
+         1,
+         "a",
+         1,
+         190,
+         19
+        ],
+        [
+         20,
+         1,
+         "a",
+         1,
+         200,
+         20
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "one is very slow",
+     "expected": [
+      [
+       "a",
+       100
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "a",
+         1,
+         100,
+         1
+        ],
+        [
+         2,
+         1,
+         "a",
+         1,
+         100,
+         2
+        ],
+        [
+         3,
+         1,
+         "a",
+         1,
+         100,
+         3
+        ],
+        [
+         4,
+         1,
+         "a",
+         1,
+         100,
+         4
+        ],
+        [
+         5,
+         1,
+         "a",
+         1,
+         100,
+         5
+        ],
+        [
+         6,
+         1,
+         "a",
+         1,
+         100,
+         6
+        ],
+        [
+         7,
+         1,
+         "a",
+         1,
+         100,
+         7
+        ],
+        [
+         8,
+         1,
+         "a",
+         1,
+         100,
+         8
+        ],
+        [
+         9,
+         1,
+         "a",
+         1,
+         100,
+         9
+        ],
+        [
+         10,
+         1,
+         "a",
+         1,
+         100,
+         10
+        ],
+        [
+         11,
+         1,
+         "a",
+         1,
+         100,
+         11
+        ],
+        [
+         12,
+         1,
+         "a",
+         1,
+         100,
+         12
+        ],
+        [
+         13,
+         1,
+         "a",
+         1,
+         100,
+         13
+        ],
+        [
+         14,
+         1,
+         "a",
+         1,
+         100,
+         14
+        ],
+        [
+         15,
+         1,
+         "a",
+         1,
+         100,
+         15
+        ],
+        [
+         16,
+         1,
+         "a",
+         1,
+         100,
+         16
+        ],
+        [
+         17,
+         1,
+         "a",
+         1,
+         100,
+         17
+        ],
+        [
+         18,
+         1,
+         "a",
+         1,
+         100,
+         18
+        ],
+        [
+         19,
+         1,
+         "a",
+         1,
+         100,
+         19
+        ],
+        [
+         20,
+         1,
+         "a",
+         1,
+         100,
+         20
+        ],
+        [
+         21,
+         1,
+         "a",
+         1,
+         100,
+         21
+        ],
+        [
+         22,
+         1,
+         "a",
+         1,
+         100,
+         22
+        ],
+        [
+         23,
+         1,
+         "a",
+         1,
+         100,
+         23
+        ],
+        [
+         24,
+         1,
+         "a",
+         1,
+         100,
+         24
+        ],
+        [
+         25,
+         1,
+         "a",
+         1,
+         100,
+         25
+        ],
+        [
+         26,
+         1,
+         "a",
+         1,
+         100,
+         26
+        ],
+        [
+         27,
+         1,
+         "a",
+         1,
+         100,
+         27
+        ],
+        [
+         28,
+         1,
+         "a",
+         1,
+         100,
+         28
+        ],
+        [
+         29,
+         1,
+         "a",
+         1,
+         100,
+         29
+        ],
+        [
+         30,
+         1,
+         "a",
+         1,
+         100,
+         30
+        ],
+        [
+         31,
+         1,
+         "a",
+         1,
+         100,
+         31
+        ],
+        [
+         32,
+         1,
+         "a",
+         1,
+         100,
+         32
+        ],
+        [
+         33,
+         1,
+         "a",
+         1,
+         100,
+         33
+        ],
+        [
+         34,
+         1,
+         "a",
+         1,
+         100,
+         34
+        ],
+        [
+         35,
+         1,
+         "a",
+         1,
+         100,
+         35
+        ],
+        [
+         36,
+         1,
+         "a",
+         1,
+         100,
+         36
+        ],
+        [
+         37,
+         1,
+         "a",
+         1,
+         100,
+         37
+        ],
+        [
+         38,
+         1,
+         "a",
+         1,
+         100,
+         38
+        ],
+        [
+         39,
+         1,
+         "a",
+         1,
+         100,
+         39
+        ],
+        [
+         40,
+         1,
+         "a",
+         1,
+         9000,
+         40
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "equal values",
+     "expected": [
+      [
+       "a",
+       5
+      ],
+      [
+       "b",
+       7
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "a",
+         1,
+         5,
+         1
+        ],
+        [
+         2,
+         1,
+         "a",
+         1,
+         5,
+         2
+        ],
+        [
+         3,
+         1,
+         "b",
+         1,
+         7,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "nothing",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "With 20 calls, how many make up 95 percent?",
+    "Which two numbers do you need next to each call to decide this?",
+    "What happens if you divide two whole numbers in SQL?"
+   ],
+   "followups": [
+    "Why do big providers promise a p95, and not an average?"
+   ],
+   "related": []
+  }
+ ],
+ "variations": [
+  {
+   "id": "nobody-uses-it",
+   "type": "code",
+   "language": "sql",
+   "title": "Nobody uses it",
+   "minutes": 12,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "You pay for several models. Which ones are still used?\n\nReturn **every** model from `models`, with the number of its calls at time 100 or later. If there are none, the number is 0.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "model",
+    "calls"
+   ],
+   "tables": {
+    "models": {
+     "columns": [
+      "name TEXT"
+     ],
+     "rows": [
+      [
+       "large"
+      ],
+      [
+       "small"
+      ],
+      [
+       "old"
+      ]
+     ]
+    },
+    "calls": {
+     "columns": [
+      "id INTEGER",
+      "run INTEGER",
+      "model TEXT",
+      "tokens INTEGER",
+      "ms INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       1,
+       "large",
+       900,
+       2100,
+       10
+      ],
+      [
+       2,
+       1,
+       "small",
+       150,
+       300,
+       20
+      ],
+      [
+       3,
+       2,
+       "large",
+       400,
+       1500,
+       30
+      ],
+      [
+       4,
+       2,
+       "small",
+       200,
+       250,
+       140
+      ],
+      [
+       5,
+       3,
+       "small",
+       120,
+       400,
+       150
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one is unused",
+     "expected": [
+      [
+       "large",
+       0
+      ],
+      [
+       "old",
+       0
+      ],
+      [
+       "small",
+       2
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "models": {
+       "columns": [
+        "name TEXT"
+       ],
+       "rows": [
+        [
+         "large"
+        ],
+        [
+         "small"
+        ],
+        [
+         "old"
+        ]
+       ]
+      },
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "large",
+         900,
+         2100,
+         10
+        ],
+        [
+         2,
+         1,
+         "small",
+         150,
+         300,
+         20
+        ],
+        [
+         3,
+         2,
+         "large",
+         400,
+         1500,
+         30
+        ],
+        [
+         4,
+         2,
+         "small",
+         200,
+         250,
+         140
+        ],
+        [
+         5,
+         3,
+         "small",
+         120,
+         400,
+         150
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "no calls at all",
+     "expected": [
+      [
+       "a",
+       0
+      ],
+      [
+       "b",
+       0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "models": {
+       "columns": [
+        "name TEXT"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "b"
+        ]
+       ]
+      },
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    },
+    {
+     "name": "exactly at 100",
+     "expected": [
+      [
+       "a",
+       1
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "models": {
+       "columns": [
+        "name TEXT"
+       ],
+       "rows": [
+        [
+         "a"
+        ]
+       ]
+      },
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "a",
+         5,
+         5,
+         99
+        ],
+        [
+         2,
+         1,
+         "a",
+         5,
+         5,
+         100
+        ],
+        [
+         3,
+         1,
+         "x",
+         5,
+         5,
+         101
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "no models",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "models": {
+       "columns": [
+        "name TEXT"
+       ],
+       "rows": []
+      },
+      "calls": {
+       "columns": [
+        "id INTEGER",
+        "run INTEGER",
+        "model TEXT",
+        "tokens INTEGER",
+        "ms INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "large",
+         900,
+         2100,
+         10
+        ],
+        [
+         2,
+         1,
+         "small",
+         150,
+         300,
+         20
+        ],
+        [
+         3,
+         2,
+         "large",
+         400,
+         1500,
+         30
+        ],
+        [
+         4,
+         2,
+         "small",
+         200,
+         250,
+         140
+        ],
+        [
+         5,
+         3,
+         "small",
+         120,
+         400,
+         150
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which calls of the example are new enough?",
+    "Which table holds the models that nobody uses?",
+    "What happens to a model without a partner if you filter after the join?"
+   ],
+   "followups": [
+    "How would you find calls of a model that isn't in the list?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 1378: Replace Employee ID With The Unique Identifier",
+     "url": "https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/"
+    }
+   ],
+   "of": "what-each-model-uses",
+   "stage": "interview"
+  },
+  {
+   "id": "sometimes-yes-sometimes-no",
+   "type": "code",
+   "language": "sql",
+   "title": "Sometimes yes, sometimes no",
+   "minutes": 10,
+   "difficulty": "easy",
+   "optional": false,
+   "prompt": "Some tests pass one time and fail the next, although nothing has changed. They're called **flaky**.\n\nReturn the version and the test for each pair that has at least one passed and at least one failed result.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "version",
+    "test"
+   ],
+   "tables": {
+    "results": {
+     "columns": [
+      "version TEXT",
+      "test TEXT",
+      "passed INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       "v1",
+       "fees",
+       1,
+       1
+      ],
+      [
+       "v1",
+       "fees",
+       0,
+       2
+      ],
+      [
+       "v1",
+       "fees",
+       1,
+       3
+      ],
+      [
+       "v1",
+       "dates",
+       0,
+       4
+      ],
+      [
+       "v1",
+       "dates",
+       0,
+       5
+      ],
+      [
+       "v2",
+       "fees",
+       1,
+       6
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one is flaky",
+     "expected": [
+      [
+       "v1",
+       "fees"
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "fees",
+         0,
+         2
+        ],
+        [
+         "v1",
+         "fees",
+         1,
+         3
+        ],
+        [
+         "v1",
+         "dates",
+         0,
+         4
+        ],
+        [
+         "v1",
+         "dates",
+         0,
+         5
+        ],
+        [
+         "v2",
+         "fees",
+         1,
+         6
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "changed with the version",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         1,
+         1
+        ],
+        [
+         "v2",
+         "fees",
+         0,
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "two are flaky",
+     "expected": [
+      [
+       "v1",
+       "a"
+      ],
+      [
+       "v1",
+       "b"
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "a",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "b",
+         0,
+         2
+        ],
+        [
+         "v1",
+         "a",
+         0,
+         3
+        ],
+        [
+         "v1",
+         "b",
+         1,
+         4
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "an empty table",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which rows of the example do you have to compare with each other?",
+    "What is one row of the answer?",
+    "What do a group with only ones and a group with both have in common, and what not?"
+   ],
+   "followups": [
+    "How do you deal with a flaky test of an agent?"
+   ],
+   "related": [],
+   "of": "how-good-is-each-version",
+   "stage": "interview"
+  },
+  {
+   "id": "only-the-last-try",
+   "type": "code",
+   "language": "sql",
+   "title": "Only the last try",
+   "minutes": 16,
+   "difficulty": "medium",
+   "optional": false,
+   "prompt": "Some tests ran several times for the same version, because something was repaired in between. Only the **last** result of each test counts, the one with the largest `time`.\n\nReturn for each version its name, how many of its tests passed in their last try, and how many tests it has.",
+   "constraints": [
+    "No two results have the same time"
+   ],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "version",
+    "passed",
+    "tests"
+   ],
+   "tables": {
+    "results": {
+     "columns": [
+      "version TEXT",
+      "test TEXT",
+      "passed INTEGER",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       "v1",
+       "fees",
+       0,
+       1
+      ],
+      [
+       "v1",
+       "fees",
+       1,
+       5
+      ],
+      [
+       "v1",
+       "dates",
+       1,
+       2
+      ],
+      [
+       "v1",
+       "dates",
+       0,
+       6
+      ],
+      [
+       "v2",
+       "fees",
+       1,
+       3
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "repaired",
+     "expected": [
+      [
+       "v1",
+       1,
+       2
+      ],
+      [
+       "v2",
+       1,
+       1
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         0,
+         1
+        ],
+        [
+         "v1",
+         "fees",
+         1,
+         5
+        ],
+        [
+         "v1",
+         "dates",
+         1,
+         2
+        ],
+        [
+         "v1",
+         "dates",
+         0,
+         6
+        ],
+        [
+         "v2",
+         "fees",
+         1,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "all once",
+     "expected": [
+      [
+       "v1",
+       2,
+       3
+      ],
+      [
+       "v2",
+       2,
+       3
+      ],
+      [
+       "v3",
+       1,
+       1
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "v1",
+         "fees",
+         1,
+         1
+        ],
+        [
+         "v1",
+         "dates",
+         1,
+         2
+        ],
+        [
+         "v1",
+         "names",
+         0,
+         3
+        ],
+        [
+         "v2",
+         "fees",
+         1,
+         4
+        ],
+        [
+         "v2",
+         "dates",
+         0,
+         5
+        ],
+        [
+         "v2",
+         "names",
+         1,
+         6
+        ],
+        [
+         "v3",
+         "fees",
+         1,
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "not in order",
+     "expected": [
+      [
+       "a",
+       1,
+       1
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         "a",
+         "x",
+         1,
+         9
+        ],
+        [
+         "a",
+         "x",
+         0,
+         3
+        ],
+        [
+         "a",
+         "x",
+         0,
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "nothing",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "results": {
+       "columns": [
+        "version TEXT",
+        "test TEXT",
+        "passed INTEGER",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Which rows of the example still count?",
+    "How do you mark the newest one among the rows of the same version and test?",
+    "Can you use that mark in the same query that creates it?"
+   ],
+   "followups": [
+    "Two results have the same time. What happens?"
+   ],
+   "related": [],
+   "of": "what-got-worse",
+   "stage": "interview"
+  },
+  {
+   "id": "running-in-circles",
+   "type": "code",
+   "language": "sql",
+   "title": "Running in circles",
+   "minutes": 22,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "An agent that's stuck makes the same call again and again. Find these runs.\n\nReturn the number of every run in which the same `tool` was used with the same `input` at least 3 times **directly after each other**. Each run only once. The steps of a run come in the order of their `time`.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "run"
+   ],
+   "tables": {
+    "steps": {
+     "columns": [
+      "run INTEGER",
+      "tool TEXT",
+      "input TEXT",
+      "time INTEGER"
+     ],
+     "rows": [
+      [
+       1,
+       "search",
+       "rates",
+       1
+      ],
+      [
+       1,
+       "search",
+       "rates",
+       2
+      ],
+      [
+       1,
+       "search",
+       "rates",
+       3
+      ],
+      [
+       2,
+       "search",
+       "rates",
+       4
+      ],
+      [
+       2,
+       "read",
+       "a.txt",
+       5
+      ],
+      [
+       2,
+       "search",
+       "rates",
+       6
+      ],
+      [
+       2,
+       "search",
+       "rates",
+       7
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "one is stuck",
+     "expected": [
+      [
+       1
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "steps": {
+       "columns": [
+        "run INTEGER",
+        "tool TEXT",
+        "input TEXT",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "search",
+         "rates",
+         1
+        ],
+        [
+         1,
+         "search",
+         "rates",
+         2
+        ],
+        [
+         1,
+         "search",
+         "rates",
+         3
+        ],
+        [
+         2,
+         "search",
+         "rates",
+         4
+        ],
+        [
+         2,
+         "read",
+         "a.txt",
+         5
+        ],
+        [
+         2,
+         "search",
+         "rates",
+         6
+        ],
+        [
+         2,
+         "search",
+         "rates",
+         7
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "another input",
+     "expected": [],
+     "sample": true,
+     "tables": {
+      "steps": {
+       "columns": [
+        "run INTEGER",
+        "tool TEXT",
+        "input TEXT",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "read",
+         "a",
+         1
+        ],
+        [
+         1,
+         "read",
+         "b",
+         2
+        ],
+        [
+         1,
+         "read",
+         "a",
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "two runs at the same time",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "steps": {
+       "columns": [
+        "run INTEGER",
+        "tool TEXT",
+        "input TEXT",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         1,
+         "f",
+         "x",
+         1
+        ],
+        [
+         2,
+         "f",
+         "x",
+         2
+        ],
+        [
+         1,
+         "f",
+         "x",
+         3
+        ],
+        [
+         2,
+         "f",
+         "x",
+         4
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "five in a row",
+     "expected": [
+      [
+       7
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "steps": {
+       "columns": [
+        "run INTEGER",
+        "tool TEXT",
+        "input TEXT",
+        "time INTEGER"
+       ],
+       "rows": [
+        [
+         7,
+         "f",
+         "x",
+         0
+        ],
+        [
+         7,
+         "f",
+         "x",
+         1
+        ],
+        [
+         7,
+         "f",
+         "x",
+         2
+        ],
+        [
+         7,
+         "f",
+         "x",
+         3
+        ],
+        [
+         7,
+         "f",
+         "x",
+         4
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "nothing",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "steps": {
+       "columns": [
+        "run INTEGER",
+        "tool TEXT",
+        "input TEXT",
+        "time INTEGER"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ],
+   "hints": [
+    "Why is run 2 of the example fine, although it searched three times?",
+    "What do you have to know about a step to say that it's the third in a row?",
+    "The steps of several runs are mixed in the table. How do you keep them apart?"
+   ],
+   "followups": [
+    "The agent switches between two calls, back and forth. How do you find that?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 180: Consecutive Numbers",
+     "url": "https://leetcode.com/problems/consecutive-numbers/"
+    }
+   ],
+   "of": "when-was-the-budget-gone",
+   "stage": "interview"
+  },
+  {
+   "id": "do-they-come-back",
+   "type": "code",
+   "language": "sql",
+   "title": "Do they come back?",
+   "minutes": 24,
+   "difficulty": "hard",
+   "optional": false,
+   "prompt": "Do people like your agent? A good sign is that they come back.\n\n`questions` has one row for each question, with the person and the day, as a whole number. For each day on which somebody asked their very **first** question, return\n\n- the day\n- how many people started on it\n- the share of them who asked again within the next 7 days. The same day doesn't count, but the 7th day after it does.\n\nThe earliest day comes first.",
+   "constraints": [],
+   "starter": "-- Write your query below.\n",
+   "returns": [
+    "day",
+    "people",
+    "share"
+   ],
+   "tables": {
+    "questions": {
+     "columns": [
+      "person TEXT",
+      "day INTEGER"
+     ],
+     "rows": [
+      [
+       "ana",
+       1
+      ],
+      [
+       "ana",
+       1
+      ],
+      [
+       "ben",
+       1
+      ],
+      [
+       "ben",
+       4
+      ],
+      [
+       "cho",
+       2
+      ],
+      [
+       "cho",
+       9
+      ],
+      [
+       "dee",
+       2
+      ],
+      [
+       "dee",
+       10
+      ]
+     ]
+    }
+   },
+   "tests": [
+    {
+     "name": "two days",
+     "expected": [
+      [
+       1,
+       2,
+       0.5
+      ],
+      [
+       2,
+       2,
+       0.5
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "questions": {
+       "columns": [
+        "person TEXT",
+        "day INTEGER"
+       ],
+       "rows": [
+        [
+         "ana",
+         1
+        ],
+        [
+         "ana",
+         1
+        ],
+        [
+         "ben",
+         1
+        ],
+        [
+         "ben",
+         4
+        ],
+        [
+         "cho",
+         2
+        ],
+        [
+         "cho",
+         9
+        ],
+        [
+         "dee",
+         2
+        ],
+        [
+         "dee",
+         10
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "just once",
+     "expected": [
+      [
+       5,
+       1,
+       0.0
+      ]
+     ],
+     "sample": true,
+     "tables": {
+      "questions": {
+       "columns": [
+        "person TEXT",
+        "day INTEGER"
+       ],
+       "rows": [
+        [
+         "a",
+         5
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "many visits",
+     "expected": [
+      [
+       1,
+       3,
+       0.3333333333333333
+      ]
+     ],
+     "sample": false,
+     "tables": {
+      "questions": {
+       "columns": [
+        "person TEXT",
+        "day INTEGER"
+       ],
+       "rows": [
+        [
+         "a",
+         1
+        ],
+        [
+         "a",
+         2
+        ],
+        [
+         "a",
+         3
+        ],
+        [
+         "b",
+         1
+        ],
+        [
+         "c",
+         1
+        ],
+        [
+         "c",
+         20
+        ]
+       ]
+      }
+     },
+     "ordered": true
+    },
+    {
+     "name": "nothing",
+     "expected": [],
+     "sample": false,
+     "tables": {
+      "questions": {
+       "columns": [
+        "person TEXT",
+        "day INTEGER"
+       ],
+       "rows": []
+      }
+     },
+     "ordered": true
+    }
+   ],
+   "hints": [
+    "On which day did each person of the example start, and who came back in time?",
+    "What do you have to find out about each person before anything else?",
+    "One person comes back three times. How often do they count?"
+   ],
+   "followups": [
+    "Half of them come back. How do you find out why the others don't?"
+   ],
+   "related": [
+    {
+     "title": "LeetCode 550: Game Play Analysis IV",
+     "url": "https://leetcode.com/problems/game-play-analysis-iv/"
+    }
+   ],
+   "of": "the-slow-ones",
+   "stage": "interview"
+  }
+ ]
+}
